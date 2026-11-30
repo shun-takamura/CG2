@@ -30,7 +30,9 @@ namespace {
 WaterReflection::WaterReflection() = default;
 WaterReflection::~WaterReflection() {
 	// RenderTexture は自分では SRV の番号を返さない
-	if (renderTexture_) renderTexture_->Finalize();
+	if (renderTexture_) {
+		renderTexture_->Finalize();
+	}
 }
 
 void WaterReflection::Initialize(DirectXCore* dxCore, SRVManager* srvManager, Object3DManager* object3DManager,
@@ -63,10 +65,14 @@ void WaterReflection::Initialize(DirectXCore* dxCore, SRVManager* srvManager, Ob
 
 void WaterReflection::FitToRenderResolution()
 {
-	if (!renderTexture_) return;
+	if (!renderTexture_) {
+		return;
+	}
 	const uint32_t width = static_cast<uint32_t>(dxCore_->GetRenderWidth() * resolutionScale_);
 	const uint32_t height = static_cast<uint32_t>(dxCore_->GetRenderHeight() * resolutionScale_);
-	if (width == renderTexture_->GetWidth() && height == renderTexture_->GetHeight()) return;
+	if (width == renderTexture_->GetWidth() && height == renderTexture_->GetHeight()) {
+		return;
+	}
 	// 前のフレームの GPU 作業は EndDraw で待ち終わっているので、ここで作り直してよい
 	renderTexture_->Resize(width, height);
 	CreateDepthBuffer(width, height);
@@ -115,8 +121,12 @@ void WaterReflection::CreateDepthBuffer(uint32_t width, uint32_t height)
 
 void WaterReflection::AddTarget(Object3DInstance* target)
 {
-	if (!target) return;
-	if (std::find(targets_.begin(), targets_.end(), target) != targets_.end()) return;
+	if (!target) {
+		return;
+	}
+	if (std::find(targets_.begin(), targets_.end(), target) != targets_.end()) {
+		return;
+	}
 	targets_.push_back(target);
 }
 
@@ -127,8 +137,12 @@ void WaterReflection::RemoveTarget(Object3DInstance* target)
 
 void WaterReflection::AddTarget(AnimatedObject3DInstance* target)
 {
-	if (!target) return;
-	if (std::find(animatedTargets_.begin(), animatedTargets_.end(), target) != animatedTargets_.end()) return;
+	if (!target) {
+		return;
+	}
+	if (std::find(animatedTargets_.begin(), animatedTargets_.end(), target) != animatedTargets_.end()) {
+		return;
+	}
 	animatedTargets_.push_back(target);
 }
 
@@ -164,17 +178,23 @@ void WaterReflection::RenderInternal(const Matrix4x4& viewProjection, const Vect
 	auto isWithinFarClip = [&](const auto* t) {
 		Vector3 center{};
 		float radius = 0.0f;
-		if (!t->GetWorldBoundingSphere(center, radius)) return true;
+		if (!t->GetWorldBoundingSphere(center, radius)) {
+			return true;
+		}
 		const float distance = Length(Vector3{ center.x - camPos.x, center.y - camPos.y, center.z - camPos.z }) - radius;
 		return distance <= farClip_;
 	};
 	visibleTargets_.clear();
 	for (Object3DInstance* t : targets_) {
-		if (isWithinFarClip(t)) visibleTargets_.push_back(t);
+		if (isWithinFarClip(t)) {
+			visibleTargets_.push_back(t);
+		}
 	}
 	visibleAnimatedTargets_.clear();
 	for (AnimatedObject3DInstance* t : animatedTargets_) {
-		if (isWithinFarClip(t)) visibleAnimatedTargets_.push_back(t);
+		if (isWithinFarClip(t)) {
+			visibleAnimatedTargets_.push_back(t);
+		}
 	}
 	drawnCount_ = static_cast<uint32_t>(visibleTargets_.size() + visibleAnimatedTargets_.size());
 	const bool hasVisible = drawnCount_ > 0;

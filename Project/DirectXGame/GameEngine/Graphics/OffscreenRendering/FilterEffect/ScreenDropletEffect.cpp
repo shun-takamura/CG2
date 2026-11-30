@@ -149,11 +149,15 @@ void ScreenDropletEffect::Update(float deltaTime, float targetWetness, Mode mode
     // 濡れるのは速く、乾くのはゆっくり（指数で追いかける）
     const float tau = (targetWetness > wetness_) ? s.wetTime : s.dryTime;
     wetness_ += (targetWetness - wetness_) * (1.0f - std::exp(-deltaTime / (std::max)(tau, kMinTimeConstant)));
-    if (targetWetness <= 0.0f && wetness_ < kVisibleWetness) wetness_ = 0.0f;
+    if (targetWetness <= 0.0f && wetness_ < kVisibleWetness) {
+        wetness_ = 0.0f;
+    }
     // 大きさに使う濡れ具合は、上がる時は同じく速く、下がる時はゆっくり（乾く間に水滴が縮んで見えないように）
     const float sizeTau = (targetWetness > sizeWetness_) ? s.wetTime : s.sizeDryTime;
     sizeWetness_ += (targetWetness - sizeWetness_) * (1.0f - std::exp(-deltaTime / (std::max)(sizeTau, kMinTimeConstant)));
-    if (wetness_ <= 0.0f) sizeWetness_ = 0.0f;
+    if (wetness_ <= 0.0f) {
+        sizeWetness_ = 0.0f;
+    }
 
     time_ += deltaTime;
     enabled_ = wetness_ > 0.0f;
@@ -167,12 +171,18 @@ void ScreenDropletEffect::Clear() {
 
 void ScreenDropletEffect::LoadSettings(const std::string& path) {
     settingsPath_ = path;
-    if (!std::filesystem::exists(path)) return;
+    if (!std::filesystem::exists(path)) {
+        return;
+    }
     auto result = JsonParser::ParseFile(path);
-    if (!result.success) return;
+    if (!result.success) {
+        return;
+    }
     for (int m = 0; m < static_cast<int>(Mode::Count); ++m) {
         const JsonValue& section = result.value[kModeKeys[m]];
-        if (!section.IsObject()) continue;
+        if (!section.IsObject()) {
+            continue;
+        }
         Settings& s = settings_[m];
         for (const FieldEntry& f : kFields) {
             s.*f.member = static_cast<float>(section[f.key].AsDouble(s.*f.member));
@@ -181,7 +191,9 @@ void ScreenDropletEffect::LoadSettings(const std::string& path) {
 }
 
 void ScreenDropletEffect::SaveSettings() const {
-    if (settingsPath_.empty()) return;
+    if (settingsPath_.empty()) {
+        return;
+    }
     JsonValue root = JsonValue::MakeObject();
     for (int m = 0; m < static_cast<int>(Mode::Count); ++m) {
         JsonValue section = JsonValue::MakeObject();
@@ -194,7 +206,9 @@ void ScreenDropletEffect::SaveSettings() const {
 }
 
 void ScreenDropletEffect::UpdateConstantBuffer() {
-    if (!constantBufferMappedPtr_) return;
+    if (!constantBufferMappedPtr_) {
+        return;
+    }
 
     const Settings& s = Current();
     ParamsCB cb{};
@@ -236,11 +250,19 @@ void ScreenDropletEffect::ShowImGui() {
         modeNames[static_cast<int>(mode_)], wetness_, sizeWetness_);
     ImGui::Combo("Edit##ScreenDroplet", &editMode_, modeNames, IM_ARRAYSIZE(modeNames));
     bool preview = previewWetness_ >= 0.0f;
-    if (ImGui::Checkbox("Preview (edit mode)##ScreenDroplet", &preview)) previewWetness_ = preview ? 1.0f : -1.0f;
-    if (preview) ImGui::SliderFloat("Preview Wetness##ScreenDroplet", &previewWetness_, 0.0f, 1.0f);
-    if (ImGui::Button("Save##ScreenDroplet")) SaveSettings();
+    if (ImGui::Checkbox("Preview (edit mode)##ScreenDroplet", &preview)) {
+        previewWetness_ = preview ? 1.0f : -1.0f;
+    }
+    if (preview) {
+        ImGui::SliderFloat("Preview Wetness##ScreenDroplet", &previewWetness_, 0.0f, 1.0f);
+    }
+    if (ImGui::Button("Save##ScreenDroplet")) {
+        SaveSettings();
+    }
     ImGui::SameLine();
-    if (ImGui::Button("Reload##ScreenDroplet")) LoadSettings(settingsPath_);
+    if (ImGui::Button("Reload##ScreenDroplet")) {
+        LoadSettings(settingsPath_);
+    }
     ImGui::SameLine();
     ImGui::TextDisabled("%s", settingsPath_.c_str());
 

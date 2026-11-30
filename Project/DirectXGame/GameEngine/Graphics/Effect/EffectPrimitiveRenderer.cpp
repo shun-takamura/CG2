@@ -125,11 +125,15 @@ void EffectPrimitiveRenderer::SetDistortionTexture(const std::string& path) {
 }
 
 void EffectPrimitiveRenderer::DrawDistortionPass() {
-    if (!hasDistortionTexture_) return;
+    if (!hasDistortionTexture_) {
+        return;
+    }
     mesh_.DrawDistortionPass(distortionTextureSrvIndex_);
 }
 
 void EffectPrimitiveRenderer::DrawDistortionPassPreview() {
-    if (!hasDistortionTexture_) return;
+    if (!hasDistortionTexture_) {
+        return;
+    }
     mesh_.DrawDistortionPassPreview(distortionTextureSrvIndex_);
 }

@@ -38,7 +38,9 @@ namespace CollisionMatrix {
 	/// <returns>判定するなら true。どちらかがコライダーを持たないタグ・明示的にスキップするペアなら false</returns>
 	inline bool ShouldCollide(EntityTag a, EntityTag b) {
 		// 両方コライダーを持つ可能性が必要
-		if (!IsCollidableTag(a) || !IsCollidableTag(b)) return false;
+		if (!IsCollidableTag(a) || !IsCollidableTag(b)) {
+			return false;
+		}
 
 		// 順序非依存にするため、低いほうを first にする
 		if (static_cast<int>(a) > static_cast<int>(b)) {
@@ -47,21 +49,43 @@ namespace CollisionMatrix {
 
 		// --- 明示的にスキップするペア ---
 		// 自機 vs 自機弾 / 自機 vs 自機近接（自分の攻撃は自分に当たらない）
-		if (a == EntityTag::Player && b == EntityTag::PlayerBullet) return false;
-		if (a == EntityTag::Player && b == EntityTag::PlayerMelee) return false;
+		if (a == EntityTag::Player && b == EntityTag::PlayerBullet) {
+			return false;
+		}
+		if (a == EntityTag::Player && b == EntityTag::PlayerMelee) {
+			return false;
+		}
 		// 敵 vs 敵弾、ボス vs 敵弾（敵は自分の弾に当たらない）
-		if (a == EntityTag::Enemy && b == EntityTag::EnemyAttack) return false;
-		if (a == EntityTag::EnemyAttack && b == EntityTag::Boss) return false;
+		if (a == EntityTag::Enemy && b == EntityTag::EnemyAttack) {
+			return false;
+		}
+		if (a == EntityTag::EnemyAttack && b == EntityTag::Boss) {
+			return false;
+		}
 		// 自機の攻撃同士・自機攻撃 vs 敵弾は相殺しない
-		if (a == EntityTag::PlayerBullet && b == EntityTag::PlayerMelee) return false;
-		if (a == EntityTag::PlayerBullet && b == EntityTag::EnemyAttack) return false;
-		if (a == EntityTag::PlayerMelee && b == EntityTag::EnemyAttack) return false;
+		if (a == EntityTag::PlayerBullet && b == EntityTag::PlayerMelee) {
+			return false;
+		}
+		if (a == EntityTag::PlayerBullet && b == EntityTag::EnemyAttack) {
+			return false;
+		}
+		if (a == EntityTag::PlayerMelee && b == EntityTag::EnemyAttack) {
+			return false;
+		}
 		// 敵同士、ボス同士は無し
-		if (a == EntityTag::Enemy && b == EntityTag::Enemy) return false;
-		if (a == EntityTag::Enemy && b == EntityTag::Boss) return false;
-		if (a == EntityTag::Boss && b == EntityTag::Boss) return false;
+		if (a == EntityTag::Enemy && b == EntityTag::Enemy) {
+			return false;
+		}
+		if (a == EntityTag::Enemy && b == EntityTag::Boss) {
+			return false;
+		}
+		if (a == EntityTag::Boss && b == EntityTag::Boss) {
+			return false;
+		}
 		// 地形同士は無し
-		if (a == EntityTag::Terrain && b == EntityTag::Terrain) return false;
+		if (a == EntityTag::Terrain && b == EntityTag::Terrain) {
+			return false;
+		}
 
 		// それ以外（Player vs Enemy, PlayerBullet/PlayerMelee vs Enemy, *vs Terrain など）は判定する
 		return true;

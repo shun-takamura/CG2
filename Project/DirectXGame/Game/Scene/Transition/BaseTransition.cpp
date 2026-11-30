@@ -25,7 +25,9 @@ void BaseTransition::ResetToIdle() {
 }
 
 void BaseTransition::Start(std::function<void()> onSceneChange, bool playReveal) {
-	if (isTransitioning_) return;
+	if (isTransitioning_) {
+		return;
+	}
 	skipRequested_ = false;
 
 	isTransitioning_ = true;
@@ -51,7 +53,9 @@ void BaseTransition::StartReveal() {
 }
 
 void BaseTransition::StartCovered(std::function<void()> onSceneChange, bool playReveal) {
-	if (isTransitioning_) return;
+	if (isTransitioning_) {
+		return;
+	}
 	skipRequested_ = false;
 
 	isTransitioning_ = true;
@@ -74,7 +78,9 @@ void BaseTransition::Update() {
 		switch (state_) {
 		case TransitionState::FadeIn:
 			// スキップ：覆い切った所へ飛ぶ（次のフレームでシーンを差し替える）
-			if (skipRequested_) SetFullyCovered();
+			if (skipRequested_) {
+				SetFullyCovered();
+			}
 			if (skipRequested_ || UpdateCover(dt)) {
 				state_ = TransitionState::Hold;
 				currentTime_ = 0.0f;
@@ -87,7 +93,9 @@ void BaseTransition::Update() {
 			// 差し替え（ロード）は同期なので、戻ってきた時点でロード完了。Hold の秒数はここから数える
 			if (!sceneChangeTriggered_) {
 				sceneChangeTriggered_ = true;
-				if (onSceneChange_) onSceneChange_();
+				if (onSceneChange_) {
+					onSceneChange_();
+				}
 				break;
 			}
 			holdTime_ += dt;

@@ -56,12 +56,18 @@ namespace {
 	/// <param name="bindings">アクション名 → 入力の文字列の配列（オブジェクトでなければ何もしない）</param>
 	/// <param name="map">書き込み先のアクションマップ</param>
 	void ApplyBindingsJson(const JsonValue& bindings, InputActionMap& map) {
-		if (!bindings.IsObject()) return;
+		if (!bindings.IsObject()) {
+			return;
+		}
 		const auto& obj = bindings.AsObject();
 		for (const auto& [name, value] : obj) {
 			Action a = ActionFromName(name);
-			if (a == Action::Count) continue;
-			if (!value.IsArray()) continue;
+			if (a == Action::Count) {
+				continue;
+			}
+			if (!value.IsArray()) {
+				continue;
+			}
 			const auto& arr = value.AsArray();
 			for (size_t slot = 0; slot < InputActionMap::kSlotCount; ++slot) {
 				if (slot < arr.size() && arr[slot].IsString()) {
@@ -80,7 +86,9 @@ namespace {
 	/// <param name="options">書き込み先のオプション</param>
 	/// <returns>読めたら true。ファイルが無い・パースに失敗したら false</returns>
 	bool TryLoadFile(const char* path, InputActionMap& map, KeyConfig::Options& options) {
-		if (!std::filesystem::exists(path)) return false;
+		if (!std::filesystem::exists(path)) {
+			return false;
+		}
 		auto result = JsonParser::ParseFile(path);
 		if (!result.success) {
 			Log(std::string("[KeyConfig] Parse error in ") + path + ": " + result.errorMessage + "\n");

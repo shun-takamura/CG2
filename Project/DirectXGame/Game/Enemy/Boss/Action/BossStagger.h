@@ -23,9 +23,13 @@ public:
 	void OnEnter(BossStateContext& ctx) override {
 		timer_ = 0.0f;
 		ctx.billboardToPlayer = false;
-		if (const Vector3* bp = ctx.boss ? ctx.boss->GetEditableTranslate() : nullptr) baseY_ = bp->y;
+		if (const Vector3* bp = ctx.boss ? ctx.boss->GetEditableTranslate() : nullptr) {
+			baseY_ = bp->y;
+		}
 		if (ctx.scene) {
-			if (Camera* cam = ctx.scene->GetCamera()) cam->Shake(kShakeIntensity, kShakeDuration);
+			if (Camera* cam = ctx.scene->GetCamera()) {
+				cam->Shake(kShakeIntensity, kShakeDuration);
+			}
 		}
 	}
 
@@ -58,7 +62,9 @@ public:
 	/// <summary>高さを元へ戻し、また自機の方を向くようにする</summary>
 	/// <param name="ctx">ボス・自機・シーンと共有データ</param>
 	void OnExit(BossStateContext& ctx) override {
-		if (Vector3* bp = ctx.boss ? ctx.boss->GetEditableTranslate() : nullptr) bp->y = baseY_;
+		if (Vector3* bp = ctx.boss ? ctx.boss->GetEditableTranslate() : nullptr) {
+			bp->y = baseY_;
+		}
 		ctx.billboardToPlayer = true;
 	}
 

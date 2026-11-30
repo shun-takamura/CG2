@@ -72,7 +72,9 @@ PlayerWingUnit::~PlayerWingUnit() = default;
 
 void PlayerWingUnit::Initialize(Object3DManager* object3DManager, SkinningComputeManager* skinningComputeManager,
 	DirectXCore* dxCore, SRVManager* srvManager) {
-	if (!AssetLocator::GetInstance()->Exists(std::string(kWingDir) + "/" + kWingFile)) return;
+	if (!AssetLocator::GetInstance()->Exists(std::string(kWingDir) + "/" + kWingFile)) {
+		return;
+	}
 	model_ = std::make_unique<AnimatedModelInstance>();
 	model_->Initialize(ModelManager::GetInstance()->GetModelCore(), kWingDir, kWingFile);
 	wings_ = std::make_unique<AnimatedObject3DInstance>();
@@ -82,18 +84,24 @@ void PlayerWingUnit::Initialize(Object3DManager* object3DManager, SkinningComput
 }
 
 void PlayerWingUnit::Deploy(float delay) {
-	if (!wings_) return;
+	if (!wings_) {
+		return;
+	}
 	state_ = State::Deploying;
 	stateTime_ = 0.0f;
 	delay_ = (std::max)(delay, 0.0f);
 	// たたんだ形（Deploy の最初のコマ）で待つ。待っている間は半径 0 なので見えない
 	wings_->PlayAnimation(kDeployClip, 0.0f);
 	wings_->SetLoop(false);
-	if (delay_ > 0.0f) wings_->Pause();
+	if (delay_ > 0.0f) {
+		wings_->Pause();
+	}
 }
 
 void PlayerWingUnit::Stow() {
-	if (!wings_ || state_ == State::Hidden || state_ == State::Stowing) return;
+	if (!wings_ || state_ == State::Hidden || state_ == State::Stowing) {
+		return;
+	}
 	state_ = State::Stowing;
 	stateTime_ = 0.0f;
 	wings_->PlayAnimation(kStowClip, 0.0f);
@@ -101,7 +109,9 @@ void PlayerWingUnit::Stow() {
 }
 
 void PlayerWingUnit::Burn(float seconds) {
-	if (!wings_ || state_ == State::Hidden || state_ == State::Burning) return;
+	if (!wings_ || state_ == State::Hidden || state_ == State::Burning) {
+		return;
+	}
 	// 開いた形のまま焼く（展開・収納の途中なら、そのコマで止めて焼く）
 	wings_->Pause();
 	state_ = State::Burning;
@@ -112,7 +122,9 @@ void PlayerWingUnit::Burn(float seconds) {
 
 void PlayerWingUnit::CollectJointPositions(std::vector<Vector3>& out) const {
 	out.clear();
-	if (!IsDrawn() || !wings_->HasSkeleton()) return;
+	if (!IsDrawn() || !wings_->HasSkeleton()) {
+		return;
+	}
 	const Skeleton& skeleton = wings_->GetSkeleton();
 	out.reserve(skeleton.joints.size());
 	for (const Joint& joint : skeleton.joints) {
@@ -126,13 +138,17 @@ void PlayerWingUnit::Hide() {
 	stateTime_ = 0.0f;
 	delay_ = 0.0f;
 	dissolving_ = false;
-	if (!wings_) return;
+	if (!wings_) {
+		return;
+	}
 	wings_->ClearDissolve();
 	wings_->SetVisible(false);
 }
 
 void PlayerWingUnit::ShowDeployed() {
-	if (!wings_) return;
+	if (!wings_) {
+		return;
+	}
 	// 開いた形＝基本の姿勢＝Deploy の最後のコマ
 	wings_->PlayAnimation(kDeployClip, 0.0f);
 	wings_->SetLoop(false);
@@ -181,7 +197,9 @@ void PlayerWingUnit::ApplyBurn(float progress) {
 
 void PlayerWingUnit::Update(AnimatedObject3DInstance* body, float deltaTime) {
 	body_ = body;
-	if (!wings_) return;
+	if (!wings_) {
+		return;
+	}
 	if (!body || state_ == State::Hidden) {
 		wings_->SetVisible(false);
 		return;
@@ -201,7 +219,9 @@ void PlayerWingUnit::Update(AnimatedObject3DInstance* body, float deltaTime) {
 		}
 		stateTime_ += deltaTime;
 		radiusRatio = dissolveInSeconds_ > kMinDissolveSeconds ? SmoothStep01(stateTime_ / dissolveInSeconds_) : 1.0f;
-		if (radiusRatio >= 1.0f && !wings_->IsPlaying()) state_ = State::Deployed;
+		if (radiusRatio >= 1.0f && !wings_->IsPlaying()) {
+			state_ = State::Deployed;
+		}
 		break;
 	case State::Stowing:
 		stateTime_ += deltaTime;
@@ -232,7 +252,9 @@ void PlayerWingUnit::Update(AnimatedObject3DInstance* body, float deltaTime) {
 	wings_->SetWorldMatrixOverride(socket_.World());
 	wings_->SetVisible(body->GetVisible());
 	wings_->SetEnvironmentCoefficient(environmentCoefficient_);
-	if (overrideMaterial_) wings_->SetMetallicRoughness(metallic_, roughness_);
+	if (overrideMaterial_) {
+		wings_->SetMetallicRoughness(metallic_, roughness_);
+	}
 	// 体の点滅（被弾・回避無敵の半透明と発光）を羽根にも
 	{
 		const Vector4 c = body->GetMaterialColor();
@@ -251,12 +273,16 @@ void PlayerWingUnit::Update(AnimatedObject3DInstance* body, float deltaTime) {
 }
 
 void PlayerWingUnit::Draw(DirectXCore* dxCore) {
-	if (!IsDrawn()) return;
+	if (!IsDrawn()) {
+		return;
+	}
 	wings_->Draw(dxCore);
 }
 
 void PlayerWingUnit::DrawIdPass(DirectXCore* dxCore) {
-	if (!IsDrawn()) return;
+	if (!IsDrawn()) {
+		return;
+	}
 	wings_->DrawIdPass(dxCore);
 }
 
@@ -265,12 +291,16 @@ bool PlayerWingUnit::HasBloom() const {
 }
 
 void PlayerWingUnit::DrawBloom(DirectXCore* dxCore) {
-	if (!HasBloom()) return;
+	if (!HasBloom()) {
+		return;
+	}
 	wings_->DrawBloomPass(dxCore, bloomScale_);
 }
 
 void PlayerWingUnit::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};
@@ -326,13 +356,21 @@ void PlayerWingUnit::SaveTuning(JsonValue& node) const {
 void PlayerWingUnit::OnImGui() {
 #ifdef _DEBUG
 	ImGui::Text("wings: %s (%.2f s)  model %s", StateName(state_), stateTime_, wings_ ? "loaded" : "(none)");
-	if (ImGui::Button("Deploy")) Deploy(0.0f);
+	if (ImGui::Button("Deploy")) {
+		Deploy(0.0f);
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Stow")) Stow();
+	if (ImGui::Button("Stow")) {
+		Stow();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Show Deployed")) ShowDeployed();
+	if (ImGui::Button("Show Deployed")) {
+		ShowDeployed();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Hide")) Hide();
+	if (ImGui::Button("Hide")) {
+		Hide();
+	}
 	ImGui::DragFloat("Dissolve In (s)", &dissolveInSeconds_, 0.01f, 0.0f, 5.0f);
 	ImGui::DragFloat("Dissolve Out (s)", &dissolveOutSeconds_, 0.01f, 0.0f, 5.0f);
 	ImGui::DragFloat("Radius Max (m, scale 1)", &radiusMax_, 0.01f, 0.0f, 10.0f);
@@ -349,7 +387,9 @@ void PlayerWingUnit::OnImGui() {
 	ImGui::SliderFloat("Albedo Gain", &albedoGain_, 0.5f, 6.0f);
 	ImGui::SliderFloat("Base Glow (fill)", &baseGlow_, 0.0f, 0.5f);
 	ImGui::TextDisabled("Burn (death, 19 G2)");
-	if (ImGui::Button("Burn")) Burn(1.6f);
+	if (ImGui::Button("Burn")) {
+		Burn(1.6f);
+	}
 	ImGui::ColorEdit3("Burn Edge Color", &burnEdgeColor_.x, ImGuiColorEditFlags_Float);
 	ImGui::DragFloat("Burn Edge Intensity", &burnEdgeIntensity_, 0.05f, 0.0f, 20.0f);
 	ImGui::DragFloat("Burn Edge Width (noise)", &burnEdgeWidth_, 0.005f, 0.001f, 1.0f);

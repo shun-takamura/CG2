@@ -120,7 +120,9 @@ void StripeTransition::SetFullyCovered() {
 
 void StripeTransition::UpdateVisual() {
 	// デバッグ強制表示中は常に更新
-	if (!IsTransitioning() && !debugForceShow_) return;
+	if (!IsTransitioning() && !debugForceShow_) {
+		return;
+	}
 
 	// 帯の位置を更新
 	UpdateStripePositions();
@@ -132,7 +134,9 @@ void StripeTransition::UpdateVisual() {
 }
 
 void StripeTransition::UpdateStripePositions() {
-	if (stripes_.empty()) return;
+	if (stripes_.empty()) {
+		return;
+	}
 
 	float spacing = GetScreenWidth() / static_cast<float>(stripes_.size());
 

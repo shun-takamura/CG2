@@ -36,7 +36,9 @@ void MaskedGrayscaleEffect::InitializeMasked(
 
 void MaskedGrayscaleEffect::UpdateConstantBuffer()
 {
-	if (!constantBufferMappedPtr_) return;
+	if (!constantBufferMappedPtr_) {
+		return;
+	}
 	ParamsCB cb;
 	cb.intensity = std::clamp(intensity_, 0.0f, 1.0f);
 	std::memcpy(constantBufferMappedPtr_, &cb, sizeof(cb));

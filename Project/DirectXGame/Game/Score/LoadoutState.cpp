@@ -28,19 +28,25 @@ const char* LoadoutState::GetFlightUnitName(FlightUnitKind kind) {
 }
 
 void LoadoutState::SetFlightUnit(FlightUnitKind kind) {
-	if (kind < FlightUnitKind::Wings || kind >= FlightUnitKind::Count) return;
+	if (kind < FlightUnitKind::Wings || kind >= FlightUnitKind::Count) {
+		return;
+	}
 	flightUnit_ = kind;
 }
 
 int LoadoutState::GetFlightUnitLevel(FlightUnitKind kind) const {
 	const int i = static_cast<int>(kind);
-	if (i < 0 || i >= static_cast<int>(FlightUnitKind::Count)) return 1;
+	if (i < 0 || i >= static_cast<int>(FlightUnitKind::Count)) {
+		return 1;
+	}
 	return flightUnitLevels_[i];
 }
 
 void LoadoutState::SetFlightUnitLevel(FlightUnitKind kind, int level) {
 	const int i = static_cast<int>(kind);
-	if (i < 0 || i >= static_cast<int>(FlightUnitKind::Count)) return;
+	if (i < 0 || i >= static_cast<int>(FlightUnitKind::Count)) {
+		return;
+	}
 	flightUnitLevels_[i] = std::clamp(level, 1, kMaxFlightUnitLevel);
 }
 
@@ -70,7 +76,9 @@ const std::string& LoadoutState::GetMainWeaponId() const {
 }
 
 void LoadoutState::SetMainWeaponId(const std::string& id) {
-	if (MainWeaponCatalog::GetInstance()->IndexOf(id) < 0) return;
+	if (MainWeaponCatalog::GetInstance()->IndexOf(id) < 0) {
+		return;
+	}
 	mainWeaponId_ = id;
 }
 
@@ -124,7 +132,9 @@ bool LoadoutState::OnImGuiMainWeapon() {
 			BeamBladeRenderer::EditAppearance(d->bladeLook);
 			ImGui::TreePop();
 		}
-		if (ImGui::Button("Save MainWeapon.json##Loadout")) catalog->Save();
+		if (ImGui::Button("Save MainWeapon.json##Loadout")) {
+			catalog->Save();
+		}
 	}
 #endif
 	return changed;
@@ -135,7 +145,9 @@ const std::string& LoadoutState::GetShieldId() const {
 }
 
 void LoadoutState::SetShieldId(const std::string& id) {
-	if (ShieldCatalog::GetInstance()->IndexOf(id) < 0) return;
+	if (ShieldCatalog::GetInstance()->IndexOf(id) < 0) {
+		return;
+	}
 	shieldId_ = id;
 }
 
@@ -174,7 +186,9 @@ bool LoadoutState::OnImGuiShield() {
 			BeamShieldRenderer::EditAppearance(d->beamLook);
 			ImGui::TreePop();
 		}
-		if (ImGui::Button("Save Shield.json##Loadout")) catalog->Save();
+		if (ImGui::Button("Save Shield.json##Loadout")) {
+			catalog->Save();
+		}
 	}
 #endif
 	return changed;

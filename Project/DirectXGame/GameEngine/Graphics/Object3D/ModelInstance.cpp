@@ -56,7 +56,9 @@ static const std::string& EnsureFallbackWhiteTexture()
 BoundingSphere ComputeBoundingSphere(const std::vector<VertexData>& vertices)
 {
 	BoundingSphere sphere;
-	if (vertices.empty()) return sphere;
+	if (vertices.empty()) {
+		return sphere;
+	}
 
 	Vector3 minP{ vertices[0].position.x, vertices[0].position.y, vertices[0].position.z };
 	Vector3 maxP = minP;
@@ -86,7 +88,9 @@ void ModelInstance::Initialize(ModelCore* modelCore, const std::string& director
 void ModelInstance::LoadCPU(const std::string& directoryPath, const std::string& filename)
 {
 	// 多重ロード防止
-	if (loadState_ != LoadState::Unloaded) return;
+	if (loadState_ != LoadState::Unloaded) {
+		return;
+	}
 
 	// 拡張子で経路分岐: .mesh は Cooker が出した直読みバイナリ、それ以外は assimp
 	// ※ バックグラウンドスレッドからも呼ばれるため、ここでは assert を使わない
@@ -129,24 +133,32 @@ void ModelInstance::LoadCPU(const std::string& directoryPath, const std::string&
 void ModelInstance::InitializeGPU(ModelCore* modelCore, DirectXCore* dxCore)
 {
 	// 既に GPU まで完了済みなら何もしない
-	if (loadState_ == LoadState::GPUReady) return;
+	if (loadState_ == LoadState::GPUReady) {
+		return;
+	}
 
 	// CPU パースが終わっていることを保証
 	assert(loadState_ != LoadState::Unloaded && "InitializeGPU called before LoadCPU");
 
-	if (loadState_ == LoadState::CPUReady) BeginGPUAsync(modelCore, dxCore);
+	if (loadState_ == LoadState::CPUReady) {
+		BeginGPUAsync(modelCore, dxCore);
+	}
 	if (loadState_ == LoadState::GPUPending) {
 		// 積んだ（または ScenePreloader などが待たずに送った）読み込みを待ってから仕上げる。
 		// シーンの読み込みのバッチ中は待ちが EndBatchAndWait に回るが、バリアを積んだコマンドリストは
 		// その後で実行されるので順番は保たれる（分ける前の同期ロードと同じ）
-		if (useDirectStorage_) DStorageManager::GetInstance()->SubmitAndWait();
+		if (useDirectStorage_) {
+			DStorageManager::GetInstance()->SubmitAndWait();
+		}
 		FinishGPU(dxCore);
 	}
 }
 
 bool ModelInstance::BeginGPUAsync(ModelCore* modelCore, DirectXCore* dxCore)
 {
-	if (loadState_ != LoadState::CPUReady) return false;
+	if (loadState_ != LoadState::CPUReady) {
+		return false;
+	}
 
 	modelCore_ = modelCore;
 
@@ -169,7 +181,9 @@ bool ModelInstance::BeginGPUAsync(ModelCore* modelCore, DirectXCore* dxCore)
 
 void ModelInstance::FinishGPU(DirectXCore* dxCore)
 {
-	if (loadState_ != LoadState::GPUPending) return;
+	if (loadState_ != LoadState::GPUPending) {
+		return;
+	}
 
 	FinishBufferData(dxCore);
 	CreateMaterialData(dxCore);
@@ -205,7 +219,9 @@ void ModelInstance::FinishGPU(DirectXCore* dxCore)
 				sm.normalMapFilePath.clear();
 			}
 		}
-		if (sm.material) sm.material->useNormalMap = sm.normalMapFilePath.empty() ? 0 : 1;
+		if (sm.material) {
+			sm.material->useNormalMap = sm.normalMapFilePath.empty() ? 0 : 1;
+		}
 
 		// 視差のハイトマップ（線形データ）。ロードに失敗したら視差なし扱い
 		if (!sm.heightMapFilePath.empty()) {
@@ -214,7 +230,9 @@ void ModelInstance::FinishGPU(DirectXCore* dxCore)
 				sm.heightMapFilePath.clear();
 			}
 		}
-		if (sm.material) sm.material->useParallax = sm.heightMapFilePath.empty() ? 0 : 1;
+		if (sm.material) {
+			sm.material->useParallax = sm.heightMapFilePath.empty() ? 0 : 1;
+		}
 
 		// 地形の層（配列テクスチャ。色は sRGB、法線は線形）。どちらかが読めなければ地形として描かない
 		if (!sm.terrainColorArrayPath.empty() && !sm.terrainNormalArrayPath.empty()) {
@@ -223,7 +241,9 @@ void ModelInstance::FinishGPU(DirectXCore* dxCore)
 			if (!tm->HasTexture(sm.terrainColorArrayPath) || !tm->HasTexture(sm.terrainNormalArrayPath)) {
 				sm.terrainColorArrayPath.clear();
 				sm.terrainNormalArrayPath.clear();
-				if (sm.material && sm.material->shadingModel == ShadingModel::kTerrain) sm.material->shadingModel = ShadingModel::kPBR;
+				if (sm.material && sm.material->shadingModel == ShadingModel::kTerrain) {
+					sm.material->shadingModel = ShadingModel::kPBR;
+				}
 			}
 		}
 	}
@@ -240,7 +260,9 @@ void ModelInstance::FinishGPU(DirectXCore* dxCore)
 void ModelInstance::Draw(DirectXCore* dxCore)
 {
 	// 読み込みに失敗した/空のモデルは何も描かない（以前は assert でクラッシュしていた）。
-	if (loadState_ != LoadState::GPUReady || !indexResource_ || indexBufferView_.BufferLocation == 0 || indexCount_ == 0) return;
+	if (loadState_ != LoadState::GPUReady || !indexResource_ || indexBufferView_.BufferLocation == 0 || indexCount_ == 0) {
+		return;
+	}
 
 	auto* cmd = dxCore->GetCommandList();
 
@@ -250,7 +272,9 @@ void ModelInstance::Draw(DirectXCore* dxCore)
 
 	// submesh ごとに Material / テクスチャ / 法線を貼り替えて分割ドロー
 	for (const auto& sm : submeshes_) {
-		if (sm.indexCount == 0) continue;
+		if (sm.indexCount == 0) {
+			continue;
+		}
 
 		// マテリアルCBuffer(root0)
 		cmd->SetGraphicsRootConstantBufferView(
@@ -291,7 +315,9 @@ void ModelInstance::Draw(DirectXCore* dxCore)
 
 void ModelInstance::DrawIdPass(DirectXCore* dxCore)
 {
-	if (loadState_ != LoadState::GPUReady || !indexResource_ || indexCount_ == 0) return;
+	if (loadState_ != LoadState::GPUReady || !indexResource_ || indexCount_ == 0) {
+		return;
+	}
 	dxCore->GetCommandList()->IASetVertexBuffers(0, 1, &vertexBufferView_);
 	dxCore->GetCommandList()->IASetIndexBuffer(&indexBufferView_);
 	PEPPER_COUNT("DrawCall");
@@ -300,7 +326,9 @@ void ModelInstance::DrawIdPass(DirectXCore* dxCore)
 
 void ModelInstance::DrawShadowPass(DirectXCore* dxCore)
 {
-	if (loadState_ != LoadState::GPUReady || !indexResource_ || indexCount_ == 0) return;
+	if (loadState_ != LoadState::GPUReady || !indexResource_ || indexCount_ == 0) {
+		return;
+	}
 	dxCore->GetCommandList()->IASetVertexBuffers(0, 1, &vertexBufferView_);
 	dxCore->GetCommandList()->IASetIndexBuffer(&indexBufferView_);
 	PEPPER_COUNT("DrawCall");
@@ -309,13 +337,19 @@ void ModelInstance::DrawShadowPass(DirectXCore* dxCore)
 
 void ModelInstance::DrawBloomPass(DirectXCore* dxCore, bool includeAll)
 {
-	if (loadState_ != LoadState::GPUReady || !indexResource_ || indexBufferView_.BufferLocation == 0 || indexCount_ == 0) return;
+	if (loadState_ != LoadState::GPUReady || !indexResource_ || indexBufferView_.BufferLocation == 0 || indexCount_ == 0) {
+		return;
+	}
 	auto* cmd = dxCore->GetCommandList();
 	cmd->IASetVertexBuffers(0, 1, &vertexBufferView_);
 	cmd->IASetIndexBuffer(&indexBufferView_);
 	for (const auto& sm : submeshes_) {
-		if (sm.indexCount == 0) continue;
-		if (!includeAll && !sm.hasEmissive) continue;
+		if (sm.indexCount == 0) {
+			continue;
+		}
+		if (!includeAll && !sm.hasEmissive) {
+			continue;
+		}
 		cmd->SetGraphicsRootConstantBufferView(Object3DManager::kBloomRootMaterial, sm.materialResource->GetGPUVirtualAddress());
 		const std::string& texPath = !sm.textureFilePath.empty() ? sm.textureFilePath : textureFilePath_;
 		cmd->SetGraphicsRootDescriptorTable(Object3DManager::kBloomRootBaseColor, TextureManager::GetInstance()->GetSrvHandleGPU(texPath));
@@ -329,7 +363,9 @@ int ModelInstance::SetEmissiveByMaterialName(const std::string& materialName, co
 	int count = 0;
 	const bool on = emissive.x > 0.0f || emissive.y > 0.0f || emissive.z > 0.0f;
 	for (auto& sm : submeshes_) {
-		if (!sm.material || sm.matFilePath.find(materialName) == std::string::npos) continue;
+		if (!sm.material || sm.matFilePath.find(materialName) == std::string::npos) {
+			continue;
+		}
 		sm.material->emissive = Vector4(emissive.x, emissive.y, emissive.z, textureWeight);
 		sm.hasEmissive = on;
 		++count;
@@ -340,24 +376,34 @@ int ModelInstance::SetEmissiveByMaterialName(const std::string& materialName, co
 int ModelInstance::SetTextureByMaterialName(const std::string& materialName, const std::string& texturePath)
 {
 	// GPU の準備で .mat のパスに上書きされるので、準備の後だけ受け付ける
-	if (loadState_ != LoadState::GPUReady) return 0;
+	if (loadState_ != LoadState::GPUReady) {
+		return 0;
+	}
 	auto* tm = TextureManager::GetInstance();
 	tm->LoadTexture(texturePath);
-	if (!tm->HasTexture(texturePath)) return 0;
+	if (!tm->HasTexture(texturePath)) {
+		return 0;
+	}
 	int count = 0;
 	for (auto& sm : submeshes_) {
-		if (sm.matFilePath.find(materialName) == std::string::npos) continue;
+		if (sm.matFilePath.find(materialName) == std::string::npos) {
+			continue;
+		}
 		sm.textureFilePath = texturePath;
 		++count;
 	}
-	if (!submeshes_.empty()) textureFilePath_ = submeshes_[0].textureFilePath;
+	if (!submeshes_.empty()) {
+		textureFilePath_ = submeshes_[0].textureFilePath;
+	}
 	return count;
 }
 
 void ModelInstance::ClearEmissive()
 {
 	for (auto& sm : submeshes_) {
-		if (!sm.material) continue;
+		if (!sm.material) {
+			continue;
+		}
 		sm.material->emissive = Vector4(0.0f, 0.0f, 0.0f, 0.0f);
 		sm.hasEmissive = false;
 	}
@@ -366,7 +412,9 @@ void ModelInstance::ClearEmissive()
 bool ModelInstance::HasEmissive() const
 {
 	for (const auto& sm : submeshes_) {
-		if (sm.hasEmissive) return true;
+		if (sm.hasEmissive) {
+			return true;
+		}
 	}
 	return false;
 }
@@ -500,7 +548,9 @@ void ModelInstance::CreateIndexData(DirectXCore* dxCore)
 
 void ModelInstance::FinishBufferData(DirectXCore* dxCore)
 {
-	if (!useDirectStorage_ || !pendingVertexResource_ || !pendingIndexResource_) return;
+	if (!useDirectStorage_ || !pendingVertexResource_ || !pendingIndexResource_) {
+		return;
+	}
 
 	// DirectStorage の転送が終わってから COMMON → 頂点 / インデックス用（転送と重ならないよう、終わる前には積まない）
 	D3D12_RESOURCE_BARRIER barriers[2]{};
@@ -561,15 +611,21 @@ Node ModelInstance::ReadNode(aiNode* node)
 static std::string ReadMatBaseColorPath(const std::string& matPath)
 {
 	auto h = AssetLocator::GetInstance()->Open(matPath);
-	if (!h.IsValid()) return {};
+	if (!h.IsValid()) {
+		return {};
+	}
 
 	char magic[kMagicSize]{};
 	h.Read(magic, kMagicSize);
-	if (std::memcmp(magic, "MATL", kMagicSize) != 0) return {};
+	if (std::memcmp(magic, "MATL", kMagicSize) != 0) {
+		return {};
+	}
 
 	uint32_t version = 0;
 	h.Read(&version, kFieldSize);
-	if (version < 1 || version > kMatMaxVersion) return {};
+	if (version < 1 || version > kMatMaxVersion) {
+		return {};
+	}
 
 	char baseColorPath[kAssetPathLength]{};
 	h.Read(baseColorPath, kAssetPathLength);
@@ -582,15 +638,21 @@ static std::string ReadMatBaseColorPath(const std::string& matPath)
 static std::string ReadMatNormalMapPath(const std::string& matPath)
 {
 	auto h = AssetLocator::GetInstance()->Open(matPath);
-	if (!h.IsValid()) return {};
+	if (!h.IsValid()) {
+		return {};
+	}
 
 	char magic[kMagicSize]{};
 	h.Read(magic, kMagicSize);
-	if (std::memcmp(magic, "MATL", kMagicSize) != 0) return {};
+	if (std::memcmp(magic, "MATL", kMagicSize) != 0) {
+		return {};
+	}
 
 	uint32_t version = 0;
 	h.Read(&version, kFieldSize);
-	if (version < kMatNormalMapMinVersion) return {};  // v3 から normal_map_path
+	if (version < kMatNormalMapMinVersion) { // v3 から normal_map_path
+		return {};
+	}
 
 	h.Seek(kMatNormalMapPathOffset);  // magic+ver+base(256)+color(16)+enable+shininess+env+useenv+metallic+roughness+shading
 	char normalPath[kAssetPathLength]{};
@@ -604,15 +666,21 @@ static std::string ReadMatNormalMapPath(const std::string& matPath)
 static std::string ReadMatHeightMapPath(const std::string& matPath)
 {
 	auto h = AssetLocator::GetInstance()->Open(matPath);
-	if (!h.IsValid()) return {};
+	if (!h.IsValid()) {
+		return {};
+	}
 
 	char magic[kMagicSize]{};
 	h.Read(magic, kMagicSize);
-	if (std::memcmp(magic, "MATL", kMagicSize) != 0) return {};
+	if (std::memcmp(magic, "MATL", kMagicSize) != 0) {
+		return {};
+	}
 
 	uint32_t version = 0;
 	h.Read(&version, kFieldSize);
-	if (version < kMatHeightMapMinVersion) return {};  // v4 から height_map_path
+	if (version < kMatHeightMapMinVersion) { // v4 から height_map_path
+		return {};
+	}
 
 	h.Seek(kMatHeightMapPathOffset);
 	char heightPath[kAssetPathLength]{};
@@ -635,11 +703,15 @@ void ModelInstance::LoadMeshBinary(const std::string& directoryPath, const std::
 	// 頂点は既に LH 座標系・V 反転済み、インデックスも winding 反転済み。
 	std::string filePath = directoryPath + "/" + filename;
 	auto h = AssetLocator::GetInstance()->Open(filePath);
-	if (!h.IsValid()) return;
+	if (!h.IsValid()) {
+		return;
+	}
 
 	char magic[kMagicSize]{};
 	h.Read(magic, kMagicSize);
-	if (std::memcmp(magic, "MESH", kMagicSize) != 0) return;
+	if (std::memcmp(magic, "MESH", kMagicSize) != 0) {
+		return;
+	}
 
 	uint32_t version = 0, flags = 0, vertexCount = 0, indexCount = 0, submeshCount = 0;
 	uint32_t vertexOffset = 0, indexOffset = 0, skinOffset = 0, submeshOffset = 0;
@@ -653,7 +725,9 @@ void ModelInstance::LoadMeshBinary(const std::string& directoryPath, const std::
 	h.Read(&skinOffset, kFieldSize);
 	h.Read(&submeshOffset, kFieldSize);
 
-	if (version != kMeshVersionTangent && version != kMeshVersionBounds) return;  // v3 = tangent 付き、v4 = v3 ＋ヘッダ末尾に包む球
+	if (version != kMeshVersionTangent && version != kMeshVersionBounds) { // v3 = tangent 付き、v4 = v3 ＋ヘッダ末尾に包む球
+		return;
+	}
 
 	// skeleton_path は今は使わない（スキニングモデルは別経路）
 	h.Seek(h.GetPosition() + kAssetPathLength);

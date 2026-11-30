@@ -71,7 +71,9 @@ void BeamShieldRenderer::CreateRootSignature()
 	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
 	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 	if (FAILED(hr)) {
-		if (errorBlob) Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		if (errorBlob) {
+			Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		}
 		assert(false);
 	}
 	hr = dxCore_->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(),
@@ -153,7 +155,9 @@ void BeamShieldRenderer::Update(float deltaTime)
 {
 	time_ += deltaTime;
 	// 長く起動していてもノイズの精度が落ちないよう巻き戻す（1000 秒に 1 度、縁と筋が一瞬入れ替わるだけ）
-	if (time_ > kTimeWrapSeconds) time_ -= kTimeWrapSeconds;
+	if (time_ > kTimeWrapSeconds) {
+		time_ -= kTimeWrapSeconds;
+	}
 	flash_ *= std::exp(-appearance_.flashDecay * deltaTime);
 }
 

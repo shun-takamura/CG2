@@ -87,9 +87,13 @@ void TransitionManager::Initialize(SpriteManager* spriteManager, DirectXCore* dx
 }
 
 void TransitionManager::LoadTuning() {
-	if (!std::filesystem::exists(kTuningPath)) return;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return;
+	}
 	const auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return;
+	if (!result.success) {
+		return;
+	}
 	for (auto& pair : transitions_) {
 		const std::string name = pair.second->GetName();
 		if (result.value.Contains(name)) {
@@ -122,10 +126,14 @@ void TransitionManager::Finalize() {
 }
 
 void TransitionManager::Update() {
-	if (!currentTransition_) return;
+	if (!currentTransition_) {
+		return;
+	}
 
 	currentTransition_->Update();
-	if (currentTransition_->IsTransitioning()) return;
+	if (currentTransition_->IsTransitioning()) {
+		return;
+	}
 
 	// 終わった。覆う側と開く側が別なら、同じフレームのうちに開く側を覆い切った所から始める
 	// （Draw の前に引き継ぐので、覆いが1フレームも途切れない）
@@ -133,21 +141,29 @@ void TransitionManager::Update() {
 	pendingReveal_ = nullptr;
 	if (currentTransition_) {
 		currentTransition_->StartReveal();
-		if (skipPendingReveal_) currentTransition_->RequestSkip();
+		if (skipPendingReveal_) {
+			currentTransition_->RequestSkip();
+		}
 	}
 	skipPendingReveal_ = false;
 }
 
 bool TransitionManager::IsSkippable() const {
-	if (!currentTransition_ || !currentTransition_->IsTransitioning()) return false;
+	if (!currentTransition_ || !currentTransition_->IsTransitioning()) {
+		return false;
+	}
 	// 何度も見るトランジションだけ（死ぬたびに見る羽根の着水）
 	return currentTransition_->GetType() == TransitionType::FeatherLand;
 }
 
 void TransitionManager::RequestSkip() {
-	if (!IsSkippable()) return;
+	if (!IsSkippable()) {
+		return;
+	}
 	currentTransition_->RequestSkip();
-	if (pendingReveal_) skipPendingReveal_ = true;
+	if (pendingReveal_) {
+		skipPendingReveal_ = true;
+	}
 }
 
 void TransitionManager::Draw() {
@@ -234,7 +250,9 @@ void TransitionManager::StartCoveredByScene(TransitionType revealType,
 		playReveal = false;
 	}
 	if (it == transitions_.end()) {
-		if (onSceneChange) onSceneChange();
+		if (onSceneChange) {
+			onSceneChange();
+		}
 		return;
 	}
 
@@ -305,9 +323,13 @@ void TransitionManager::OnImGui() {
 #ifdef _DEBUG
 
 	// 調整値（墨・羽根の着水・羽根の飛翔）
-	if (ImGui::Button("Save Tuning")) SaveTuning();
+	if (ImGui::Button("Save Tuning")) {
+		SaveTuning();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Reload Tuning")) LoadTuning();
+	if (ImGui::Button("Reload Tuning")) {
+		LoadTuning();
+	}
 	ImGui::SameLine();
 	ImGui::TextDisabled("%s", kTuningPath);
 	ImGui::Separator();

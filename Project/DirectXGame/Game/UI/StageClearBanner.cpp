@@ -103,13 +103,19 @@ void StageClearBanner::Reset() {
 }
 
 void StageClearBanner::Update(float dt) {
-	if (active_) time_ += dt;
+	if (active_) {
+		time_ += dt;
+	}
 }
 
 void StageClearBanner::Draw(float screenW, float screenH) const {
-	if (!active_) return;
+	if (!active_) {
+		return;
+	}
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized()) return;
+	if (!tr->IsInitialized()) {
+		return;
+	}
 
 	const float cy = screenH * centerYRatio_;
 	const float bandTop = cy - bandHeight_ * 0.5f;
@@ -155,13 +161,17 @@ void StageClearBanner::Draw(float screenW, float screenH) const {
 		float total = 0.0f;
 		for (size_t i = 0; i < text.size(); ++i) {
 			total += tr->MeasureWidth(text.substr(i, 1), textScale_);
-			if (i + 1 < text.size()) total += spacing;
+			if (i + 1 < text.size()) {
+				total += spacing;
+			}
 		}
 		float x = (screenW - total) * 0.5f;
 		const float y = cy - textFontPx_ * textScale_ * 0.5f;
 		for (size_t i = 0; i < text.size(); ++i) {
 			const std::string ch = text.substr(i, 1);
-			if (ch != " ") tr->DrawText(ch, { x, y }, textScale_, color, kTextOutlineThickness, { 0.0f, 0.0f, 0.0f, alpha * kTextOutlineAlpha });
+			if (ch != " ") {
+				tr->DrawText(ch, { x, y }, textScale_, color, kTextOutlineThickness, { 0.0f, 0.0f, 0.0f, alpha * kTextOutlineAlpha });
+			}
 			x += tr->MeasureWidth(ch, textScale_) + spacing;
 		}
 	}
@@ -214,6 +224,8 @@ void StageClearBanner::OnImGui() {
 	ImGui::DragFloat("Sweep Alpha", &sweepAlpha_, 0.01f, 0.0f, 1.0f, "%.2f");
 	ImGui::DragFloat("Sub Start", &subStart_, 0.01f, 0.0f, 3.0f, "%.2f");
 	ImGui::DragFloat("Sub Scale", &subScale_, 0.05f, 0.3f, 4.0f, "%.2f");
-	if (ImGui::Button("Replay Banner")) Start(clearTime_);
+	if (ImGui::Button("Replay Banner")) {
+		Start(clearTime_);
+	}
 #endif
 }

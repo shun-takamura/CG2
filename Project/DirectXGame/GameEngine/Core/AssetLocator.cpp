@@ -39,8 +39,12 @@ constexpr uint32_t kPackIndexEntrySize = 40;
 // =====================================================================
 bool AssetHandle::ReadAt(uint64_t offset, void* dst, size_t size)
 {
-	if (!valid_ || !stream_) return false;
-	if (offset + size > size_) return false;
+	if (!valid_ || !stream_) {
+		return false;
+	}
+	if (offset + size > size_) {
+		return false;
+	}
 
 	stream_->clear();  // 前回の eof 状態をクリア
 	// pack モードでは baseOffset_ + offset、FS モードでは baseOffset_ = 0
@@ -51,7 +55,9 @@ bool AssetHandle::ReadAt(uint64_t offset, void* dst, size_t size)
 
 bool AssetHandle::Read(void* dst, size_t size)
 {
-	if (!ReadAt(position_, dst, size)) return false;
+	if (!ReadAt(position_, dst, size)) {
+		return false;
+	}
 	position_ += size;
 	return true;
 }
@@ -89,7 +95,9 @@ void AssetLocator::InitializeFromFilesystem()
 bool AssetLocator::InitializeFromPack(const std::string& packPath)
 {
 	std::ifstream f(packPath, std::ios::binary);
-	if (!f) return false;
+	if (!f) {
+		return false;
+	}
 
 	// ---- ヘッダー ----
 	uint32_t magic = 0, version = 0, assetCount = 0, indexOffset = 0;
@@ -97,7 +105,9 @@ bool AssetLocator::InitializeFromPack(const std::string& packPath)
 	f.read(reinterpret_cast<char*>(&version), kPackU32Bytes);
 	f.read(reinterpret_cast<char*>(&assetCount), kPackU32Bytes);
 	f.read(reinterpret_cast<char*>(&indexOffset), kPackU32Bytes);
-	if (magic != kPackMagic || version != kPackVersion) return false;
+	if (magic != kPackMagic || version != kPackVersion) {
+		return false;
+	}
 
 	// ---- インデックスを 40 バイト/エントリで直読み ----
 	// C++ の struct はパディングで 48B になるためフィールド直読みする
@@ -130,7 +140,9 @@ bool AssetLocator::InitializeFromPack(const std::string& packPath)
 	uint32_t stringTableSize = 0;
 	for (const auto& p : parsed) {
 		uint32_t end = p.path_offset + p.path_length;
-		if (end > stringTableSize) stringTableSize = end;
+		if (end > stringTableSize) {
+			stringTableSize = end;
+		}
 	}
 	std::vector<char> stringTable(stringTableSize);
 	f.seekg(stringTableOffset);
@@ -179,9 +191,13 @@ AssetHandle AssetLocator::Open(const std::string& path)
 	AssetHandle h;
 	if (mode_ == Mode::Filesystem) {
 		auto stream = std::make_unique<std::ifstream>(path, std::ios::binary | std::ios::ate);
-		if (!stream || !*stream) return h;
+		if (!stream || !*stream) {
+			return h;
+		}
 		auto size = stream->tellg();
-		if (size <= 0) return h;
+		if (size <= 0) {
+			return h;
+		}
 		stream->seekg(0);
 		h.valid_ = true;
 		h.size_ = static_cast<uint64_t>(size);
@@ -191,9 +207,13 @@ AssetHandle AssetLocator::Open(const std::string& path)
 	}
 	if (mode_ == Mode::Pack) {
 		PackEntry entry;
-		if (!FindPackEntry(path, entry)) return h;
+		if (!FindPackEntry(path, entry)) {
+			return h;
+		}
 		auto stream = std::make_unique<std::ifstream>(packPath_, std::ios::binary);
-		if (!stream || !*stream) return h;
+		if (!stream || !*stream) {
+			return h;
+		}
 		h.valid_ = true;
 		// pack 上の実バイト数 (圧縮なしなら uncompressed と同値)。
 		// 圧縮されたエントリでは先頭 N バイト (DDS の場合 148) のみ生で読める前提。
@@ -210,9 +230,13 @@ std::vector<uint8_t> AssetLocator::LoadAll(const std::string& path)
 	std::vector<uint8_t> buf;
 	if (mode_ == Mode::Filesystem) {
 		std::ifstream f(path, std::ios::binary | std::ios::ate);
-		if (!f) return buf;
+		if (!f) {
+			return buf;
+		}
 		auto size = f.tellg();
-		if (size <= 0) return buf;
+		if (size <= 0) {
+			return buf;
+		}
 		buf.resize(static_cast<size_t>(size));
 		f.seekg(0);
 		f.read(reinterpret_cast<char*>(buf.data()), size);
@@ -220,9 +244,13 @@ std::vector<uint8_t> AssetLocator::LoadAll(const std::string& path)
 	}
 	if (mode_ == Mode::Pack) {
 		PackEntry entry;
-		if (!FindPackEntry(path, entry)) return buf;
+		if (!FindPackEntry(path, entry)) {
+			return buf;
+		}
 		std::ifstream f(packPath_, std::ios::binary);
-		if (!f) return buf;
+		if (!f) {
+			return buf;
+		}
 		// 圧縮エントリの場合これは「圧縮済みバイト列」を返す。呼び出し側で解凍が必要。
 		buf.resize(static_cast<size_t>(entry.compressed_size));
 		f.seekg(static_cast<std::streamoff>(entry.payload_offset));
@@ -236,9 +264,13 @@ std::vector<uint8_t> AssetLocator::LoadAll(const std::string& path)
 bool AssetLocator::GetPackEntryInfo(const std::string& path,
                                     uint64_t& outPackOffset, uint64_t& outSize) const
 {
-	if (mode_ != Mode::Pack) return false;
+	if (mode_ != Mode::Pack) {
+		return false;
+	}
 	PackEntry entry;
-	if (!FindPackEntry(path, entry)) return false;
+	if (!FindPackEntry(path, entry)) {
+		return false;
+	}
 	outPackOffset = entry.payload_offset;
 	outSize = entry.uncompressed_size;
 	return true;
@@ -250,9 +282,13 @@ bool AssetLocator::GetPackEntryInfoEx(const std::string& path,
                                       uint64_t& outCompressedSize,
                                       uint8_t&  outCompression) const
 {
-	if (mode_ != Mode::Pack) return false;
+	if (mode_ != Mode::Pack) {
+		return false;
+	}
 	PackEntry entry;
-	if (!FindPackEntry(path, entry)) return false;
+	if (!FindPackEntry(path, entry)) {
+		return false;
+	}
 	outPackOffset       = entry.payload_offset;
 	outUncompressedSize = entry.uncompressed_size;
 	outCompressedSize   = entry.compressed_size;
@@ -284,12 +320,16 @@ std::vector<std::string> AssetLocator::ListByExtension(
 
 	if (mode_ == Mode::Filesystem) {
 		const std::filesystem::path rootPath = root;
-		if (!std::filesystem::exists(rootPath)) return results;
+		if (!std::filesystem::exists(rootPath)) {
+			return results;
+		}
 
 		for (auto it = std::filesystem::recursive_directory_iterator(rootPath);
 		     it != std::filesystem::recursive_directory_iterator(); ++it)
 		{
-			if (!it->is_regular_file()) continue;
+			if (!it->is_regular_file()) {
+				continue;
+			}
 			const auto& p = it->path();
 			std::string e = p.extension().string();
 			std::transform(e.begin(), e.end(), e.begin(),
@@ -304,17 +344,25 @@ std::vector<std::string> AssetLocator::ListByExtension(
 	if (mode_ == Mode::Pack) {
 		// root を "root/" 形式に正規化（末尾スラッシュなしなら追加）
 		std::string prefix = root;
-		if (!prefix.empty() && prefix.back() != '/') prefix.push_back('/');
+		if (!prefix.empty() && prefix.back() != '/') {
+			prefix.push_back('/');
+		}
 
 		for (const auto& e : packIndex_) {
 			// 末尾が ext と一致 + 先頭が prefix と一致
-			if (e.path.size() < extLower.size()) continue;
+			if (e.path.size() < extLower.size()) {
+				continue;
+			}
 			std::string entryExt = e.path.substr(e.path.size() - extLower.size());
 			std::transform(entryExt.begin(), entryExt.end(), entryExt.begin(),
 			               [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-			if (entryExt != extLower) continue;
+			if (entryExt != extLower) {
+				continue;
+			}
 
-			if (!prefix.empty() && e.path.compare(0, prefix.size(), prefix) != 0) continue;
+			if (!prefix.empty() && e.path.compare(0, prefix.size(), prefix) != 0) {
+				continue;
+			}
 
 			results.push_back(e.path);
 		}

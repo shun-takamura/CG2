@@ -82,7 +82,9 @@ void ScreenWaterSurface::CreateCopyTexture(uint32_t width, uint32_t height) {
 	assert(SUCCEEDED(hr));
 	sceneCopy_->SetName(L"ScreenWaterSurface_SceneCopy");
 
-	if (sceneCopySrvIndex_ == UINT32_MAX) sceneCopySrvIndex_ = srvManager_->Allocate();
+	if (sceneCopySrvIndex_ == UINT32_MAX) {
+		sceneCopySrvIndex_ = srvManager_->Allocate();
+	}
 	srvManager_->CreateSRVForTexture2D(sceneCopySrvIndex_, sceneCopy_.Get(), kSceneFormat, 1);
 }
 
@@ -210,7 +212,9 @@ Microsoft::WRL::ComPtr<ID3D12RootSignature> ScreenWaterSurface::CreateRootSignat
 	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
 	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 	if (FAILED(hr)) {
-		if (errorBlob) Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		if (errorBlob) {
+			Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		}
 		assert(false);
 	}
 	Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;

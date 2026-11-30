@@ -16,10 +16,14 @@ namespace WaveDefIO {
 
 	bool LoadFromFile(const std::string& filePath, WaveDef& out) {
 		auto result = JsonParser::ParseFile(filePath);
-		if (!result.success || !result.value.IsObject()) return false;
+		if (!result.success || !result.value.IsObject()) {
+			return false;
+		}
 		const JsonValue& root = result.value;
 
-		if (root["name"].IsString()) out.name = root["name"].AsString();
+		if (root["name"].IsString()) {
+			out.name = root["name"].AsString();
+		}
 
 		const JsonValue& arr = root["spawn_entries"];
 		if (arr.IsArray()) {
@@ -33,16 +37,26 @@ namespace WaveDefIO {
 				// 時間系は秒で読む。旧フォーマット（*_t = カメラ進行度）は 125秒スケールで換算。
 				// （旧データはカメラ速度 0.008 t/秒 ＝ 全体尺 125 秒で作成されていた）
 				constexpr double kLegacyStageSeconds = 125.0;
-				if (e["trigger_sec"].IsNumber())      entry.triggerSec = static_cast<float>(e["trigger_sec"].AsDouble(entry.triggerSec));
-				else if (e["trigger_t"].IsNumber())   entry.triggerSec = static_cast<float>(e["trigger_t"].AsDouble(0.0) * kLegacyStageSeconds);
-				if (e["retreat_sec"].IsNumber())      entry.retreatSec = static_cast<float>(e["retreat_sec"].AsDouble(entry.retreatSec));
-				else if (e["retreat_t"].IsNumber())   { double rt = e["retreat_t"].AsDouble(-1.0); entry.retreatSec = (rt < 0.0) ? -1.0f : static_cast<float>(rt * kLegacyStageSeconds); }
-				if (e["traverse_sec"].IsNumber())     entry.traverseSec = static_cast<float>(e["traverse_sec"].AsDouble(entry.traverseSec));
-				else if (e["traverse_t"].IsNumber())  entry.traverseSec = static_cast<float>(e["traverse_t"].AsDouble(0.0) * kLegacyStageSeconds);
+				if (e["trigger_sec"].IsNumber()) {
+					entry.triggerSec = static_cast<float>(e["trigger_sec"].AsDouble(entry.triggerSec));
+				} else if (e["trigger_t"].IsNumber()) {
+					entry.triggerSec = static_cast<float>(e["trigger_t"].AsDouble(0.0) * kLegacyStageSeconds);
+				}
+				if (e["retreat_sec"].IsNumber()) {
+					entry.retreatSec = static_cast<float>(e["retreat_sec"].AsDouble(entry.retreatSec));
+				} else if (e["retreat_t"].IsNumber())   { double rt = e["retreat_t"].AsDouble(-1.0); entry.retreatSec = (rt < 0.0) ? -1.0f : static_cast<float>(rt * kLegacyStageSeconds); }
+				if (e["traverse_sec"].IsNumber()) {
+					entry.traverseSec = static_cast<float>(e["traverse_sec"].AsDouble(entry.traverseSec));
+				} else if (e["traverse_t"].IsNumber()) {
+					entry.traverseSec = static_cast<float>(e["traverse_t"].AsDouble(0.0) * kLegacyStageSeconds);
+				}
 				entry.splineId  = e["spline_id"].AsString();
 				entry.count          = static_cast<int>(e["count"].AsDouble(entry.count));
-			if (e["shoot_interval_sec"].IsNumber())    entry.shootIntervalSec = static_cast<float>(e["shoot_interval_sec"].AsDouble(entry.shootIntervalSec));
-			else if (e["shoot_interval_t"].IsNumber()) entry.shootIntervalSec = static_cast<float>(e["shoot_interval_t"].AsDouble(0.0) * kLegacyStageSeconds);
+			if (e["shoot_interval_sec"].IsNumber()) {
+				entry.shootIntervalSec = static_cast<float>(e["shoot_interval_sec"].AsDouble(entry.shootIntervalSec));
+			} else if (e["shoot_interval_t"].IsNumber()) {
+				entry.shootIntervalSec = static_cast<float>(e["shoot_interval_t"].AsDouble(0.0) * kLegacyStageSeconds);
+			}
 			entry.spawnIntervalSec = static_cast<float>(e["spawn_interval_sec"].AsDouble(entry.spawnIntervalSec));
 			entry.spawnLimit     = static_cast<int>(e["spawn_limit"].AsDouble(entry.spawnLimit));
 			entry.childPrefab    = e["child_prefab"].AsString();
@@ -62,7 +76,9 @@ namespace WaveDefIO {
 					}
 				}
 				const JsonValue& rot = e["rotate_deg"];
-				if (rot.IsArray() && rot.Size() >= kVector3ElementCount) entry.rotateDeg = ReadVector3(rot);
+				if (rot.IsArray() && rot.Size() >= kVector3ElementCount) {
+					entry.rotateDeg = ReadVector3(rot);
+				}
 				out.entries.push_back(std::move(entry));
 			}
 		}

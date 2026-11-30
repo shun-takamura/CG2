@@ -48,7 +48,9 @@ namespace {
 bool Gizmo::WorldToScreen(const Vector3& worldPos, const Matrix4x4& viewProj,
                           ImVec2 imagePos, ImVec2 imageSize, ImVec2& outScreen) {
     Vec4 clip = MulRowVec4Mat4(worldPos, 1.0f, viewProj);
-    if (clip.w <= kMinClipW) return false;  // カメラ後方
+    if (clip.w <= kMinClipW) { // カメラ後方
+        return false;
+    }
 
     float ndcX = clip.x / clip.w;
     float ndcY = clip.y / clip.w;
@@ -67,8 +69,11 @@ float Gizmo::DistancePointToLineSegment(ImVec2 p, ImVec2 a, ImVec2 b) {
         return std::sqrt(ddx * ddx + ddy * ddy);
     }
     float t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq;
-    if (t < 0.0f) t = 0.0f;
-    else if (t > 1.0f) t = 1.0f;
+    if (t < 0.0f) {
+        t = 0.0f;
+    } else if (t > 1.0f) {
+        t = 1.0f;
+    }
     float closestX = a.x + t * dx;
     float closestY = a.y + t * dy;
     float ddx = p.x - closestX, ddy = p.y - closestY;
@@ -77,11 +82,15 @@ float Gizmo::DistancePointToLineSegment(ImVec2 p, ImVec2 a, ImVec2 b) {
 
 void Gizmo::Draw(IImGuiEditable* selected, const Camera* camera,
                  ImVec2 imagePos, ImVec2 imageSize) {
-    if (!selected || !camera) return;
+    if (!selected || !camera) {
+        return;
+    }
 
     // ギズモ対応オブジェクトかチェック（Translate へのポインタを取得）
     Vector3* translatePtr = selected->GetEditableTranslate();
-    if (!translatePtr) return;
+    if (!translatePtr) {
+        return;
+    }
 
     Vector3 origin = *translatePtr;
     const Matrix4x4& viewProj = camera->GetViewProjectionMatrix();
@@ -95,7 +104,9 @@ void Gizmo::Draw(IImGuiEditable* selected, const Camera* camera,
 
     // スクリーン座標に変換
     ImVec2 originScreen;
-    if (!WorldToScreen(origin, viewProj, imagePos, imageSize, originScreen)) return;
+    if (!WorldToScreen(origin, viewProj, imagePos, imageSize, originScreen)) {
+        return;
+    }
 
     ImVec2 axisEndScreen[3];
     bool axisVisible[3] = { false, false, false };
@@ -129,7 +140,9 @@ void Gizmo::Draw(IImGuiEditable* selected, const Camera* camera,
         } else {
             float minDist = kHandleHitThreshold;
             for (int i = 0; i < 3; ++i) {
-                if (!axisVisible[i]) continue;
+                if (!axisVisible[i]) {
+                    continue;
+                }
                 float dist = DistancePointToLineSegment(mousePos, originScreen, axisEndScreen[i]);
                 if (dist < minDist) {
                     minDist = dist;
@@ -141,16 +154,22 @@ void Gizmo::Draw(IImGuiEditable* selected, const Camera* camera,
 
     // 描画
     for (int i = 0; i < 3; ++i) {
-        if (!axisVisible[i]) continue;
+        if (!axisVisible[i]) {
+            continue;
+        }
         ImU32 col = colors[i];
-        if (i == hoverAxis || i == activeAxis_) col = hoverColor;
+        if (i == hoverAxis || i == activeAxis_) {
+            col = hoverColor;
+        }
         drawList->AddLine(originScreen, axisEndScreen[i], col, kHandleThickness);
         drawList->AddCircleFilled(axisEndScreen[i], kAxisTipRadius, col);
     }
     // 中央の白円（hover/drag 中は黄色）
     {
         ImU32 centerCol = kCenterColor;
-        if (hoverAxis == kCenterAxis || activeAxis_ == kCenterAxis) centerCol = hoverColor;
+        if (hoverAxis == kCenterAxis || activeAxis_ == kCenterAxis) {
+            centerCol = hoverColor;
+        }
         drawList->AddCircleFilled(originScreen, kCenterRadius, centerCol);
     }
 
@@ -227,9 +246,13 @@ void Gizmo::Draw(IImGuiEditable* selected, const Camera* camera,
                 // 軸拘束移動（既存ロジック）
                 // ============================================
                 Vector3 axisDir = { 0, 0, 0 };
-                if (activeAxis_ == 0) axisDir.x = 1.0f;
-                else if (activeAxis_ == 1) axisDir.y = 1.0f;
-                else axisDir.z = 1.0f;
+                if (activeAxis_ == 0) {
+                    axisDir.x = 1.0f;
+                } else if (activeAxis_ == 1) {
+                    axisDir.y = 1.0f;
+                } else {
+                    axisDir.z = 1.0f;
+                }
 
                 ImVec2 startOriginScreen, startAxisEndScreen;
                 Vector3 startAxisEndWorld = {

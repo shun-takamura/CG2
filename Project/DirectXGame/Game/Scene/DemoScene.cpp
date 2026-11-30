@@ -142,7 +142,9 @@ struct DemoScene::FracturePreview {
 
 	/// <summary>3 個の岩を描く（3D の描画の途中で呼ぶ）</summary>
 	void Draw(const Camera& camera) {
-		if (!built) return;
+		if (!built) {
+			return;
+		}
 		UpdatePoses();
 		std::vector<FracturedMeshRenderer::RockDraw> rocks(kRockCount);
 		for (int k = 0; k < kRockCount; ++k) {
@@ -178,8 +180,12 @@ struct DemoScene::FracturePreview {
 			rebuild = true;
 		}
 		rebuild |= ImGui::SliderFloat("種点の最小間隔", &settings.minSeedSpacing, 0.0f, 1.0f);
-		if (ImGui::Button("割り直す")) rebuild = true;
-		if (rebuild) Rebuild();
+		if (ImGui::Button("割り直す")) {
+			rebuild = true;
+		}
+		if (rebuild) {
+			Rebuild();
+		}
 
 		ImGui::Text("破片 %zu 個 / 頂点 %zu / %.1f ms", fragmentCount, vertexCount, buildMs);
 		if (capFailures > 0) {
@@ -525,7 +531,9 @@ void DemoScene::Update() {
 
 	// すべての動的スプラインを DebugDraw キューに積む（Visible(Debug) が ON のもののみ描画される）
 	for (const auto& sp : GetDynamicSplineList()) {
-		if (sp) sp->DrawDebug();
+		if (sp) {
+			sp->DrawDebug();
+		}
 	}
 
 	// アクション入力のログ出力（ImGuiのLogウィンドウで確認）
@@ -875,8 +883,12 @@ void DemoScene::Draw() {
 
 #ifdef USE_IMGUI
 bool DemoScene::IsDynamicObject(IImGuiEditable* editable) const {
-	if (GameScene::IsDynamicObject(editable)) return true;
-	if (sneakWalkInstance_ && static_cast<IImGuiEditable*>(sneakWalkInstance_.get()) == editable) return true;
+	if (GameScene::IsDynamicObject(editable)) {
+		return true;
+	}
+	if (sneakWalkInstance_ && static_cast<IImGuiEditable*>(sneakWalkInstance_.get()) == editable) {
+		return true;
+	}
 	return false;
 }
 #endif

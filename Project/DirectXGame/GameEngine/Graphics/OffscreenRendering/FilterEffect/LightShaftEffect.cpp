@@ -50,7 +50,9 @@ void LightShaftEffect::InitializeMasked(
 
 void LightShaftEffect::UpdateConstantBuffer()
 {
-	if (!constantBufferMappedPtr_) return;
+	if (!constantBufferMappedPtr_) {
+		return;
+	}
 	ParamsCB cb{};
 	cb.lightUV = lightUV_;
 	cb.density = (std::max)(density_, 0.0f);

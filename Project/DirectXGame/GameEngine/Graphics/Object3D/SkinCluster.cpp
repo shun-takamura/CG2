@@ -180,7 +180,9 @@ SkinCluster CreateSkinCluster(
         // 既存パス: skinClusterData (joint→weights) を per-vertex Influence に展開
         for (const auto& jointWeight : modelData.skinClusterData) {
             auto it = skeleton.jointMap.find(jointWeight.first);
-            if (it == skeleton.jointMap.end()) continue;
+            if (it == skeleton.jointMap.end()) {
+                continue;
+            }
 
             int32_t jointIndex = it->second;
             skinCluster.inverseBindPoseMatrices[jointIndex] = jointWeight.second.inverseBindPoseMatrix;
@@ -210,7 +212,9 @@ void UpdateSkinCluster(SkinCluster& skinCluster, const Skeleton& skeleton)
         // remap がある場合は palette[i] が .skel index i に対応し、
         // 対応する skeleton.joints のアニメ済み skeletonSpaceMatrix を引いてくる。
         const size_t skeletonIdx = !remap.empty() ? static_cast<size_t>(remap[i]) : i;
-        if (skeletonIdx >= skeleton.joints.size()) continue;
+        if (skeletonIdx >= skeleton.joints.size()) {
+            continue;
+        }
 
         // T_i = B_i^-1 * S_i
         skinCluster.mappedPalette[i].skeletonSpaceMatrix = Multiply(

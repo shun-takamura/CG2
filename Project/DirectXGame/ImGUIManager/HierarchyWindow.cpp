@@ -39,7 +39,9 @@ void HierarchyWindow::OnDraw() {
     const int groupCount = manager_->GetEntityGroupCount();
     std::vector<std::vector<IImGuiEditable*>> grouped(groupCount);
     for (IImGuiEditable* e : editables) {
-        if (!e) continue;
+        if (!e) {
+            continue;
+        }
         grouped[manager_->GetEntityGroup(e)].push_back(e);
     }
 
@@ -105,7 +107,9 @@ void HierarchyWindow::OnDraw() {
 
     for (int i = 0; i < groupCount; ++i) {
         const auto& list = grouped[i];
-        if (list.empty()) continue;
+        if (list.empty()) {
+            continue;
+        }
 
         float r, g, b, a;
         manager_->GetEntityGroupColor(i, r, g, b, a);

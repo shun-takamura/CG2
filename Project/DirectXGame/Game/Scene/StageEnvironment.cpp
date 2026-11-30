@@ -129,7 +129,9 @@ void StageEnvironment::Initialize(Skybox* skybox, Object3DManager* object3DManag
 	iblPath_.clear();
 	// IBL は道中で切り替えるので先に読んでおく（SetEnvironmentTexture は読み込まない。途中で読むとカクつく）
 	for (const StageSection& s : sections_) {
-		if (!s.iblPath.empty()) TextureManager::GetInstance()->LoadTexture(s.iblPath);
+		if (!s.iblPath.empty()) {
+			TextureManager::GetInstance()->LoadTexture(s.iblPath);
+		}
 	}
 }
 
@@ -144,13 +146,19 @@ void StageEnvironment::InitializeClouds(DirectXCore* dxCore) {
 		params.height = kCloudHeight;
 		cloudLayer_->SetParams(params);
 	}
-	if (skybox_) skybox_->SetCloudLayer(cloudLayer_.get());
-	if (object3DManager_) object3DManager_->SetCloudLayer(cloudLayer_.get());
+	if (skybox_) {
+		skybox_->SetCloudLayer(cloudLayer_.get());
+	}
+	if (object3DManager_) {
+		object3DManager_->SetCloudLayer(cloudLayer_.get());
+	}
 }
 
 void StageEnvironment::InitializeRaymarchClouds(DirectXCore* dxCore, SRVManager* srvManager,
 	uint32_t screenWidth, uint32_t screenHeight, const std::vector<Vector3>& shaftPath) {
-	if (!raymarcher_) raymarcher_ = std::make_unique<CloudRaymarcher>();
+	if (!raymarcher_) {
+		raymarcher_ = std::make_unique<CloudRaymarcher>();
+	}
 	raymarcher_->Initialize(dxCore, srvManager, screenWidth, screenHeight);
 	raymarcher_->SetShaftPath(shaftPath);
 	// 太陽の向きは今の平行光源から取る（以降はセクションの切り替えで ApplyValues が更新する）
@@ -162,7 +170,9 @@ void StageEnvironment::InitializeRaymarchClouds(DirectXCore* dxCore, SRVManager*
 
 void StageEnvironment::UpdateClouds(float deltaTime, const Vector3& eyePosition) {
 	PEPPER_SCOPE("StageEnvironment::UpdateClouds");
-	if (cloudLayer_) cloudLayer_->Update(deltaTime, eyePosition);
+	if (cloudLayer_) {
+		cloudLayer_->Update(deltaTime, eyePosition);
+	}
 	if (raymarcher_) {
 		// 自機の進む向きと逆へ流す。降下の前に止める
 		const float span = cloudFlow_.fadeEndSec - cloudFlow_.fadeStartSec;
@@ -177,13 +187,19 @@ void StageEnvironment::UpdateClouds(float deltaTime, const Vector3& eyePosition)
 
 void StageEnvironment::SetCloudFlowDirection(const Vector2& forwardXZ) {
 	const float len = std::sqrt(forwardXZ.x * forwardXZ.x + forwardXZ.y * forwardXZ.y);
-	if (len > kTinyEpsilon) cloudFlowForward_ = { forwardXZ.x / len, forwardXZ.y / len };
+	if (len > kTinyEpsilon) {
+		cloudFlowForward_ = { forwardXZ.x / len, forwardXZ.y / len };
+	}
 }
 
 void StageEnvironment::DrawRaymarchClouds(const Camera& camera, RenderTexture* sceneTarget) {
-	if (!raymarcher_ || !skybox_) return;
+	if (!raymarcher_ || !skybox_) {
+		return;
+	}
 	const float visibility = RaymarchVisibility();
-	if (visibility <= 0.0f) return;   // 消えきったらパスごと止める
+	if (visibility <= 0.0f) { // 消えきったらパスごと止める
+		return;
+	}
 	// 濃さは描く間だけ掛ける（JSON・ImGui の Opacity は書き換えない）
 	const CloudRaymarcher::Params original = raymarcher_->GetParams();
 	CloudRaymarcher::Params faded = original;
@@ -194,15 +210,23 @@ void StageEnvironment::DrawRaymarchClouds(const Camera& camera, RenderTexture* s
 }
 
 float StageEnvironment::RaymarchVisibility() const {
-	if (stageSec_ < raymarchOff_.sec) return 1.0f;
-	if (raymarchOff_.fadeSec <= 0.0f) return 0.0f;
+	if (stageSec_ < raymarchOff_.sec) {
+		return 1.0f;
+	}
+	if (raymarchOff_.fadeSec <= 0.0f) {
+		return 0.0f;
+	}
 	return std::clamp(1.0f - (stageSec_ - raymarchOff_.sec) / raymarchOff_.fadeSec, 0.0f, 1.0f);
 }
 
 float StageEnvironment::GetCloudDropletTarget(const Vector3& eyePosition) const {
-	if (!raymarcher_) return 0.0f;
+	if (!raymarcher_) {
+		return 0.0f;
+	}
 	const CloudRaymarcher::Params& p = raymarcher_->GetParams();
-	if (!p.enabled || p.opacity <= 0.0f) return 0.0f;
+	if (!p.enabled || p.opacity <= 0.0f) {
+		return 0.0f;
+	}
 	auto smooth = [](float edge0, float edge1, float x) {
 		const float t = std::clamp((x - edge0) / (std::max)(edge1 - edge0, kNearZero), 0.0f, 1.0f);
 		return t * t * (kSmoothStepCubicCoeff - 2.0f * t);
@@ -214,54 +238,78 @@ float StageEnvironment::GetCloudDropletTarget(const Vector3& eyePosition) const 
 }
 
 void StageEnvironment::Finalize() {
-	if (object3DManager_) object3DManager_->SetCloudLayer(nullptr);
-	if (skybox_) skybox_->SetCloudLayer(nullptr);
+	if (object3DManager_) {
+		object3DManager_->SetCloudLayer(nullptr);
+	}
+	if (skybox_) {
+		skybox_->SetCloudLayer(nullptr);
+	}
 	cloudLayer_.reset();
 	raymarcher_.reset();
 }
 
 int StageEnvironment::FindSectionIndex(float stageSec) const {
-	if (sections_.empty()) return -1;
+	if (sections_.empty()) {
+		return -1;
+	}
 	int idx = 0;
 	for (int i = 0; i < static_cast<int>(sections_.size()); ++i) {
-		if (stageSec >= sections_[i].startSec) idx = i;
-		else break;
+		if (stageSec >= sections_[i].startSec) {
+			idx = i;
+		} else {
+			break;
+		}
 	}
 	return idx;
 }
 
 int StageEnvironment::FindSkyIndex(float stageSec) const {
-	if (sections_.empty()) return -1;
+	if (sections_.empty()) {
+		return -1;
+	}
 	int idx = 0;
 	for (int i = 0; i < static_cast<int>(sections_.size()); ++i) {
 		// 遷移窓の先頭（startSec - blendSec/2）を跨いだ時点で「次の空」に移る。
 		// こうすると Skybox の BlendTo と値の補間窓が中心を共有する。
 		const float enter = sections_[i].startSec - sections_[i].blendSec * 0.5f;
-		if (stageSec >= enter) idx = i;
-		else break;
+		if (stageSec >= enter) {
+			idx = i;
+		} else {
+			break;
+		}
 	}
 	return idx;
 }
 
 std::string StageEnvironment::ResolveIblPath(int index) const {
 	for (int i = index; i >= 0; --i) {
-		if (!sections_[i].iblPath.empty()) return sections_[i].iblPath;
-		if (!sections_[i].skyboxPath.empty()) return sections_[i].skyboxPath;
+		if (!sections_[i].iblPath.empty()) {
+			return sections_[i].iblPath;
+		}
+		if (!sections_[i].skyboxPath.empty()) {
+			return sections_[i].skyboxPath;
+		}
 	}
 	return skybox_ ? skybox_->GetCubemapFilePath() : std::string();
 }
 
 void StageEnvironment::ApplyIbl(int index, bool force) {
 	const std::string path = ResolveIblPath(index);
-	if (path.empty() || (!force && path == iblPath_)) return;
+	if (path.empty() || (!force && path == iblPath_)) {
+		return;
+	}
 	TextureManager::GetInstance()->LoadTexture(path);
 	iblPath_ = path;
-	if (onCubemapChanged_) onCubemapChanged_(path);
+	if (onCubemapChanged_) {
+		onCubemapChanged_(path);
+	}
 }
 
 const std::string* StageEnvironment::ResolveCubemapPath(int index) const {
 	for (int i = index; i >= 0; --i) {
-		if (!sections_[i].skyboxPath.empty()) return &sections_[i].skyboxPath;
+		if (!sections_[i].skyboxPath.empty()) {
+			return &sections_[i].skyboxPath;
+		}
 	}
 	return nullptr;
 }
@@ -269,7 +317,9 @@ const std::string* StageEnvironment::ResolveCubemapPath(int index) const {
 void StageEnvironment::Evaluate(float stageSec, StageEnvValues& out) const {
 	const int n = static_cast<int>(sections_.size());
 	const int i = FindSectionIndex(stageSec);
-	if (i < 0) return;
+	if (i < 0) {
+		return;
+	}
 
 	const StageEnvValues cur = ToValues(sections_[i]);
 
@@ -306,13 +356,19 @@ void StageEnvironment::ApplyValues(const StageEnvValues& v, bool applyTint) {
 	if (lm && lm->GetDirectionalLightData()) {
 		Vector3 dir = v.lightDir;
 		const float len = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-		if (len > kSquaredEpsilon) dir = { dir.x / len, dir.y / len, dir.z / len };
+		if (len > kSquaredEpsilon) {
+			dir = { dir.x / len, dir.y / len, dir.z / len };
+		}
 		lm->SetDirectionalLightDirection(dir);
 		lm->SetDirectionalLightColor(v.lightColor);
 		lm->SetDirectionalLightIntensity(v.lightIntensity);
 		// 雲の陰影は太陽へ向かう向き（光の進む向きの逆）で取る
-		if (cloudLayer_) cloudLayer_->SetSunDirection({ -dir.x, -dir.y, -dir.z });
-		if (raymarcher_) raymarcher_->SetSunDirection({ -dir.x, -dir.y, -dir.z });
+		if (cloudLayer_) {
+			cloudLayer_->SetSunDirection({ -dir.x, -dir.y, -dir.z });
+		}
+		if (raymarcher_) {
+			raymarcher_->SetSunDirection({ -dir.x, -dir.y, -dir.z });
+		}
 	}
 
 	// 距離フォグ（Object3D 系 PS の b6）。Primitive/パーティクル/Skybox は対象外。
@@ -330,7 +386,9 @@ void StageEnvironment::ApplyValues(const StageEnvValues& v, bool applyTint) {
 void StageEnvironment::Update(float stageSec, bool applyTint) {
 	PEPPER_SCOPE("StageEnvironment::Update");
 	stageSec_ = stageSec;
-	if (sections_.empty()) return;   // セクション未定義なら従来どおり何もしない
+	if (sections_.empty()) { // セクション未定義なら従来どおり何もしない
+		return;
+	}
 
 	const int sky = FindSkyIndex(stageSec);
 	if (sky != skyIndex_) {
@@ -361,7 +419,9 @@ void StageEnvironment::Update(float stageSec, bool applyTint) {
 
 void StageEnvironment::Reset(float stageSec) {
 	stageSec_ = stageSec;
-	if (sections_.empty()) return;
+	if (sections_.empty()) {
+		return;
+	}
 
 	const int sky = FindSkyIndex(stageSec);
 	const std::string* path = ResolveCubemapPath(sky);
@@ -379,7 +439,9 @@ void StageEnvironment::Reset(float stageSec) {
 void StageEnvironment::LoadFromJson(const JsonValue& root) {
 	// 雲海のパラメータは GPU の準備（InitializeRaymarchClouds）より先に読まれるので、器だけ先に作って持っておく
 	if (root["raymarchClouds"].IsObject()) {
-		if (!raymarcher_) raymarcher_ = std::make_unique<CloudRaymarcher>();
+		if (!raymarcher_) {
+			raymarcher_ = std::make_unique<CloudRaymarcher>();
+		}
 		raymarcher_->LoadFromJson(root["raymarchClouds"]);
 	}
 	if (const JsonValue& flow = root["cloudFlow"]; flow.IsObject()) {
@@ -393,19 +455,29 @@ void StageEnvironment::LoadFromJson(const JsonValue& root) {
 	}
 
 	const JsonValue& arr = root["sections"];
-	if (!arr.IsArray()) return;
+	if (!arr.IsArray()) {
+		return;
+	}
 
 	sections_.clear();
 	for (size_t i = 0; i < arr.Size(); ++i) {
 		const JsonValue& o = arr[i];
-		if (!o.IsObject()) continue;
+		if (!o.IsObject()) {
+			continue;
+		}
 
 		StageSection s{};
-		if (o["name"].IsString()) s.name = o["name"].AsString();
+		if (o["name"].IsString()) {
+			s.name = o["name"].AsString();
+		}
 		s.startSec = static_cast<float>(o["startSec"].AsDouble(s.startSec));
 		s.blendSec = static_cast<float>(o["blendSec"].AsDouble(s.blendSec));
-		if (o["skyboxPath"].IsString()) s.skyboxPath = o["skyboxPath"].AsString();
-		if (o["iblPath"].IsString()) s.iblPath = o["iblPath"].AsString();
+		if (o["skyboxPath"].IsString()) {
+			s.skyboxPath = o["skyboxPath"].AsString();
+		}
+		if (o["iblPath"].IsString()) {
+			s.iblPath = o["iblPath"].AsString();
+		}
 		s.skyboxTint = ReadVector4(o["skyboxTint"], s.skyboxTint);
 
 		s.lightDir = ReadVector3(o["lightDir"], s.lightDir);
@@ -470,7 +542,9 @@ void StageEnvironment::SaveToJson(JsonValue& root) const {
 }
 
 void StageEnvironment::OnImGuiTuning(bool& changed, const std::function<void(float)>& seekTo) {
-	if (!ImGui::CollapsingHeader("Stage Sections", ImGuiTreeNodeFlags_DefaultOpen)) return;
+	if (!ImGui::CollapsingHeader("Stage Sections", ImGuiTreeNodeFlags_DefaultOpen)) {
+		return;
+	}
 
 	// 候補 Cubemap。StagePlayScene の "Skybox" セクションと同じ並び。
 	static const char* kCubemaps[] = {
@@ -507,10 +581,14 @@ void StageEnvironment::OnImGuiTuning(bool& changed, const std::function<void(flo
 		ImGui::PushID(i);
 		char label[128];
 		std::snprintf(label, sizeof(label), "%2d  %-14s  %6.1fs", i, sections_[i].name.c_str(), sections_[i].startSec);
-		if (ImGui::Selectable(label, selected_ == i)) selected_ = i;
+		if (ImGui::Selectable(label, selected_ == i)) {
+			selected_ = i;
+		}
 		if (seekTo) {
 			ImGui::SameLine();
-			if (ImGui::SmallButton("Jump")) seekTo(sections_[i].startSec);
+			if (ImGui::SmallButton("Jump")) {
+				seekTo(sections_[i].startSec);
+			}
 		}
 		ImGui::PopID();
 	}
@@ -530,8 +608,12 @@ void StageEnvironment::OnImGuiTuning(bool& changed, const std::function<void(flo
 		std::snprintf(nameBuf, sizeof(nameBuf), "%s", s.name.c_str());
 		nameBufFor = selected_;
 	}
-	if (ImGui::InputText("Name", nameBuf, sizeof(nameBuf))) s.name = nameBuf;
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::InputText("Name", nameBuf, sizeof(nameBuf))) {
+		s.name = nameBuf;
+	}
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 
 	if (ImGui::DragFloat("Start (s)", &s.startSec, 0.5f, 0.0f, 1800.0f, "%.1f")) {}
 	if (ImGui::IsItemDeactivatedAfterEdit()) {
@@ -577,40 +659,62 @@ void StageEnvironment::OnImGuiTuning(bool& changed, const std::function<void(flo
 		ImGui::Text("now IBL: %s", iblPath_.c_str());
 	}
 	ImGui::ColorEdit4("Tint", &s.skyboxTint.x);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 
 	ImGui::SeparatorText("Directional Light");
 	ImGui::DragFloat3("Direction", &s.lightDir.x, 0.01f, -1.0f, 1.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::ColorEdit4("Light Color", &s.lightColor.x);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Intensity", &s.lightIntensity, 0.02f, 0.0f, 10.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 
 	ImGui::SeparatorText("Fog（Phase B で接続。今は保存のみ）");
 	ImGui::ColorEdit4("Fog Color", &s.fogColor.x);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Fog Near", &s.fogNear, 1.0f, 0.0f, 5000.0f, "%.0f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Fog Far", &s.fogFar, 1.0f, 0.0f, 20000.0f, "%.0f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Fog Density", &s.fogDensity, 0.01f, 0.0f, 4.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 }
 
 void StageEnvironment::OnImGuiClouds() {
-	if (!cloudLayer_ || !ImGui::CollapsingHeader("Clouds")) return;
+	if (!cloudLayer_ || !ImGui::CollapsingHeader("Clouds")) {
+		return;
+	}
 	ImGui::TextDisabled("タイトルと同じ遠景の雲。ここでの変更は保存されない");
 	cloudLayer_->OnImGui();
 }
 
 void StageEnvironment::OnImGuiRaymarchClouds() {
-	if (!raymarcher_) return;
+	if (!raymarcher_) {
+		return;
+	}
 	// 確認用の表示は 1 か所にまとめて、雲のパラメータとは別の見出しにする（開いたまま切り替えやすいように）
 	if (ImGui::CollapsingHeader("Cloud Debug View", ImGuiTreeNodeFlags_DefaultOpen)) {
 		raymarcher_->OnImGuiDebugView();
 	}
-	if (!ImGui::CollapsingHeader("Raymarch Clouds")) return;
+	if (!ImGui::CollapsingHeader("Raymarch Clouds")) {
+		return;
+	}
 	ImGui::TextDisabled("雲海（ゼノブレ式＋入口・出口は B'）。ステージの Save で Tuning/StagePlay.json に保存");
 	ImGui::SeparatorText("Flow (against player forward)");
 	ImGui::DragFloat("Flow Speed [m/s]", &cloudFlow_.speed, 0.5f, 0.0f, 500.0f);

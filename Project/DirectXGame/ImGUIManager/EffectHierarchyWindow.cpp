@@ -44,7 +44,9 @@ void EffectHierarchyWindow::OnDraw() {
 
         if (ImGui::CollapsingHeader(header, ImGuiTreeNodeFlags_DefaultOpen)) {
             for (auto& e : editables) {
-                if (e->GetKind() != kind) continue;
+                if (e->GetKind() != kind) {
+                    continue;
+                }
                 bool isSelected = (e.get() == selected);
                 std::string name = e->GetName();
 
@@ -54,13 +56,17 @@ void EffectHierarchyWindow::OnDraw() {
                 const float availW = ImGui::GetContentRegionAvail().x;
                 const float btnW = ImGui::GetFrameHeight();
                 if (ImGui::Selectable(name.c_str(), isSelected, ImGuiSelectableFlags_AllowOverlap, ImVec2(availW - btnW * kTrailingButtonCount - kTrailingButtonMargin, 0))) {
-                    if (selection_) selection_->SetSelected(e.get());
+                    if (selection_) {
+                        selection_->SetSelected(e.get());
+                    }
                 }
                 ImGui::SameLine();
                 if (ImGui::SmallButton("+")) {
                     editor_->DuplicateComponent(e->GetKind(), e->GetIndex());
                 }
-                if (ImGui::IsItemHovered()) ImGui::SetTooltip("複製（同じ設定をもう1つ追加。方向違いの翼などに）");
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("複製（同じ設定をもう1つ追加。方向違いの翼などに）");
+                }
                 ImGui::SameLine();
                 if (ImGui::SmallButton("x")) {
                     editor_->RemoveComponent(e->GetKind(), e->GetIndex());

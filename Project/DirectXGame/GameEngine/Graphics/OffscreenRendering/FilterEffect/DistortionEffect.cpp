@@ -38,7 +38,9 @@ void DistortionEffect::InitializeMasked(
 }
 
 void DistortionEffect::UpdateConstantBuffer() {
-    if (!constantBufferMappedPtr_) return;
+    if (!constantBufferMappedPtr_) {
+        return;
+    }
 
     DistortionParamsCB cb{};
     cb.strength = strength_;

@@ -61,9 +61,13 @@ namespace {
 	/// <param name="gray">灰色の明るさ 0〜1</param>
 	void SetColorByMaterialName(Object3DInstance* object, const std::string& name, float gray) {
 		ModelInstance* model = object ? object->GetModelInstance() : nullptr;
-		if (!model) return;
+		if (!model) {
+			return;
+		}
 		for (const RenderSubmesh& sm : model->GetSubmeshes()) {
-			if (sm.material && sm.matFilePath.find(name) != std::string::npos) sm.material->color = { gray, gray, gray, 1.0f };
+			if (sm.material && sm.matFilePath.find(name) != std::string::npos) {
+				sm.material->color = { gray, gray, gray, 1.0f };
+			}
 		}
 	}
 
@@ -73,10 +77,14 @@ namespace {
 	/// <param name="u">U 方向のずらし</param>
 	void SetUvOffsetU(Object3DInstance* object, const std::string& name, float u) {
 		ModelInstance* model = object ? object->GetModelInstance() : nullptr;
-		if (!model) return;
+		if (!model) {
+			return;
+		}
 		const Matrix4x4 uv = MakeAffineMatrix(Transform{ { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, { u, 0.0f, 0.0f } });
 		for (const RenderSubmesh& sm : model->GetSubmeshes()) {
-			if (sm.material && sm.matFilePath.find(name) != std::string::npos) sm.material->uvTransform = uv;
+			if (sm.material && sm.matFilePath.find(name) != std::string::npos) {
+				sm.material->uvTransform = uv;
+			}
 		}
 	}
 }
@@ -120,14 +128,18 @@ void CatapultFacility::Initialize(Object3DManager* object3DManager, DirectXCore*
 void CatapultFacility::AcquireLights() {
 	auto* lm = LightManager::GetInstance();
 	for (uint32_t& slot : lampSlots_) {
-		if (slot == kInvalidLightSlot) slot = lm->AcquirePointLight();
+		if (slot == kInvalidLightSlot) {
+			slot = lm->AcquirePointLight();
+		}
 	}
 }
 
 void CatapultFacility::Finalize() {
 	auto* lm = LightManager::GetInstance();
 	for (uint32_t& slot : lampSlots_) {
-		if (slot != kInvalidLightSlot) lm->ReleasePointLight(slot);
+		if (slot != kInvalidLightSlot) {
+			lm->ReleasePointLight(slot);
+		}
 		slot = kInvalidLightSlot;
 	}
 	// ModelInstance はファイル名で共有なので、ずらした UV・差し替えた液晶・暗くしたネオンを持ち越さない
@@ -144,15 +156,21 @@ void CatapultFacility::ResetLaunchState() {
 }
 
 void CatapultFacility::BeginReadySequence() {
-	if (readyPhase_ != ReadyPhase::Unable) return;
+	if (readyPhase_ != ReadyPhase::Unable) {
+		return;
+	}
 	readyPhase_ = ReadyPhase::Sweeping;
 	readyTime_ = 0.0f;
 }
 
 void CatapultFacility::AdvanceReadySequence(float deltaTime) {
-	if (readyPhase_ != ReadyPhase::Sweeping) return;
+	if (readyPhase_ != ReadyPhase::Sweeping) {
+		return;
+	}
 	readyTime_ += deltaTime;
-	if (readyTime_ >= ReadySequenceSeconds()) readyPhase_ = ReadyPhase::Ready;
+	if (readyTime_ >= ReadySequenceSeconds()) {
+		readyPhase_ = ReadyPhase::Ready;
+	}
 }
 
 float CatapultFacility::ReadySequenceSeconds() const {
@@ -172,19 +190,27 @@ float CatapultFacility::GetSweepFrontZ() const {
 }
 
 float CatapultFacility::NeonLevelAt(float z) const {
-	if (readyPhase_ == ReadyPhase::Ready) return 1.0f;
+	if (readyPhase_ == ReadyPhase::Ready) {
+		return 1.0f;
+	}
 	const float delay = neonSweepSpeed_ > kMinSweepSpeed ? (std::max)(z - neonSweepOriginZ_, 0.0f) / neonSweepSpeed_ : 0.0f;
 	return CockpitReveal::Flicker(readyTime_ - neonOffSeconds_ - delay, neonFlickerSeconds_);
 }
 
 void CatapultFacility::SetLcdTexture(const std::string& path) {
-	if (!lcd_ || path.empty() || path == lcdTexture_) return;
+	if (!lcd_ || path.empty() || path == lcdTexture_) {
+		return;
+	}
 	ModelInstance* model = lcd_->GetModelInstance();
-	if (!model) return;
+	if (!model) {
+		return;
+	}
 	int count = 0;
 	for (const std::string& name : geometry_.lcdMaterials) count += model->SetTextureByMaterialName(name, path);
 	// GPU の準備前なら次のフレームで貼り直す
-	if (count > 0) lcdTexture_ = path;
+	if (count > 0) {
+		lcdTexture_ = path;
+	}
 }
 
 Vector3 CatapultFacility::ToWorld(const Vector3& local) const {
@@ -192,7 +218,9 @@ Vector3 CatapultFacility::ToWorld(const Vector3& local) const {
 }
 
 void CatapultFacility::Update(float lampLevel, float lcdScroll) {
-	if (!catapult_) return;
+	if (!catapult_) {
+		return;
+	}
 	for (Object3DInstance* part : { catapult_.get(), lcd_.get(), exitLight_.get() }) {
 		part->SetTranslate(origin_);
 		part->Update();
@@ -211,7 +239,9 @@ void CatapultFacility::Update(float lampLevel, float lcdScroll) {
 	const float level = (std::max)(lampLevel, 0.0f);
 	for (uint32_t i = 0; i < kLampCount; ++i) {
 		const uint32_t slot = lampSlots_[i];
-		if (slot == kInvalidLightSlot) continue;
+		if (slot == kInvalidLightSlot) {
+			continue;
+		}
 		const Lamp& lamp = lamps_[i];
 		lm->SetPointLightColor(slot, lampColor_);
 		lm->SetPointLightPosition(slot, ToWorld(lamp.position));
@@ -228,7 +258,9 @@ void CatapultFacility::PlaceShaftUnits() {
 	const float low = (std::max)(base, liftY_ - geometry_.liftThickness);
 	const float high = liftY_ + unitsAboveLift_;
 	shaftUnitCount_ = 0;
-	if (high <= base) return;
+	if (high <= base) {
+		return;
+	}
 	const int kMin = (std::max)(0, static_cast<int>(std::floor((low - base) / unitH)));
 	const int kMax = static_cast<int>(std::ceil((high - base) / unitH)) - 1;
 	shaftUnitCount_ = std::clamp(kMax - kMin + 1, 0, static_cast<int>(shaftUnits_.size()));
@@ -248,7 +280,9 @@ void CatapultFacility::ApplyEmissive(float lcdScroll) {
 	// 発進不可なら赤ピンク。点け直し中は点き具合で 消えた（暗い地・発光なし）→ 緑
 	auto applyNeon = [&](Object3DInstance* object, const std::string& name, float level) {
 		ModelInstance* model = object ? object->GetModelInstance() : nullptr;
-		if (!model) return;
+		if (!model) {
+			return;
+		}
 		model->SetEmissiveByMaterialName(name, unable ? neon : Scale(ready, level));
 		SetColorByMaterialName(object, name, unable ? 1.0f : neonOffColor_ + (1.0f - neonOffColor_) * level);
 	};
@@ -266,7 +300,9 @@ void CatapultFacility::ApplyEmissive(float lcdScroll) {
 		model->SetEmissiveByMaterialName(kLightMaterial, Scale(lightEmissive_, exitLightScale_ * exitLightLevel_));
 	}
 	if (!shaftUnits_.empty()) {
-		if (ModelInstance* model = shaftUnits_[0]->GetModelInstance()) model->SetEmissiveByMaterialName(kLightMaterial, light);
+		if (ModelInstance* model = shaftUnits_[0]->GetModelInstance()) {
+			model->SetEmissiveByMaterialName(kLightMaterial, light);
+		}
 	}
 	// 固定台は機体の足元なので最初に点く
 	applyNeon(clamps_[0].get(), geometry_.neonMaterial, NeonLevelAt(neonSweepOriginZ_));
@@ -283,7 +319,9 @@ void CatapultFacility::Draw(DirectXCore* dxCore) {
 	catapult_->Draw(dxCore);
 	lcd_->Draw(dxCore);
 	// 射出口を開けているときは板を描かず、奥に StagePlay の空（skybox）を見せる
-	if (!exitOpenToSky_) exitLight_->Draw(dxCore);
+	if (!exitOpenToSky_) {
+		exitLight_->Draw(dxCore);
+	}
 	lift_->Draw(dxCore);
 	for (auto& clamp : clamps_) clamp->Draw(dxCore);
 	for (int i = 0; i < shaftUnitCount_; ++i) shaftUnits_[i]->Draw(dxCore);
@@ -299,7 +337,9 @@ void CatapultFacility::DrawBloom(DirectXCore* dxCore, float bloomScale) {
 }
 
 void CatapultFacility::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};
@@ -397,7 +437,9 @@ void CatapultFacility::OnImGui() {
 		readyTime_, ReadySequenceSeconds(), geometry_.neonRowMaterials.size());
 	if (ImGui::Button("Begin##ready")) { ResetLaunchState(); BeginReadySequence(); }
 	ImGui::SameLine();
-	if (ImGui::Button("Reset##ready")) ResetLaunchState();
+	if (ImGui::Button("Reset##ready")) {
+		ResetLaunchState();
+	}
 	ImGui::ColorEdit3("Ready Neon", &readyNeonColor_.x);
 	ImGui::DragFloat("Ready Neon Scale", &readyNeonScale_, 0.05f, 0.0f, 20.0f);
 	ImGui::DragFloat("Neon Off Color", &neonOffColor_, 0.005f, 0.0f, 1.0f);

@@ -25,11 +25,15 @@ public:
 		finished_ = false;
 		valid_    = false;
 		ctx.billboardToPlayer = true;
-		if (!ctx.boss || !ctx.player) return;
+		if (!ctx.boss || !ctx.player) {
+			return;
+		}
 
 		const Vector3* bp = ctx.boss->GetEditableTranslate();
 		const Vector3* pp = ctx.player->GetEditableTranslate();
-		if (!bp || !pp) return;
+		if (!bp || !pp) {
+			return;
+		}
 
 		startPos_  = *bp;
 		baselineY_ = bp->y;
@@ -37,7 +41,9 @@ public:
 		// ボス→プレイヤー方向（XZ）へ、プレイヤーを飛び越した先の着地点を一度だけ確定する。
 		Vector3 d{ pp->x - bp->x, 0.0f, pp->z - bp->z };
 		const float len = std::sqrt(d.x * d.x + d.z * d.z);
-		if (len < kNearZeroLength) return;
+		if (len < kNearZeroLength) {
+			return;
+		}
 		d.x /= len; d.z /= len;
 
 		goalPos_ = {
@@ -58,7 +64,9 @@ public:
 
 		timer_ += dt;
 		float t = (duration_ > kMinDuration) ? (timer_ / duration_) : 1.0f;
-		if (t >= 1.0f) t = 1.0f;
+		if (t >= 1.0f) {
+			t = 1.0f;
+		}
 		const float e = t * t * (3.0f - 2.0f * t); // smoothstep
 
 		Vector3* bp = ctx.boss->GetEditableTranslate();

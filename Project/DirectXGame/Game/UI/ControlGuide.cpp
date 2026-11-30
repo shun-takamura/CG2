@@ -101,10 +101,18 @@ namespace {
 	/// <param name="lead">文字の先頭バイト</param>
 	/// <returns>バイト数（1〜4。不正なバイトは 1）</returns>
 	size_t CodepointLength(unsigned char lead) {
-		if (lead < kUtf8SingleByteLimit) return 1;
-		if ((lead >> kUtf8TwoByteShift) == kUtf8TwoBytePattern) return kUtf8TwoByteLength;
-		if ((lead >> kUtf8ThreeByteShift) == kUtf8ThreeBytePattern) return kUtf8ThreeByteLength;
-		if ((lead >> kUtf8FourByteShift) == kUtf8FourBytePattern) return kUtf8FourByteLength;
+		if (lead < kUtf8SingleByteLimit) {
+			return 1;
+		}
+		if ((lead >> kUtf8TwoByteShift) == kUtf8TwoBytePattern) {
+			return kUtf8TwoByteLength;
+		}
+		if ((lead >> kUtf8ThreeByteShift) == kUtf8ThreeBytePattern) {
+			return kUtf8ThreeByteLength;
+		}
+		if ((lead >> kUtf8FourByteShift) == kUtf8FourBytePattern) {
+			return kUtf8FourByteLength;
+		}
 		return 1;
 	}
 
@@ -128,7 +136,9 @@ namespace {
 			current += ch;
 			i += len;
 		}
-		if (!current.empty() || lines.empty()) lines.push_back(current);
+		if (!current.empty() || lines.empty()) {
+			lines.push_back(current);
+		}
 		return lines;
 	}
 }
@@ -140,9 +150,13 @@ void ControlGuide::Open() {
 }
 
 bool ControlGuide::Load() {
-	if (!std::filesystem::exists(kPath)) return false;
+	if (!std::filesystem::exists(kPath)) {
+		return false;
+	}
 	const auto result = JsonParser::ParseFile(kPath);
-	if (!result.success) return false;
+	if (!result.success) {
+		return false;
+	}
 	const JsonValue& root = result.value;
 
 	title_ = root["title"].AsString(title_);
@@ -151,17 +165,23 @@ bool ControlGuide::Load() {
 	}
 
 	const JsonValue& list = root["pages"];
-	if (!list.IsArray()) return false;
+	if (!list.IsArray()) {
+		return false;
+	}
 	std::vector<Page> pages;
 	for (size_t p = 0; p < list.Size(); ++p) {
 		const JsonValue& pj = list[p];
-		if (!pj.IsObject()) continue;
+		if (!pj.IsObject()) {
+			continue;
+		}
 		Page page;
 		page.title = pj["title"].AsString(std::string());
 		if (const JsonValue& rows = pj["rows"]; rows.IsArray()) {
 			for (size_t r = 0; r < rows.Size(); ++r) {
 				const JsonValue& rj = rows[r];
-				if (!rj.IsObject()) continue;
+				if (!rj.IsObject()) {
+					continue;
+				}
 				Row row;
 				row.action = rj["action"].AsString(std::string());
 				row.keyboard = rj["keyboard"].AsString(std::string());
@@ -175,20 +195,26 @@ bool ControlGuide::Load() {
 		}
 		pages.push_back(std::move(page));
 	}
-	if (pages.empty()) return false;
+	if (pages.empty()) {
+		return false;
+	}
 	pages_ = std::move(pages);
 	return true;
 }
 
 void ControlGuide::TurnPage(int step) {
 	const int count = static_cast<int>(pages_.size());
-	if (count <= 1) return;
+	if (count <= 1) {
+		return;
+	}
 	pageIndex_ = ((pageIndex_ + step) % count + count) % count;
 	SoundManager::GetInstance()->Play2DSound("se_ui_cursor");
 }
 
 ControlGuide::Result ControlGuide::Update(InputActionMap* actions, const UIPointer* pointer) {
-	if (!open_ || !actions) return Result::None;
+	if (!open_ || !actions) {
+		return Result::None;
+	}
 
 	if (actions->IsTriggered(static_cast<int>(Action::MenuConfirm))
 		|| actions->IsTriggered(static_cast<int>(Action::MenuCancel))) {
@@ -206,9 +232,13 @@ ControlGuide::Result ControlGuide::Update(InputActionMap* actions, const UIPoint
 }
 
 void ControlGuide::Draw(float screenW, float screenH) const {
-	if (!open_) return;
+	if (!open_) {
+		return;
+	}
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized()) return;
+	if (!tr->IsInitialized()) {
+		return;
+	}
 
 	// 1600×900 基準の配置を画面の大きさに合わせて真ん中に置く
 	const float offsetX = (screenW - kLayoutWidth) * 0.5f;

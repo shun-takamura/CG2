@@ -72,7 +72,9 @@ namespace {
                 break;
             }
             const DWORD64 addr = frame.AddrPC.Offset;
-            if (addr == 0) break;
+            if (addr == 0) {
+                break;
+            }
 
             std::fprintf(fp, "#%-2d 0x%llX ", i, static_cast<unsigned long long>(addr));
 

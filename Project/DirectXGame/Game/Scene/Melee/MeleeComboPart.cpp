@@ -60,7 +60,9 @@ namespace {
 	/// <param name="node">JSON の配列</param>
 	/// <param name="v">読んだ色を書く先</param>
 	void ReadColor(const JsonValue& node, Vector3& v) {
-		if (!node.IsArray() || node.Size() < kColorComponents) return;
+		if (!node.IsArray() || node.Size() < kColorComponents) {
+			return;
+		}
 		v.x = static_cast<float>(node[0].AsDouble(v.x));
 		v.y = static_cast<float>(node[1].AsDouble(v.y));
 		v.z = static_cast<float>(node[2].AsDouble(v.z));
@@ -97,7 +99,9 @@ namespace {
 	/// <param name="route">押した順番</param>
 	/// <returns>正しければ true</returns>
 	bool IsValidRoute(const std::string& route) {
-		if (route.empty() || route.size() > static_cast<size_t>(MeleeComboPart::kMaxStage)) return false;
+		if (route.empty() || route.size() > static_cast<size_t>(MeleeComboPart::kMaxStage)) {
+			return false;
+		}
 		return std::all_of(route.begin(), route.end(), [](char c) { return c == kRouteCharB || c == kRouteCharY; });
 	}
 
@@ -114,13 +118,17 @@ namespace {
 	/// <returns>種類</returns>
 	MeleeMotionMode MotionModeFromName(const std::string& name) {
 		for (int i = 0; i < kMotionModeCount; ++i) {
-			if (name == kMotionModeNames[i]) return static_cast<MeleeMotionMode>(i);
+			if (name == kMotionModeNames[i]) {
+				return static_cast<MeleeMotionMode>(i);
+			}
 		}
 		return MeleeMotionMode::None;
 	}
 
 	void ReadMove(const JsonValue& n, MeleeMove& m) {
-		if (!n.IsObject()) return;
+		if (!n.IsObject()) {
+			return;
+		}
 		m.prefab = n["prefab"].AsString(m.prefab);
 		ReadFloat(n, "damageScale", m.damageScale);
 		ReadFloat(n, "gaugeGain", m.gaugeGain);
@@ -132,7 +140,9 @@ namespace {
 		if (hits.IsArray()) {
 			for (size_t i = 0; i < hits.Size(); ++i) {
 				const JsonValue& h = hits[i];
-				if (!h.IsObject()) continue;
+				if (!h.IsObject()) {
+					continue;
+				}
 				MeleeExtraHit hit;
 				ReadFloat(h, "time", hit.time);
 				hit.prefab = h["prefab"].AsString(hit.prefab);
@@ -148,7 +158,9 @@ namespace {
 		if (motions.IsArray()) {
 			for (size_t i = 0; i < motions.Size(); ++i) {
 				const JsonValue& mo = motions[i];
-				if (!mo.IsObject()) continue;
+				if (!mo.IsObject()) {
+					continue;
+				}
 				MeleeMotion motion;
 				ReadFloat(mo, "start", motion.start);
 				ReadFloat(mo, "end", motion.end);
@@ -225,7 +237,9 @@ namespace {
 	void InputString(const char* label, std::string& s) {
 		char buf[kTextBufferSize];
 		std::snprintf(buf, sizeof(buf), "%s", s.c_str());
-		if (ImGui::InputText(label, buf, sizeof(buf))) s = buf;
+		if (ImGui::InputText(label, buf, sizeof(buf))) {
+			s = buf;
+		}
 	}
 
 	/// <summary>技 1 つ分の編集欄</summary>
@@ -248,10 +262,15 @@ namespace {
 				const bool erase = ImGui::Button("Remove");
 				ImGui::Separator();
 				ImGui::PopID();
-				if (erase) m.hits.erase(m.hits.begin() + static_cast<std::ptrdiff_t>(i));
-				else ++i;
+				if (erase) {
+					m.hits.erase(m.hits.begin() + static_cast<std::ptrdiff_t>(i));
+				} else {
+					++i;
+				}
 			}
-			if (ImGui::Button("Add Hit")) m.hits.push_back(MeleeExtraHit{});
+			if (ImGui::Button("Add Hit")) {
+				m.hits.push_back(MeleeExtraHit{});
+			}
 			ImGui::TreePop();
 		}
 
@@ -263,16 +282,23 @@ namespace {
 				ImGui::DragFloat("Start", &motion.start, 0.01f, 0.0f, kImGuiMoveTimeMax, "%.2f s");
 				ImGui::DragFloat("End", &motion.end, 0.01f, 0.0f, kImGuiMoveTimeMax, "%.2f s");
 				int mode = static_cast<int>(motion.mode);
-				if (ImGui::Combo("Mode", &mode, kMotionModeNames, kMotionModeCount)) motion.mode = static_cast<MeleeMotionMode>(mode);
+				if (ImGui::Combo("Mode", &mode, kMotionModeNames, kMotionModeCount)) {
+					motion.mode = static_cast<MeleeMotionMode>(mode);
+				}
 				ImGui::DragFloat("Speed", &motion.speed, 0.05f, 0.0f, kImGuiMotionSpeedMax, "%.2f");
 				ImGui::TextDisabled("forward / back は m/秒、free はいつもの移動に掛ける倍率");
 				const bool erase = ImGui::Button("Remove");
 				ImGui::Separator();
 				ImGui::PopID();
-				if (erase) m.motions.erase(m.motions.begin() + static_cast<std::ptrdiff_t>(i));
-				else ++i;
+				if (erase) {
+					m.motions.erase(m.motions.begin() + static_cast<std::ptrdiff_t>(i));
+				} else {
+					++i;
+				}
 			}
-			if (ImGui::Button("Add Motion")) m.motions.push_back(MeleeMotion{});
+			if (ImGui::Button("Add Motion")) {
+				m.motions.push_back(MeleeMotion{});
+			}
 			ImGui::TreePop();
 		}
 
@@ -321,16 +347,24 @@ void MeleeComboPart::Initialize(IMeleeComboHost* host) {
 
 void MeleeComboPart::Update(const InputActionMap* actions, float dt, bool acceptInput) {
 	// ----- タイマー -----
-	if (lockTimer_ > 0.0f) lockTimer_ = (std::max)(0.0f, lockTimer_ - dt);
+	if (lockTimer_ > 0.0f) {
+		lockTimer_ = (std::max)(0.0f, lockTimer_ - dt);
+	}
 	sinceStepStart_ += dt;
-	if (bufferedB_) bufferedBAge_ += dt;
-	if (bufferedY_) bufferedYAge_ += dt;
+	if (bufferedB_) {
+		bufferedBAge_ += dt;
+	}
+	if (bufferedY_) {
+		bufferedYAge_ += dt;
+	}
 	UpdateBuff(dt);
 
 	// 判定の出待ち：startup が過ぎたら出す
 	if (pending_) {
 		startupTimer_ -= dt;
-		if (startupTimer_ <= 0.0f) SpawnPending();
+		if (startupTimer_ <= 0.0f) {
+			SpawnPending();
+		}
 	}
 	// 2 回目以降の判定と、技の終わり
 	UpdateMoveTimeline(dt);
@@ -403,15 +437,23 @@ void MeleeComboPart::Update(const InputActionMap* actions, float dt, bool accept
 		return;
 	}
 	MeleeButton next = MeleeButton::None;
-	if (trigB) next = MeleeButton::B;
-	else if (trigY) next = MeleeButton::Y;
-	else next = lastBuffered_;
+	if (trigB) {
+		next = MeleeButton::B;
+	} else if (trigY) {
+		next = MeleeButton::Y;
+	} else {
+		next = lastBuffered_;
+	}
 	ClearBuffer();
-	if (next != MeleeButton::None) BeginStep(next, true);
+	if (next != MeleeButton::None) {
+		BeginStep(next, true);
+	}
 }
 
 void MeleeComboPart::StartStep(MeleeButton button, int stage) {
-	if (button == MeleeButton::None) return;
+	if (button == MeleeButton::None) {
+		return;
+	}
 	stage = std::clamp(stage, 1, kMaxStage);
 	charging_ = false;
 	ClearBuffer();
@@ -421,7 +463,9 @@ void MeleeComboPart::StartStep(MeleeButton button, int stage) {
 }
 
 void MeleeComboPart::StartChargeAttack(ChargeKind kind, int level) {
-	if (kind == ChargeKind::Count) return;
+	if (kind == ChargeKind::Count) {
+		return;
+	}
 	ClearBuffer();
 	chargeKind_ = kind;
 	chargeLevel_ = std::clamp(level, 1, MeleeChargeSet::kLevelCount);
@@ -438,7 +482,9 @@ void MeleeComboPart::StartChargeAttack(ChargeKind kind, int level) {
 	moveActive_ = false;
 	lockTimer_ = 0.0f;
 	cancelable_ = false;
-	if (kind == ChargeKind::Burst) TakeBurstGunCharge();
+	if (kind == ChargeKind::Burst) {
+		TakeBurstGunCharge();
+	}
 	if (host_) {
 		const MeleeChargeSet& set = charges_[static_cast<size_t>(kind)];
 		const float fullHold = set.levels[MeleeChargeSet::kLevelCount - 1].holdTime;
@@ -475,7 +521,9 @@ void MeleeComboPart::Reset() {
 	buffTimer_ = 0.0f;
 	buffLockoutTimer_ = 0.0f;
 	ClearBuffer();
-	if (clipPlayed_ && host_) host_->RestoreComboPose();
+	if (clipPlayed_ && host_) {
+		host_->RestoreComboPose();
+	}
 	clipPlayed_ = false;
 }
 
@@ -485,7 +533,9 @@ std::string MeleeComboPart::GetReachPrefab() const {
 
 const MeleeMove& MeleeComboPart::FindMove(MeleeButton button, int stage, const std::string& route) const {
 	for (const auto& r : routes_) {
-		if (r.first == route) return r.second;
+		if (r.first == route) {
+			return r.second;
+		}
 	}
 	const auto& base = (button == MeleeButton::Y) ? baseY_ : baseB_;
 	return base[static_cast<size_t>(std::clamp(stage, 1, kMaxStage) - 1)];
@@ -540,7 +590,9 @@ void MeleeComboPart::BeginMove(const MeleeMove& move) {
 		host_->OnComboAttackStarted();
 	}
 	// startup が 0 なら同じフレームで出す（1 フレーム遅れを避ける）
-	if (startupTimer_ <= 0.0f) SpawnPending();
+	if (startupTimer_ <= 0.0f) {
+		SpawnPending();
+	}
 }
 
 void MeleeComboPart::SpawnPending() {
@@ -548,11 +600,15 @@ void MeleeComboPart::SpawnPending() {
 	startupTimer_ = 0.0f;
 	cancelable_ = false;
 	currentGaugeGain_ = pendingGaugeGain_;
-	if (host_) host_->SpawnComboMelee(pendingPrefab_, pendingDamageScale_, 0.0f);
+	if (host_) {
+		host_->SpawnComboMelee(pendingPrefab_, pendingDamageScale_, 0.0f);
+	}
 }
 
 void MeleeComboPart::UpdateMoveTimeline(float dt) {
-	if (!moveActive_) return;
+	if (!moveActive_) {
+		return;
+	}
 	moveElapsed_ += dt;
 	// 2 回目以降の判定は、同時押しで溜めへ取り消せる間だけ待つ（取り消した技は moveActive_ が落ちている）。
 	// 1 回目より前に出してよい（Y1 の突進中の判定など）
@@ -560,16 +616,22 @@ void MeleeComboPart::UpdateMoveTimeline(float dt) {
 	while (!canStillCancel && nextHit_ < currentMove_.hits.size() && moveElapsed_ >= currentMove_.hits[nextHit_].time) {
 		const MeleeExtraHit& hit = currentMove_.hits[nextHit_];
 		currentGaugeGain_ = currentMove_.gaugeGain;
-		if (host_) host_->SpawnComboMelee(hit.prefab.empty() ? currentPrefab_ : hit.prefab, hit.damageScale, moveRehitInterval_);
+		if (host_) {
+			host_->SpawnComboMelee(hit.prefab.empty() ? currentPrefab_ : hit.prefab, hit.damageScale, moveRehitInterval_);
+		}
 		++nextHit_;
 	}
-	if (lockTimer_ <= 0.0f) moveActive_ = false;
+	if (lockTimer_ <= 0.0f) {
+		moveActive_ = false;
+	}
 }
 
 MeleeMotion MeleeComboPart::GetCurrentMotion() const {
 	if (moveActive_) {
 		for (const MeleeMotion& motion : currentMove_.motions) {
-			if (moveElapsed_ >= motion.start && moveElapsed_ < motion.end) return motion;
+			if (moveElapsed_ >= motion.start && moveElapsed_ < motion.end) {
+				return motion;
+			}
 		}
 	}
 	return MeleeMotion{};
@@ -577,7 +639,9 @@ MeleeMotion MeleeComboPart::GetCurrentMotion() const {
 
 bool MeleeComboPart::IsGuarding(float& outAngle) const {
 	const MeleeGuard& g = currentMove_.guard;
-	if (!moveActive_ || g.end <= g.start || moveElapsed_ < g.start || moveElapsed_ >= g.end) return false;
+	if (!moveActive_ || g.end <= g.start || moveElapsed_ < g.start || moveElapsed_ >= g.end) {
+		return false;
+	}
 	outAngle = g.angle;
 	return true;
 }
@@ -591,7 +655,9 @@ MeleeComboPart::ChargeKind MeleeComboPart::ResolveChargeKind(int stage, const st
 }
 
 MeleeComboPart::ChargeKind MeleeComboPart::ChordChargeKind(const InputActionMap* actions, int stage, const std::string& route) {
-	if (actions && actions->IsPressed(static_cast<int>(Action::Fire))) return ChargeKind::Burst;
+	if (actions && actions->IsPressed(static_cast<int>(Action::Fire))) {
+		return ChargeKind::Burst;
+	}
 	return ResolveChargeKind(stage, route);
 }
 
@@ -601,13 +667,17 @@ void MeleeComboPart::TakeBurstGunCharge() {
 }
 
 bool MeleeComboPart::CanCharge(ChargeKind kind) const {
-	if (kind != ChargeKind::Solo) return true;
+	if (kind != ChargeKind::Solo) {
+		return true;
+	}
 	return buffLockoutTimer_ <= 0.0f && buffLevel_ < MeleeChargeSet::kLevelCount;
 }
 
 void MeleeComboPart::BeginCharge(ChargeKind kind) {
 	chargeKind_ = kind;
-	if (kind == ChargeKind::Burst) TakeBurstGunCharge();
+	if (kind == ChargeKind::Burst) {
+		TakeBurstGunCharge();
+	}
 	autoCharge_ = false;
 	charging_ = true;
 	chargeTimer_ = 0.0f;
@@ -656,7 +726,9 @@ void MeleeComboPart::UpdateCharge(const InputActionMap* actions, float dt) {
 	const bool held = actions
 		&& actions->IsPressed(static_cast<int>(Action::MeleeWeak))
 		&& actions->IsPressed(static_cast<int>(Action::MeleeStrong));
-	if (!held || chargeLevel_ >= MeleeChargeSet::kLevelCount) ReleaseCharge();
+	if (!held || chargeLevel_ >= MeleeChargeSet::kLevelCount) {
+		ReleaseCharge();
+	}
 }
 
 void MeleeComboPart::ReleaseCharge() {
@@ -728,9 +800,13 @@ void MeleeComboPart::ClearBuffer() {
 }
 
 bool MeleeComboPart::LoadTuning() {
-	if (!std::filesystem::exists(kTuningPath)) return false;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return false;
+	}
 	const auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return false;
+	if (!result.success) {
+		return false;
+	}
 	const JsonValue& root = result.value;
 	ReadFloat(root, "inputBuffer", inputBuffer_);
 	ReadFloat(root, "chordWindow", chordWindow_);
@@ -749,7 +825,9 @@ bool MeleeComboPart::LoadTuning() {
 	if (routes.IsObject()) {
 		routes_.clear();
 		for (const auto& entry : routes.AsObject()) {
-			if (!IsValidRoute(entry.first)) continue;
+			if (!IsValidRoute(entry.first)) {
+				continue;
+			}
 			MeleeMove m;
 			ReadMove(entry.second, m);
 			routes_.emplace_back(entry.first, std::move(m));
@@ -759,13 +837,17 @@ bool MeleeComboPart::LoadTuning() {
 	const JsonValue& charge = root["charge"];
 	for (size_t k = 0; k < charges_.size(); ++k) {
 		const JsonValue& c = charge[kChargeKeys[k]];
-		if (!c.IsObject()) continue;
+		if (!c.IsObject()) {
+			continue;
+		}
 		MeleeChargeSet& set = charges_[k];
 		set.holdClip = c["holdClip"].AsString(set.holdClip);
 		const JsonValue& levels = c["levels"];
 		for (size_t i = 0; i < set.levels.size(); ++i) {
 			const JsonValue& lv = levels[i];
-			if (!lv.IsObject()) continue;
+			if (!lv.IsObject()) {
+				continue;
+			}
 			ReadFloat(lv, "holdTime", set.levels[i].holdTime);
 			ReadMove(lv, set.levels[i].move);
 		}
@@ -787,7 +869,9 @@ bool MeleeComboPart::LoadTuning() {
 		const JsonValue& levels = buff["levels"];
 		for (size_t i = 0; i < buffLevels_.size(); ++i) {
 			const JsonValue& lv = levels[i];
-			if (!lv.IsObject()) continue;
+			if (!lv.IsObject()) {
+				continue;
+			}
 			ReadFloat(lv, "attackScale", buffLevels_[i].attackScale);
 			ReadFloat(lv, "moveScale", buffLevels_[i].moveScale);
 			ReadFloat(lv, "justWindowAdd", buffLevels_[i].justWindowAdd);
@@ -925,8 +1009,11 @@ void MeleeComboPart::OnImGui() {
 				ImGui::TreePop();
 			}
 			ImGui::PopID();
-			if (erase) routes_.erase(routes_.begin() + static_cast<std::ptrdiff_t>(i));
-			else ++i;
+			if (erase) {
+				routes_.erase(routes_.begin() + static_cast<std::ptrdiff_t>(i));
+			} else {
+				++i;
+			}
 		}
 		static char newRoute[kTextBufferSize] = "";
 		ImGui::InputText("New Route (B/Y)", newRoute, sizeof(newRoute));
@@ -988,8 +1075,12 @@ void MeleeComboPart::OnImGui() {
 		ImGui::TreePop();
 	}
 
-	if (ImGui::Button("Save##MeleeCombo")) SaveTuning();
+	if (ImGui::Button("Save##MeleeCombo")) {
+		SaveTuning();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Load##MeleeCombo")) LoadTuning();
+	if (ImGui::Button("Load##MeleeCombo")) {
+		LoadTuning();
+	}
 #endif
 }

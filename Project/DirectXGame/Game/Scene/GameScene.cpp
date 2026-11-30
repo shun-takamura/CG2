@@ -62,11 +62,17 @@ namespace {
 	/// <param name="e">スポーンしたエンティティ（敵・ボス以外・HP なしなら何もしない）</param>
 	/// <param name="difficulty">純度から決まる倍率（GameSession が持つ物）</param>
 	void ApplyDifficultyHp(IImGuiEditable* e, const DifficultyProfile& difficulty) {
-		if (!e) return;
+		if (!e) {
+			return;
+		}
 		const EntityTag tag = Gameplay::Of(e).GetTag();
-		if (tag != EntityTag::Enemy && tag != EntityTag::Boss) return;
+		if (tag != EntityTag::Enemy && tag != EntityTag::Boss) {
+			return;
+		}
 		HP& hp = Gameplay::Of(e).GetHP();
-		if (!hp.enabled) return;
+		if (!hp.enabled) {
+			return;
+		}
 		hp.maxHP = DifficultyProfile::ScaleInt(hp.maxHP,
 			tag == EntityTag::Boss ? difficulty.GetBossHpScale() : difficulty.GetEnemyHpScale());
 		hp.currentHP = hp.maxHP;
@@ -127,14 +133,18 @@ void GameScene::RemoveDynamicSpline(const std::string& name) {
 
 SplineCurveActor* GameScene::FindDynamicSplineByName(const std::string& name) {
 	for (auto& s : dynamicSplines_) {
-		if (s && s->GetName() == name) return s.get();
+		if (s && s->GetName() == name) {
+			return s.get();
+		}
 	}
 	return nullptr;
 }
 
 void GameScene::DrawDynamicSplinesDebug() {
 	for (const auto& sp : dynamicSplines_) {
-		if (sp) sp->DrawDebug();
+		if (sp) {
+			sp->DrawDebug();
+		}
 	}
 }
 
@@ -161,7 +171,9 @@ IImGuiEditable* GameScene::InstantiatePrefab(const std::string& prefabName, cons
 	};
 
 	auto applyHPAndDamage = [&](IImGuiEditable* e) {
-		if (!e) return;
+		if (!e) {
+			return;
+		}
 		if (def->hasHP) {
 			HP& hp = Gameplay::Of(e).GetHP();
 			hp.enabled = true;
@@ -263,7 +275,9 @@ IImGuiEditable* GameScene::InstantiatePrefab(const std::string& prefabName, cons
 
 	if (def->kind == PrefabKind::Primitive) {
 		PrimitiveInstance::PrimitiveType primitiveType{};
-		if (!PrimitiveInstance::PrimitiveTypeFromInt(def->primitiveParams.primitiveType, primitiveType)) return nullptr;
+		if (!PrimitiveInstance::PrimitiveTypeFromInt(def->primitiveParams.primitiveType, primitiveType)) {
+			return nullptr;
+		}
 		PrimitiveInstance* back = nullptr;
 		{ PEPPER_SCOPE("InstantiatePrefab::AddPrimitive"); back = AddDynamicPrimitive(primitiveType, worldPos); }
 
@@ -275,7 +289,9 @@ IImGuiEditable* GameScene::InstantiatePrefab(const std::string& prefabName, cons
 		back->SetScale(def->defaultScale);
 		back->SetRotate(def->defaultRotate);
 		back->SetTranslate(worldPos);
-		if (def->hasCollider) applyCollider(Gameplay::Of(back).GetCollider());
+		if (def->hasCollider) {
+			applyCollider(Gameplay::Of(back).GetCollider());
+		}
 		applyHPAndDamage(back);
 		// 定数バッファを今の位置で確定させる（次の Update まで原点に描かれないように）
 		back->Update();
@@ -283,7 +299,9 @@ IImGuiEditable* GameScene::InstantiatePrefab(const std::string& prefabName, cons
 	} else if (def->kind == PrefabKind::Animated || def->isAnimated) {
 		AnimatedObject3DInstance* back = nullptr;
 		{ PEPPER_SCOPE("InstantiatePrefab::AddAnimated"); back = AddDynamicAnimated(def->modelDir, def->modelFile, worldPos); }
-		if (!back) return nullptr;
+		if (!back) {
+			return nullptr;
+		}
 
 		PEPPER_SCOPE("InstantiatePrefab::UniqueName");
 		back->SetName(MakeUniqueDynamicName(base, GetDynamicAnimated(), back));
@@ -291,13 +309,17 @@ IImGuiEditable* GameScene::InstantiatePrefab(const std::string& prefabName, cons
 		Gameplay::Of(back).SetPrefabName(prefabName);
 		back->SetScale(def->defaultScale);
 		back->SetRotate(def->defaultRotate);
-		if (def->hasCollider) applyCollider(Gameplay::Of(back).GetCollider());
+		if (def->hasCollider) {
+			applyCollider(Gameplay::Of(back).GetCollider());
+		}
 		applyHPAndDamage(back);
 		return back;
 	} else {
 		Object3DInstance* back = nullptr;
 		{ PEPPER_SCOPE("InstantiatePrefab::AddObject3D"); back = AddDynamicObject(def->modelDir, def->modelFile, worldPos); }
-		if (!back) return nullptr;
+		if (!back) {
+			return nullptr;
+		}
 
 		PEPPER_SCOPE("InstantiatePrefab::UniqueName");
 		back->SetName(MakeUniqueDynamicName(base, GetDynamicObjects(), back));
@@ -305,7 +327,9 @@ IImGuiEditable* GameScene::InstantiatePrefab(const std::string& prefabName, cons
 		Gameplay::Of(back).SetPrefabName(prefabName);
 		back->SetScale(def->defaultScale);
 		back->SetRotate(def->defaultRotate);
-		if (def->hasCollider) applyCollider(Gameplay::Of(back).GetCollider());
+		if (def->hasCollider) {
+			applyCollider(Gameplay::Of(back).GetCollider());
+		}
 		applyHPAndDamage(back);
 		return back;
 	}
@@ -350,10 +374,14 @@ IImGuiEditable* GameScene::SpawnEnemyOnSpline(const std::string& prefabName,
 
 void GameScene::UpdateMovingEnemies(float deltaTime) {
 	PEPPER_SCOPE("GameScene::UpdateMovingEnemies");
-	if (movingEnemies_.empty()) return;
+	if (movingEnemies_.empty()) {
+		return;
+	}
 
 	for (auto& m : movingEnemies_) {
-		if (!m.entity || !m.spline) continue;
+		if (!m.entity || !m.spline) {
+			continue;
+		}
 		m.t += m.speed * deltaTime;
 		const float clamped = (m.t < 0.0f) ? 0.0f : (m.t > 1.0f ? 1.0f : m.t);
 		const Vector3 pos = m.spline->Sample(clamped);
@@ -373,7 +401,9 @@ void GameScene::UpdateMovingEnemies(float deltaTime) {
 	for (auto it = movingEnemies_.begin(); it != movingEnemies_.end();) {
 		if (it->entity && it->spline && it->t >= 1.0f) {
 			// 紐付くコントローラに終端到達を通知
-			if (it->controller) it->controller->NotifySplineArrived();
+			if (it->controller) {
+				it->controller->NotifySplineArrived();
+			}
 			if (it->removeAtEnd) {
 				DestroyDynamicEntity(it->entity);
 			}
@@ -428,7 +458,9 @@ void GameScene::UpdateEnemyControllers(float deltaTime, IImGuiEditable* player, 
 	}
 
 	for (auto& ctrl : enemyControllers_) {
-		if (!ctrl || !ctrl->GetEntity()) continue;
+		if (!ctrl || !ctrl->GetEntity()) {
+			continue;
+		}
 		IImGuiEditable* entity = ctrl->GetEntity();
 
 		// コンテキスト構築（in フィールド）。Wave のエントリの値はコントローラ自身が詰める
@@ -515,14 +547,22 @@ void GameScene::UpdateEnemyControllers(float deltaTime, IImGuiEditable* player, 
 
 Vector3 GameScene::GetShotAimPoint(IImGuiEditable* target) {
 	const Vector3* tp = target ? target->GetEditableTranslate() : nullptr;
-	if (!tp) return { 0.0f, 0.0f, 0.0f };
-	if (Gameplay::Of(target).GetTag() != EntityTag::Player) return *tp;
+	if (!tp) {
+		return { 0.0f, 0.0f, 0.0f };
+	}
+	if (Gameplay::Of(target).GetTag() != EntityTag::Player) {
+		return *tp;
+	}
 	// シーンが判定の姿勢を決めていればその中心（当たり判定と同じ点を狙う）
-	if (Gameplay::Of(target).HasColliderPose()) return Gameplay::Of(target).GetColliderPoseCenter();
+	if (Gameplay::Of(target).HasColliderPose()) {
+		return Gameplay::Of(target).GetColliderPoseCenter();
+	}
 	// オフセットは自機の回転（Object3D と同じ Rx·Ry·Rz）で回す。降下中の前傾でも見た目の体の中心に合う
 	const Vector3& off = Gameplay::Of(target).GetCollider().offset;
 	const Vector3* rot = static_cast<const IImGuiEditable*>(target)->GetEditableRotate();
-	if (!rot) return { tp->x + off.x, tp->y + off.y, tp->z + off.z };
+	if (!rot) {
+		return { tp->x + off.x, tp->y + off.y, tp->z + off.z };
+	}
 	const Matrix4x4 m = Multiply(MakeRotateXMatrix(*rot), Multiply(MakeRotateYMatrix(*rot), MakeRotateZMatrix(*rot)));
 	return {
 		tp->x + off.x * m.m[0][0] + off.y * m.m[1][0] + off.z * m.m[2][0],
@@ -536,15 +576,27 @@ void GameScene::SpawnEnemyBullet(const Vector3& pos, const Vector3& direction,
 	// 引数が負数ならプレハブの "bullet" セクションから読み込む
 	if (const PrefabDef* def = PrefabManager::GetInstance()->Find(prefabName)) {
 		if (def->hasBullet) {
-			if (speed          < 0.0f) speed          = def->bulletSpeed;
-			if (lifetime       < 0.0f) lifetime       = def->bulletLifetime;
-			if (homingStrength < 0.0f) homingStrength = def->bulletHomingStrength;
+			if (speed          < 0.0f) {
+				speed          = def->bulletSpeed;
+			}
+			if (lifetime       < 0.0f) {
+				lifetime       = def->bulletLifetime;
+			}
+			if (homingStrength < 0.0f) {
+				homingStrength = def->bulletHomingStrength;
+			}
 		}
 	}
 	// プレハブに bullet 指定がなければデフォルトにフォールバック
-	if (speed          < 0.0f) speed          = kDefaultEnemyBulletSpeed;
-	if (lifetime       < 0.0f) lifetime       = kDefaultEnemyBulletLifetime;
-	if (homingStrength < 0.0f) homingStrength = 0.0f;
+	if (speed          < 0.0f) {
+		speed          = kDefaultEnemyBulletSpeed;
+	}
+	if (lifetime       < 0.0f) {
+		lifetime       = kDefaultEnemyBulletLifetime;
+	}
+	if (homingStrength < 0.0f) {
+		homingStrength = 0.0f;
+	}
 
 	PrimitiveInstance* spawned = dynamic_cast<PrimitiveInstance*>(InstantiatePrefab(prefabName, pos));
 	if (!spawned) {
@@ -556,9 +608,15 @@ void GameScene::SpawnEnemyBullet(const Vector3& pos, const Vector3& direction,
 
 	const Vector3 vel{ direction.x * speed, direction.y * speed, direction.z * speed };
 	Gameplay::Of(spawned).GetCollider().onCollision = [this, spawned](IImGuiEditable* other) {
-		if (!other) return;
-		if (Gameplay::Of(other).GetTag() != EntityTag::Player) return;
-		if (BulletRuntime* b = FindBullet(spawned)) b->remainingLifetime = -1.0f;
+		if (!other) {
+			return;
+		}
+		if (Gameplay::Of(other).GetTag() != EntityTag::Player) {
+			return;
+		}
+		if (BulletRuntime* b = FindBullet(spawned)) {
+			b->remainingLifetime = -1.0f;
+		}
 	};
 
 	BulletRuntime br{};
@@ -573,7 +631,9 @@ void GameScene::SpawnEnemyBullet(const Vector3& pos, const Vector3& direction,
 	// 敵弾の尾（プレハブの trail スロット、ループ前提）。弾が消えたら Release で尾だけ残して消える
 	if (const std::string trailEff = Gameplay::Of(spawned).FindEffect("trail"); !trailEff.empty()) {
 		br.trailEffectHandle = EffectManager::GetInstance()->Play(trailEff, pos);
-		if (speed > kTinyEpsilon) EffectManager::GetInstance()->SetRotation(br.trailEffectHandle, DirectionToEuler(direction));
+		if (speed > kTinyEpsilon) {
+			EffectManager::GetInstance()->SetRotation(br.trailEffectHandle, DirectionToEuler(direction));
+		}
 	}
 	bullets_.emplace(spawned, std::move(br));
 }
@@ -585,8 +645,12 @@ GameScene::BulletRuntime* GameScene::FindBullet(PrimitiveInstance* primitive) {
 
 void GameScene::ForEachEnemyBullet(const std::function<void(PrimitiveInstance* bullet)>& fn) const {
 	for (const auto& [prim, b] : bullets_) {
-		if (!prim || b.remainingLifetime < 0.0f) continue;
-		if (Gameplay::Of(prim).GetTag() != EntityTag::EnemyAttack) continue;
+		if (!prim || b.remainingLifetime < 0.0f) {
+			continue;
+		}
+		if (Gameplay::Of(prim).GetTag() != EntityTag::EnemyAttack) {
+			continue;
+		}
 		fn(prim);
 	}
 }
@@ -596,7 +660,9 @@ bool GameScene::IsBullet(const PrimitiveInstance* primitive) const {
 }
 
 void GameScene::KillBullet(const IImGuiEditable* bullet) {
-	if (!bullet) return;
+	if (!bullet) {
+		return;
+	}
 	// 上向きのキャスト（PrimitiveInstance* → IImGuiEditable*）で比べるだけなので、消えた弾のポインタでも中身を読まない
 	for (auto& [prim, b] : bullets_) {
 		if (static_cast<const IImGuiEditable*>(prim) == bullet) {
@@ -608,7 +674,9 @@ void GameScene::KillBullet(const IImGuiEditable* bullet) {
 
 void GameScene::KillAllEnemyBullets() {
 	for (auto& [prim, b] : bullets_) {
-		if (prim && Gameplay::Of(prim).GetTag() == EntityTag::EnemyAttack) b.remainingLifetime = -1.0f;
+		if (prim && Gameplay::Of(prim).GetTag() == EntityTag::EnemyAttack) {
+			b.remainingLifetime = -1.0f;
+		}
 	}
 }
 
@@ -622,7 +690,9 @@ void GameScene::ClearCombatRuntime() {
 
 void GameScene::ForEachMovingEnemyEntry(const std::function<void(IImGuiEditable* entity, int waveEntryIndex)>& fn) const {
 	for (const auto& m : movingEnemies_) {
-		if (m.entity) fn(m.entity, m.waveEntryIndex);
+		if (m.entity) {
+			fn(m.entity, m.waveEntryIndex);
+		}
 	}
 }
 
@@ -649,14 +719,18 @@ void GameScene::AttachControllerToMovingEnemy(IImGuiEditable* entity, EnemyContr
 
 EnemyController* GameScene::FindEnemyControllerByWave(int waveEntryIndex) const {
 	for (const auto& ctrl : enemyControllers_) {
-		if (ctrl && ctrl->GetWaveEntryIndex() == waveEntryIndex) return ctrl.get();
+		if (ctrl && ctrl->GetWaveEntryIndex() == waveEntryIndex) {
+			return ctrl.get();
+		}
 	}
 	return nullptr;
 }
 
 void GameScene::ForEachEnemyController(const std::function<void(const EnemyController& ctrl)>& fn) const {
 	for (const auto& ctrl : enemyControllers_) {
-		if (ctrl) fn(*ctrl);
+		if (ctrl) {
+			fn(*ctrl);
+		}
 	}
 }
 
@@ -667,24 +741,36 @@ IImGuiEditable* GameScene::SpawnEnemyAt(const std::string& prefabName, const Vec
 }
 
 void GameScene::ApplyEnemyRepulsion(IImGuiEditable* self) {
-	if (!self) return;
+	if (!self) {
+		return;
+	}
 	Vector3* selfPos = self->GetEditableTranslate();
-	if (!selfPos) return;
+	if (!selfPos) {
+		return;
+	}
 	const float selfR = Gameplay::Of(self).GetCollider().radius;
 
 	auto repelAgainst = [&](IImGuiEditable* other) {
-		if (!other || other == self) return;
+		if (!other || other == self) {
+			return;
+		}
 		const EntityTag tag = Gameplay::Of(other).GetTag();
-		if (tag != EntityTag::Enemy) return;
+		if (tag != EntityTag::Enemy) {
+			return;
+		}
 		Vector3* op = other->GetEditableTranslate();
-		if (!op) return;
+		if (!op) {
+			return;
+		}
 		const float otherR = Gameplay::Of(other).GetCollider().radius;
 		const float minDist = selfR + otherR;
 		const float dx = selfPos->x - op->x;
 		const float dy = selfPos->y - op->y;
 		const float dz = selfPos->z - op->z;
 		float d2 = dx * dx + dy * dy + dz * dz;
-		if (d2 >= minDist * minDist) return;
+		if (d2 >= minDist * minDist) {
+			return;
+		}
 		float d = std::sqrt(d2);
 		if (d < kTinyEpsilon) {
 			// 完全重なり: 微小ランダム方向に逃がす
@@ -706,7 +792,9 @@ void GameScene::ApplyEnemyRepulsion(IImGuiEditable* self) {
 void GameScene::RegisterEnemyController(std::unique_ptr<EnemyController> ctrl) {
 	// UpdateEnemyControllers のループ中に直接 push_back するとイテレータが無効化されるため、
 	// 一旦 pending に溜めてループ終了後にマージする
-	if (ctrl) pendingEnemyControllers_.push_back(std::move(ctrl));
+	if (ctrl) {
+		pendingEnemyControllers_.push_back(std::move(ctrl));
+	}
 }
 
 //====================
@@ -714,21 +802,31 @@ void GameScene::RegisterEnemyController(std::unique_ptr<EnemyController> ctrl) {
 //====================
 
 void GameScene::DestroyDynamicEntity(IImGuiEditable* e) {
-	if (!e) return;
+	if (!e) {
+		return;
+	}
 
 	// e がターゲットとして参照されている箇所を無効化（ゲーム状態）
 	for (auto& m : movingEnemies_) {
-		if (m.entity == e) m.entity = nullptr;
+		if (m.entity == e) {
+			m.entity = nullptr;
+		}
 	}
 	for (auto& ctrl : enemyControllers_) {
-		if (ctrl && ctrl->GetEntity() == e) ctrl->ClearEntity();
+		if (ctrl && ctrl->GetEntity() == e) {
+			ctrl->ClearEntity();
+		}
 	}
 	for (auto& [prim, b] : bullets_) {
-		if (b.homingTarget == e) b.homingTarget = nullptr;
+		if (b.homingTarget == e) {
+			b.homingTarget = nullptr;
+		}
 		b.hitCooldowns.erase(e);
 	}
 	for (auto& m : melees_) {
-		if (m.owner == e) m.owner = nullptr;
+		if (m.owner == e) {
+			m.owner = nullptr;
+		}
 		m.hitTargets.erase(e);
 	}
 
@@ -736,7 +834,9 @@ void GameScene::DestroyDynamicEntity(IImGuiEditable* e) {
 	for (const auto& p : GetDynamicPrimitives()) {
 		if (static_cast<IImGuiEditable*>(p.get()) == e) {
 			PrimitiveInstance* prim = p.get();
-			if (auto it = bullets_.find(prim); it != bullets_.end()) it->second.remainingLifetime = -1.0f;
+			if (auto it = bullets_.find(prim); it != bullets_.end()) {
+				it->second.remainingLifetime = -1.0f;
+			}
 			for (auto& m : melees_) {
 				if (m.primitive == prim) { m.remainingLifetime = -1.0f; m.primitive = nullptr; }
 			}
@@ -750,9 +850,13 @@ void GameScene::DestroyDynamicEntity(IImGuiEditable* e) {
 
 #ifdef USE_IMGUI
 bool GameScene::IsDynamicObject(IImGuiEditable* editable) const {
-	if (Scene::IsDynamicObject(editable)) return true;
+	if (Scene::IsDynamicObject(editable)) {
+		return true;
+	}
 	for (const auto& sp : dynamicSplines_) {
-		if (static_cast<IImGuiEditable*>(sp.get()) == editable) return true;
+		if (static_cast<IImGuiEditable*>(sp.get()) == editable) {
+			return true;
+		}
 	}
 	return false;
 }
@@ -823,11 +927,17 @@ void GameScene::SpawnPlayerBullet(const Vector3& pos, const Vector3& direction,
 
 		// 敵に当たったときの処理。ダメージもここで入れる
 		Gameplay::Of(spawned).GetCollider().onCollision = [this, spawned](IImGuiEditable* other) {
-			if (!other) return;
+			if (!other) {
+				return;
+			}
 			const EntityTag tag = Gameplay::Of(other).GetTag();
-			if (tag != EntityTag::Enemy && tag != EntityTag::Boss) return;
+			if (tag != EntityTag::Enemy && tag != EntityTag::Boss) {
+				return;
+			}
 			BulletRuntime* b = FindBullet(spawned);
-			if (!b) return;
+			if (!b) {
+				return;
+			}
 
 			Vector3 hitPos{ 0.0f, 0.0f, 0.0f };
 			if (const Vector3* t = spawned->GetEditableTranslate()) {
@@ -839,15 +949,23 @@ void GameScene::SpawnPlayerBullet(const Vector3& pos, const Vector3& direction,
 				// 貫通：持ち主ごとのクールタイムが切れていればダメージ + ヒットエフェクト（弾は消えない）
 				IImGuiEditable* root = Gameplay::DamageRootOf(other);
 				auto it = b->hitCooldowns.find(root);
-				if (it != b->hitCooldowns.end() && it->second > 0.0f) return;
-				if (hp.enabled) hp.TakeDamage(b->hitDamage);
+				if (it != b->hitCooldowns.end() && it->second > 0.0f) {
+					return;
+				}
+				if (hp.enabled) {
+					hp.TakeDamage(b->hitDamage);
+				}
 				PlayHitEffects(spawned, other, hitPos);
 				b->hitCooldowns[root] = b->penetrateDamageRate;
 			} else {
 				// 通常弾：最初の 1 体にだけ入れて消える（同じフレームに重なった別の判定は無視）
-				if (b->hasHit) return;
+				if (b->hasHit) {
+					return;
+				}
 				b->hasHit = true;
-				if (hp.enabled) hp.TakeDamage(b->hitDamage);
+				if (hp.enabled) {
+					hp.TakeDamage(b->hitDamage);
+				}
 				PlayHitEffects(spawned, other, hitPos);
 				b->remainingLifetime = -1.0f;
 			}
@@ -890,7 +1008,9 @@ void GameScene::SpawnPlayerMelee(IImGuiEditable* owner,
 	// 近接パラメータをプレハブから読む（melee の指定が無ければ PrefabDef の既定値で動かす）
 	Vector3 baseScale{ 1.0f, 1.0f, 1.0f };
 	const PrefabDef* mdef = PrefabManager::GetInstance()->Find(prefabName);
-	if (mdef) baseScale = mdef->defaultScale;
+	if (mdef) {
+		baseScale = mdef->defaultScale;
+	}
 	const PrefabDef& melee = (mdef && mdef->hasMelee) ? *mdef : PrefabDef::Defaults();
 	const float activeDuration = melee.meleeActiveDuration;
 	const Vector3 offset       = melee.meleeOffset;
@@ -965,17 +1085,25 @@ void GameScene::SpawnPlayerMelee(IImGuiEditable* owner,
 
 	// 敵に当たったときの処理。同じ敵には1回だけ、当たった瞬間の経過時間で本/持続あてを切替。
 	Gameplay::Of(spawned).GetCollider().onCollision = [this, spawned](IImGuiEditable* other) {
-		if (!other) return;
+		if (!other) {
+			return;
+		}
 		const EntityTag tag = Gameplay::Of(other).GetTag();
-		if (tag != EntityTag::Enemy && tag != EntityTag::Boss) return;
+		if (tag != EntityTag::Enemy && tag != EntityTag::Boss) {
+			return;
+		}
 
 		for (auto& m : melees_) {
-			if (m.primitive != spawned) continue;
+			if (m.primitive != spawned) {
+				continue;
+			}
 			IImGuiEditable* root = Gameplay::DamageRootOf(other);
 			if (m.rehitInterval > 0.0f) {
 				// 多段：その相手のもう一度当たれるまでの時間が残っていれば当てない（ボスの腕と本体も 1 つの相手）
 				auto found = m.rehitTimers.find(root);
-				if (found != m.rehitTimers.end() && found->second > 0.0f) return;
+				if (found != m.rehitTimers.end() && found->second > 0.0f) {
+					return;
+				}
 				m.rehitTimers[root] = m.rehitInterval;
 			} else if (!m.hitTargets.insert(root).second) {
 				// この判定では既に当てた持ち主（ボスの腕と本体に同時に触れても 1 回）
@@ -990,7 +1118,9 @@ void GameScene::SpawnPlayerMelee(IImGuiEditable* owner,
 			OnPlayerMeleeHit(other, m.prefabName, clean);
 			// ヒット表現：攻撃側の "hit" ＋ 被弾側（敵）の "hurt" を判定位置で両方再生
 			Vector3 hitPos{ 0.0f, 0.0f, 0.0f };
-			if (const Vector3* t = spawned->GetEditableTranslate()) hitPos = *t;
+			if (const Vector3* t = spawned->GetEditableTranslate()) {
+				hitPos = *t;
+			}
 			PlayHitEffects(spawned, other, hitPos);
 			break;
 		}
@@ -1014,11 +1144,15 @@ void GameScene::SpawnPlayerMelee(IImGuiEditable* owner,
 
 void GameScene::PlayHitEffects(IImGuiEditable* attacker, IImGuiEditable* target, const Vector3& pos) {
 	auto* em = EffectManager::GetInstance();
-	if (!em) return;
+	if (!em) {
+		return;
+	}
 	// 攻撃側プレハブの着弾エフェクト（"hit" スロット）
 	if (attacker) {
 		const std::string atkHit = Gameplay::Of(attacker).FindEffect("hit");
-		if (!atkHit.empty()) em->Play(atkHit, pos);
+		if (!atkHit.empty()) {
+			em->Play(atkHit, pos);
+		}
 	}
 	// 被弾側プレハブの被弾エフェクト（"hurt" スロット）
 	if (target) {
@@ -1027,7 +1161,9 @@ void GameScene::PlayHitEffects(IImGuiEditable* attacker, IImGuiEditable* target,
 			SoundManager::GetInstance()->Play2DSound("se_hit");
 		}
 		const std::string hurt = Gameplay::Of(target).FindEffect("hurt");
-		if (!hurt.empty()) em->Play(hurt, pos);
+		if (!hurt.empty()) {
+			em->Play(hurt, pos);
+		}
 	}
 }
 
@@ -1037,9 +1173,15 @@ void GameScene::SweepDeadEntities() {
 	std::vector<IImGuiEditable*> dead;
 	dead.reserve(kDeadEntityReserveCount);
 	auto collect = [&](IImGuiEditable* e) {
-		if (!e) return;
-		if (Gameplay::Of(e).GetTag() == EntityTag::Player) return;
-		if (Gameplay::Of(e).GetHP().IsDead()) dead.push_back(e);
+		if (!e) {
+			return;
+		}
+		if (Gameplay::Of(e).GetTag() == EntityTag::Player) {
+			return;
+		}
+		if (Gameplay::Of(e).GetHP().IsDead()) {
+			dead.push_back(e);
+		}
 	};
 	for (auto& p : GetDynamicPrimitives()) collect(p.get());
 	for (auto& o : GetDynamicObjects()) collect(o.get());
@@ -1117,7 +1259,9 @@ namespace {
 float GameScene::FindFirstEnemyHitOnSegment(const Vector3& from, const Vector3& to, float bulletRadius) const {
 	const Vector3 d{ to.x - from.x, to.y - from.y, to.z - from.z };
 	const float a = d.x * d.x + d.y * d.y + d.z * d.z;
-	if (a < kSegmentLengthSqEpsilon) return -1.0f;
+	if (a < kSegmentLengthSqEpsilon) {
+		return -1.0f;
+	}
 
 	// 接触判定より少し内側（半径和の 90%）で交差を取る。
 	// 敵の更新は弾の後に走り、同フレームで最大 ~1m 動くので、止める位置は「入った点」ではなく
@@ -1127,28 +1271,42 @@ float GameScene::FindFirstEnemyHitOnSegment(const Vector3& from, const Vector3& 
 	float bestStop = -1.0f;
 
 	auto test = [&](IImGuiEditable* e, const Vector3& pos) {
-		if (!e) return;
+		if (!e) {
+			return;
+		}
 		const EntityTag tag = Gameplay::Of(e).GetTag();
-		if (tag != EntityTag::Enemy && tag != EntityTag::Boss) return;
+		if (tag != EntityTag::Enemy && tag != EntityTag::Boss) {
+			return;
+		}
 		const Collider& col = Gameplay::Of(e).GetCollider();
-		if (!col.enabled) return;
+		if (!col.enabled) {
+			return;
+		}
 
 		// カプセル（谷の障害物の岩・梁）：弾の移動線分と芯の線分が最も近づく点で止める
 		if (col.shape == ColliderShape::Capsule) {
 			CollisionGeometry::WorldData w;
-			if (!CollisionGeometry::TryGetWorldData(e, col, w)) return;
+			if (!CollisionGeometry::TryGetWorldData(e, col, w)) {
+				return;
+			}
 			const float half = col.capsuleHeight * 0.5f;
 			const Vector3 a0{ w.center.x + w.axes[1].x * half, w.center.y + w.axes[1].y * half, w.center.z + w.axes[1].z * half };
 			const Vector3 a1{ w.center.x - w.axes[1].x * half, w.center.y - w.axes[1].y * half, w.center.z - w.axes[1].z * half };
 			const float r = (col.capsuleRadius + bulletRadius) * kInsideRate;
 			float s = 0.0f;
-			if (ClosestSegmentSegment(from, to, a0, a1, s) > r * r) return;
-			if (bestEntry >= 0.0f && s >= bestEntry) return;
+			if (ClosestSegmentSegment(from, to, a0, a1, s) > r * r) {
+				return;
+			}
+			if (bestEntry >= 0.0f && s >= bestEntry) {
+				return;
+			}
 			bestEntry = s;
 			bestStop = s;
 			return;
 		}
-		if (col.shape != ColliderShape::Sphere) return;
+		if (col.shape != ColliderShape::Sphere) {
+			return;
+		}
 
 		const Vector3 c{ pos.x + col.offset.x, pos.y + col.offset.y, pos.z + col.offset.z };
 		const float r = (col.radius + bulletRadius) * kInsideRate;
@@ -1162,23 +1320,39 @@ float GameScene::FindFirstEnemyHitOnSegment(const Vector3& from, const Vector3& 
 		}
 		const float bq = 2.0f * (f.x * d.x + f.y * d.y + f.z * d.z);
 		const float disc = bq * bq - kQuadraticDiscriminantCoeff * a * cq;
-		if (disc < 0.0f) return;
+		if (disc < 0.0f) {
+			return;
+		}
 		const float entry = (-bq - std::sqrt(disc)) / (2.0f * a);
-		if (entry < 0.0f || entry > 1.0f) return;
-		if (bestEntry >= 0.0f && entry >= bestEntry) return;
+		if (entry < 0.0f || entry > 1.0f) {
+			return;
+		}
+		if (bestEntry >= 0.0f && entry >= bestEntry) {
+			return;
+		}
 		const float closest = -bq / (2.0f * a);
 		bestEntry = entry;
 		bestStop = (std::clamp)(closest, entry, 1.0f);
 	};
 
 	for (const auto& p : GetDynamicPrimitives()) {
-		if (p) if (const Vector3* pos = p->GetEditableTranslate()) test(p.get(), *pos);
+		if (p) {
+			if (const Vector3* pos = p->GetEditableTranslate()) {
+				test(p.get(), *pos);
+			}
+		}
 	}
 	for (const auto& o : GetDynamicObjects()) {
-		if (o) if (const Vector3* pos = o->GetEditableTranslate()) test(o.get(), *pos);
+		if (o) {
+			if (const Vector3* pos = o->GetEditableTranslate()) {
+				test(o.get(), *pos);
+			}
+		}
 	}
 	for (const auto& an : GetDynamicAnimated()) {
-		if (an) test(an.get(), an->GetTranslate());
+		if (an) {
+			test(an.get(), an->GetTranslate());
+		}
 	}
 	return bestStop;
 }
@@ -1186,33 +1360,49 @@ float GameScene::FindFirstEnemyHitOnSegment(const Vector3& from, const Vector3& 
 void GameScene::CollectEnemiesOnSegment(const Vector3& from, const Vector3& to, float radius, std::vector<PlayerBeamHit>& out) const {
 	const Vector3 d{ to.x - from.x, to.y - from.y, to.z - from.z };
 	const float lenSq = d.x * d.x + d.y * d.y + d.z * d.z;
-	if (lenSq < kSegmentLengthSqEpsilon) return;
+	if (lenSq < kSegmentLengthSqEpsilon) {
+		return;
+	}
 
 	auto test = [&](IImGuiEditable* e, const Vector3& pos) {
-		if (!e) return;
+		if (!e) {
+			return;
+		}
 		const EntityTag tag = Gameplay::Of(e).GetTag();
-		if (tag != EntityTag::Enemy && tag != EntityTag::Boss) return;
+		if (tag != EntityTag::Enemy && tag != EntityTag::Boss) {
+			return;
+		}
 		const Collider& col = Gameplay::Of(e).GetCollider();
-		if (!col.enabled) return;
-		if (Gameplay::Of(e).GetHP().IsDead()) return;
+		if (!col.enabled) {
+			return;
+		}
+		if (Gameplay::Of(e).GetHP().IsDead()) {
+			return;
+		}
 
 		float s = 0.0f;
 		if (col.shape == ColliderShape::Capsule) {
 			// カプセル：線分と芯の線分が最も近づく所
 			CollisionGeometry::WorldData w;
-			if (!CollisionGeometry::TryGetWorldData(e, col, w)) return;
+			if (!CollisionGeometry::TryGetWorldData(e, col, w)) {
+				return;
+			}
 			const float half = col.capsuleHeight * 0.5f;
 			const Vector3 a0{ w.center.x + w.axes[1].x * half, w.center.y + w.axes[1].y * half, w.center.z + w.axes[1].z * half };
 			const Vector3 a1{ w.center.x - w.axes[1].x * half, w.center.y - w.axes[1].y * half, w.center.z - w.axes[1].z * half };
 			const float r = col.capsuleRadius + radius;
-			if (ClosestSegmentSegment(from, to, a0, a1, s) > r * r) return;
+			if (ClosestSegmentSegment(from, to, a0, a1, s) > r * r) {
+				return;
+			}
 		} else if (col.shape == ColliderShape::Sphere) {
 			// 球：中心から線分までの距離
 			const Vector3 c{ pos.x + col.offset.x, pos.y + col.offset.y, pos.z + col.offset.z };
 			s = (std::clamp)(((c.x - from.x) * d.x + (c.y - from.y) * d.y + (c.z - from.z) * d.z) / lenSq, 0.0f, 1.0f);
 			const Vector3 p{ from.x + d.x * s - c.x, from.y + d.y * s - c.y, from.z + d.z * s - c.z };
 			const float r = col.radius + radius;
-			if (p.x * p.x + p.y * p.y + p.z * p.z > r * r) return;
+			if (p.x * p.x + p.y * p.y + p.z * p.z > r * r) {
+				return;
+			}
 		} else {
 			return;
 		}
@@ -1224,32 +1414,54 @@ void GameScene::CollectEnemiesOnSegment(const Vector3& from, const Vector3& to, 
 	};
 
 	for (const auto& p : GetDynamicPrimitives()) {
-		if (p) if (const Vector3* pos = p->GetEditableTranslate()) test(p.get(), *pos);
+		if (p) {
+			if (const Vector3* pos = p->GetEditableTranslate()) {
+				test(p.get(), *pos);
+			}
+		}
 	}
 	for (const auto& o : GetDynamicObjects()) {
-		if (o) if (const Vector3* pos = o->GetEditableTranslate()) test(o.get(), *pos);
+		if (o) {
+			if (const Vector3* pos = o->GetEditableTranslate()) {
+				test(o.get(), *pos);
+			}
+		}
 	}
 	for (const auto& an : GetDynamicAnimated()) {
-		if (an) test(an.get(), an->GetTranslate());
+		if (an) {
+			test(an.get(), an->GetTranslate());
+		}
 	}
 }
 
 void GameScene::ApplyPlayerBeamHit(const PlayerBeamHit& hit, int damage, const std::string& hitEffect, bool firstHit) {
-	if (!hit.target) return;
+	if (!hit.target) {
+		return;
+	}
 	HP& hp = Gameplay::Of(hit.target).GetHP();
-	if (hp.enabled) hp.TakeDamage(damage);
+	if (hp.enabled) {
+		hp.TakeDamage(damage);
+	}
 	auto* em = EffectManager::GetInstance();
-	if (em && !hitEffect.empty()) em->Play(hitEffect, hit.point);
+	if (em && !hitEffect.empty()) {
+		em->Play(hitEffect, hit.point);
+	}
 	// 被弾エフェクトと音は当たり始めだけ（毎回出すと何十回も重なる）
-	if (firstHit) PlayHitEffects(nullptr, hit.target, hit.point);
+	if (firstHit) {
+		PlayHitEffects(nullptr, hit.target, hit.point);
+	}
 }
 
 void GameScene::UpdateBullets(float worldDeltaTime, float playerBulletDeltaTime) {
 	PEPPER_SCOPE("GameScene::UpdateBullets");
-	if (bullets_.empty()) return;
+	if (bullets_.empty()) {
+		return;
+	}
 
 	for (auto& [prim, b] : bullets_) {
-		if (!b.primitive) continue;
+		if (!b.primitive) {
+			continue;
+		}
 		const float deltaTime = (playerBulletDeltaTime >= 0.0f && Gameplay::Of(b.primitive).GetTag() == EntityTag::PlayerBullet)
 			? playerBulletDeltaTime : worldDeltaTime;
 
@@ -1381,7 +1593,9 @@ void GameScene::UpdateBullets(float worldDeltaTime, float playerBulletDeltaTime)
 
 void GameScene::UpdateMelees(float deltaTime, float rehitDeltaTime) {
 	PEPPER_SCOPE("GameScene::UpdateMelees");
-	if (melees_.empty()) return;
+	if (melees_.empty()) {
+		return;
+	}
 	const float rehitDt = (rehitDeltaTime < 0.0f) ? deltaTime : rehitDeltaTime;
 
 	for (auto& m : melees_) {
@@ -1468,9 +1682,13 @@ void GameScene::CollectSceneData(SceneData& out) const {
 	};
 
 	for (const auto& o : GetDynamicObjects()) {
-		if (!o) continue;
+		if (!o) {
+			continue;
+		}
 		const EntityTag tag = Gameplay::Of(o).GetTag();
-		if (ShouldSkipOnSave(o.get(), tag)) continue;
+		if (ShouldSkipOnSave(o.get(), tag)) {
+			continue;
+		}
 		SceneEntityDesc d;
 		d.kind = SceneEntityDesc::Kind::Object3D;
 		fillCommon(d, o.get(), tag, Gameplay::Of(o).GetPrefabName());
@@ -1483,9 +1701,13 @@ void GameScene::CollectSceneData(SceneData& out) const {
 	}
 
 	for (const auto& a : GetDynamicAnimated()) {
-		if (!a) continue;
+		if (!a) {
+			continue;
+		}
 		const EntityTag tag = Gameplay::Of(a).GetTag();
-		if (ShouldSkipOnSave(a.get(), tag)) continue;
+		if (ShouldSkipOnSave(a.get(), tag)) {
+			continue;
+		}
 		SceneEntityDesc d;
 		d.kind = SceneEntityDesc::Kind::AnimatedObject3D;
 		fillCommon(d, a.get(), tag, Gameplay::Of(a).GetPrefabName());
@@ -1498,9 +1720,13 @@ void GameScene::CollectSceneData(SceneData& out) const {
 	}
 
 	for (const auto& p : GetDynamicPrimitives()) {
-		if (!p) continue;
+		if (!p) {
+			continue;
+		}
 		const EntityTag tag = Gameplay::Of(p).GetTag();
-		if (ShouldSkipOnSave(p.get(), tag)) continue;
+		if (ShouldSkipOnSave(p.get(), tag)) {
+			continue;
+		}
 		SceneEntityDesc d;
 		d.kind = SceneEntityDesc::Kind::Primitive;
 		fillCommon(d, p.get(), tag, Gameplay::Of(p).GetPrefabName());
@@ -1514,9 +1740,13 @@ void GameScene::CollectSceneData(SceneData& out) const {
 	}
 
 	for (const auto& s : GetDynamicSprites()) {
-		if (!s) continue;
+		if (!s) {
+			continue;
+		}
 		const EntityTag tag = Gameplay::Of(s).GetTag();
-		if (ShouldSkipOnSave(s.get(), tag)) continue;
+		if (ShouldSkipOnSave(s.get(), tag)) {
+			continue;
+		}
 		SceneEntityDesc d;
 		d.kind = SceneEntityDesc::Kind::Sprite;
 		d.name = s->GetName();
@@ -1528,9 +1758,13 @@ void GameScene::CollectSceneData(SceneData& out) const {
 	}
 
 	for (const auto& sp : dynamicSplines_) {
-		if (!sp) continue;
+		if (!sp) {
+			continue;
+		}
 		const EntityTag tag = Gameplay::Of(sp).GetTag();
-		if (ShouldSkipOnSave(sp.get(), tag)) continue;
+		if (ShouldSkipOnSave(sp.get(), tag)) {
+			continue;
+		}
 		SceneEntityDesc d;
 		d.kind = SceneEntityDesc::Kind::Spline;
 		d.name = sp->GetName();
@@ -1551,7 +1785,9 @@ void GameScene::ApplySceneData(const SceneData& data) {
 }
 
 void GameScene::ApplySceneEntity(const SceneEntityDesc& d) {
-	if (ShouldSkipOnLoad(d)) return;
+	if (ShouldSkipOnLoad(d)) {
+		return;
+	}
 	// 区間ごとに読む物：まだそのグループを読んでいなければ取っておく
 	if (!d.streamGroup.empty() && !IsStreamGroupLoaded(d.streamGroup) && ShouldStreamOnLoad(d)) {
 		pendingStreamEntities_.push_back(d);
@@ -1564,7 +1800,9 @@ void GameScene::ApplySceneEntity(const SceneEntityDesc& d) {
 	switch (d.kind) {
 	case SceneEntityDesc::Kind::Object3D: {
 		Object3DInstance* back = AddDynamicObject(d.dir, d.file, d.translate);
-		if (!back) break;
+		if (!back) {
+			break;
+		}
 		created = back;
 		back->SetName(d.name);
 		Gameplay::Of(back).SetTag(d.tag);
@@ -1574,7 +1812,9 @@ void GameScene::ApplySceneEntity(const SceneEntityDesc& d) {
 	}
 	case SceneEntityDesc::Kind::AnimatedObject3D: {
 		AnimatedObject3DInstance* back = AddDynamicAnimated(d.dir, d.file, d.translate);
-		if (!back) break;
+		if (!back) {
+			break;
+		}
 		created = back;
 		back->SetName(d.name);
 		Gameplay::Of(back).SetTag(d.tag);
@@ -1584,19 +1824,25 @@ void GameScene::ApplySceneEntity(const SceneEntityDesc& d) {
 	}
 	case SceneEntityDesc::Kind::Primitive: {
 		PrimitiveInstance::PrimitiveType primitiveType{};
-		if (!PrimitiveInstance::PrimitiveTypeFromInt(d.primitiveType, primitiveType)) break;
+		if (!PrimitiveInstance::PrimitiveTypeFromInt(d.primitiveType, primitiveType)) {
+			break;
+		}
 		PrimitiveInstance* back = AddDynamicPrimitive(primitiveType, d.translate);
 		created = back;
 		back->SetName(d.name);
 		Gameplay::Of(back).SetTag(d.tag);
 		back->SetScale(d.scale);
 		back->SetRotate(d.rotate);
-		if (!d.texture.empty()) back->SetTexture(d.texture);
+		if (!d.texture.empty()) {
+			back->SetTexture(d.texture);
+		}
 		break;
 	}
 	case SceneEntityDesc::Kind::Sprite: {
 		SpriteInstance* back = AddDynamicSprite(d.texture, d.spritePos.x, d.spritePos.y);
-		if (!back) break;
+		if (!back) {
+			break;
+		}
 		created = back;
 		back->SetName(d.name);
 		Gameplay::Of(back).SetTag(d.tag);
@@ -1604,7 +1850,9 @@ void GameScene::ApplySceneEntity(const SceneEntityDesc& d) {
 	}
 	case SceneEntityDesc::Kind::Spline: {
 		AddDynamicSpline(static_cast<int>(d.tag));
-		if (dynamicSplines_.empty()) break;
+		if (dynamicSplines_.empty()) {
+			break;
+		}
 		auto& back = dynamicSplines_.back();
 		created = back.get();
 		back->SetName(d.name);
@@ -1662,14 +1910,20 @@ bool GameScene::BeginSceneLoadFromJson(const std::string& filePath) {
 }
 
 bool GameScene::ApplySceneLoadStep(double budgetMs) {
-	if (!sceneLoadPending_) return true;
+	if (!sceneLoadPending_) {
+		return true;
+	}
 	const double start = LoadProfiler::NowMs();
 	const auto& entities = pendingSceneData_.entities;
 	while (pendingSceneIndex_ < entities.size()) {
 		ApplySceneEntity(entities[pendingSceneIndex_++]);
-		if (LoadProfiler::NowMs() - start >= budgetMs) break;
+		if (LoadProfiler::NowMs() - start >= budgetMs) {
+			break;
+		}
 	}
-	if (pendingSceneIndex_ < entities.size()) return false;
+	if (pendingSceneIndex_ < entities.size()) {
+		return false;
+	}
 	LogSceneEntityStats();
 	pendingSceneData_ = SceneData{};
 	sceneLoadPending_ = false;
@@ -1678,14 +1932,18 @@ bool GameScene::ApplySceneLoadStep(double budgetMs) {
 
 size_t GameScene::LoadStreamGroup(const std::string& group) {
 	PEPPER_SCOPE("GameScene::LoadStreamGroup");
-	if (group.empty()) return 0;
+	if (group.empty()) {
+		return 0;
+	}
 	const double start = LoadProfiler::NowMs();
 	// 先に読み込み済みにする（ApplySceneEntity が取っておかずに作るように）
 	loadedStreamGroups_.insert(group);
 
 	std::vector<SceneEntityDesc> targets;
 	std::erase_if(pendingStreamEntities_, [&](SceneEntityDesc& d) {
-		if (d.streamGroup != group) return false;
+		if (d.streamGroup != group) {
+			return false;
+		}
 		targets.push_back(std::move(d));
 		return true;
 	});
@@ -1697,7 +1955,9 @@ size_t GameScene::LoadStreamGroup(const std::string& group) {
 }
 
 size_t GameScene::UnloadStreamGroup(const std::string& group) {
-	if (group.empty()) return 0;
+	if (group.empty()) {
+		return 0;
+	}
 	// エディタで消された物を触らないよう、まだシーンにあるかをポインタの比較だけで確かめる
 	auto alive = [&](const IImGuiEditable* e) {
 		auto in = [&](const auto& list) {
@@ -1708,7 +1968,9 @@ size_t GameScene::UnloadStreamGroup(const std::string& group) {
 	};
 	size_t count = 0;
 	std::erase_if(streamCreated_, [&](StreamCreated& c) {
-		if (c.desc.streamGroup != group) return false;
+		if (c.desc.streamGroup != group) {
+			return false;
+		}
 		if (alive(c.entity)) {
 			DestroyDynamicEntity(c.entity);
 			++count;
@@ -1722,14 +1984,18 @@ size_t GameScene::UnloadStreamGroup(const std::string& group) {
 
 void GameScene::PreloadPrefabModels(const std::vector<std::string>& prefabs) {
 	auto load = [](const PrefabDef* def) {
-		if (!def || def->kind != PrefabKind::Object3D || def->modelFile.empty()) return;
+		if (!def || def->kind != PrefabKind::Object3D || def->modelFile.empty()) {
+			return;
+		}
 		ModelManager::GetInstance()->LoadModel(def->modelDir, def->modelFile);
 	};
 	for (const std::string& name : prefabs) {
 		const PrefabDef* def = PrefabManager::GetInstance()->Find(name);
 		load(def);
 		// 撃つ弾のプレハブも 1 段たどる（敵が初めて撃った時に読み込みで止まらないように）
-		if (!def) continue;
+		if (!def) {
+			continue;
+		}
 		for (const auto& kv : def->bulletPrefabs) load(PrefabManager::GetInstance()->Find(kv.second));
 	}
 }

@@ -229,8 +229,12 @@ private:
         const LoadProfiler* lp = LoadProfiler::GetInstance();
         const auto& phases = lp->GetPhases();
         const auto& bench = lp->GetBenchResults();
-        if (phases.empty() && bench.empty()) return;
-        if (!ImGui::CollapsingHeader("Load (startup / scene / texture bench)")) return;
+        if (phases.empty() && bench.empty()) {
+            return;
+        }
+        if (!ImGui::CollapsingHeader("Load (startup / scene / texture bench)")) {
+            return;
+        }
         ImGui::TextDisabled("build: %s  (Debug values are for reference only)", LoadProfiler::BuildConfigName());
 
         if (!phases.empty() && ImGui::BeginTable("pepper_load_phases", kLoadPhaseColumnCount,
@@ -278,8 +282,12 @@ private:
     /// <param name="ms">CPU 時間 [ms]</param>
     static void DrawColoredMs(double ms) {
         ImVec4 col = kLightMsColor;      // 軽い: 緑
-        if (ms > kLightMsThreshold)  col = kMediumMsColor;  // 中: 黄
-        if (ms > kMediumMsThreshold) col = kHeavyMsColor;  // 重い: 赤
+        if (ms > kLightMsThreshold) { // 中: 黄
+            col = kMediumMsColor;
+        }
+        if (ms > kMediumMsThreshold) { // 重い: 赤
+            col = kHeavyMsColor;
+        }
         ImGui::TextColored(col, "%.3f", ms);
     }
 #endif // USE_PEPPER

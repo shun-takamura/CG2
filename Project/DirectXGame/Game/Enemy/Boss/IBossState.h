@@ -93,12 +93,16 @@ inline void SetBossTelegraphTint(BossStateContext& ctx, const Vector3& color, fl
 inline void ClampToBossArena(const BossStateContext& ctx, Vector3& p, float margin = 2.0f) {
 	// これより中心に近いときは収めない（向きが決まらない）[m]
 	constexpr float kNearZeroDistance = 1e-4f;
-	if (ctx.arenaRadius <= 0.0f) return;
+	if (ctx.arenaRadius <= 0.0f) {
+		return;
+	}
 	const float r = (std::max)(ctx.arenaRadius - margin, 0.0f);
 	const float dx = p.x - ctx.arenaCenter.x;
 	const float dz = p.z - ctx.arenaCenter.z;
 	const float d = std::sqrt(dx * dx + dz * dz);
-	if (d <= r || d < kNearZeroDistance) return;
+	if (d <= r || d < kNearZeroDistance) {
+		return;
+	}
 	p.x = ctx.arenaCenter.x + dx / d * r;
 	p.z = ctx.arenaCenter.z + dz / d * r;
 }
@@ -194,10 +198,14 @@ struct BossAimInfo {
 /// <returns>照準。ボスか自機が無い・位置が取れない時は valid = false のまま</returns>
 inline BossAimInfo ComputeBossAim(const BossStateContext& ctx, float targetHeight = 1.0f) {
 	BossAimInfo info;
-	if (!ctx.boss || !ctx.player) return info;
+	if (!ctx.boss || !ctx.player) {
+		return info;
+	}
 	const Vector3* bp = ctx.boss->GetEditableTranslate();
 	const Vector3* pp = ctx.player->GetEditableTranslate();
-	if (!bp || !pp) return info;
+	if (!bp || !pp) {
+		return info;
+	}
 	const float dx = pp->x - bp->x;
 	const float dz = pp->z - bp->z;
 	info.origin = *bp;
@@ -231,7 +239,9 @@ inline Vector3 ResolveBossHitAnchor(const BossStateContext& ctx, const Vector3& 
 	constexpr float kNearZeroLength = 1e-4f;
 	Vector3 origin{ 0.0f, 0.0f, 0.0f };
 	if (ctx.boss) {
-		if (const Vector3* bp = ctx.boss->GetEditableTranslate()) origin = *bp;
+		if (const Vector3* bp = ctx.boss->GetEditableTranslate()) {
+			origin = *bp;
+		}
 	}
 
 	Vector3 fwd{ 0.0f, 0.0f, 1.0f };
@@ -241,7 +251,9 @@ inline Vector3 ResolveBossHitAnchor(const BossStateContext& ctx, const Vector3& 
 		if (bp && pp) {
 			Vector3 d{ pp->x - bp->x, 0.0f, pp->z - bp->z };
 			const float len = std::sqrt(d.x * d.x + d.z * d.z);
-			if (len > kNearZeroLength) fwd = { d.x / len, 0.0f, d.z / len };
+			if (len > kNearZeroLength) {
+				fwd = { d.x / len, 0.0f, d.z / len };
+			}
 		}
 	}
 	const Vector3 up{ 0.0f, 1.0f, 0.0f };

@@ -158,14 +158,24 @@ void HubScene::Initialize() {
 
 void HubScene::Finalize() {
 	SoundManager::GetInstance()->Stop2DSound("bgm_title");
-	if (auto* blur = Game::GetPostEffect()->radialBlur) blur->SetEnabled(false);
+	if (auto* blur = Game::GetPostEffect()->radialBlur) {
+		blur->SetEnabled(false);
+	}
 	if (glitchOwned_) {
-		if (auto* glitch = Game::GetPostEffect()->glitch) glitch->SetEnabled(false);
+		if (auto* glitch = Game::GetPostEffect()->glitch) {
+			glitch->SetEnabled(false);
+		}
 		glitchOwned_ = false;
 	}
-	if (cockpitLighting_) cockpitLighting_->Finalize(mech_ ? &mech_->GetCockpitModel() : nullptr);
-	if (hatchSign_) hatchSign_->Finalize();
-	if (etherBet_) etherBet_->Finalize();
+	if (cockpitLighting_) {
+		cockpitLighting_->Finalize(mech_ ? &mech_->GetCockpitModel() : nullptr);
+	}
+	if (hatchSign_) {
+		hatchSign_->Finalize();
+	}
+	if (etherBet_) {
+		etherBet_->Finalize();
+	}
 }
 
 Vector2 HubScene::GetScreenSize() const {
@@ -200,9 +210,13 @@ void HubScene::StartDescent() {
 	liftDescent_->Start();
 	// 降りている間に StagePlay のアセットを裏で読んでおく（16 番 F7）。差し替えは読み終えてから。
 	// 器の間に入った所で始めていれば重ねて始めない
-	if (!stagePreloadStarted_) SceneManager::GetInstance()->PreloadScene("STAGEPLAY");
+	if (!stagePreloadStarted_) {
+		SceneManager::GetInstance()->PreloadScene("STAGEPLAY");
+	}
 	stagePreloadStarted_ = false;
-	if (!skip_) skip_ = std::make_unique<StageStartSkip>();
+	if (!skip_) {
+		skip_ = std::make_unique<StageStartSkip>();
+	}
 	skip_->Reset();
 	attractMenu_.Reset();
 }
@@ -229,7 +243,9 @@ void HubScene::EnterBet() {
 		lm->SetDirectionalLightColor(kSunLightColor);
 		lm->SetDirectionalLightIntensity(sunIntensity_);
 	}
-	if (auto* blur = Game::GetPostEffect()->radialBlur) blur->SetEnabled(false);
+	if (auto* blur = Game::GetPostEffect()->radialBlur) {
+		blur->SetEnabled(false);
+	}
 	// 決めたらすぐ降りるので、選んでいる間に StagePlay を裏で読み始めておく
 	if (!stagePreloadStarted_) {
 		SceneManager::GetInstance()->PreloadScene("STAGEPLAY");
@@ -240,9 +256,15 @@ void HubScene::EnterBet() {
 void HubScene::UpdateBetting(float dt) {
 	const bool inputEnabled = !betLeaving_ && !SceneManager::GetInstance()->IsTransitioning();
 	const HubEtherBet::Result result = etherBet_->Update(dt, GetInput(), inputEnabled, AttractMode::GetInstance()->IsEnabled());
-	if (betLeaving_) return;
-	if (result == HubEtherBet::Result::Confirmed) LeaveBet(true);
-	if (result == HubEtherBet::Result::Canceled) LeaveBet(false);
+	if (betLeaving_) {
+		return;
+	}
+	if (result == HubEtherBet::Result::Confirmed) {
+		LeaveBet(true);
+	}
+	if (result == HubEtherBet::Result::Canceled) {
+		LeaveBet(false);
+	}
 }
 
 void HubScene::LeaveBet(bool descend) {
@@ -285,7 +307,9 @@ void HubScene::UpdateLoadout(float dt) {
 	loadoutSequence_.Update(dt);
 	loadoutTime_ += dt;
 	// 付け替えのノイズの山のてっぺんでモデルを入れ替える
-	if (loadoutSequence_.ConsumeSwapPeak()) loadoutAttachments_->Rebuild();
+	if (loadoutSequence_.ConsumeSwapPeak()) {
+		loadoutAttachments_->Rebuild();
+	}
 	if (loadoutSequence_.IsFinished()) {
 		// コクピットの中（起動し終えた見え方のまま）へ戻る
 		loadoutSequence_.Stop();
@@ -348,7 +372,9 @@ void HubScene::UpdateLoadout(float dt) {
 
 void HubScene::ApplyGlitch() {
 	GlitchEffect* glitch = Game::GetPostEffect()->glitch;
-	if (!glitch) return;
+	if (!glitch) {
+		return;
+	}
 	const bool active = state_ == State::Loadout && loadoutView_.glitch > 0.0f;
 	if (!active) {
 		if (glitchOwned_) {
@@ -425,7 +451,9 @@ void HubScene::Update() {
 		return;
 	}
 	// 降下していない間も ImGui のシークを見え方に反映する
-	if (state_ != State::Descending) liftDescent_->Update(0.0f);
+	if (state_ != State::Descending) {
+		liftDescent_->Update(0.0f);
+	}
 	// リフトが床の高さにある間は穴を開けない（機体の映り込みが消えるため。16 番 §2.1）
 	temple_->SetFloorHole(liftDescent_->IsHoleOpen(), stageGeometry_.octagonHalfWidth, stageGeometry_.octagonChamfer);
 
@@ -435,7 +463,9 @@ void HubScene::Update() {
 	// デバッグカメラ ON ならここでカメラが差し替わる（呼ばないと上の視点が毎フレーム勝って動かせない）
 	UpdateDebugCameraIfActive();
 	// 機体設定：体のスケルトン（ApplyPose の mech_->Update）とカメラが決まった後に装備を付ける
-	if (state_ == State::Loadout) loadoutAttachments_->Update(mech_->GetBody(), dt);
+	if (state_ == State::Loadout) {
+		loadoutAttachments_->Update(mech_->GetBody(), dt);
+	}
 	skybox_->Update(dt);
 	temple_->Update(dt);
 	hatchSign_->Update(dt, mech_->GetPosition());
@@ -443,10 +473,14 @@ void HubScene::Update() {
 
 void HubScene::UpdateWaiting() {
 	// 白フェードで開いている途中などは入力を読まない
-	if (SceneManager::GetInstance()->IsTransitioning()) return;
+	if (SceneManager::GetInstance()->IsTransitioning()) {
+		return;
+	}
 
 	auto* actions = GetInput()->GetActionMap();
-	if (!actions) return;
+	if (!actions) {
+		return;
+	}
 
 	const Vector2 screen = GetScreenSize();
 	menu_.SetPosition({ screen.x * 0.5f, screen.y * kMenuHeightRatio });
@@ -508,10 +542,14 @@ void HubScene::UpdateCockpit(float dt) {
 		FinishDisembark();
 		return;
 	}
-	if (leaving_ || SceneManager::GetInstance()->IsTransitioning()) return;
+	if (leaving_ || SceneManager::GetInstance()->IsTransitioning()) {
+		return;
+	}
 
 	auto* actions = GetInput()->GetActionMap();
-	if (!actions) return;
+	if (!actions) {
+		return;
+	}
 	const CockpitReveal::State st = reveal_.Evaluate();
 	const bool inputEnabled = st.inputEnabled && reveal_.GetPhase() == CockpitReveal::Phase::Booting;
 	const UIPointer pointer = UIPointer::FromInput(GetInput());
@@ -535,7 +573,9 @@ void HubScene::UpdateCockpit(float dt) {
 			break;
 		}
 	}
-	if (result != CockpitConsole::Result::None) attractMenu_.Reset();
+	if (result != CockpitConsole::Result::None) {
+		attractMenu_.Reset();
+	}
 
 	switch (result) {
 	case CockpitConsole::Result::Stage1:
@@ -560,7 +600,9 @@ void HubScene::UpdateDisembarking(float dt) {
 		return;
 	}
 	disembark_.Update(dt);
-	if (disembark_.IsFinished()) FinishDisembark();
+	if (disembark_.IsFinished()) {
+		FinishDisembark();
+	}
 }
 
 void HubScene::FinishDisembark() {
@@ -574,7 +616,9 @@ void HubScene::FinishDisembark() {
 
 bool HubScene::IsSkipPressed() const {
 	// 乗り込み・HUB へ戻る所のスキップ：何か押したら（キー・マウスのボタン・パッドのボタン）。デモモード中・白フェード中は飛ばさない
-	if (AttractMode::GetInstance()->IsEnabled() || SceneManager::GetInstance()->IsTransitioning()) return false;
+	if (AttractMode::GetInstance()->IsEnabled() || SceneManager::GetInstance()->IsTransitioning()) {
+		return false;
+	}
 	const InputActionMap* actions = GetInput() ? GetInput()->GetActionMap() : nullptr;
 	return actions && actions->AnyInputTriggered();
 }
@@ -604,10 +648,14 @@ void HubScene::UpdateDescending(float dt) {
 			return;
 		}
 	}
-	if (leaving_ || !descentChangesScene_ || !liftDescent_->ShouldChangeScene()) return;
+	if (leaving_ || !descentChangesScene_ || !liftDescent_->ShouldChangeScene()) {
+		return;
+	}
 	// 裏の先読みが終わるまで降り続ける（縦穴は何周でも降りられる。位相は差し替えるフレームの値を渡す）。
 	// 待ちすぎたら諦めて差し替える（残りはシーンを読む前に同期で済ませる）
-	if (SceneManager::GetInstance()->IsPreloading() && !liftDescent_->IsPreloadWaitOver()) return;
+	if (SceneManager::GetInstance()->IsPreloading() && !liftDescent_->IsPreloadWaitOver()) {
+		return;
+	}
 
 	// ③ の切れ目：縦穴の位相・速さ・灯りを StagePlay へ渡して差し替える（16 番 §4.2。アセットは降下中に先読み済み）。
 	// 組み合わせ表は覆う・開くともシーン（None / None）なので暗転せずに差し替わる。StagePlay は StageStartPart が続きを降りる（F3）
@@ -646,9 +694,13 @@ void HubScene::Draw() {
 	const bool loadoutBackdrop = state_ == State::Loadout && !loadoutView_.templeVisible;
 
 	// 表示板の中身を RenderTexture へ（RTV とビューポートを切り替えるので、シーンの RT を描き始める前に）
-	if (hatchSign_ && !loadoutBackdrop) hatchSign_->RenderSignTexture(commandList);
+	if (hatchSign_ && !loadoutBackdrop) {
+		hatchSign_->RenderSignTexture(commandList);
+	}
 	// 鏡の床に映す物を反射 RT へ（これも RT を切り替えるので、シーンの RT を描き始める前に）
-	if (temple_ && !loadoutBackdrop) temple_->RenderReflection(*camera_);
+	if (temple_ && !loadoutBackdrop) {
+		temple_->RenderReflection(*camera_);
+	}
 
 	// シーンの RT とビューポートを戻す（シーン RT は描画解像度）
 	const Vector2 renderSize = { static_cast<float>(GetDxCore()->GetRenderWidth()), static_cast<float>(GetDxCore()->GetRenderHeight()) };
@@ -672,28 +724,46 @@ void HubScene::Draw() {
 		}
 	} else {
 		GetSkyboxManager()->DrawSetting();
-		if (skybox_) skybox_->Draw(GetDxCore());
+		if (skybox_) {
+			skybox_->Draw(GetDxCore());
+		}
 	}
 
 	auto normalDsv = GetDxCore()->GetDsvHandle();
 	commandList->OMSetRenderTargets(1, &rtvHandle, false, &normalDsv);
 	GetObject3DManager()->DrawSetting();
 	LightManager::GetInstance()->BindLights(commandList);
-	if (temple_ && !loadoutBackdrop) temple_->Draw(GetDxCore());
-	if (liftDescent_ && !loadoutBackdrop) liftDescent_->Draw(GetDxCore());
-	if (mech_) mech_->Draw(GetDxCore());
+	if (temple_ && !loadoutBackdrop) {
+		temple_->Draw(GetDxCore());
+	}
+	if (liftDescent_ && !loadoutBackdrop) {
+		liftDescent_->Draw(GetDxCore());
+	}
+	if (mech_) {
+		mech_->Draw(GetDxCore());
+	}
 	// 機体設定：今の装備（体が見えている間だけ描く）
-	if (state_ == State::Loadout && loadoutAttachments_) loadoutAttachments_->Draw(GetDxCore());
+	if (state_ == State::Loadout && loadoutAttachments_) {
+		loadoutAttachments_->Draw(GetDxCore());
+	}
 	// 鏡の床は不透明物の後（ルートシグネチャを替えるので、表示板の前に Object3D を貼り直す）
-	if (temple_ && !loadoutBackdrop) temple_->DrawFloor(*camera_);
+	if (temple_ && !loadoutBackdrop) {
+		temple_->DrawFloor(*camera_);
+	}
 	GetObject3DManager()->DrawSetting();
 	LightManager::GetInstance()->BindLights(commandList);
 	// 表示板は半透明なので最後に
-	if (hatchSign_ && !loadoutBackdrop) hatchSign_->Draw(GetDxCore());
+	if (hatchSign_ && !loadoutBackdrop) {
+		hatchSign_->Draw(GetDxCore());
+	}
 	// ビームシールド（半透明。ルートシグネチャを替えるので最後に）
-	if (state_ == State::Loadout && loadoutAttachments_) loadoutAttachments_->DrawTransparent(*camera_);
+	if (state_ == State::Loadout && loadoutAttachments_) {
+		loadoutAttachments_->DrawTransparent(*camera_);
+	}
 
-	if (!tr->IsInitialized()) return;
+	if (!tr->IsInitialized()) {
+		return;
+	}
 
 	if (state_ == State::Waiting && !boarding_.IsPreviewing()) {
 		// 待機のメニュー（決定したら消して乗り込みを見せる）
@@ -723,7 +793,9 @@ void HubScene::Draw() {
 		}
 	}
 	// スキップの案内（左上）。デモモードでも出す（skipDescent ならゲージが溜まって飛ぶ所も見せる）
-	if (state_ == State::Descending && skip_ && !leaving_) skip_->Draw(screen.x);
+	if (state_ == State::Descending && skip_ && !leaving_) {
+		skip_->Draw(screen.x);
+	}
 	tr->Flush();
 }
 
@@ -739,9 +811,15 @@ void HubScene::DrawBloomSources() {
 	if (mech_ && cockpitLighting_) {
 		mech_->DrawBloom(GetDxCore(), cockpitLighting_->GetBloomScale(), cockpitLighting_->IsRevealing());
 	}
-	if (hatchSign_ && !(state_ == State::Loadout && !loadoutView_.templeVisible)) hatchSign_->DrawBloom(GetDxCore());
-	if (liftDescent_) liftDescent_->DrawBloom(GetDxCore(), 1.0f);
-	if (state_ == State::Loadout && loadoutAttachments_) loadoutAttachments_->DrawBloom(GetDxCore(), *camera_);
+	if (hatchSign_ && !(state_ == State::Loadout && !loadoutView_.templeVisible)) {
+		hatchSign_->DrawBloom(GetDxCore());
+	}
+	if (liftDescent_) {
+		liftDescent_->DrawBloom(GetDxCore(), 1.0f);
+	}
+	if (state_ == State::Loadout && loadoutAttachments_) {
+		loadoutAttachments_->DrawBloom(GetDxCore(), *camera_);
+	}
 }
 
 bool HubScene::HasExtraIdPassObjects() const {
@@ -749,7 +827,9 @@ bool HubScene::HasExtraIdPassObjects() const {
 }
 
 void HubScene::DrawExtraIdPassObjects() {
-	if (!loadoutAttachments_) return;
+	if (!loadoutAttachments_) {
+		return;
+	}
 	// 付け替え（マスクの中だけ）は替えた部分だけ。神殿を消す・戻す（マスクの外）は機体全体を外す
 	if (loadoutView_.glitchMask == GlitchEffect::MaskMode::Inside) {
 		static constexpr LoadoutAttachments::Part kSwapParts[] = {
@@ -757,12 +837,16 @@ void HubScene::DrawExtraIdPassObjects() {
 		loadoutAttachments_->DrawIdPass(GetDxCore(), kSwapParts[std::clamp(loadoutSwapTab_, 0, kLastLoadoutSwapTab)]);
 		return;
 	}
-	if (AnimatedObject3DInstance* body = mech_ ? mech_->GetBody() : nullptr; body && body->GetVisible()) body->DrawIdPass(GetDxCore());
+	if (AnimatedObject3DInstance* body = mech_ ? mech_->GetBody() : nullptr; body && body->GetVisible()) {
+		body->DrawIdPass(GetDxCore());
+	}
 	loadoutAttachments_->DrawIdPass(GetDxCore(), LoadoutAttachments::Part::All);
 }
 
 Camera* HubScene::GetCamera() {
-	if (state_ == State::Betting && etherBet_) return etherBet_->GetCamera();
+	if (state_ == State::Betting && etherBet_) {
+		return etherBet_->GetCamera();
+	}
 	return camera_.get();
 }
 
@@ -841,9 +925,13 @@ void HubScene::ChangeToTitle() {
 }
 
 void HubScene::LoadTuning() {
-	if (!std::filesystem::exists(kTuningPath)) return;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return;
+	}
 	const auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return;
+	if (!result.success) {
+		return;
+	}
 	const JsonValue& root = result.value;
 	whiteFadeSeconds_ = static_cast<float>(root["whiteFadeSeconds"].AsDouble(whiteFadeSeconds_));
 	whiteHoldSeconds_ = static_cast<float>(root["whiteHoldSeconds"].AsDouble(whiteHoldSeconds_));
@@ -851,19 +939,35 @@ void HubScene::LoadTuning() {
 	sunIntensity_ = static_cast<float>(root["sunIntensity"].AsDouble(sunIntensity_));
 	betFadeSeconds_ = static_cast<float>(root["betFadeSeconds"].AsDouble(betFadeSeconds_));
 	betHoldSeconds_ = static_cast<float>(root["betHoldSeconds"].AsDouble(betHoldSeconds_));
-	if (etherBet_) etherBet_->LoadTuning(root["etherBet"]);
-	if (mech_) mech_->LoadTuning(root["mech"]);
-	if (temple_) temple_->LoadTuning(root["temple"]);
-	if (liftDescent_) liftDescent_->LoadTuning(root["liftDescent"]);
+	if (etherBet_) {
+		etherBet_->LoadTuning(root["etherBet"]);
+	}
+	if (mech_) {
+		mech_->LoadTuning(root["mech"]);
+	}
+	if (temple_) {
+		temple_->LoadTuning(root["temple"]);
+	}
+	if (liftDescent_) {
+		liftDescent_->LoadTuning(root["liftDescent"]);
+	}
 	boarding_.LoadTuning(root["boarding"]);
 	disembark_.LoadTuning(root["disembark"]);
 	entrySequence_.LoadTuning(root["entry"]);
 	reveal_.LoadTuning(root["cockpitReveal"]);
-	if (cockpitLighting_) cockpitLighting_->LoadTuning(root["cockpitLighting"]);
-	if (hatchSign_) hatchSign_->LoadTuning(root["hatchSign"]);
-	if (console_) console_->LoadTuning(root["cockpitConsole"]);
+	if (cockpitLighting_) {
+		cockpitLighting_->LoadTuning(root["cockpitLighting"]);
+	}
+	if (hatchSign_) {
+		hatchSign_->LoadTuning(root["hatchSign"]);
+	}
+	if (console_) {
+		console_->LoadTuning(root["cockpitConsole"]);
+	}
 	loadoutSequence_.LoadTuning(root["loadout"]);
-	if (loadoutScreen_) loadoutScreen_->LoadTuning(root["loadoutScreen"]);
+	if (loadoutScreen_) {
+		loadoutScreen_->LoadTuning(root["loadoutScreen"]);
+	}
 }
 
 void HubScene::SaveTuning() const {
@@ -874,27 +978,47 @@ void HubScene::SaveTuning() const {
 	root["sunIntensity"] = JsonValue(static_cast<double>(sunIntensity_));
 	root["betFadeSeconds"] = JsonValue(static_cast<double>(betFadeSeconds_));
 	root["betHoldSeconds"] = JsonValue(static_cast<double>(betHoldSeconds_));
-	if (etherBet_) etherBet_->SaveTuning(root["etherBet"]);
-	if (mech_) mech_->SaveTuning(root["mech"]);
-	if (temple_) temple_->SaveTuning(root["temple"]);
-	if (liftDescent_) liftDescent_->SaveTuning(root["liftDescent"]);
+	if (etherBet_) {
+		etherBet_->SaveTuning(root["etherBet"]);
+	}
+	if (mech_) {
+		mech_->SaveTuning(root["mech"]);
+	}
+	if (temple_) {
+		temple_->SaveTuning(root["temple"]);
+	}
+	if (liftDescent_) {
+		liftDescent_->SaveTuning(root["liftDescent"]);
+	}
 	boarding_.SaveTuning(root["boarding"]);
 	disembark_.SaveTuning(root["disembark"]);
 	entrySequence_.SaveTuning(root["entry"]);
 	reveal_.SaveTuning(root["cockpitReveal"]);
-	if (cockpitLighting_) cockpitLighting_->SaveTuning(root["cockpitLighting"]);
-	if (hatchSign_) hatchSign_->SaveTuning(root["hatchSign"]);
-	if (console_) console_->SaveTuning(root["cockpitConsole"]);
+	if (cockpitLighting_) {
+		cockpitLighting_->SaveTuning(root["cockpitLighting"]);
+	}
+	if (hatchSign_) {
+		hatchSign_->SaveTuning(root["hatchSign"]);
+	}
+	if (console_) {
+		console_->SaveTuning(root["cockpitConsole"]);
+	}
 	loadoutSequence_.SaveTuning(root["loadout"]);
-	if (loadoutScreen_) loadoutScreen_->SaveTuning(root["loadoutScreen"]);
+	if (loadoutScreen_) {
+		loadoutScreen_->SaveTuning(root["loadoutScreen"]);
+	}
 	JsonWriter::WriteFile(kTuningPath, root, { true, kTuningJsonIndentWidth });
 }
 
 void HubScene::OnImGuiTuning() {
 #ifdef _DEBUG
-	if (ImGui::Button("Save Tuning")) SaveTuning();
+	if (ImGui::Button("Save Tuning")) {
+		SaveTuning();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Reload Tuning")) LoadTuning();
+	if (ImGui::Button("Reload Tuning")) {
+		LoadTuning();
+	}
 	ImGui::SameLine();
 	ImGui::TextDisabled("%s", kTuningPath);
 	static const char* kStateNames[] = { "Entering", "Waiting", "Boarding", "Cockpit", "Disembarking", "Descending", "Betting", "Loadout" };
@@ -948,12 +1072,18 @@ void HubScene::OnImGuiTuning() {
 		boarding_.OnImGui();
 	}
 	if (ImGui::CollapsingHeader("Cockpit Reveal (18 IN-1 / OUT-2)", ImGuiTreeNodeFlags_DefaultOpen)) {
-		if (ImGui::Button("Boot")) EnterCockpit();
+		if (ImGui::Button("Boot")) {
+			EnterCockpit();
+		}
 		ImGui::SameLine();
-		if (ImGui::Button("Shutdown") && state_ == State::Cockpit) reveal_.StartShutdown();
+		if (ImGui::Button("Shutdown") && state_ == State::Cockpit) {
+			reveal_.StartShutdown();
+		}
 		ImGui::SameLine();
 		// ⑦の入口と同じ：真っ暗なコクピットから灯りを点けて降りる
-		if (ImGui::Button("Arrive")) EnterArrive();
+		if (ImGui::Button("Arrive")) {
+			EnterArrive();
+		}
 		reveal_.OnImGui();
 	}
 	if (ImGui::CollapsingHeader("Disembark (18 IN-2)")) {
@@ -975,13 +1105,17 @@ void HubScene::OnImGuiTuning() {
 	if (liftDescent_ && ImGui::CollapsingHeader("Lift Descent (16 F2 / 18-3 OUT)")) {
 		// 本番と同じくコクピットの中から降りる。Reset で床の高さのコクピットへ戻す
 		if (ImGui::Button("Play##Lift")) {
-			if (state_ != State::Cockpit) EnterCockpit();
+			if (state_ != State::Cockpit) {
+				EnterCockpit();
+			}
 			StartDescent();
 		}
 		ImGui::SameLine();
 		if (ImGui::Button("Reset##Lift")) {
 			liftDescent_->Reset();
-			if (state_ == State::Descending) state_ = State::Cockpit;
+			if (state_ == State::Descending) {
+				state_ = State::Cockpit;
+			}
 		}
 		ImGui::SameLine();
 		ImGui::Checkbox("Change Scene at End", &descentChangesScene_);
@@ -989,7 +1123,9 @@ void HubScene::OnImGuiTuning() {
 	}
 	if (etherBet_ && ImGui::CollapsingHeader("Ether Bet (19 4.7)")) {
 		// 器の間へ（コクピットの中から。本番と同じ黒フェード）
-		if (ImGui::Button("Enter##EtherBet") && state_ == State::Cockpit && !SceneManager::GetInstance()->IsTransitioning()) StartBet();
+		if (ImGui::Button("Enter##EtherBet") && state_ == State::Cockpit && !SceneManager::GetInstance()->IsTransitioning()) {
+			StartBet();
+		}
 		ImGui::SameLine();
 		ImGui::TextDisabled("(Cockpit state only)");
 		ImGui::DragFloat("Bet Fade (s)", &betFadeSeconds_, 0.05f, 0.05f, 5.0f);
@@ -998,11 +1134,17 @@ void HubScene::OnImGuiTuning() {
 	}
 	if (ImGui::CollapsingHeader("Loadout (20)")) {
 		// 機体設定へ（コクピットの中から。本番と同じ）
-		if (ImGui::Button("Enter##Loadout") && state_ == State::Cockpit && !SceneManager::GetInstance()->IsTransitioning()) StartLoadout();
+		if (ImGui::Button("Enter##Loadout") && state_ == State::Cockpit && !SceneManager::GetInstance()->IsTransitioning()) {
+			StartLoadout();
+		}
 		ImGui::SameLine();
-		if (ImGui::Button("Leave##Loadout")) loadoutSequence_.StartLeave();
+		if (ImGui::Button("Leave##Loadout")) {
+			loadoutSequence_.StartLeave();
+		}
 		ImGui::SameLine();
-		if (ImGui::Button("Swap Glitch##Loadout")) loadoutSequence_.StartSwap();
+		if (ImGui::Button("Swap Glitch##Loadout")) {
+			loadoutSequence_.StartSwap();
+		}
 		ImGui::SameLine();
 		ImGui::TextDisabled("(Enter: Cockpit state only)");
 		loadoutSequence_.OnImGui();

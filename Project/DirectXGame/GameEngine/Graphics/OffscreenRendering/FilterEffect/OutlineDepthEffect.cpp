@@ -39,7 +39,9 @@ void OutlineDepthEffect::InitializeOutline(
 
 void OutlineDepthEffect::UpdateConstantBuffer()
 {
-	if (!constantBufferMappedPtr_) return;
+	if (!constantBufferMappedPtr_) {
+		return;
+	}
 
 	OutlineDepthParamsCB cb{};
 	cb.projectionInverse = projectionInverse_;

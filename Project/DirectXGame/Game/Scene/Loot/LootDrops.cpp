@@ -52,7 +52,9 @@ float LootDrops::RandRange(float a, float b) {
 void LootDrops::DropFrom(const std::string& enemyPrefab, const Vector3& pos, LootSource source) {
 	const LootCatalog* catalog = LootCatalog::GetInstance();
 	const LootTable* table = catalog->FindTable(enemyPrefab);
-	if (!table || !host_) return;
+	if (!table || !host_) {
+		return;
+	}
 
 	Vector3 target = pos;
 	host_->GetLootCollectPoint(target);
@@ -66,9 +68,13 @@ void LootDrops::DropFrom(const std::string& enemyPrefab, const Vector3& pos, Loo
 	}
 	// 素材：1 個ずつ落とす（拾うたびに右下の数が増えて見える）
 	for (const LootRoll& roll : table->rolls) {
-		if (RandRange(0.0f, 1.0f) >= roll.chance) continue;
+		if (RandRange(0.0f, 1.0f) >= roll.chance) {
+			continue;
+		}
 		const LootItemDef* item = catalog->FindItem(roll.itemId);
-		if (!item) continue;
+		if (!item) {
+			continue;
+		}
 		for (int i = 0; i < roll.count; ++i) {
 			Spawn(item->id, item->prefab, 1, item->scale, item->spinSpeed, pos, target, source);
 		}
@@ -109,7 +115,9 @@ void LootDrops::Spawn(const std::string& itemId, const std::string& prefab, int 
 }
 
 void LootDrops::Update(float dt) {
-	if (pieces_.empty() || !host_ || dt <= 0.0f) return;
+	if (pieces_.empty() || !host_ || dt <= 0.0f) {
+		return;
+	}
 	const LootMotionParams& m = LootCatalog::GetInstance()->GetMotion();
 	Vector3 target{};
 	const bool hasTarget = host_->GetLootCollectPoint(target);
@@ -143,7 +151,9 @@ void LootDrops::Update(float dt) {
 		const float appear = m.appearTime > 0.0f ? (std::min)(p.age / m.appearTime, 1.0f) : 1.0f;
 		const float shrink = std::clamp(len / (m.collectRadius * kShrinkRangeScale), kShrinkMinScale, 1.0f);
 		const float s = p.scale * appear * shrink;
-		if (Vector3* t = p.entity->GetEditableTranslate()) *t = Add(target, p.offset);
+		if (Vector3* t = p.entity->GetEditableTranslate()) {
+			*t = Add(target, p.offset);
+		}
 		p.entity->SetRotate(p.rotate);
 		p.entity->SetScale({ s, s, s });
 	}
@@ -153,7 +163,9 @@ void LootDrops::Update(float dt) {
 
 void LootDrops::Collect(Piece& p) {
 	host_->GetGameSession()->GetLootLedger()->Add(p.itemId, p.amount, p.source);
-	if (p.entity && host_) host_->DestroyLootPiece(p.entity);
+	if (p.entity && host_) {
+		host_->DestroyLootPiece(p.entity);
+	}
 	p.entity = nullptr;
 }
 
@@ -165,16 +177,22 @@ void LootDrops::CollectAll() {
 void LootDrops::Clear() {
 	if (host_) {
 		for (Piece& p : pieces_) {
-			if (p.entity) host_->DestroyLootPiece(p.entity);
+			if (p.entity) {
+				host_->DestroyLootPiece(p.entity);
+			}
 		}
 	}
 	pieces_.clear();
 }
 
 bool LootDrops::Owns(const IImGuiEditable* entity) const {
-	if (!entity) return false;
+	if (!entity) {
+		return false;
+	}
 	for (const Piece& p : pieces_) {
-		if (p.entity == entity) return true;
+		if (p.entity == entity) {
+			return true;
+		}
 	}
 	return false;
 }

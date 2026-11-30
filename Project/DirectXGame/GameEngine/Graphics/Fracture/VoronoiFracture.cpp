@@ -58,8 +58,12 @@ namespace {
 	};
 
 	bool LessPosition(const Vector3& a, const Vector3& b) {
-		if (a.x != b.x) return a.x < b.x;
-		if (a.y != b.y) return a.y < b.y;
+		if (a.x != b.x) {
+			return a.x < b.x;
+		}
+		if (a.y != b.y) {
+			return a.y < b.y;
+		}
 		return a.z < b.z;
 	}
 
@@ -106,7 +110,9 @@ namespace {
 				out.push_back(tri);
 				continue;
 			}
-			if (outsideCount == 3) continue;
+			if (outsideCount == 3) {
+				continue;
+			}
 
 			// 内側の頂点と交点を巡る順に並べる（最大 4 角形）
 			ClipVertex poly[4];
@@ -115,7 +121,9 @@ namespace {
 			ClipVertex entryPoint{};
 			for (int k = 0; k < 3; ++k) {
 				const int k1 = (k + 1) % 3;
-				if (!outside[k]) poly[count++] = tri.v[k];
+				if (!outside[k]) {
+					poly[count++] = tri.v[k];
+				}
 				if (outside[k] != outside[k1]) {
 					const ClipVertex x = Intersect(tri.v[k], s[k], tri.v[k1], s[k1]);
 					poly[count++] = x;
@@ -127,7 +135,9 @@ namespace {
 				}
 			}
 			for (int k = 1; k + 1 < count; ++k) {
-				if (IsDegenerate(poly[0].p, poly[k].p, poly[k + 1].p, areaEpsSq)) continue;
+				if (IsDegenerate(poly[0].p, poly[k].p, poly[k + 1].p, areaEpsSq)) {
+					continue;
+				}
 				out.push_back({ { poly[0], poly[k], poly[k + 1] } });
 			}
 			segments.push_back({ exitPoint.p, entryPoint.p });
@@ -183,7 +193,9 @@ namespace {
 			int best = -1;
 			float bestSq = weldSq;
 			grid.ForNear(p, [&](uint32_t id) {
-				if (used[id]) return;
+				if (used[id]) {
+					return;
+				}
 				const float dSq = LengthSq(Sub(segments[id].a, p));
 				if (dSq <= bestSq) {
 					bestSq = dSq;
@@ -196,7 +208,9 @@ namespace {
 		// 閉じなかった鎖（点の列。最後の点が鎖の終わり）
 		std::vector<std::vector<Vector3>> open;
 		for (uint32_t i = 0; i < segments.size(); ++i) {
-			if (used[i]) continue;
+			if (used[i]) {
+				continue;
+			}
 			used[i] = 1;
 			std::vector<Vector3> loop{ segments[i].a };
 			Vector3 cur = segments[i].b;
@@ -207,7 +221,9 @@ namespace {
 					break;
 				}
 				const int next = findNext(cur);
-				if (next < 0) break;
+				if (next < 0) {
+					break;
+				}
 				used[next] = 1;
 				loop.push_back(segments[next].a);
 				cur = segments[next].b;
@@ -242,13 +258,19 @@ namespace {
 					closed = true;
 					break;
 				}
-				if (best < 0) break;
+				if (best < 0) {
+					break;
+				}
 				chain.insert(chain.end(), open[best].begin(), open[best].end());
 				open.erase(open.begin() + best);
 			}
-			if (!closed) ++failures;
+			if (!closed) {
+				++failures;
+			}
 			// 閉じなくても 3 点以上あれば塞ぐ（穴が開いたままより目立たない）
-			if (chain.size() >= 3) loops.push_back(std::move(chain));
+			if (chain.size() >= 3) {
+				loops.push_back(std::move(chain));
+			}
 		}
 		return failures;
 	}
@@ -272,11 +294,15 @@ namespace {
 		std::vector<Vector3> pts;
 		pts.reserve(loop.size());
 		for (const Vector3& p : loop) {
-			if (!pts.empty() && LengthSq(Sub(p, pts.back())) <= weld * weld) continue;
+			if (!pts.empty() && LengthSq(Sub(p, pts.back())) <= weld * weld) {
+				continue;
+			}
 			pts.push_back(p);
 		}
 		while (pts.size() >= 2 && LengthSq(Sub(pts.front(), pts.back())) <= weld * weld) pts.pop_back();
-		if (pts.size() < 3) return;
+		if (pts.size() < 3) {
+			return;
+		}
 
 		std::vector<Point2> p2(pts.size());
 		for (size_t i = 0; i < pts.size(); ++i) p2[i] = { Dot(pts[i], u), Dot(pts[i], w) };
@@ -296,7 +322,9 @@ namespace {
 			}
 			++i;
 		}
-		if (idx.size() < 3) return;
+		if (idx.size() < 3) {
+			return;
+		}
 
 		// 反時計回り（u, w の平面で）へそろえる
 		float area = 0.0f;
@@ -305,14 +333,18 @@ namespace {
 			const Point2& b = p2[idx[(i + 1) % idx.size()]];
 			area += a.x * b.y - b.x * a.y;
 		}
-		if (area < 0.0f) std::reverse(idx.begin(), idx.end());
+		if (area < 0.0f) {
+			std::reverse(idx.begin(), idx.end());
+		}
 
 		auto emit = [&](int ia, int ib, int ic) {
 			ClipVertex a{ pts[ia], n, 1.0f };
 			ClipVertex b{ pts[ib], n, 1.0f };
 			ClipVertex c{ pts[ic], n, 1.0f };
 			// 元のメッシュと同じ巻き方（表の向き）にそろえる
-			if (Dot(Cross(Sub(b.p, a.p), Sub(c.p, a.p)), n) * windingSign < 0.0f) std::swap(b, c);
+			if (Dot(Cross(Sub(b.p, a.p), Sub(c.p, a.p)), n) * windingSign < 0.0f) {
+				std::swap(b, c);
+			}
 			out.push_back({ { a, b, c } });
 		};
 
@@ -324,17 +356,23 @@ namespace {
 				const int ip = idx[(i + m - 1) % m];
 				const int ic = idx[i];
 				const int in = idx[(i + 1) % m];
-				if (Cross2(p2[ip], p2[ic], p2[in]) <= areaEps) continue;  // 凹んだ角
+				if (Cross2(p2[ip], p2[ic], p2[in]) <= areaEps) { // 凹んだ角
+					continue;
+				}
 				bool containsOther = false;
 				for (size_t k = 0; k < m; ++k) {
 					const int ik = idx[k];
-					if (ik == ip || ik == ic || ik == in) continue;
+					if (ik == ip || ik == ic || ik == in) {
+						continue;
+					}
 					if (StrictlyInside(p2[ik], p2[ip], p2[ic], p2[in])) {
 						containsOther = true;
 						break;
 					}
 				}
-				if (containsOther) continue;
+				if (containsOther) {
+					continue;
+				}
 				emit(ip, ic, in);
 				idx.erase(idx.begin() + static_cast<std::ptrdiff_t>(i));
 				clipped = true;
@@ -346,7 +384,9 @@ namespace {
 				idx.clear();
 			}
 		}
-		if (idx.size() == 3) emit(idx[0], idx[1], idx[2]);
+		if (idx.size() == 3) {
+			emit(idx[0], idx[1], idx[2]);
+		}
 	}
 
 	/// <summary>レイを飛ばして交わった回数の偶奇で、点が閉じたメッシュの中にあるかを調べる</summary>
@@ -358,15 +398,23 @@ namespace {
 			const Vector3 e2 = Sub(t.v[2].p, t.v[0].p);
 			const Vector3 pv = Cross(dir, e2);
 			const float det = Dot(e1, pv);
-			if (std::fabs(det) < 1e-12f) continue;
+			if (std::fabs(det) < 1e-12f) {
+				continue;
+			}
 			const float invDet = 1.0f / det;
 			const Vector3 tv = Sub(origin, t.v[0].p);
 			const float bu = Dot(tv, pv) * invDet;
-			if (bu < 0.0f || bu > 1.0f) continue;
+			if (bu < 0.0f || bu > 1.0f) {
+				continue;
+			}
 			const Vector3 qv = Cross(tv, e1);
 			const float bv = Dot(dir, qv) * invDet;
-			if (bv < 0.0f || bu + bv > 1.0f) continue;
-			if (Dot(e2, qv) * invDet > 0.0f) ++hits;
+			if (bv < 0.0f || bu + bv > 1.0f) {
+				continue;
+			}
+			if (Dot(e2, qv) * invDet > 0.0f) {
+				++hits;
+			}
 		}
 		return (hits & 1) != 0;
 	}
@@ -386,7 +434,9 @@ namespace {
 		uint32_t failStreak = 0;
 		for (uint32_t tries = 0; tries < count * kSeedTriesPerSeed && seeds.size() < count; ++tries) {
 			const Vector3 p{ rx(rng), ry(rng), rz(rng) };
-			if (!IsInside(tris, p)) continue;
+			if (!IsInside(tris, p)) {
+				continue;
+			}
 			const float spacingSq = spacing * spacing;
 			const bool tooClose = std::any_of(seeds.begin(), seeds.end(),
 				[&](const Vector3& s) { return LengthSq(Sub(s, p)) < spacingSq; });
@@ -420,7 +470,9 @@ bool VoronoiFracture::LoadSourceMesh(const std::string& filePath, SourceMesh& ou
 	const aiScene* scene = importer.ReadFile(filePath.c_str(),
 		aiProcess_FlipWindingOrder | aiProcess_Triangulate | aiProcess_JoinIdenticalVertices |
 		aiProcess_PreTransformVertices | aiProcess_GenSmoothNormals);
-	if (!scene || !scene->HasMeshes()) return false;
+	if (!scene || !scene->HasMeshes()) {
+		return false;
+	}
 
 	for (uint32_t m = 0; m < scene->mNumMeshes; ++m) {
 		const aiMesh* mesh = scene->mMeshes[m];
@@ -437,7 +489,9 @@ bool VoronoiFracture::LoadSourceMesh(const std::string& filePath, SourceMesh& ou
 		}
 		for (uint32_t f = 0; f < mesh->mNumFaces; ++f) {
 			const aiFace& face = mesh->mFaces[f];
-			if (face.mNumIndices != 3) continue;
+			if (face.mNumIndices != 3) {
+				continue;
+			}
 			for (uint32_t k = 0; k < 3; ++k) out.indices.push_back(base + face.mIndices[k]);
 		}
 	}
@@ -447,7 +501,9 @@ bool VoronoiFracture::LoadSourceMesh(const std::string& filePath, SourceMesh& ou
 VoronoiFracture::Result VoronoiFracture::Build(const SourceMesh& mesh, const Settings& settings) {
 	const auto startTime = std::chrono::steady_clock::now();
 	Result result;
-	if (mesh.indices.size() < 3 || mesh.positions.empty()) return result;
+	if (mesh.indices.size() < 3 || mesh.positions.empty()) {
+		return result;
+	}
 
 	const bool hasNormals = mesh.normals.size() == mesh.positions.size();
 	std::vector<Triangle> source;
@@ -503,7 +559,9 @@ VoronoiFracture::Result VoronoiFracture::Build(const SourceMesh& mesh, const Set
 
 		order.clear();
 		for (uint32_t j = 0; j < seeds.size(); ++j) {
-			if (j != i) order.push_back(j);
+			if (j != i) {
+				order.push_back(j);
+			}
 		}
 		std::sort(order.begin(), order.end(), [&](uint32_t a, uint32_t b) {
 			return LengthSq(Sub(seeds[a], si)) < LengthSq(Sub(seeds[b], si));
@@ -522,9 +580,13 @@ VoronoiFracture::Result VoronoiFracture::Build(const SourceMesh& mesh, const Set
 			const Vector3& sj = seeds[j];
 			const Vector3 diff = Sub(sj, si);
 			const float len = Length(diff);
-			if (len <= planeEps) continue;
+			if (len <= planeEps) {
+				continue;
+			}
 			// これより遠い種点の二等分面はもう破片に届かない（近い順に並べてある）
-			if (len * len * 0.25f > radiusSq) break;
+			if (len * len * 0.25f > radiusSq) {
+				break;
+			}
 
 			// 隣の破片と同じ面（符号だけ逆）になるよう、どちらの種点から見ても同じ計算で平面を作る
 			const Vector3 n = Mul(diff, 1.0f / len);
@@ -534,7 +596,9 @@ VoronoiFracture::Result VoronoiFracture::Build(const SourceMesh& mesh, const Set
 			for (const Triangle& t : piece) {
 				for (const ClipVertex& v : t.v) maxS = (std::max)(maxS, Dot(n, v.p) - d);
 			}
-			if (maxS <= planeEps) continue;
+			if (maxS <= planeEps) {
+				continue;
+			}
 
 			ClipPiece(piece, n, d, planeEps, areaEpsSq, clipped, segments);
 			if (clipped.empty()) {
@@ -546,7 +610,9 @@ VoronoiFracture::Result VoronoiFracture::Build(const SourceMesh& mesh, const Set
 			piece.swap(clipped);
 			radiusSq = pieceRadiusSq();
 		}
-		if (piece.empty()) continue;
+		if (piece.empty()) {
+			continue;
+		}
 
 		// 体積と重心（閉じたメッシュの符号付き四面体の和）
 		float sixVolume = 0.0f;

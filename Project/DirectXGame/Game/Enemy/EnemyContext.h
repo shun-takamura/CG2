@@ -58,7 +58,9 @@ struct EnemyContext {
 	/// <param name="worldPos">攻撃する敵の位置（ワールド）</param>
 	/// <returns>画面内（視錐台と onScreenMargin の球が交わる）なら true。視錐台が無ければ true</returns>
 	bool CanAttackFrom(const Vector3& worldPos) const {
-		if (!hasViewFrustum) return true;
+		if (!hasViewFrustum) {
+			return true;
+		}
 		return viewFrustum.IntersectsSphere(worldPos, onScreenMargin);
 	}
 };

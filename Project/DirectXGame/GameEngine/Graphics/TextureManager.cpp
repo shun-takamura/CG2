@@ -498,7 +498,9 @@ void TextureManager::LoadTextureCPU(const std::string& filePath, bool linear)
     {
         std::lock_guard<std::mutex> lock(textureDatasMutex_);
         auto it = textureDatas.find(filePath);
-        if (it == textureDatas.end()) return;
+        if (it == textureDatas.end()) {
+            return;
+        }
         it->second.metadata = mipImages.GetMetadata();
         it->second.cpuImage = std::move(mipImages);
         it->second.loadState = TextureData::LoadState::CPUReady;
@@ -512,8 +514,12 @@ void TextureManager::LoadTextureGPU(const std::string& filePath)
     {
         std::lock_guard<std::mutex> lock(textureDatasMutex_);
         auto it = textureDatas.find(filePath);
-        if (it == textureDatas.end()) return;
-        if (it->second.loadState == TextureData::LoadState::GPUReady) return;
+        if (it == textureDatas.end()) {
+            return;
+        }
+        if (it->second.loadState == TextureData::LoadState::GPUReady) {
+            return;
+        }
         data = &it->second;
         assert((data->loadState == TextureData::LoadState::CPUReady
                 || data->loadState == TextureData::LoadState::GPUPending)
@@ -671,8 +677,12 @@ bool TextureManager::BeginTextureGPUAsync(const std::string& filePath)
     {
         std::lock_guard<std::mutex> lock(textureDatasMutex_);
         auto it = textureDatas.find(filePath);
-        if (it == textureDatas.end()) return false;
-        if (it->second.loadState != TextureData::LoadState::CPUReady) return false;
+        if (it == textureDatas.end()) {
+            return false;
+        }
+        if (it->second.loadState != TextureData::LoadState::CPUReady) {
+            return false;
+        }
         data = &it->second;
     }
     if (!data->useDirectStorage) {
@@ -690,7 +700,9 @@ void TextureManager::FinishTextureGPU(const std::string& filePath)
     {
         std::lock_guard<std::mutex> lock(textureDatasMutex_);
         auto it = textureDatas.find(filePath);
-        if (it == textureDatas.end() || it->second.loadState != TextureData::LoadState::GPUPending) return;
+        if (it == textureDatas.end() || it->second.loadState != TextureData::LoadState::GPUPending) {
+            return;
+        }
         data = &it->second;
     }
     FinishDirectStorageTexture(*data);
@@ -718,7 +730,9 @@ bool TextureManager::IsGPUReady(const std::string& filePath) const
 
 void TextureManager::LoadTexture(const std::string& filePath)
 {
-    if (loadObserver_) loadObserver_(filePath, false);
+    if (loadObserver_) {
+        loadObserver_(filePath, false);
+    }
     OutputDebugStringA(("LoadTexture called: " + filePath + "\n").c_str());
     if (IsGPUReady(filePath)) {
         OutputDebugStringA("  -> Already exists, skipping\n");
@@ -733,8 +747,12 @@ void TextureManager::LoadTexture(const std::string& filePath)
 
 void TextureManager::LoadTextureLinear(const std::string& filePath)
 {
-    if (loadObserver_) loadObserver_(filePath, true);
-    if (IsGPUReady(filePath)) return;
+    if (loadObserver_) {
+        loadObserver_(filePath, true);
+    }
+    if (IsGPUReady(filePath)) {
+        return;
+    }
     LoadTextureCPU(filePath, true);
     LoadTextureGPU(filePath);
 }

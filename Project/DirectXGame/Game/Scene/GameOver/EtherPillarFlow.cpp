@@ -104,7 +104,9 @@ EtherPillarFlow::EtherPillarFlow() = default;
 EtherPillarFlow::~EtherPillarFlow() = default;
 
 void EtherPillarFlow::Initialize() {
-	if (profile_.empty()) profile_.assign(std::begin(kDefaultProfile), std::end(kDefaultProfile));
+	if (profile_.empty()) {
+		profile_.assign(std::begin(kDefaultProfile), std::end(kDefaultProfile));
+	}
 	RebuildProfile();
 
 	MeshData data;
@@ -140,13 +142,17 @@ void EtherPillarFlow::RebuildProfile() {
 }
 
 float EtherPillarFlow::Rand(float lo, float hi) {
-	if (hi < lo) std::swap(lo, hi);
+	if (hi < lo) {
+		std::swap(lo, hi);
+	}
 	std::uniform_real_distribution<float> d(lo, hi);
 	return d(random_);
 }
 
 Vector3 EtherPillarFlow::PointAt(float s, float angle) const {
-	if (profile_.empty()) return origin_;
+	if (profile_.empty()) {
+		return origin_;
+	}
 	float height = profile_.front().x;
 	float radius = profile_.front().y;
 	if (profile_.size() >= kMinProfilePoints) {
@@ -163,7 +169,9 @@ Vector3 EtherPillarFlow::PointAt(float s, float angle) const {
 }
 
 Vector3 EtherPillarFlow::GetBottom() const {
-	if (profile_.empty()) return origin_;
+	if (profile_.empty()) {
+		return origin_;
+	}
 	return { origin_.x, origin_.y + profile_.back().x, origin_.z };
 }
 
@@ -217,7 +225,9 @@ void EtherPillarFlow::Update(float deltaTime) {
 		}
 		if (p.speed < 0.0f && p.position + p.length < 0.0f) {
 			// 泉の気配の弱い光は数えない
-			if (p.intensity > idlePulseIntensity_ * kIdleIntensityMargin) ++topArrivals_;
+			if (p.intensity > idlePulseIntensity_ * kIdleIntensityMargin) {
+				++topArrivals_;
+			}
 			return true;
 		}
 		return false;
@@ -253,7 +263,9 @@ void EtherPillarFlow::BuildVertices(const Vector3& cameraPos, const Vector3& eth
 			const float envelope = std::sqrt((std::max)(std::sin(u * kPi), 0.0f));
 			float k = idleIntensity_ * idleScale_ * breath;
 			for (const Pulse& p : pulses_) {
-				if (p.line != l) continue;
+				if (p.line != l) {
+					continue;
+				}
 				const float d = (s - p.position) / (std::max)(p.length, kMinPulseLength);
 				k += p.intensity * std::exp(-d * d);
 			}
@@ -281,7 +293,9 @@ void EtherPillarFlow::BuildVertices(const Vector3& cameraPos, const Vector3& eth
 
 void EtherPillarFlow::Draw(Camera* camera, const Vector3& etherColor) {
 	built_ = false;
-	if (!mesh_ || !camera || profile_.size() < kMinProfilePoints) return;
+	if (!mesh_ || !camera || profile_.size() < kMinProfilePoints) {
+		return;
+	}
 	BuildVertices(camera->GetTranslate(), etherColor);
 	mesh_->UpdateVertices(vertices_.data(), static_cast<uint32_t>(vertices_.size()));
 	mesh_->Update(camera, 0.0f);
@@ -290,11 +304,15 @@ void EtherPillarFlow::Draw(Camera* camera, const Vector3& etherColor) {
 }
 
 void EtherPillarFlow::DrawBloom() {
-	if (mesh_ && built_) mesh_->DrawBloomPass(bloomIntensity_);
+	if (mesh_ && built_) {
+		mesh_->DrawBloomPass(bloomIntensity_);
+	}
 }
 
 void EtherPillarFlow::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};
@@ -318,7 +336,9 @@ void EtherPillarFlow::LoadTuning(const JsonValue& node) {
 		profile_.clear();
 		for (size_t i = 0; i < profile.Size() && i < static_cast<size_t>(kMaxProfilePoints); ++i) {
 			const JsonValue& p = profile[i];
-			if (!p.IsArray() || p.Size() < kVector2ComponentCount) continue;
+			if (!p.IsArray() || p.Size() < kVector2ComponentCount) {
+				continue;
+			}
 			profile_.push_back({ static_cast<float>(p[0].AsDouble()), static_cast<float>(p[1].AsDouble()) });
 		}
 	}
@@ -359,9 +379,13 @@ void EtherPillarFlow::SaveTuning(JsonValue& node) const {
 void EtherPillarFlow::OnImGui() {
 #ifdef _DEBUG
 	ImGui::Text("pulses %d  path %.3f m", static_cast<int>(pulses_.size()), totalLength_);
-	if (ImGui::Button("Descend##PillarFlow")) BeginDescend();
+	if (ImGui::Button("Descend##PillarFlow")) {
+		BeginDescend();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Stop##PillarFlow")) StopDescend();
+	if (ImGui::Button("Stop##PillarFlow")) {
+		StopDescend();
+	}
 	ImGui::SliderInt("Lines", &lineCount_, 1, kMaxLines);
 	ImGui::DragFloat("Angle Offset [deg]", &angleOffsetDeg_, 0.5f, -180.0f, 180.0f);
 	ImGui::DragFloat("Surface Lift [m]", &surfaceLift_, 0.0005f, 0.0f, 0.1f, "%.4f");
@@ -393,6 +417,8 @@ void EtherPillarFlow::OnImGui() {
 		profile_.pop_back();
 		changed = true;
 	}
-	if (changed) RebuildProfile();
+	if (changed) {
+		RebuildProfile();
+	}
 #endif
 }

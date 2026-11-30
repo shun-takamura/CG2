@@ -39,7 +39,9 @@ void OutlineNormalEffect::InitializeOutline(
 
 void OutlineNormalEffect::UpdateConstantBuffer()
 {
-	if (!constantBufferMappedPtr_) return;
+	if (!constantBufferMappedPtr_) {
+		return;
+	}
 
 	OutlineNormalParamsCB cb{};
 	cb.projectionInverse = projectionInverse_;

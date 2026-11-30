@@ -38,7 +38,9 @@ namespace Utf8 {
 	/// <returns>コードポイント（pos が終わりなら 0 を返し、pos は進めない）</returns>
 	inline uint32_t DecodeNext(std::string_view s, size_t& pos)
 	{
-		if (pos >= s.size()) return 0;
+		if (pos >= s.size()) {
+			return 0;
+		}
 		const unsigned char b0 = static_cast<unsigned char>(s[pos]);
 
 		// 1 byte (ASCII)
@@ -48,9 +50,13 @@ namespace Utf8 {
 		}
 
 		auto cont = [&](size_t i, uint32_t& out) -> bool {
-			if (i >= s.size()) return false;
+			if (i >= s.size()) {
+				return false;
+			}
 			unsigned char b = static_cast<unsigned char>(s[i]);
-			if ((b & kContinuationMask) != kContinuationPrefix) return false;
+			if ((b & kContinuationMask) != kContinuationPrefix) {
+				return false;
+			}
 			out = (out << kContinuationBits) | (b & kContinuationPayloadMask);
 			return true;
 		};

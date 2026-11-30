@@ -68,13 +68,17 @@ void TitleDemoMovie::Initialize(SpriteManager* spriteManager, InputManager* inpu
 }
 
 void TitleDemoMovie::Finalize() {
-	if (player_) player_->Stop();
+	if (player_) {
+		player_->Stop();
+	}
 	movieSprite_.reset();
 	blackSprite_.reset();
 }
 
 void TitleDemoMovie::LoadTuning() {
-	if (!std::filesystem::exists(kTuningPath)) return;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return;
+	}
 	auto result = JsonParser::ParseFile(kTuningPath);
 	if (!result.success) {
 		LogBuffer::GetInstance()->Add(std::string("TitleDemoMovie: JSON を読めない: ") + kTuningPath, LogBuffer::Level::Warning);
@@ -86,19 +90,33 @@ void TitleDemoMovie::LoadTuning() {
 	movieFadeInSeconds = ReadFloat(root, "movieFadeInSeconds", movieFadeInSeconds);
 	returnFadeSeconds = ReadFloat(root, "returnFadeSeconds", returnFadeSeconds);
 	inputGraceSeconds = ReadFloat(root, "inputGraceSeconds", inputGraceSeconds);
-	if (const JsonValue& path = root["moviePath"]; path.IsString()) moviePath = path.AsString();
+	if (const JsonValue& path = root["moviePath"]; path.IsString()) {
+		moviePath = path.AsString();
+	}
 }
 
 bool TitleDemoMovie::AnyActivity() const {
-	if (!input_) return false;
-	if (auto* actionMap = input_->GetActionMap(); actionMap && actionMap->AnyInputTriggered()) return true;
+	if (!input_) {
+		return false;
+	}
+	if (auto* actionMap = input_->GetActionMap(); actionMap && actionMap->AnyInputTriggered()) {
+		return true;
+	}
 	if (auto* mouse = input_->GetMouse()) {
-		if (std::abs(mouse->GetDeltaX()) + std::abs(mouse->GetDeltaY()) >= kMouseMoveThreshold) return true;
-		if (mouse->GetDeltaWheel() != 0) return true;
+		if (std::abs(mouse->GetDeltaX()) + std::abs(mouse->GetDeltaY()) >= kMouseMoveThreshold) {
+			return true;
+		}
+		if (mouse->GetDeltaWheel() != 0) {
+			return true;
+		}
 	}
 	if (auto* pad = input_->GetController(); pad && pad->IsConnected()) {
-		if (pad->GetLeftStick().magnitude >= kStickThreshold) return true;
-		if (pad->GetRightStick().magnitude >= kStickThreshold) return true;
+		if (pad->GetLeftStick().magnitude >= kStickThreshold) {
+			return true;
+		}
+		if (pad->GetRightStick().magnitude >= kStickThreshold) {
+			return true;
+		}
 	}
 	return false;
 }
@@ -109,7 +127,9 @@ void TitleDemoMovie::ChangeState(State next) {
 }
 
 void TitleDemoMovie::StartNow() {
-	if (state_ != State::Idle) return;
+	if (state_ != State::Idle) {
+		return;
+	}
 	// 映像はフェードの後で開く（裏で再生が進んで冒頭が欠けないように）。ここでは在るかだけ見る
 	if (!std::filesystem::exists(moviePath)) {
 		LogBuffer::GetInstance()->Add("TitleDemoMovie: 動画が無い: " + moviePath, LogBuffer::Level::Warning);
@@ -141,7 +161,9 @@ void TitleDemoMovie::Update(bool canIdle, bool ignoreActivity) {
 			return;
 		}
 		idleTime_ += dt;
-		if (idleTime_ >= idleSeconds) StartNow();
+		if (idleTime_ >= idleSeconds) {
+			StartNow();
+		}
 		return;
 
 	case State::FadeIn:
@@ -150,11 +172,15 @@ void TitleDemoMovie::Update(bool canIdle, bool ignoreActivity) {
 			ChangeState(State::Playing);
 			player_->Start(moviePath, kMovieTextureName);
 		}
-		if (state_ == State::Playing && player_->HasFrame()) movieTime_ += dt;
+		if (state_ == State::Playing && player_->HasFrame()) {
+			movieTime_ += dt;
+		}
 		// 触った・映像が読めなくなった・タイトルが別の所へ動いた → タイトルへ戻る
 		const bool failed = (state_ == State::Playing) && player_->HasFailed();
 		if (activity || failed || !canIdle) {
-			if (failed) LogBuffer::GetInstance()->Add("TitleDemoMovie: 動画を読めない: " + moviePath, LogBuffer::Level::Warning);
+			if (failed) {
+				LogBuffer::GetInstance()->Add("TitleDemoMovie: 動画を読めない: " + moviePath, LogBuffer::Level::Warning);
+			}
 			// フェードインの途中なら、今の黒の濃さから戻す
 			const float alpha = (state_ == State::FadeIn) ? Ratio(stateTime_, fadeInSeconds) : 1.0f;
 			player_->Stop();
@@ -180,7 +206,9 @@ bool TitleDemoMovie::BlocksTitleInput() const {
 }
 
 void TitleDemoMovie::UpdateMovieSprite() {
-	if (!player_->HasFrame()) return;
+	if (!player_->HasFrame()) {
+		return;
+	}
 	const std::string& name = player_->GetTextureName();
 	if (!movieSprite_) {
 		movieSprite_ = std::make_unique<SpriteInstance>();
@@ -205,11 +233,17 @@ void TitleDemoMovie::UpdateMovieSprite() {
 }
 
 void TitleDemoMovie::Draw() {
-	if (state_ == State::Idle || !blackSprite_) return;
+	if (state_ == State::Idle || !blackSprite_) {
+		return;
+	}
 
 	float blackAlpha = 1.0f;
-	if (state_ == State::FadeIn) blackAlpha = Ratio(stateTime_, fadeInSeconds);
-	if (state_ == State::FadeOut) blackAlpha = 1.0f - Ratio(stateTime_, returnFadeSeconds);
+	if (state_ == State::FadeIn) {
+		blackAlpha = Ratio(stateTime_, fadeInSeconds);
+	}
+	if (state_ == State::FadeOut) {
+		blackAlpha = 1.0f - Ratio(stateTime_, returnFadeSeconds);
+	}
 
 	// 新しいフレームをテクスチャへ（コピーをコマンドリストに積むので描画の前に）
 	const bool showMovie = (state_ == State::Playing);

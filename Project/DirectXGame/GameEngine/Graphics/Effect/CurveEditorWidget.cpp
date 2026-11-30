@@ -102,9 +102,11 @@ namespace EffectUI {
                 }
                 const bool isFirst = (dragIdx == 0);
                 const bool isLast  = (dragIdx == static_cast<int>(curve.points.size()) - 1);
-                if (isFirst) nx = 0.0f;
-                else if (isLast) nx = 1.0f;
-                else {
+                if (isFirst) {
+                    nx = 0.0f;
+                } else if (isLast) {
+                    nx = 1.0f;
+                } else {
                     float lo = curve.points[dragIdx - 1].x + kMinPointGapX;
                     float hi = curve.points[dragIdx + 1].x - kMinPointGapX;
                     nx = std::clamp(nx, lo, hi);

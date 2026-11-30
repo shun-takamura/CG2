@@ -95,7 +95,9 @@ bool HubLiftDescent::ConsumeReleaseImpact() {
 
 float HubLiftDescent::DistanceAt(float time) const {
 	const float t = time - releaseTime_;
-	if (t <= 0.0f) return 0.0f;
+	if (t <= 0.0f) {
+		return 0.0f;
+	}
 	const float a = (std::max)(accelSeconds_, kMinSeconds);
 	if (t < a) {
 		// 速さを smoothstep で上げる（v·u²(3−2u)）。その積分 v·a·(u³ − u⁴/2)
@@ -107,15 +109,21 @@ float HubLiftDescent::DistanceAt(float time) const {
 
 float HubLiftDescent::SpeedAt(float time) const {
 	const float t = time - releaseTime_;
-	if (t <= 0.0f) return 0.0f;
+	if (t <= 0.0f) {
+		return 0.0f;
+	}
 	const float a = (std::max)(accelSeconds_, kMinSeconds);
-	if (t >= a) return descentSpeed_;
+	if (t >= a) {
+		return descentSpeed_;
+	}
 	const float u = t / a;
 	return descentSpeed_ * u * u * (kSmoothStepSquareCoef - kSmoothStepCubeCoef * u);
 }
 
 float HubLiftDescent::GetUiCollapse() const {
-	if (!playing_ && !previewing_) return 0.0f;
+	if (!playing_ && !previewing_) {
+		return 0.0f;
+	}
 	return std::clamp(GetTime() / (std::max)(uiCollapseSeconds_, kMinSeconds), 0.0f, 1.0f);
 }
 
@@ -129,14 +137,18 @@ StageStartHandoff HubLiftDescent::MakeHandoff() const {
 	const float unitH = (std::max)(geometry_.shaftUnitHeight, kMinLength);
 	handoff.liftY = GetMechY();
 	float phase = std::fmod(handoff.liftY + geometry_.shaftTopCollarDepth, unitH);
-	if (phase < 0.0f) phase += unitH;
+	if (phase < 0.0f) {
+		phase += unitH;
+	}
 	handoff.shaftPhase = phase;
 	handoff.descentSpeed = GetSpeed();
 	return handoff;
 }
 
 void HubLiftDescent::ApplyPose() {
-	if (!lift_) return;
+	if (!lift_) {
+		return;
+	}
 	const float mechY = GetMechY();
 
 	lift_->SetTranslate({ 0.0f, mechY + restOffsetY_, 0.0f });
@@ -178,19 +190,25 @@ void HubLiftDescent::ApplyPose() {
 void HubLiftDescent::Draw(DirectXCore* dxCore) {
 	lift_->Draw(dxCore);
 	for (auto& clamp : clamps_) clamp->Draw(dxCore);
-	if (!drawShaft_ || !IsHoleOpen()) return;
+	if (!drawShaft_ || !IsHoleOpen()) {
+		return;
+	}
 	shaftTop_->Draw(dxCore);
 	for (int i = 0; i < shaftUnitCount_; ++i) shaftUnits_[i]->Draw(dxCore);
 }
 
 void HubLiftDescent::DrawBloom(DirectXCore* dxCore, float bloomScale) {
 	for (auto& clamp : clamps_) clamp->DrawBloomPass(dxCore, bloomScale);
-	if (!drawShaft_ || !IsHoleOpen()) return;
+	if (!drawShaft_ || !IsHoleOpen()) {
+		return;
+	}
 	for (int i = 0; i < shaftUnitCount_; ++i) shaftUnits_[i]->DrawBloomPass(dxCore, bloomScale);
 }
 
 void HubLiftDescent::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};

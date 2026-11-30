@@ -357,9 +357,13 @@ public:
     /// <returns>ジョイントのワールド行列</returns>
     Matrix4x4 GetJointWorldMatrix(const std::string& jointName) const {
         Matrix4x4 world = hasWorldOverride_ ? worldOverride_ : MakeAffineMatrix(transform_);
-        if (!hasSkeleton_) return world;
+        if (!hasSkeleton_) {
+            return world;
+        }
         auto it = skeleton_.jointMap.find(jointName);
-        if (it == skeleton_.jointMap.end()) return world;
+        if (it == skeleton_.jointMap.end()) {
+            return world;
+        }
         return Multiply(skeleton_.joints[it->second].skeletonSpaceMatrix, world);
     }
 

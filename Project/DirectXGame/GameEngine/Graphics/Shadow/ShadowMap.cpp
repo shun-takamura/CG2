@@ -140,7 +140,9 @@ void ShadowMap::CreatePipeline()
 
     Microsoft::WRL::ComPtr<ID3DBlob> sigBlob, errBlob;
     hr = D3D12SerializeRootSignature(&rsDesc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
-    if (FAILED(hr) && errBlob) Log(static_cast<char*>(errBlob->GetBufferPointer()));
+    if (FAILED(hr) && errBlob) {
+        Log(static_cast<char*>(errBlob->GetBufferPointer()));
+    }
     assert(SUCCEEDED(hr));
     hr = device->CreateRootSignature(0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(),
         IID_PPV_ARGS(&rootSignature_));
@@ -208,7 +210,9 @@ void ShadowMap::CreatePipeline()
 
 void ShadowMap::TransitionState(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES afterState)
 {
-    if (currentState_ == afterState) return;
+    if (currentState_ == afterState) {
+        return;
+    }
 
     D3D12_RESOURCE_BARRIER barrier{};
     barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
@@ -299,7 +303,9 @@ void ShadowMap::UpdateCascades(const Camera& camera, const Vector3& lightDirecti
 
     Vector3 lightDirN = Normalize(lightDirection);
     Vector3 up = { 0.0f, 1.0f, 0.0f };
-    if (std::fabs(Dot(lightDirN, up)) > kParallelUpThreshold) up = { 0.0f, 0.0f, 1.0f };
+    if (std::fabs(Dot(lightDirN, up)) > kParallelUpThreshold) {
+        up = { 0.0f, 0.0f, 1.0f };
+    }
 
     float prevSplit = nearClip;
     for (uint32_t c = 0; c < kShadowCascadeCount; ++c) {
@@ -328,7 +334,9 @@ void ShadowMap::UpdateCascades(const Camera& camera, const Vector3& lightDirecti
         for (const Vector3& v : sliceCorners) {
             Vector3 d{ v.x - center.x, v.y - center.y, v.z - center.z };
             float len = Length(d);
-            if (len > radius) radius = len;
+            if (len > radius) {
+                radius = len;
+            }
         }
 
         // ライト視点：球の中心を見下ろす。near 側に radius 分引いて配置

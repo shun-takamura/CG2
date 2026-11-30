@@ -339,7 +339,9 @@ public:
 	/// <returns>倍率（範囲外のグループは 1）</returns>
 	float GetTimeScale(TimeGroup g) const {
 		int i = static_cast<int>(g);
-		if (i < 0 || i >= static_cast<int>(TimeGroup::Count)) return 1.0f;
+		if (i < 0 || i >= static_cast<int>(TimeGroup::Count)) {
+			return 1.0f;
+		}
 		return timeScales_[i];
 	}
 	/// <summary>指定グループのタイムスケールを設定する（負の値は 0、範囲外のグループは無視）</summary>
@@ -347,7 +349,9 @@ public:
 	/// <param name="scale">倍率</param>
 	void SetTimeScale(TimeGroup g, float scale) {
 		int i = static_cast<int>(g);
-		if (i < 0 || i >= static_cast<int>(TimeGroup::Count)) return;
+		if (i < 0 || i >= static_cast<int>(TimeGroup::Count)) {
+			return;
+		}
 		timeScales_[i] = (scale < 0.0f) ? 0.0f : scale;
 	}
 	/// <summary>ITimeScaleProvider の実装。EngineTime 経由でエンジン側に dt を供給する。</summary>
@@ -485,7 +489,9 @@ protected:
 	/// <param name="object">破棄する物（空なら何もしない）</param>
 	template <class T>
 	void DeferDelete(std::unique_ptr<T> object) {
-		if (object) deferredDeletes_.emplace_back(std::shared_ptr<T>(object.release()));
+		if (object) {
+			deferredDeletes_.emplace_back(std::shared_ptr<T>(object.release()));
+		}
 	}
 
 	/// <summary>
@@ -506,7 +512,9 @@ protected:
 			for (const auto& p : items) {
 				if (static_cast<const void*>(p.get()) != except && p->GetName() == name) { taken = true; break; }
 			}
-			if (!taken) return name;
+			if (!taken) {
+				return name;
+			}
 		}
 	}
 

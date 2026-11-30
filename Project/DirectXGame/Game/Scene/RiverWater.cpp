@@ -74,7 +74,9 @@ namespace {
 	/// <param name="fallback">配列でない・要素が足りない時の値</param>
 	/// <returns>読んだ色</returns>
 	Vector4 ReadColor(const JsonValue& j, const Vector4& fallback) {
-		if (!j.IsArray() || j.Size() < kRgbComponentCount) return fallback;
+		if (!j.IsArray() || j.Size() < kRgbComponentCount) {
+			return fallback;
+		}
 		return {
 			static_cast<float>(j[0].AsDouble(fallback.x)),
 			static_cast<float>(j[1].AsDouble(fallback.y)),
@@ -125,7 +127,9 @@ RiverWater::RiverWater() = default;
 
 RiverWater::~RiverWater() {
 	// シーンを抜ける時にまだ読んでいたら、終わるまで待ってから破棄する
-	if (loadThread_.joinable()) loadThread_.join();
+	if (loadThread_.joinable()) {
+		loadThread_.join();
+	}
 }
 
 void RiverWater::Initialize(DirectXCore* dxCore, SRVManager* srvManager, Object3DManager* object3DManager,
@@ -181,7 +185,9 @@ void RiverWater::Initialize(DirectXCore* dxCore, SRVManager* srvManager, Object3
 
 void RiverWater::Update(float stageSec, float deltaTime, const Vector3* playerPosition) {
 	PEPPER_SCOPE("RiverWater::Update");
-	if (!water_) return;
+	if (!water_) {
+		return;
+	}
 	if (state_ == LoadState::NotStarted && stageSec >= loadStartSec_) {
 		StartLoad();
 	}
@@ -241,7 +247,9 @@ void RiverWater::UpdateWake(const Vector3* playerPosition, float deltaTime) {
 			moved = 0.0f;
 		}
 	}
-	if (moved > kNearZero) wakeForward_ = { moveX / moved, 0.0f, moveZ / moved };
+	if (moved > kNearZero) {
+		wakeForward_ = { moveX / moved, 0.0f, moveZ / moved };
+	}
 
 	// 波源は自機より leadDistance 前（見た目のため。前のフレームの位置にも同じだけ足して線を引く）。
 	// 範囲の中心は波源の後ろ寄り（航跡は後ろへ伸びる。前は少しあれば足りる）
@@ -286,11 +294,15 @@ void RiverWater::UpdateWake(const Vector3* playerPosition, float deltaTime) {
 
 void RiverWater::ResetWake() {
 	wakeHasPrev_ = false;
-	if (water_) water_->GetRippleSimulation()->Clear();
+	if (water_) {
+		water_->GetRippleSimulation()->Clear();
+	}
 }
 
 void RiverWater::DispatchSimulation() {
-	if (!water_ || state_ != LoadState::Ready) return;
+	if (!water_ || state_ != LoadState::Ready) {
+		return;
+	}
 	water_->DispatchSimulation();
 }
 
@@ -306,9 +318,13 @@ void RiverWater::PlayTestEffect() {
 
 void RiverWater::Seek(float stageSec) {
 	ResetWake();
-	if (!water_ || stageSec < loadStartSec_) return;
+	if (!water_ || stageSec < loadStartSec_) {
+		return;
+	}
 	// 窓より後へ飛んだら、その場で読み終える（雲の中で読むのを待てないため）
-	if (state_ == LoadState::NotStarted) StartLoad();
+	if (state_ == LoadState::NotStarted) {
+		StartLoad();
+	}
 	FinishLoadNow();
 }
 
@@ -339,7 +355,9 @@ void RiverWater::StartLoad() {
 }
 
 void RiverWater::BeginUpload() {
-	if (loadThread_.joinable()) loadThread_.join();
+	if (loadThread_.joinable()) {
+		loadThread_.join();
+	}
 
 	if (!loaded_.ok) {
 		Log(std::string("[RiverWater] 川のマップの情報を読めない: ") + kRiverInfoPath + "\n");
@@ -363,7 +381,9 @@ void RiverWater::BeginUpload() {
 }
 
 void RiverWater::FinishLoadNow() {
-	if (state_ == LoadState::LoadingCPU) BeginUpload();
+	if (state_ == LoadState::LoadingCPU) {
+		BeginUpload();
+	}
 	if (state_ == LoadState::UploadingGPU) {
 		// 送った途中の物は DirectStorage を待ってから仕上げる
 		TextureManager::GetInstance()->LoadTextureGPU(loaded_.riverMapPath);
@@ -382,7 +402,9 @@ void RiverWater::ApplyRiverMap() {
 
 	waterHeight_ = loaded_.waterHeight;
 	water_->SetWaterHeight(waterHeight_);
-	if (reflection_) reflection_->SetWaterHeight(waterHeight_);
+	if (reflection_) {
+		reflection_->SetWaterHeight(waterHeight_);
+	}
 	water_->SetCenter({ (loaded_.xMin + loaded_.xMax) * 0.5f, 0.0f, (loaded_.zMin + loaded_.zMax) * 0.5f });
 	water_->SetSize((std::max)(loaded_.xMax - loaded_.xMin, loaded_.zMax - loaded_.zMin));
 
@@ -394,14 +416,20 @@ void RiverWater::RenderReflection(const Camera& camera,
 	const std::vector<std::unique_ptr<AnimatedObject3DInstance>>& animated) {
 	reflectionActive_ = false;
 	lastCameraPosition_ = camera.GetTranslate();
-	if (!water_ || !reflection_ || state_ != LoadState::Ready) return;
+	if (!water_ || !reflection_ || state_ != LoadState::Ready) {
+		return;
+	}
 
 	// 高い所から見下ろすと水面の反射率（フレネル）が低く映り込みはほぼ見えないので、パスごと飛ばす。
 	// 足切りの手前 fadeWidth で薄くして、切り替わりを見せない
 	const float height = camera.GetTranslate().y - waterHeight_;
-	if (height <= 0.0f) return; // 水面の下（谷の中）。水面自体も描かない
+	if (height <= 0.0f) { // 水面の下（谷の中）。水面自体も描かない
+		return;
+	}
 	const float weight = std::clamp((reflectionCutoffHeight_ - height) / (std::max)(reflectionFadeWidth_, kNearZero), 0.0f, 1.0f);
-	if (weight <= 0.0f) return;
+	if (weight <= 0.0f) {
+		return;
+	}
 
 	// 敵・弾は出たり消えたりするので、毎フレーム登録し直す
 	auto isReflected = [this](const auto& entity) {
@@ -410,10 +438,14 @@ void RiverWater::RenderReflection(const Camera& camera,
 	};
 	reflection_->ClearTargets();
 	for (const auto& o : objects) {
-		if (isReflected(o)) reflection_->AddTarget(o.get());
+		if (isReflected(o)) {
+			reflection_->AddTarget(o.get());
+		}
 	}
 	for (const auto& a : animated) {
-		if (isReflected(a)) reflection_->AddTarget(a.get());
+		if (isReflected(a)) {
+			reflection_->AddTarget(a.get());
+		}
 	}
 	reflection_->SetFarClip(reflectionFarClip_);
 	reflection_->Render(camera);
@@ -425,16 +457,24 @@ void RiverWater::RenderReflection(const Camera& camera,
 }
 
 void RiverWater::Draw(const Camera& camera, const std::string& skyCubemapPath) {
-	if (!water_ || state_ != LoadState::Ready) return;
+	if (!water_ || state_ != LoadState::Ready) {
+		return;
+	}
 	// 谷の中など、カメラが水面より下にいる時は描かない（板は両面描画なので天井に見える）
-	if (camera.GetTranslate().y <= waterHeight_) return;
+	if (camera.GetTranslate().y <= waterHeight_) {
+		return;
+	}
 	water_->Draw(camera, skyCubemapPath, reflectionActive_ ? reflection_.get() : nullptr);
 }
 
 void RiverWater::LoadTuning() {
-	if (!std::filesystem::exists(kTuningPath)) return;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return;
+	}
 	auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return;
+	if (!result.success) {
+		return;
+	}
 	const JsonValue& root = result.value;
 	WaterSurface::Params p = water_->GetParams();
 
@@ -470,7 +510,9 @@ void RiverWater::LoadTuning() {
 		for (bool& b : reflectTags_) b = false;
 		for (size_t i = 0; i < tags.Size(); ++i) {
 			const EntityTag t = TagFromName(tags[i].AsString(""));
-			if (t != EntityTag::None) reflectTags_[static_cast<int>(t)] = true;
+			if (t != EntityTag::None) {
+				reflectTags_[static_cast<int>(t)] = true;
+			}
 		}
 	}
 
@@ -536,7 +578,9 @@ void RiverWater::SaveTuning() const {
 	refl["fadeWidth"] = static_cast<double>(reflectionFadeWidth_);
 	JsonValue tags = JsonValue::MakeArray();
 	for (int i = 0; i < static_cast<int>(EntityTag::Count); ++i) {
-		if (reflectTags_[i]) tags.Push(JsonValue(std::string(GetTagName(static_cast<EntityTag>(i)))));
+		if (reflectTags_[i]) {
+			tags.Push(JsonValue(std::string(GetTagName(static_cast<EntityTag>(i)))));
+		}
 	}
 	refl["tags"] = std::move(tags);
 	root["reflection"] = std::move(refl);
@@ -570,13 +614,19 @@ void RiverWater::SaveTuning() const {
 
 void RiverWater::OnImGui() {
 #ifdef _DEBUG
-	if (!water_) return;
+	if (!water_) {
+		return;
+	}
 	const char* stateNames[] = { "Not started", "Loading (CPU)", "Ready", "Failed" };
 	ImGui::Text("State: %s", stateNames[static_cast<int>(state_)]);
 	ImGui::DragFloat("Load Start [s]", &loadStartSec_, 0.5f, 0.0f, 180.0f, "%.1f");
-	if (ImGui::Button("Save River Water")) SaveTuning();
+	if (ImGui::Button("Save River Water")) {
+		SaveTuning();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Reload Tuning")) LoadTuning();
+	if (ImGui::Button("Reload Tuning")) {
+		LoadTuning();
+	}
 
 	if (reflection_ && ImGui::TreeNode("Reflection")) {
 		ImGui::Text("Active: %s / drawn %u", reflectionActive_ ? "yes" : "no", reflection_->GetDrawnCount());
@@ -590,7 +640,9 @@ void RiverWater::OnImGui() {
 			ImGui::Checkbox(name.c_str(), &reflectTags_[i]);
 		}
 		ImGui::SeparatorText("Test Effect (Death_Drone)");
-		if (ImGui::Button("Play Test Effect")) PlayTestEffect();
+		if (ImGui::Button("Play Test Effect")) {
+			PlayTestEffect();
+		}
 		ImGui::SameLine();
 		ImGui::Checkbox("Auto Repeat", &testEffectAuto_);
 		ImGui::DragFloat("Interval [s]", &testEffectInterval_, 0.05f, 0.1f, 10.0f);
@@ -612,7 +664,9 @@ void RiverWater::OnImGui() {
 		// PostEffect の窓は有効な時しか値を出さないので、ここからも触れるようにする
 		// 値は Tuning/ScreenDroplet.json（川＝Gravity・雲の縦穴＝Radial の 2 組）。ここは触りやすい置き場所
 		ImGui::Text("River target %.2f (= Wake Factor. heights: Wake > Max/Full Height)", GetDropletTarget());
-		if (auto* pe = Game::GetPostEffect(); pe && pe->screenDroplet) pe->screenDroplet->ShowImGui();
+		if (auto* pe = Game::GetPostEffect(); pe && pe->screenDroplet) {
+			pe->screenDroplet->ShowImGui();
+		}
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNode("Wake")) {
@@ -656,7 +710,9 @@ void RiverWater::OnImGui() {
 		ImGui::DragFloat("Max Slope (0=off)", &p.simMaxSlope, 0.005f, 0.0f, 5.0f, "%.3f");
 		sim->SetSettings(s);
 		water_->SetParams(p);
-		if (ImGui::Button("Clear Waves")) sim->Clear();
+		if (ImGui::Button("Clear Waves")) {
+			sim->Clear();
+		}
 		ImGui::TreePop();
 	}
 	water_->OnImGui();

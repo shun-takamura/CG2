@@ -62,8 +62,12 @@ namespace {
 	/// <returns>補間した角度 [rad]</returns>
 	float LerpAngle(float a, float b, float t) {
 		float d = std::fmod(b - a, 2.0f * kPi);
-		if (d > kPi) d -= 2.0f * kPi;
-		if (d < -kPi) d += 2.0f * kPi;
+		if (d > kPi) {
+			d -= 2.0f * kPi;
+		}
+		if (d < -kPi) {
+			d += 2.0f * kPi;
+		}
 		return a + d * t;
 	}
 }
@@ -107,7 +111,9 @@ void BossClearSequence::Reset() {
 }
 
 void BossClearSequence::Update(float uiDt) {
-	if (stage_ == Stage::Idle) return;
+	if (stage_ == Stage::Idle) {
+		return;
+	}
 	time_ += uiDt;
 	stageTime_ += uiDt;
 
@@ -168,7 +174,9 @@ float BossClearSequence::GetWorldTimeScale() const {
 	case Stage::Collapse:
 	case Stage::Banner:
 	case Stage::Done: {
-		if (collapseTime_ < 0.0f || restoreTime_ <= kNearZero) return 1.0f;
+		if (collapseTime_ < 0.0f || restoreTime_ <= kNearZero) {
+			return 1.0f;
+		}
 		const float p = SmoothStep01((time_ - collapseTime_) / restoreTime_);
 		return slowScale_ + (1.0f - slowScale_) * p;
 	}
@@ -177,19 +185,25 @@ float BossClearSequence::GetWorldTimeScale() const {
 }
 
 bool BossClearSequence::ConsumeCaptureRequest() {
-	if (!captureRequest_) return false;
+	if (!captureRequest_) {
+		return false;
+	}
 	captureRequest_ = false;
 	return true;
 }
 
 bool BossClearSequence::ConsumeCollapse() {
-	if (!collapseEvent_) return false;
+	if (!collapseEvent_) {
+		return false;
+	}
 	collapseEvent_ = false;
 	return true;
 }
 
 bool BossClearSequence::ConsumeFinished() {
-	if (!finishedEvent_) return false;
+	if (!finishedEvent_) {
+		return false;
+	}
 	finishedEvent_ = false;
 	return true;
 }
@@ -223,10 +237,14 @@ Vector3 BossClearSequence::RandomAround(float radius, float height) {
 
 float BossClearSequence::ShakeAmplitude() const {
 	float amp = 0.0f;
-	if (stage_ == Stage::HitStop && time_ > 0.0f) amp = hitStopShake_;
+	if (stage_ == Stage::HitStop && time_ > 0.0f) {
+		amp = hitStopShake_;
+	}
 	if (collapseTime_ >= 0.0f && collapseShakeTime_ > kNearZero) {
 		const float p = (time_ - collapseTime_) / collapseShakeTime_;
-		if (p < 1.0f) amp = (std::max)(amp, collapseShake_ * (1.0f - p) * (1.0f - p));
+		if (p < 1.0f) {
+			amp = (std::max)(amp, collapseShake_ * (1.0f - p) * (1.0f - p));
+		}
 	}
 	return amp;
 }
@@ -245,12 +263,17 @@ void BossClearSequence::ComputeShot(Vector3& outEye, Vector3& outLook, float t) 
 }
 
 void BossClearSequence::ApplyCamera(Camera& camera) const {
-	if (stage_ == Stage::Idle) return;
+	if (stage_ == Stage::Idle) {
+		return;
+	}
 
 	// ① はその場（撮った絵と同じ構図）、② で寄る、③ 以降は寄った構図のまま
 	float blend = 0.0f;
-	if (stage_ == Stage::Slow) blend = SmoothStep01(slowTime_ > kNearZero ? stageTime_ / slowTime_ : 1.0f);
-	else if (stage_ != Stage::HitStop) blend = 1.0f;
+	if (stage_ == Stage::Slow) {
+		blend = SmoothStep01(slowTime_ > kNearZero ? stageTime_ / slowTime_ : 1.0f);
+	} else if (stage_ != Stage::HitStop) {
+		blend = 1.0f;
+	}
 
 	Vector3 shotEye, look;
 	ComputeShot(shotEye, look, time_);
@@ -288,25 +311,37 @@ void BossClearSequence::ApplyCamera(Camera& camera) const {
 }
 
 void BossClearSequence::DrawOverlay(float screenW, float screenH) const {
-	if (stage_ == Stage::Idle) return;
+	if (stage_ == Stage::Idle) {
+		return;
+	}
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized()) return;
+	if (!tr->IsInitialized()) {
+		return;
+	}
 
 	// 白いフラッシュ。撮るフレーム（time_ == 0）は出さない
 	float flash = 0.0f;
-	if (time_ > 0.0f && flashTime_ > kNearZero && time_ < flashTime_) flash = flashAlpha_ * (1.0f - time_ / flashTime_);
+	if (time_ > 0.0f && flashTime_ > kNearZero && time_ < flashTime_) {
+		flash = flashAlpha_ * (1.0f - time_ / flashTime_);
+	}
 	if (collapseTime_ >= 0.0f && flashTime_ > kNearZero) {
 		const float ct = (time_ - collapseTime_) / (flashTime_ * kCollapseFlashTimeScale);
-		if (ct < 1.0f) flash = (std::max)(flash, collapseFlashAlpha_ * (1.0f - ct));
+		if (ct < 1.0f) {
+			flash = (std::max)(flash, collapseFlashAlpha_ * (1.0f - ct));
+		}
 	}
-	if (flash > 0.0f) tr->DrawRect({ 0.0f, 0.0f }, { screenW, screenH }, { 1.0f, 1.0f, 1.0f, flash });
+	if (flash > 0.0f) {
+		tr->DrawRect({ 0.0f, 0.0f }, { screenW, screenH }, { 1.0f, 1.0f, 1.0f, flash });
+	}
 
 	banner_.Draw(screenW, screenH);
 }
 
 void BossClearSequence::OnImGui() {
 #ifdef _DEBUG
-	if (!ImGui::TreeNode("Clear Sequence (23 B)")) return;
+	if (!ImGui::TreeNode("Clear Sequence (23 B)")) {
+		return;
+	}
 	static const char* kStageNames[] = { "Idle", "HitStop", "Slow", "Collapse", "Banner", "Done" };
 	ImGui::Text("Stage: %s  t=%.2f", kStageNames[static_cast<int>(stage_)], time_);
 	ImGui::DragFloat("HitStop Time", &hitStopTime_, 0.01f, 0.0f, 1.0f, "%.2f");

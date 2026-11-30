@@ -63,7 +63,9 @@ void HubEntrySequence::ResetToDefaults() {
 
 void HubEntrySequence::MatchHome(const HubCameraTrack::Key& home) {
 	auto& keys = track_.GetKeys();
-	if (keys.empty()) return;
+	if (keys.empty()) {
+		return;
+	}
 	HubCameraTrack::Key& last = keys.back();
 	last.eye = home.eye;
 	last.yawDegrees = home.yawDegrees;
@@ -83,7 +85,9 @@ void HubEntrySequence::Stop() {
 }
 
 void HubEntrySequence::Update(float deltaTime) {
-	if (!playing_) return;
+	if (!playing_) {
+		return;
+	}
 	time_ += deltaTime;
 }
 
@@ -93,7 +97,9 @@ HubEntrySequence::Pose HubEntrySequence::Evaluate(float time) const {
 }
 
 void HubEntrySequence::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	endTime_ = static_cast<float>(node["endTime"].AsDouble(endTime_));
 	track_.LoadTuning(node);
 }
@@ -114,7 +120,9 @@ void HubEntrySequence::OnImGui(const HubCameraTrack::Key& home) {
 	ImGui::SetNextItemWidth(-1.0f);
 	ImGui::SliderFloat("##EntryPreviewTime", &previewTime_, 0.0f, endTime_, "%.2f s");
 
-	if (ImGui::Button("Reset To Defaults")) ResetToDefaults();
+	if (ImGui::Button("Reset To Defaults")) {
+		ResetToDefaults();
+	}
 	ImGui::DragFloat("End (to waiting)", &endTime_, 0.01f, 0.0f, 30.0f);
 	ImGui::TextDisabled("The last key's eye/yaw/pitch follow the waiting view (boarding key 0).");
 

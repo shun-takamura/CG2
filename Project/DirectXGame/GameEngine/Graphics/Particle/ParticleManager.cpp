@@ -209,7 +209,9 @@ void ParticleManager::Emit(const std::string& name, const EmitParam& param)
 
     // 範囲ランダム用のヘルパー（min == max なら固定値）
     auto randomInRange = [this](float minVal, float maxVal) -> float {
-        if (minVal == maxVal) return minVal;
+        if (minVal == maxVal) {
+            return minVal;
+        }
         std::uniform_real_distribution<float> dist(minVal, maxVal);
         return dist(randomEngine_);
         };
@@ -262,7 +264,9 @@ void ParticleManager::Emit(const std::string& name, const EmitParam& param)
         // 寿命
         float lifeRandom = randomInRange(-param.lifeTimeRandomRange, param.lifeTimeRandomRange);
         particle.lifeTime = param.lifeTime + lifeRandom;
-        if (particle.lifeTime < kMinLifeTime) particle.lifeTime = kMinLifeTime; // 負の値防止
+        if (particle.lifeTime < kMinLifeTime) { // 負の値防止
+            particle.lifeTime = kMinLifeTime;
+        }
         particle.currentTime = 0.0f;
 
         // ビルボードモード

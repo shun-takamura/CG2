@@ -44,7 +44,9 @@ public:
 			SetBossTelegraphTint(ctx, { 1.0f, 1.0f, 1.0f }, timer_, crouchTime_); // 弾幕系=黄 / 近接系=白
 			SetArms(ctx, kCrouchRaise, kCrouchSwing, kCrouchSmoothTime); // 両腕を振り上げる
 			float t = (crouchTime_ > kMinDuration) ? (timer_ / crouchTime_) : 1.0f;
-			if (t > 1.0f) t = 1.0f;
+			if (t > 1.0f) {
+				t = 1.0f;
+			}
 			bp->y = baselineY_ - crouchDepth_ * std::sin(kPi * 0.5f * t);
 			if (t >= 1.0f) {
 				if (!BeginJump(ctx)) { bp->y = baselineY_; phase_ = Phase::Done; return; }
@@ -53,10 +55,15 @@ public:
 			}
 		} else if (phase_ == Phase::Jump) {
 			float t = (jumpDuration_ > kMinDuration) ? (timer_ / jumpDuration_) : 1.0f;
-			if (t > 1.0f) t = 1.0f;
+			if (t > 1.0f) {
+				t = 1.0f;
+			}
 			// 上がりきるまで振り上げたまま、落ち始めたら振り下ろしへ
-			if (t < kArmSwingDownStartRate) SetArms(ctx, kJumpUpRaise, kJumpUpSwing, kJumpUpSmoothTime);
-			else SetArms(ctx, kJumpDownRaise, kJumpDownSwing, kJumpDownSmoothTime);
+			if (t < kArmSwingDownStartRate) {
+				SetArms(ctx, kJumpUpRaise, kJumpUpSwing, kJumpUpSmoothTime);
+			} else {
+				SetArms(ctx, kJumpDownRaise, kJumpDownSwing, kJumpDownSmoothTime);
+			}
 			bp->x = startPos_.x + (goalPos_.x - startPos_.x) * t;
 			bp->z = startPos_.z + (goalPos_.z - startPos_.z) * t;
 			// 沈んだ位置から跳び、元の高さに着地する放物線
@@ -70,8 +77,12 @@ public:
 			}
 		} else if (phase_ == Phase::Recover) {
 			// 叩きつけた腕を少しの間そのまま（地面を叩いた手応え）
-			if (timer_ < recoverTime_ * 0.5f) SetArms(ctx, kLandRaise, kLandSwing, kLandSmoothTime);
-			if (timer_ >= recoverTime_) phase_ = Phase::Done;
+			if (timer_ < recoverTime_ * 0.5f) {
+				SetArms(ctx, kLandRaise, kLandSwing, kLandSmoothTime);
+			}
+			if (timer_ >= recoverTime_) {
+				phase_ = Phase::Done;
+			}
 		}
 	}
 
@@ -80,7 +91,9 @@ public:
 	void OnExit(BossStateContext& ctx) override {
 		// 途中中断でも沈み込み/空中の高さを残さない
 		if (phase_ != Phase::Recover && phase_ != Phase::Done) {
-			if (Vector3* bp = ctx.boss ? ctx.boss->GetEditableTranslate() : nullptr) bp->y = baselineY_;
+			if (Vector3* bp = ctx.boss ? ctx.boss->GetEditableTranslate() : nullptr) {
+				bp->y = baselineY_;
+			}
 		}
 	}
 
@@ -123,7 +136,9 @@ private:
 	/// <returns>確定できたら true。照準が取れなければ false</returns>
 	bool BeginJump(BossStateContext& ctx) {
 		const BossAimInfo aim = ComputeBossAim(ctx);
-		if (!aim.valid) return false;
+		if (!aim.valid) {
+			return false;
+		}
 		startPos_ = aim.origin;
 		const float len = (std::max)(0.0f, aim.distXZ - landShortDistance_);
 		goalPos_ = {
@@ -144,7 +159,9 @@ private:
 	/// <param name="swing">振り [ラジアン]</param>
 	/// <param name="smoothTime">目標の構えへ寄る時間 [秒]</param>
 	static void SetArms(BossStateContext& ctx, float raise, float swing, float smoothTime) {
-		if (!ctx.rig) return;
+		if (!ctx.rig) {
+			return;
+		}
 		ctx.rig->SetArmTarget(BossRig::Side::Left, raise, swing, smoothTime);
 		ctx.rig->SetArmTarget(BossRig::Side::Right, raise, swing, smoothTime);
 	}
@@ -153,7 +170,9 @@ private:
 	/// <param name="ctx">ボス・自機・シーンと共有データ</param>
 	/// <param name="landPos">着地点（ワールド）</param>
 	void FireShockwave(BossStateContext& ctx, const Vector3& landPos) {
-		if (!ctx.scene || waveBulletCount_ <= 0) return;
+		if (!ctx.scene || waveBulletCount_ <= 0) {
+			return;
+		}
 		SoundManager::GetInstance()->Play2DSound("se_shockwave");
 		const Vector3 origin{ landPos.x, shockwaveY_, landPos.z };
 		const float step = kTwoPi / static_cast<float>(waveBulletCount_);

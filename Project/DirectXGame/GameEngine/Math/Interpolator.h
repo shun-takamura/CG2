@@ -17,8 +17,12 @@ public:
     /// <param name="t">進み具合（0.0〜1.0。範囲外はクランプ）</param>
     /// <returns>補間した値</returns>
     T Evaluate(float t) const {
-        if (t < 0.0f) t = 0.0f;
-        if (t > 1.0f) t = 1.0f;
+        if (t < 0.0f) {
+            t = 0.0f;
+        }
+        if (t > 1.0f) {
+            t = 1.0f;
+        }
         float eased = Easing::Apply(type_, t);
         return start_ + (end_ - start_) * eased;
     }

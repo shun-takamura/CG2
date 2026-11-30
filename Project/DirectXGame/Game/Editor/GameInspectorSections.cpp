@@ -44,7 +44,9 @@ constexpr float kEffectSlotLabelWidth = 120.0f;
 /// <param name="selected">選択中のエンティティ</param>
 void DrawGameComponents(IImGuiEditable* selected) {
 #ifdef _DEBUG
-    if (!selected) return;
+    if (!selected) {
+        return;
+    }
 
     // ----- タグごとに表示する設定項目を決める -----
     // 各タグに必要なコンポーネントだけを Inspector / Prefab 保存に出す。
@@ -89,7 +91,9 @@ void DrawGameComponents(IImGuiEditable* selected) {
                 ImGui::Checkbox("HP Enabled", &hp.enabled);
                 if (hp.enabled) {
                     ImGui::DragInt("Max HP", &hp.maxHP, 1, 1, 99999);
-                    if (hp.currentHP > hp.maxHP) hp.currentHP = hp.maxHP;
+                    if (hp.currentHP > hp.maxHP) {
+                        hp.currentHP = hp.maxHP;
+                    }
                     ImGui::DragInt("Current HP", &hp.currentHP, 1, 0, hp.maxHP);
                     const float frac = hp.maxHP > 0
                         ? static_cast<float>(hp.currentHP) / static_cast<float>(hp.maxHP)
@@ -184,22 +188,38 @@ void DrawGameComponents(IImGuiEditable* selected) {
                 ImGui::Checkbox("MeleeParams Enabled", &mp.enabled);
                 if (mp.enabled) {
                     ImGui::DragFloat("Startup", &mp.startup, 0.01f, 0.0f, 5.0f, "%.2f sec");
-                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("入力から判定が発生するまでの時間");
+                    if (ImGui::IsItemHovered()) {
+                        ImGui::SetTooltip("入力から判定が発生するまでの時間");
+                    }
                     ImGui::DragFloat("Active Duration", &mp.activeDuration, 0.01f, 0.0f, 5.0f, "%.2f sec");
-                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("判定の持続時間");
+                    if (ImGui::IsItemHovered()) {
+                        ImGui::SetTooltip("判定の持続時間");
+                    }
                     ImGui::DragFloat("Recovery", &mp.recovery, 0.01f, 0.0f, 5.0f, "%.2f sec");
-                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("判定終了から次の行動（射撃/回避/近接）までの後隙");
+                    if (ImGui::IsItemHovered()) {
+                        ImGui::SetTooltip("判定終了から次の行動（射撃/回避/近接）までの後隙");
+                    }
                     ImGui::DragFloat3("Offset (R/U/F)", &mp.offset.x, 0.05f, -50.0f, 50.0f, "%.2f");
-                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("aim 基準オフセット 右(X)/上(Y)/前(Z)");
+                    if (ImGui::IsItemHovered()) {
+                        ImGui::SetTooltip("aim 基準オフセット 右(X)/上(Y)/前(Z)");
+                    }
                     ImGui::DragFloat("Combo Window", &mp.comboWindow, 0.01f, 0.0f, 5.0f, "%.2f sec");
-                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("後隙終了後、次段入力を受け付ける猶予");
+                    if (ImGui::IsItemHovered()) {
+                        ImGui::SetTooltip("後隙終了後、次段入力を受け付ける猶予");
+                    }
                     ImGui::Separator();
                     ImGui::DragFloat("Clean Window", &mp.cleanWindow, 0.01f, 0.0f, 5.0f, "%.2f sec");
-                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("判定発生からこの秒数までを「本あて」扱い");
+                    if (ImGui::IsItemHovered()) {
+                        ImGui::SetTooltip("判定発生からこの秒数までを「本あて」扱い");
+                    }
                     ImGui::DragFloat("Clean Multiplier", &mp.cleanMultiplier, 0.05f, 0.0f, 100.0f, "%.2f");
-                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("本あて倍率：AttackPower × これ = ダメージ");
+                    if (ImGui::IsItemHovered()) {
+                        ImGui::SetTooltip("本あて倍率：AttackPower × これ = ダメージ");
+                    }
                     ImGui::DragFloat("Late Multiplier", &mp.lateMultiplier, 0.05f, 0.0f, 100.0f, "%.2f");
-                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("持続あて（遅れ当て）倍率");
+                    if (ImGui::IsItemHovered()) {
+                        ImGui::SetTooltip("持続あて（遅れ当て）倍率");
+                    }
                 }
                 Gameplay::Of(selected).SetMeleeParams(mp);
             }
@@ -284,15 +304,21 @@ void DrawGameComponents(IImGuiEditable* selected) {
                     if (ImGui::BeginCombo("Bone", wp.bone.c_str())) {
                         for (const auto& kv : sk.jointMap) {
                             const bool bsel = (kv.first == wp.bone);
-                            if (ImGui::Selectable(kv.first.c_str(), bsel)) wp.bone = kv.first;
-                            if (bsel) ImGui::SetItemDefaultFocus();
+                            if (ImGui::Selectable(kv.first.c_str(), bsel)) {
+                                wp.bone = kv.first;
+                            }
+                            if (bsel) {
+                                ImGui::SetItemDefaultFocus();
+                            }
                         }
                         ImGui::EndCombo();
                     }
                 } else {
                     char boneBuf[kNameBufferSize];
                     std::snprintf(boneBuf, sizeof(boneBuf), "%s", wp.bone.c_str());
-                    if (ImGui::InputText("Bone", boneBuf, sizeof(boneBuf))) wp.bone = boneBuf;
+                    if (ImGui::InputText("Bone", boneBuf, sizeof(boneBuf))) {
+                        wp.bone = boneBuf;
+                    }
                 }
                 ImGui::DragFloat3("Grip Translate", &wp.offsetTranslate.x, 0.01f);
                 ImGui::DragFloat3("Grip Rotate",    &wp.offsetRotate.x, 0.01f);
@@ -594,7 +620,9 @@ void DrawGameComponents(IImGuiEditable* selected) {
                         def.weaponModelFile       = wpS.modelFile;
                     }
                     // ScoreValue（Enemy/Boss のみ反映）
-                    if (showScore) def.scoreValue = Gameplay::Of(selected).GetScoreValue();
+                    if (showScore) {
+                        def.scoreValue = Gameplay::Of(selected).GetScoreValue();
+                    }
                     // エフェクトスロットをまるごと保存
                     def.effects = Gameplay::Of(selected).GetEffects();
                     // 弾プレハブスロットをまるごと保存

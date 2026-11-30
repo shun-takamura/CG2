@@ -37,9 +37,13 @@ public:
 		holdDuration_ = ctx.hoverHoldDuration;
 		ctx.useFreeVelocity   = false;
 		ctx.billboardToPlayer = true;
-		if (!entity || !ctx.scene) return;
+		if (!entity || !ctx.scene) {
+			return;
+		}
 		Vector3* pos = entity->GetEditableTranslate();
-		if (!pos) return;
+		if (!pos) {
+			return;
+		}
 
 		// カメラ相対の停止点をワールド座標へ
 		Vector3 target = *pos;
@@ -59,7 +63,9 @@ public:
 				*pos = target;
 			} else {
 				float step = ctx.hoverApproachSpeed * dt;
-				if (step > dist) step = dist;
+				if (step > dist) {
+					step = dist;
+				}
 				pos->x += dx / dist * step;
 				pos->y += dy / dist * step;
 				pos->z += dz / dist * step;

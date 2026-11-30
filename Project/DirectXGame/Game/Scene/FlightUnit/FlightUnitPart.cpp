@@ -42,7 +42,9 @@ namespace {
 	Vector3 EulerXYZFromMatrix(const Matrix4x4& m) {
 		const float cosY = std::sqrt(m.m[0][0] * m.m[0][0] + m.m[0][1] * m.m[0][1]);
 		const float y = std::atan2(-m.m[0][2], cosY);
-		if (cosY > kMinCosPitch) return { std::atan2(m.m[1][2], m.m[2][2]), y, std::atan2(m.m[0][1], m.m[0][0]) };
+		if (cosY > kMinCosPitch) {
+			return { std::atan2(m.m[1][2], m.m[2][2]), y, std::atan2(m.m[0][1], m.m[0][0]) };
+		}
 		return { std::atan2(-m.m[2][1], m.m[1][1]), y, 0.0f };
 	}
 
@@ -67,7 +69,9 @@ void FlightUnitSkill::GetCameraBasis(Vector3& right, Vector3& up, Vector3& forwa
 	right = { 1.0f, 0.0f, 0.0f };
 	up = { 0.0f, 1.0f, 0.0f };
 	forward = { 0.0f, 0.0f, 1.0f };
-	if (!camera_) return;
+	if (!camera_) {
+		return;
+	}
 	const Matrix4x4& w = camera_->GetWorldMatrix();
 	right = { w.m[0][0], w.m[0][1], w.m[0][2] };
 	up = { w.m[1][0], w.m[1][1], w.m[1][2] };
@@ -76,7 +80,9 @@ void FlightUnitSkill::GetCameraBasis(Vector3& right, Vector3& up, Vector3& forwa
 
 void FlightUnitSkill::ReadLevels(const JsonValue& node, const char* key, float (&v)[3]) {
 	const JsonValue& a = node[key];
-	if (!a.IsArray()) return;
+	if (!a.IsArray()) {
+		return;
+	}
 	for (size_t i = 0; i < kMaxLevel && i < a.Size(); ++i) {
 		v[i] = static_cast<float>(a[i].AsDouble(v[i]));
 	}
@@ -113,7 +119,9 @@ void FlightUnitSkill::WriteVec3(JsonValue& node, const char* key, const Vector3&
 }
 
 void FlightUnitSkill::ReadTransform(const JsonValue& node, Transform& t) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	ReadVec3(node, "translate", t.translate);
 	ReadVec3(node, "rotate", t.rotate);
 	ReadVec3(node, "scale", t.scale);
@@ -147,13 +155,21 @@ void FlightUnitSkill::DragTransform(const char* id, Transform& t) {
 	// 自分の軸まわりに回す（ドラッグした分だけ回る。値は毎フレーム 0 に戻る）。どの向きからでも 3 軸とも回せる
 	Vector3 local{};
 	if (ImGui::DragFloat3("Rotate Local (deg)", &local.x, 0.5f, -360.0f, 360.0f, "%.1f")) {
-		if (local.x != 0.0f) RotateLocal(t.rotate, { 1.0f, 0.0f, 0.0f }, DegToRad(local.x));
-		if (local.y != 0.0f) RotateLocal(t.rotate, { 0.0f, 1.0f, 0.0f }, DegToRad(local.y));
-		if (local.z != 0.0f) RotateLocal(t.rotate, { 0.0f, 0.0f, 1.0f }, DegToRad(local.z));
+		if (local.x != 0.0f) {
+			RotateLocal(t.rotate, { 1.0f, 0.0f, 0.0f }, DegToRad(local.x));
+		}
+		if (local.y != 0.0f) {
+			RotateLocal(t.rotate, { 0.0f, 1.0f, 0.0f }, DegToRad(local.y));
+		}
+		if (local.z != 0.0f) {
+			RotateLocal(t.rotate, { 0.0f, 0.0f, 1.0f }, DegToRad(local.z));
+		}
 	}
 	ImGui::SameLine();
 	ImGui::TextDisabled("(?)");
-	if (ImGui::IsItemHovered()) ImGui::SetTooltip("Quaternion: rotates around the part's own axes (no gimbal lock)");
+	if (ImGui::IsItemHovered()) {
+		ImGui::SetTooltip("Quaternion: rotates around the part's own axes (no gimbal lock)");
+	}
 	// X・Y・Z 別々（板を薄くするなど）。Uniform はまとめて掛ける
 	ImGui::DragFloat3("Scale XYZ", &t.scale.x, 0.005f, 0.01f, 10.0f, "%.3f");
 	float s = t.scale.x;
@@ -187,7 +203,9 @@ void FlightUnitPart::Initialize(IFlightUnitHost* host, Camera* camera, SpriteMan
 	for (auto& s : skills_) {
 		if (s) {
 			s->Initialize(host, camera);
-			if (object3DManager && dxCore) s->InitializeModels(object3DManager, dxCore);
+			if (object3DManager && dxCore) {
+				s->InitializeModels(object3DManager, dxCore);
+			}
 		}
 	}
 	if (object3DManager && dxCore) {
@@ -206,7 +224,9 @@ void FlightUnitPart::Initialize(IFlightUnitHost* host, Camera* camera, SpriteMan
 
 void FlightUnitPart::SetModelPreview(bool preview) {
 	for (auto& s : skills_) {
-		if (s) s->SetModelPreview(preview);
+		if (s) {
+			s->SetModelPreview(preview);
+		}
 	}
 }
 
@@ -220,11 +240,15 @@ FlightUnitSkill* FlightUnitPart::Current() const {
 }
 
 void FlightUnitPart::SyncLoadout() {
-	if (FlightUnitSkill* s = Current(); s && s->IsActive()) s->Cancel(true);
+	if (FlightUnitSkill* s = Current(); s && s->IsActive()) {
+		s->Cancel(true);
+	}
 	const LoadoutState* loadout = host_->GetGameSession()->GetLoadoutState();
 	kind_ = loadout->GetFlightUnit();
 	for (size_t i = 0; i < skills_.size(); ++i) {
-		if (skills_[i]) skills_[i]->SetLevel(loadout->GetFlightUnitLevel(static_cast<FlightUnitKind>(i)));
+		if (skills_[i]) {
+			skills_[i]->SetLevel(loadout->GetFlightUnitLevel(static_cast<FlightUnitKind>(i)));
+		}
 	}
 	cooldownTimer_ = 0.0f;
 	wasActive_ = false;
@@ -232,24 +256,38 @@ void FlightUnitPart::SyncLoadout() {
 }
 
 void FlightUnitPart::NotifyPlayerShot(bool canAct) {
-	if (!host_) return;
-	if (FlightUnitSkill* s = Current()) s->OnPlayerShot(canAct);
+	if (!host_) {
+		return;
+	}
+	if (FlightUnitSkill* s = Current()) {
+		s->OnPlayerShot(canAct);
+	}
 }
 
 void FlightUnitPart::Update(float dt, bool triggered, bool canAct, bool timeTaken) {
-	if (!host_) return;
+	if (!host_) {
+		return;
+	}
 	FlightUnitSkill* s = Current();
-	if (!s) return;
-	if (readyPulse_ > 0.0f) readyPulse_ -= dt;
+	if (!s) {
+		return;
+	}
+	if (readyPulse_ > 0.0f) {
+		readyPulse_ -= dt;
+	}
 
 	// RB のスロー中にジャスト回避・必殺技が起きたら、スローはそこで終わる。時間の倍率はそちらが握っているので触らない
-	if (timeTaken && s->IsActive() && s->UsesTimeScale()) s->Cancel(false);
+	if (timeTaken && s->IsActive() && s->UsesTimeScale()) {
+		s->Cancel(false);
+	}
 
 	s->Update(dt, canAct);
 
 	// クールタイムは技が終わってから数える
 	const bool active = s->IsActive();
-	if (wasActive_ && !active) cooldownTimer_ = s->GetCooldown();
+	if (wasActive_ && !active) {
+		cooldownTimer_ = s->GetCooldown();
+	}
 	wasActive_ = active;
 	if (!active && cooldownTimer_ > 0.0f) {
 		cooldownTimer_ -= dt;
@@ -268,7 +306,9 @@ void FlightUnitPart::Update(float dt, bool triggered, bool canAct, bool timeTake
 }
 
 void FlightUnitPart::Draw3D() {
-	if (FlightUnitSkill* s = Current()) s->Draw();
+	if (FlightUnitSkill* s = Current()) {
+		s->Draw();
+	}
 }
 
 bool FlightUnitPart::UsesBackpack() const {
@@ -279,7 +319,9 @@ bool FlightUnitPart::UsesBackpack() const {
 void FlightUnitPart::UpdateModels(AnimatedObject3DInstance* body) {
 	backpackPlaced_ = false;
 	FlightUnitSkill* s = Current();
-	if (!backpack_ || !body || !s || !s->UsesBackpack()) return;
+	if (!backpack_ || !body || !s || !s->UsesBackpack()) {
+		return;
+	}
 	backpackSocket_.target = body;
 	backpackSocket_.jointName = backpackBone_;
 	backpackSocket_.offset = backpackMount_;
@@ -296,24 +338,38 @@ void FlightUnitPart::UpdateModels(AnimatedObject3DInstance* body) {
 }
 
 void FlightUnitPart::DrawModels(DirectXCore* dxCore) {
-	if (!backpackPlaced_) return;
+	if (!backpackPlaced_) {
+		return;
+	}
 	FlightUnitSkill* s = Current();
-	if (!s) return;
-	if (backpack_ && s->DrawsBackpack()) backpack_->Draw(dxCore);
+	if (!s) {
+		return;
+	}
+	if (backpack_ && s->DrawsBackpack()) {
+		backpack_->Draw(dxCore);
+	}
 	s->DrawModels(dxCore, false);
 }
 
 void FlightUnitPart::DrawModelsIdPass(DirectXCore* dxCore) {
-	if (!backpackPlaced_) return;
+	if (!backpackPlaced_) {
+		return;
+	}
 	FlightUnitSkill* s = Current();
-	if (!s) return;
-	if (backpack_ && s->DrawsBackpack()) backpack_->DrawIdPass(dxCore);
+	if (!s) {
+		return;
+	}
+	if (backpack_ && s->DrawsBackpack()) {
+		backpack_->DrawIdPass(dxCore);
+	}
 	s->DrawModels(dxCore, true);
 }
 
 void FlightUnitPart::DrawUI() {
 	FlightUnitSkill* s = Current();
-	if (!s || !barBg_ || !barFg_) return;
+	if (!s || !barBg_ || !barFg_) {
+		return;
+	}
 
 	const Vector4 c = s->GetColor();
 	float ratio = 1.0f;
@@ -344,7 +400,9 @@ void FlightUnitPart::DrawUI() {
 }
 
 void FlightUnitPart::Reset() {
-	if (FlightUnitSkill* s = Current(); s && s->IsActive()) s->Cancel(true);
+	if (FlightUnitSkill* s = Current(); s && s->IsActive()) {
+		s->Cancel(true);
+	}
 	cooldownTimer_ = 0.0f;
 	wasActive_ = false;
 	readyPulse_ = 0.0f;
@@ -391,13 +449,19 @@ bool FlightUnitPart::TryAbsorbHit(int damage) {
 }
 
 bool FlightUnitPart::LoadTuning() {
-	if (!std::filesystem::exists(kTuningPath)) return false;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return false;
+	}
 	const auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return false;
+	if (!result.success) {
+		return false;
+	}
 	const JsonValue& root = result.value;
 	const char* keys[] = { "", "assault", "guard", "mobility" };
 	for (size_t i = 1; i < skills_.size(); ++i) {
-		if (skills_[i] && root[keys[i]].IsObject()) skills_[i]->LoadTuning(root[keys[i]]);
+		if (skills_[i] && root[keys[i]].IsObject()) {
+			skills_[i]->LoadTuning(root[keys[i]]);
+		}
 	}
 	const JsonValue& ui = root["ui"];
 	if (ui.IsObject()) {
@@ -421,7 +485,9 @@ void FlightUnitPart::SaveTuning() const {
 	root["_comment"] = JsonValue(std::string("20_Loadout.md §3 飛行ユニット。配列は [段階1, 段階2, 段階3]。秒は実時間"));
 	const char* keys[] = { "", "assault", "guard", "mobility" };
 	for (size_t i = 1; i < skills_.size(); ++i) {
-		if (!skills_[i]) continue;
+		if (!skills_[i]) {
+			continue;
+		}
 		JsonValue node = JsonValue::MakeObject();
 		skills_[i]->SaveTuning(node);
 		root[keys[i]] = std::move(node);
@@ -449,11 +515,15 @@ void FlightUnitPart::SaveTuning() const {
 
 void FlightUnitPart::OnImGui() {
 #ifdef _DEBUG
-	if (host_->GetGameSession()->GetLoadoutState()->OnImGui()) SyncLoadout();
+	if (host_->GetGameSession()->GetLoadoutState()->OnImGui()) {
+		SyncLoadout();
+	}
 	if (const FlightUnitSkill* s = Current()) {
 		ImGui::Text("Equipped: %s  Active: %s  Cooldown: %.1f / %.1f", LoadoutState::GetFlightUnitName(kind_),
 			s->IsActive() ? "yes" : "no", cooldownTimer_, s->GetCooldown());
-		if (ImGui::Button("Reset Cooldown##FlightUnit")) Reset();
+		if (ImGui::Button("Reset Cooldown##FlightUnit")) {
+			Reset();
+		}
 	} else {
 		ImGui::TextDisabled("Equipped: Wings (no RB)");
 	}
@@ -476,9 +546,13 @@ void FlightUnitPart::OnImGui() {
 		ImGui::ColorEdit4("Bg##FlightUnitBar", &barBgColor_.x);
 		ImGui::TreePop();
 	}
-	if (ImGui::Button("Save##FlightUnit")) SaveTuning();
+	if (ImGui::Button("Save##FlightUnit")) {
+		SaveTuning();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Reload##FlightUnit")) LoadTuning();
+	if (ImGui::Button("Reload##FlightUnit")) {
+		LoadTuning();
+	}
 	ImGui::SameLine();
 	ImGui::TextDisabled("%s", kTuningPath);
 #endif

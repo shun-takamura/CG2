@@ -130,7 +130,9 @@ void FontAtlas::Finalize()
 
 bool FontAtlas::BakeGlyph(uint32_t codepoint, GlyphInfo& out)
 {
-	if (!fontInfo_) return false;
+	if (!fontInfo_) {
+		return false;
+	}
 
 	int glyphIndex = stbtt_FindGlyphIndex(&fontInfo_->info, static_cast<int>(codepoint));
 	int adv = 0, lsb = 0;
@@ -160,7 +162,9 @@ bool FontAtlas::BakeGlyph(uint32_t codepoint, GlyphInfo& out)
 
 	if (!sdf || gw <= 0 || gh <= 0) {
 		// 描画する画素なし（空白等）
-		if (sdf) stbtt_FreeSDF(sdf, nullptr);
+		if (sdf) {
+			stbtt_FreeSDF(sdf, nullptr);
+		}
 		out.width = out.height = 0;
 		out.u0 = out.v0 = out.u1 = out.v1 = 0.0f;
 		out.xoff = 0;
@@ -192,7 +196,9 @@ bool FontAtlas::BakeGlyph(uint32_t codepoint, GlyphInfo& out)
 	int px = shelfX_;
 	int py = shelfY_;
 	shelfX_ += padW;
-	if (padH > shelfHeight_) shelfHeight_ = padH;
+	if (padH > shelfHeight_) {
+		shelfHeight_ = padH;
+	}
 
 	// SDF を pending にコピー
 	PendingUpload up;
@@ -216,7 +222,9 @@ bool FontAtlas::BakeGlyph(uint32_t codepoint, GlyphInfo& out)
 const FontAtlas::GlyphInfo& FontAtlas::GetOrBake(uint32_t codepoint)
 {
 	auto it = glyphs_.find(codepoint);
-	if (it != glyphs_.end()) return it->second;
+	if (it != glyphs_.end()) {
+		return it->second;
+	}
 
 	GlyphInfo info{};
 	BakeGlyph(codepoint, info);
@@ -226,7 +234,9 @@ const FontAtlas::GlyphInfo& FontAtlas::GetOrBake(uint32_t codepoint)
 
 void FontAtlas::TransitionTo(ID3D12GraphicsCommandList* cmd, D3D12_RESOURCE_STATES newState)
 {
-	if (currentState_ == newState) return;
+	if (currentState_ == newState) {
+		return;
+	}
 	D3D12_RESOURCE_BARRIER barrier{};
 	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 	barrier.Transition.pResource = atlasResource_.Get();
@@ -239,7 +249,9 @@ void FontAtlas::TransitionTo(ID3D12GraphicsCommandList* cmd, D3D12_RESOURCE_STAT
 
 void FontAtlas::FlushPendingUploads(ID3D12GraphicsCommandList* cmd)
 {
-	if (pending_.empty()) return;
+	if (pending_.empty()) {
+		return;
+	}
 	TransitionTo(cmd, D3D12_RESOURCE_STATE_COPY_DEST);
 
 	// 全 pending を 1 つの UPLOAD バッファに詰めて CopyTextureRegion を発行

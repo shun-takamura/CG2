@@ -177,11 +177,17 @@ void HubBoardingSequence::Stop() {
 }
 
 void HubBoardingSequence::Update(float deltaTime) {
-	if (!playing_) return;
+	if (!playing_) {
+		return;
+	}
 	const float prev = time_;
 	time_ += deltaTime;
-	if (prev < sitTime_ && time_ >= sitTime_) sitImpactPending_ = true;
-	if (prev < hatchCloseTime_ && time_ >= hatchCloseTime_) closeImpactPending_ = true;
+	if (prev < sitTime_ && time_ >= sitTime_) {
+		sitImpactPending_ = true;
+	}
+	if (prev < hatchCloseTime_ && time_ >= hatchCloseTime_) {
+		closeImpactPending_ = true;
+	}
 }
 
 bool HubBoardingSequence::ConsumeSitImpact() {
@@ -222,7 +228,9 @@ HubBoardingSequence::Pose HubBoardingSequence::Evaluate(float time) const {
 }
 
 void HubBoardingSequence::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto readFloat = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};
@@ -274,7 +282,9 @@ void HubBoardingSequence::OnImGui() {
 	ImGui::SetNextItemWidth(-1.0f);
 	ImGui::SliderFloat("##PreviewTime", &previewTime_, 0.0f, endTime_, "%.2f s");
 
-	if (ImGui::Button("Reset To Defaults")) ResetToDefaults();
+	if (ImGui::Button("Reset To Defaults")) {
+		ResetToDefaults();
+	}
 
 	ImGui::SeparatorText("Timing");
 	ImGui::DragFloat("Offer Start (hand)", &offerStartTime_, 0.01f, 0.0f, 30.0f);
@@ -294,6 +304,8 @@ void HubBoardingSequence::OnImGui() {
 	ImGui::DragFloat("Min Light Scale", &minLightScale_, 0.01f, 0.0f, 1.0f);
 	ImGui::DragFloat("End (to cockpit)", &endTime_, 0.01f, 0.0f, 30.0f);
 
-	if (track_.OnImGui(previewTime_)) previewing_ = true;
+	if (track_.OnImGui(previewTime_)) {
+		previewing_ = true;
+	}
 #endif // _DEBUG
 }

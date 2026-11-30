@@ -71,7 +71,9 @@ namespace {
 	/// <returns>長さ 1 のベクトル。長さがほぼ 0 なら fallback</returns>
 	Vector3 Normalized(const Vector3& v, const Vector3& fallback) {
 		const float len = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-		if (len < kMinNormalizeLength) return fallback;
+		if (len < kMinNormalizeLength) {
+			return fallback;
+		}
 		return { v.x / len, v.y / len, v.z / len };
 	}
 	/// <summary>外積を求める</summary>
@@ -145,7 +147,9 @@ void FlightUnitGuard::Initialize(IFlightUnitHost* host, Camera* camera) {
 }
 
 bool FlightUnitGuard::Activate() {
-	if (!host_) return false;
+	if (!host_) {
+		return false;
+	}
 	IImGuiEditable* player = host_->GetPlayer();
 	const int maxHp = player ? Gameplay::Of(player).GetHP().maxHP : kFallbackMaxHp;
 	durabilityMax_ = (std::max)(1.0f, static_cast<float>(maxHp) * barrierHpRatio_[LevelIndex()]);
@@ -180,8 +184,12 @@ float FlightUnitGuard::GetActiveRatio() const {
 }
 
 float FlightUnitGuard::ReleaseRatio() const {
-	if (active_) return deployTime_ > kMinSpan ? (std::min)(deployTimer_ / deployTime_, 1.0f) : 1.0f;
-	if (returning_) return returnTime_ > kMinSpan ? std::clamp(1.0f - returnTimer_ / returnTime_, 0.0f, 1.0f) : 0.0f;
+	if (active_) {
+		return deployTime_ > kMinSpan ? (std::min)(deployTimer_ / deployTime_, 1.0f) : 1.0f;
+	}
+	if (returning_) {
+		return returnTime_ > kMinSpan ? std::clamp(1.0f - returnTimer_ / returnTime_, 0.0f, 1.0f) : 0.0f;
+	}
 	return 0.0f;
 }
 
@@ -203,7 +211,9 @@ Vector3 FlightUnitGuard::OrbitPosition(int unit) const {
 }
 
 void FlightUnitGuard::UpdateModels(const Matrix4x4& backpackWorld) {
-	if (!host_) return;
+	if (!host_) {
+		return;
+	}
 	Vector3 right, up, forward;
 	GetCameraBasis(right, up, forward);
 	float k = preview_ ? std::clamp(previewRatio_, 0.0f, 1.0f) : ReleaseRatio();
@@ -229,7 +239,9 @@ void FlightUnitGuard::UpdateModels(const Matrix4x4& backpackWorld) {
 		for (int p = 0; p < kPartCount; ++p) {
 			const int src = p < kTunedParts ? p : p - kMirroredPartIndexOffset;   // 左は右（1・2）の鏡写し
 			Transform local = LerpTransform(closedParts_[src], openParts_[src], k);
-			if (p >= kTunedParts) local = MirroredX(local);
+			if (p >= kTunedParts) {
+				local = MirroredX(local);
+			}
 			const Matrix4x4 w = Multiply(MakeAffineMatrix(local), unitWorld);
 			if (auto& m = unit.parts[p]) {
 				m->SetWorldMatrixOverride(w);
@@ -243,10 +255,18 @@ void FlightUnitGuard::UpdateModels(const Matrix4x4& backpackWorld) {
 
 void FlightUnitGuard::DrawModels(DirectXCore* dxCore, bool idPass) {
 	for (const Unit& u : units_) {
-		if (!u.placed) continue;
+		if (!u.placed) {
+			continue;
+		}
 		for (const auto& m : u.parts) {
-			if (!m) continue;
-			if (idPass) m->DrawIdPass(dxCore); else m->Draw(dxCore);
+			if (!m) {
+				continue;
+			}
+			if (idPass) {
+				m->DrawIdPass(dxCore);
+			} else {
+				m->Draw(dxCore);
+			}
 		}
 	}
 }
@@ -262,17 +282,31 @@ void FlightUnitGuard::Drain(int damage) {
 
 void FlightUnitGuard::Update(float dt, bool canAct) {
 	(void)canAct;
-	if (passiveTimer_ > 0.0f) passiveTimer_ -= dt;
-	if (flashTimer_ > 0.0f) flashTimer_ -= dt;
-	if (contactTimer_ > 0.0f) contactTimer_ -= dt;
+	if (passiveTimer_ > 0.0f) {
+		passiveTimer_ -= dt;
+	}
+	if (flashTimer_ > 0.0f) {
+		flashTimer_ -= dt;
+	}
+	if (contactTimer_ > 0.0f) {
+		contactTimer_ -= dt;
+	}
 	hitFlash_ = (std::max)(0.0f, hitFlash_ - dt * kHitFlashDecayPerSecond);
-	if (active_) deployTimer_ += dt;
+	if (active_) {
+		deployTimer_ += dt;
+	}
 	if (returning_) {
 		returnTimer_ += dt;
-		if (returnTimer_ >= returnTime_) returning_ = false;
+		if (returnTimer_ >= returnTime_) {
+			returning_ = false;
+		}
 	}
-	if (active_ || returning_) orbitAngle_ += orbitSpin_ * dt;
-	if (!host_) return;
+	if (active_ || returning_) {
+		orbitAngle_ += orbitSpin_ * dt;
+	}
+	if (!host_) {
+		return;
+	}
 
 	if (active_) {
 		timer_ += dt;
@@ -281,7 +315,9 @@ void FlightUnitGuard::Update(float dt, bool canAct) {
 		} else {
 			// バリアに入った敵弾を消して耐久力を減らす（被弾と同じ難易度の倍率を掛ける）
 			const int raw = host_->AbsorbEnemyBulletsInSphere(host_->GetFlightUnitAnchor(), barrierRadius_);
-			if (raw > 0) Drain(DifficultyProfile::ScaleInt(raw, host_->GetGameSession()->GetDifficultyProfile()->GetDamageScale()));
+			if (raw > 0) {
+				Drain(DifficultyProfile::ScaleInt(raw, host_->GetGameSession()->GetDifficultyProfile()->GetDamageScale()));
+			}
 		}
 	}
 
@@ -294,7 +330,9 @@ void FlightUnitGuard::Update(float dt, bool canAct) {
 			// 耐久力が減るほど薄く、残りが少ないと点滅する
 			const float hp = durabilityMax_ > kMinSpan ? durability_ / durabilityMax_ : 0.0f;
 			a *= kMinBarrierAlpha + kBarrierAlphaRange * hp;
-			if (hp < kLowDurabilityRatio) a *= kLowBlinkBase + kLowBlinkAmplitude * std::sin(timer_ * kLowBlinkSpeed);
+			if (hp < kLowDurabilityRatio) {
+				a *= kLowBlinkBase + kLowBlinkAmplitude * std::sin(timer_ * kLowBlinkSpeed);
+			}
 		} else {
 			a *= flashDuration_ > kMinSpan ? flashTimer_ / flashDuration_ : 0.0f;
 		}
@@ -304,11 +342,15 @@ void FlightUnitGuard::Update(float dt, bool canAct) {
 }
 
 void FlightUnitGuard::Draw() {
-	if (vis_ && (active_ || flashTimer_ > 0.0f)) vis_->Draw();
+	if (vis_ && (active_ || flashTimer_ > 0.0f)) {
+		vis_->Draw();
+	}
 }
 
 int FlightUnitGuard::ModifyIncomingDamage(int damage) {
-	if (passiveTimer_ > 0.0f || damage <= 0) return damage;
+	if (passiveTimer_ > 0.0f || damage <= 0) {
+		return damage;
+	}
 	passiveTimer_ = passiveCooldown_[LevelIndex()];
 	flashTimer_ = flashDuration_;
 	hitFlash_ = 1.0f;
@@ -317,7 +359,9 @@ int FlightUnitGuard::ModifyIncomingDamage(int damage) {
 }
 
 bool FlightUnitGuard::AbsorbHit(int damage) {
-	if (!active_) return false;
+	if (!active_) {
+		return false;
+	}
 	// 弾でない攻撃は当たり続けるので、間隔を空けて 1 回分だけ減らす
 	if (contactTimer_ <= 0.0f) {
 		contactTimer_ = contactHitInterval_;
@@ -407,7 +451,9 @@ void FlightUnitGuard::OnImGui() {
 	ImGui::SliderFloat("Alpha##Guard", &barrierAlpha_, 0.0f, 1.0f, "%.2f");
 	ImGui::DragFloat("Flash##Guard", &flashDuration_, 0.01f, 0.0f, 2.0f, "%.2f");
 	ImGui::ColorEdit4("Color##Guard", &color_.x);
-	if (active_) ImGui::Text("Durability %.0f / %.0f", durability_, durabilityMax_);
+	if (active_) {
+		ImGui::Text("Durability %.0f / %.0f", durability_, durabilityMax_);
+	}
 
 	// モデル：防御系を付けているとゲームの中でそのまま見える。背中は 2 基別々、パーツの左は右の鏡写し
 	ImGui::SeparatorText("Models");
@@ -420,7 +466,9 @@ void FlightUnitGuard::OnImGui() {
 		DragTransform("GuardStowL", stowMounts_[0]);
 		ImGui::SeparatorText("Right unit");
 		DragTransform("GuardStowR", stowMounts_[1]);
-		if (ImGui::Button("Right = mirror of Left##Guard")) stowMounts_[1] = MirroredX(stowMounts_[0]);
+		if (ImGui::Button("Right = mirror of Left##Guard")) {
+			stowMounts_[1] = MirroredX(stowMounts_[0]);
+		}
 		ImGui::TreePop();
 	}
 	const char* partNames[kTunedParts] = { "Main", "Front Right", "Back Right" };
@@ -446,7 +494,9 @@ void FlightUnitGuard::OnImGui() {
 		ImGui::DragFloat("Radius##GuardOrbit", &orbitRadius_, 0.01f, 0.1f, 10.0f, "%.2f");
 		ImGui::DragFloat("Height##GuardOrbit", &orbitHeight_, 0.01f, -5.0f, 5.0f, "%.2f");
 		float tiltDeg = RadToDeg(orbitTilt_);
-		if (ImGui::DragFloat("Tilt (deg)##GuardOrbit", &tiltDeg, 0.5f, -90.0f, 90.0f, "%.1f")) orbitTilt_ = DegToRad(tiltDeg);
+		if (ImGui::DragFloat("Tilt (deg)##GuardOrbit", &tiltDeg, 0.5f, -90.0f, 90.0f, "%.1f")) {
+			orbitTilt_ = DegToRad(tiltDeg);
+		}
 		ImGui::DragFloat("Spin##GuardOrbit", &orbitSpin_, 0.01f, -10.0f, 10.0f, "%.2f");
 		ImGui::DragFloat("Scale##GuardOrbit", &orbitScale_, 0.01f, 0.05f, 5.0f, "%.2f");
 		ImGui::DragFloat("Deploy##GuardOrbit", &deployTime_, 0.01f, 0.0f, 2.0f, "%.2f");

@@ -36,7 +36,9 @@ namespace TransitionTuning {
 		/// <param name="v">読み込み先</param>
 		void operator()(const char* key, Vector2& v) const {
 			const JsonValue& a = json_[key];
-			if (!a.IsArray() || a.Size() < kVector2ArraySize) return;
+			if (!a.IsArray() || a.Size() < kVector2ArraySize) {
+				return;
+			}
 			v = { static_cast<float>(a[0].AsDouble(v.x)), static_cast<float>(a[1].AsDouble(v.y)) };
 		}
 		/// <summary>キーの値（要素 3 つ以上の配列）を Vector3 として読む（配列でなければ今の値のまま）</summary>
@@ -44,7 +46,9 @@ namespace TransitionTuning {
 		/// <param name="v">読み込み先</param>
 		void operator()(const char* key, Vector3& v) const {
 			const JsonValue& a = json_[key];
-			if (!a.IsArray() || a.Size() < kVector3ArraySize) return;
+			if (!a.IsArray() || a.Size() < kVector3ArraySize) {
+				return;
+			}
 			v = { static_cast<float>(a[0].AsDouble(v.x)), static_cast<float>(a[1].AsDouble(v.y)), static_cast<float>(a[2].AsDouble(v.z)) };
 		}
 
@@ -103,7 +107,9 @@ namespace TransitionTuning {
 	/// <param name="settings">読み込み先</param>
 	template <class Settings>
 	void Load(const JsonValue& json, Settings& settings) {
-		if (!json.IsObject()) return;
+		if (!json.IsObject()) {
+			return;
+		}
 		Reader reader(json);
 		settings.Visit(reader);
 	}

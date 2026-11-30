@@ -41,7 +41,9 @@ double LoadProfiler::NowMs() {
 
 double LoadProfiler::ProcessCpuMs() {
 	FILETIME ftCreate, ftExit, ftKernel, ftUser;
-	if (!GetProcessTimes(GetCurrentProcess(), &ftCreate, &ftExit, &ftKernel, &ftUser)) return 0.0;
+	if (!GetProcessTimes(GetCurrentProcess(), &ftCreate, &ftExit, &ftKernel, &ftUser)) {
+		return 0.0;
+	}
 	ULARGE_INTEGER k{}, u{};
 	k.LowPart = ftKernel.dwLowDateTime; k.HighPart = ftKernel.dwHighDateTime;
 	u.LowPart = ftUser.dwLowDateTime;   u.HighPart = ftUser.dwHighDateTime;
@@ -50,7 +52,9 @@ double LoadProfiler::ProcessCpuMs() {
 
 uint64_t LoadProfiler::ProcessCpuCycles() {
 	ULONG64 cycles = 0;
-	if (!QueryProcessCycleTime(GetCurrentProcess(), &cycles)) return 0;
+	if (!QueryProcessCycleTime(GetCurrentProcess(), &cycles)) {
+		return 0;
+	}
 	return static_cast<uint64_t>(cycles);
 }
 
@@ -71,7 +75,9 @@ void LoadProfiler::BeginPhase(const std::string& name) {
 void LoadProfiler::EndPhase(const std::string& name) {
 	// 後ろから探す（入れ子で同名が重なっても内側から閉じる）
 	for (auto it = open_.rbegin(); it != open_.rend(); ++it) {
-		if (it->name != name) continue;
+		if (it->name != name) {
+			continue;
+		}
 		PhaseRecord rec;
 		rec.name = name;
 		rec.wallMs = NowMs() - it->wallStartMs;
@@ -88,18 +94,26 @@ void LoadProfiler::AddBenchResult(const BenchResult& result) {
 }
 
 void LoadProfiler::AppendBenchCsv(const std::string& path) const {
-	if (benchResults_.empty()) return;
+	if (benchResults_.empty()) {
+		return;
+	}
 
 	std::error_code ec;
 	const std::filesystem::path p(path);
-	if (p.has_parent_path()) std::filesystem::create_directories(p.parent_path(), ec);
+	if (p.has_parent_path()) {
+		std::filesystem::create_directories(p.parent_path(), ec);
+	}
 	constexpr const char* kHeader =
 		"timestamp,config,mode,textures,disk_mb,raw_mb,wall_ms,cpu_ms,cpu_mcycles,throughput_mbps";
 	// 列構成が違う旧ファイルは混ぜずに退避する（集計スクリプトが列ずれで誤読しないように）
 	if (std::filesystem::exists(p, ec)) {
 		std::string firstLine;
-		if (std::ifstream ifs(p); ifs) std::getline(ifs, firstLine);
-		if (!firstLine.empty() && firstLine.back() == '\r') firstLine.pop_back();
+		if (std::ifstream ifs(p); ifs) {
+			std::getline(ifs, firstLine);
+		}
+		if (!firstLine.empty() && firstLine.back() == '\r') {
+			firstLine.pop_back();
+		}
 		if (firstLine != kHeader) {
 			std::filesystem::path old = p;
 			old.replace_extension(".old.csv");

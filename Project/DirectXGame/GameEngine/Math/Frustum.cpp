@@ -61,7 +61,9 @@ bool Frustum::IntersectsSphere(const Vector3& center, float radius) const {
 		const Plane& p = planes_[i];
 		const float dist = p.normal.x * center.x + p.normal.y * center.y + p.normal.z * center.z + p.d;
 		// どれか1枚でも外側に半径以上離れていれば交差しない
-		if (dist < -radius) return false;
+		if (dist < -radius) {
+			return false;
+		}
 	}
 	return true;
 }

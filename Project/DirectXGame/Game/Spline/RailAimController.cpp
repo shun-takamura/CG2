@@ -21,7 +21,9 @@ void RailAimController::AddRoll(float dRoll) {
 }
 
 void RailAimController::Apply(Camera* camera, const Vector3& eye) const {
-	if (!camera) return;
+	if (!camera) {
+		return;
+	}
 	camera->SetTranslate(eye);
 	camera->SetRotate(euler_);
 }

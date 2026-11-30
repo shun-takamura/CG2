@@ -110,17 +110,23 @@ void EtherStrands::Reset() {
 }
 
 float EtherStrands::Rand(float lo, float hi) {
-	if (hi < lo) std::swap(lo, hi);
+	if (hi < lo) {
+		std::swap(lo, hi);
+	}
 	std::uniform_real_distribution<float> d(lo, hi);
 	return d(random_);
 }
 
 void EtherStrands::Emit(const Vector3& root, float scale) {
-	if (strands_.empty()) return;
+	if (strands_.empty()) {
+		return;
+	}
 	// 空きを前回の続きから探す（埋まっていたら出さない）
 	for (int n = 0; n < kMaxStrands; ++n) {
 		Strand& s = strands_[(nextSlot_ + n) % kMaxStrands];
-		if (s.alive) continue;
+		if (s.alive) {
+			continue;
+		}
 		nextSlot_ = (nextSlot_ + n + 1) % kMaxStrands;
 		s.alive = true;
 		s.root = Sub(root, anchor_);
@@ -145,15 +151,21 @@ void EtherStrands::Emit(const Vector3& root, float scale) {
 void EtherStrands::Update(float deltaTime) {
 	time_ += deltaTime;
 	for (Strand& s : strands_) {
-		if (!s.alive) continue;
+		if (!s.alive) {
+			continue;
+		}
 		s.age += deltaTime;
-		if (s.age >= s.life) s.alive = false;
+		if (s.age >= s.life) {
+			s.alive = false;
+		}
 	}
 }
 
 bool EtherStrands::HasAlive() const {
 	for (const Strand& s : strands_) {
-		if (s.alive) return true;
+		if (s.alive) {
+			return true;
+		}
 	}
 	return false;
 }
@@ -227,7 +239,9 @@ void EtherStrands::BuildVertices(const Vector3& cameraPos, const Vector3& etherC
 
 void EtherStrands::Draw(Camera* camera, const Vector3& etherColor) {
 	built_ = false;
-	if (!mesh_ || !camera || !HasAlive()) return;
+	if (!mesh_ || !camera || !HasAlive()) {
+		return;
+	}
 	BuildVertices(camera->GetTranslate(), etherColor);
 	mesh_->UpdateVertices(vertices_.data(), static_cast<uint32_t>(vertices_.size()));
 	mesh_->Update(camera, 0.0f);
@@ -236,11 +250,15 @@ void EtherStrands::Draw(Camera* camera, const Vector3& etherColor) {
 }
 
 void EtherStrands::DrawBloom() {
-	if (mesh_ && built_) mesh_->DrawBloomPass(bloomIntensity_);
+	if (mesh_ && built_) {
+		mesh_->DrawBloomPass(bloomIntensity_);
+	}
 }
 
 void EtherStrands::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};

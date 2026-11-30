@@ -40,7 +40,9 @@ void SepiaEffect::Initialize(DirectXCore* dxCore, ID3D12RootSignature* copyRootS
 
 void SepiaEffect::UpdateConstantBuffer()
 {
-    if (!constantBufferMappedPtr_) return;
+    if (!constantBufferMappedPtr_) {
+        return;
+    }
 
     SepiaParamsCB cb;
     cb.intensity = intensity_;

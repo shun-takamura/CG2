@@ -191,7 +191,9 @@ void FeatherRenderer::CreateRootSignature() {
 	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
 	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 	if (FAILED(hr)) {
-		if (errorBlob) Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		if (errorBlob) {
+			Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		}
 		assert(false);
 	}
 	hr = dxCore_->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(),
@@ -257,7 +259,9 @@ void FeatherRenderer::Draw(ID3D12GraphicsCommandList* cmd, const std::vector<Fea
 	static_assert(sizeof(CameraForGPU) == 128, "Feather.hlsli の FeatherCamera と大きさを合わせる");
 
 	const uint32_t count = static_cast<uint32_t>((std::min)(feathers.size(), static_cast<size_t>(kMaxFeathers)));
-	if (count == 0) return;
+	if (count == 0) {
+		return;
+	}
 
 	// 奥から順に並べる（カメラの前向きに沿った距離が大きい方から）
 	const Vector3 eye = camera_.GetTranslate();

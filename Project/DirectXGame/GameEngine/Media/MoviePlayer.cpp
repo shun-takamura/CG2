@@ -54,25 +54,33 @@ bool MoviePlayer::Start(const std::string& filePath, const std::string& textureB
 
 void MoviePlayer::Stop() {
 	threadRunning_ = false;
-	if (thread_.joinable()) thread_.join();
+	if (thread_.joinable()) {
+		thread_.join();
+	}
 	hasFrame_ = false;
 }
 
 bool MoviePlayer::OpenReader(const std::wstring& path) {
 	Microsoft::WRL::ComPtr<IMFAttributes> attributes;
-	if (FAILED(MFCreateAttributes(&attributes, kReaderAttributeCount))) return false;
+	if (FAILED(MFCreateAttributes(&attributes, kReaderAttributeCount))) {
+		return false;
+	}
 	// 色の変換（NV12 → RGB32）を読み取り器に任せる。ハードウェアのデコーダーも使ってよい（HEVC の録画でも読めるように）
 	attributes->SetUINT32(MF_SOURCE_READER_ENABLE_ADVANCED_VIDEO_PROCESSING, TRUE);
 	attributes->SetUINT32(MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, TRUE);
 
-	if (FAILED(MFCreateSourceReaderFromURL(path.c_str(), attributes.Get(), &reader_))) return false;
+	if (FAILED(MFCreateSourceReaderFromURL(path.c_str(), attributes.Get(), &reader_))) {
+		return false;
+	}
 
 	// 映像だけ読む（音のストリームを読まないと、デコードの手間もバッファの溜まりも無い）
 	reader_->SetStreamSelection(static_cast<DWORD>(MF_SOURCE_READER_ALL_STREAMS), FALSE);
 	reader_->SetStreamSelection(static_cast<DWORD>(MF_SOURCE_READER_FIRST_VIDEO_STREAM), TRUE);
 
 	Microsoft::WRL::ComPtr<IMFMediaType> type;
-	if (FAILED(MFCreateMediaType(&type))) return false;
+	if (FAILED(MFCreateMediaType(&type))) {
+		return false;
+	}
 	type->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
 	type->SetGUID(MF_MT_SUBTYPE, MFVideoFormat_RGB32);  // BGRA の並び
 	if (FAILED(reader_->SetCurrentMediaType(static_cast<DWORD>(MF_SOURCE_READER_FIRST_VIDEO_STREAM), nullptr, type.Get()))) {
@@ -84,7 +92,9 @@ bool MoviePlayer::OpenReader(const std::wstring& path) {
 
 void MoviePlayer::ReadCurrentMediaType() {
 	Microsoft::WRL::ComPtr<IMFMediaType> current;
-	if (FAILED(reader_->GetCurrentMediaType(static_cast<DWORD>(MF_SOURCE_READER_FIRST_VIDEO_STREAM), &current))) return;
+	if (FAILED(reader_->GetCurrentMediaType(static_cast<DWORD>(MF_SOURCE_READER_FIRST_VIDEO_STREAM), &current))) {
+		return;
+	}
 	UINT32 width = 0, height = 0;
 	MFGetAttributeSize(current.Get(), MF_MT_FRAME_SIZE, &width, &height);
 	frameWidth_ = width;
@@ -104,7 +114,9 @@ void MoviePlayer::CopySample(IMFSample* sample) {
 
 	// 2D のバッファなら Lock2D で本当の行の幅（1080p のデコードで出る 1088 行の余りなど）を取る
 	Microsoft::WRL::ComPtr<IMFMediaBuffer> buffer;
-	if (FAILED(sample->GetBufferByIndex(0, &buffer))) return;
+	if (FAILED(sample->GetBufferByIndex(0, &buffer))) {
+		return;
+	}
 	Microsoft::WRL::ComPtr<IMF2DBuffer> buffer2D;
 	BYTE* scan0 = nullptr;
 	LONG pitch = 0;
@@ -114,7 +126,9 @@ void MoviePlayer::CopySample(IMFSample* sample) {
 		locked2D = true;
 	} else {
 		DWORD maxLength = 0, currentLength = 0;
-		if (FAILED(buffer->Lock(&data, &maxLength, &currentLength))) return;
+		if (FAILED(buffer->Lock(&data, &maxLength, &currentLength))) {
+			return;
+		}
 		pitch = defaultStride_;
 		scan0 = (pitch < 0) ? data + static_cast<size_t>(-pitch) * (frameHeight_ - 1) : data;
 		if (static_cast<size_t>(std::abs(pitch)) * frameHeight_ > currentLength) {
@@ -178,7 +192,9 @@ void MoviePlayer::ThreadFunc(std::wstring path) {
 			origin = Clock::now();
 			continue;
 		}
-		if (!sample) continue;
+		if (!sample) {
+			continue;
+		}
 
 		// 表示時刻まで待つ（実時間）。大きく遅れていたら時計を合わせ直す
 		const auto showAt = origin + std::chrono::duration_cast<Clock::duration>(std::chrono::nanoseconds(timestamp * kNanosecondsPerSampleTick));
@@ -189,13 +205,17 @@ void MoviePlayer::ThreadFunc(std::wstring path) {
 		while (threadRunning_ && (now = Clock::now()) < showAt) {
 			std::this_thread::sleep_for((std::min)(std::chrono::duration_cast<Clock::duration>(kMaxSleep), showAt - now));
 		}
-		if (!threadRunning_) break;
+		if (!threadRunning_) {
+			break;
+		}
 
 		CopySample(sample.Get());
 	}
 
 	reader_.Reset();
-	if (SUCCEEDED(coResult)) CoUninitialize();
+	if (SUCCEEDED(coResult)) {
+		CoUninitialize();
+	}
 }
 
 void MoviePlayer::UpdateTexture() {
@@ -203,13 +223,17 @@ void MoviePlayer::UpdateTexture() {
 	uint32_t height = 0;
 	{
 		std::lock_guard<std::mutex> lock(bufferMutex_);
-		if (!newFrame_) return;
+		if (!newFrame_) {
+			return;
+		}
 		mainBuffer_.swap(threadBuffer_);
 		width = threadWidth_;
 		height = threadHeight_;
 		newFrame_ = false;
 	}
-	if (width == 0 || height == 0 || mainBuffer_.empty()) return;
+	if (width == 0 || height == 0 || mainBuffer_.empty()) {
+		return;
+	}
 
 	auto* textureManager = TextureManager::GetInstance();
 	// 動的テクスチャは消せないので、大きさごとに名前を分けて一度だけ作る
@@ -221,7 +245,9 @@ void MoviePlayer::UpdateTexture() {
 		textureWidth_ = width;
 		textureHeight_ = height;
 	}
-	if (!textureManager->HasTexture(textureName_)) return;
+	if (!textureManager->HasTexture(textureName_)) {
+		return;
+	}
 	textureManager->UpdateDynamicTexture(textureName_, mainBuffer_.data(), mainBuffer_.size());
 	hasFrame_ = true;
 }

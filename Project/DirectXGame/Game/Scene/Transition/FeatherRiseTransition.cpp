@@ -196,7 +196,9 @@ void FeatherRiseTransition::SetFullyCovered() {
 }
 
 float FeatherRiseTransition::Whiteness() const {
-	if (!settings_.whiteFade) return 0.0f;
+	if (!settings_.whiteFade) {
+		return 0.0f;
+	}
 	switch (GetState()) {
 	case TransitionState::FadeIn:
 		return SmoothStep01((GetPhaseTime() - settings_.whiteStart) / (std::max)(settings_.whiteTime, kMinPhaseSeconds));
@@ -211,7 +213,9 @@ float FeatherRiseTransition::Whiteness() const {
 
 float FeatherRiseTransition::GapFill() const {
 	const Settings& s = settings_;
-	if (!s.gapFill) return 0.0f;
+	if (!s.gapFill) {
+		return 0.0f;
+	}
 	switch (GetState()) {
 	case TransitionState::FadeIn:
 		return SmoothStep01((GetPhaseTime() - s.fillStart) / (std::max)(s.coverTime - s.fillStart, kMinPhaseSeconds));
@@ -252,7 +256,9 @@ void FeatherRiseTransition::RandomizeFacing(FlyingFeather& f) {
 }
 
 void FeatherRiseTransition::SpawnFromUpwind() {
-	if (flying_.size() + 1 >= FeatherRenderer::kMaxFeathers) return;   // よみがえった一枚の分を残す
+	if (flying_.size() + 1 >= FeatherRenderer::kMaxFeathers) { // よみがえった一枚の分を残す
+		return;
+	}
 	std::uniform_real_distribution<float> unit(0.0f, 1.0f);
 	const auto range = [&](float a, float b) { return a + (b - a) * unit(random_); };
 	const Settings& s = settings_;
@@ -276,7 +282,9 @@ void FeatherRiseTransition::SpawnFromUpwind() {
 	const float offset = range(-reach, reach);
 	// 線 p(t) = offset·across + t·wind が画面の長方形に入る t（左右・上下それぞれの入る t の大きい方）
 	const auto entry = [](float origin, float dir, float half) {
-		if (std::abs(dir) < kMinWindAxis) return (std::abs(origin) <= half) ? -kNeverEnterT : kNeverEnterT;
+		if (std::abs(dir) < kMinWindAxis) {
+			return (std::abs(origin) <= half) ? -kNeverEnterT : kNeverEnterT;
+		}
 		const float t1 = (-half - origin) / dir;
 		const float t2 = (half - origin) / dir;
 		return (std::min)(t1, t2);
@@ -337,8 +345,12 @@ void FeatherRiseTransition::UpdateFlying(float dt) {
 		f.look.rotation = Add3(f.look.rotation, Scale3(f.spin, dt));
 		// 傾き（X・Y）は上限の中で行ったり来たりさせる（回り続けると横を向いて細く見えるため）
 		// （上限の外で毎フレーム反転して震えないよう、外へ向かって動いているときだけ折り返す）
-		if (f.look.rotation.x * f.spin.x > 0.0f && std::abs(f.look.rotation.x) > s.faceTilt) f.spin.x = -f.spin.x;
-		if (f.look.rotation.y * f.spin.y > 0.0f && std::abs(f.look.rotation.y) > s.faceTilt) f.spin.y = -f.spin.y;
+		if (f.look.rotation.x * f.spin.x > 0.0f && std::abs(f.look.rotation.x) > s.faceTilt) {
+			f.spin.x = -f.spin.x;
+		}
+		if (f.look.rotation.y * f.spin.y > 0.0f && std::abs(f.look.rotation.y) > s.faceTilt) {
+			f.spin.y = -f.spin.y;
+		}
 		f.look.bend = f.baseBend + kFlutterBend * std::sin(f.flutterPhase);
 		f.look.position = f.position;
 		f.look.alpha = 1.0f;
@@ -381,7 +393,9 @@ void FeatherRiseTransition::UpdateHero(float dt) {
 }
 
 void FeatherRiseTransition::UpdateVisual() {
-	if (!IsTransitioning()) return;
+	if (!IsTransitioning()) {
+		return;
+	}
 	const Settings& s = settings_;
 	const float dt = GetStepDeltaTime();
 	time_ += dt;
@@ -414,9 +428,13 @@ void FeatherRiseTransition::UpdateVisual() {
 // ===== 描画 =====
 
 void FeatherRiseTransition::Draw() {
-	if (!IsTransitioning()) return;
+	if (!IsTransitioning()) {
+		return;
+	}
 	RenderTexture* sceneTarget = Game::GetPostEffect()->GetSceneRenderTarget();
-	if (!sceneTarget) return;
+	if (!sceneTarget) {
+		return;
+	}
 
 	const float whiteness = Whiteness();
 	auto* cmd = GetDxCore()->GetCommandList();

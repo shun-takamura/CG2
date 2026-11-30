@@ -157,7 +157,9 @@ void CockpitReveal::StartArrive() {
 }
 
 void CockpitReveal::Update(float deltaTime) {
-	if (phase_ == Phase::Idle || phase_ == Phase::Off) return;
+	if (phase_ == Phase::Idle || phase_ == Phase::Off) {
+		return;
+	}
 	time_ += deltaTime;
 	if ((phase_ == Phase::ShuttingDown && time_ >= shutdownEndTime_) ||
 		(phase_ == Phase::Arriving && time_ >= arriveEndTime_)) {
@@ -166,14 +168,26 @@ void CockpitReveal::Update(float deltaTime) {
 }
 
 float CockpitReveal::Flicker(float t, float seconds) {
-	if (t < 0.0f) return 0.0f;
-	if (seconds <= 0.0f || t >= seconds) return 1.0f;
+	if (t < 0.0f) {
+		return 0.0f;
+	}
+	if (seconds <= 0.0f || t >= seconds) {
+		return 1.0f;
+	}
 	// 点く → 消える → 少し点く → 消えかける → だんだん点き切る
 	const float u = t / seconds;
-	if (u < kFlickerFirstOnEnd) return kFlickerFirstOnLevel;
-	if (u < kFlickerOffEnd) return 0.0f;
-	if (u < kFlickerSecondOnEnd) return kFlickerSecondOnLevel;
-	if (u < kFlickerDimEnd) return kFlickerDimLevel;
+	if (u < kFlickerFirstOnEnd) {
+		return kFlickerFirstOnLevel;
+	}
+	if (u < kFlickerOffEnd) {
+		return 0.0f;
+	}
+	if (u < kFlickerSecondOnEnd) {
+		return kFlickerSecondOnLevel;
+	}
+	if (u < kFlickerDimEnd) {
+		return kFlickerDimLevel;
+	}
 	return kFlickerRiseStartLevel + kFlickerRiseRange * SmoothStep01((u - kFlickerDimEnd) / kFlickerRiseSpan);
 }
 
@@ -237,7 +251,9 @@ CockpitReveal::State CockpitReveal::Evaluate() const {
 }
 
 void CockpitReveal::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto readFloat = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};
@@ -298,7 +314,9 @@ void CockpitReveal::OnImGui() {
 #ifdef _DEBUG
 	static const char* kPhaseNames[] = { "Idle", "Booting", "ShuttingDown", "Off", "Arriving" };
 	ImGui::Text("Phase: %s  t=%.2f s", kPhaseNames[static_cast<int>(phase_)], time_);
-	if (ImGui::Button("Reset To Defaults")) ResetToDefaults();
+	if (ImGui::Button("Reset To Defaults")) {
+		ResetToDefaults();
+	}
 
 	ImGui::SeparatorText("Idle");
 	ImGui::DragFloat("Idle Light", &idleLightLevel_, 0.01f, 0.0f, 1.0f);

@@ -28,7 +28,9 @@ namespace {
 	/// <param name="c">書き込み先（無いキーは元の値のまま）</param>
 	void ReadCurve(const JsonValue& root, const char* key, DifficultyProfile::Curve& c) {
 		const JsonValue& node = root[key];
-		if (!node.IsObject()) return;
+		if (!node.IsObject()) {
+			return;
+		}
 		c.atMin = static_cast<float>(node["I"].AsDouble(c.atMin));
 		c.atMid = static_cast<float>(node["V"].AsDouble(c.atMid));
 		c.atMax = static_cast<float>(node["IX"].AsDouble(c.atMax));
@@ -51,7 +53,9 @@ DifficultyProfile::DifficultyProfile(const EtherState* etherState) : etherState_
 }
 
 int DifficultyProfile::ScaleInt(int base, float scale) {
-	if (base <= 0) return base;
+	if (base <= 0) {
+		return base;
+	}
 	return (std::max)(static_cast<int>(std::lround(static_cast<float>(base) * scale)), 1);
 }
 
@@ -74,9 +78,13 @@ float DifficultyProfile::EvaluateAt(const Curve& c, float purity) const {
 }
 
 bool DifficultyProfile::LoadTuning() {
-	if (!std::filesystem::exists(kTuningPath)) return false;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return false;
+	}
 	const auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return false;
+	if (!result.success) {
+		return false;
+	}
 	const JsonValue& root = result.value;
 	midPurity_ = static_cast<float>(root["midPurity"].AsDouble(midPurity_));
 	ReadCurve(root, "enemyHp", enemyHp_);
@@ -120,9 +128,13 @@ void DifficultyProfile::OnImGui() {
 	curve("Damage##Difficulty", damage_);
 	curve("Shoot Interval##Difficulty", shootInterval_);
 	curve("Boss Cooldown##Difficulty", bossCooldown_);
-	if (ImGui::Button("Save##DifficultyProfile")) SaveTuning();
+	if (ImGui::Button("Save##DifficultyProfile")) {
+		SaveTuning();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Reload##DifficultyProfile")) LoadTuning();
+	if (ImGui::Button("Reload##DifficultyProfile")) {
+		LoadTuning();
+	}
 	ImGui::SameLine();
 	ImGui::TextDisabled("%s", kTuningPath);
 #endif

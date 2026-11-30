@@ -29,20 +29,30 @@ public:
 	/// <param name="entity">運び屋</param>
 	/// <param name="ctx">敵の入力（子のプレハブ・間隔・上限）と結果の書き込み先</param>
 	void Update(float dt, IImGuiEditable* entity, EnemyContext& ctx) override {
-		if (!ctx.scene || ctx.childPrefab.empty()) return;
-		if (spawnCount_ >= ctx.spawnLimit) return;
+		if (!ctx.scene || ctx.childPrefab.empty()) {
+			return;
+		}
+		if (spawnCount_ >= ctx.spawnLimit) {
+			return;
+		}
 
 		timer_ += dt;
-		if (timer_ < ctx.spawnIntervalSec) return;
+		if (timer_ < ctx.spawnIntervalSec) {
+			return;
+		}
 		timer_ -= ctx.spawnIntervalSec;
 
 		// 運び屋の現在位置にスポーン
 		Vector3 spawnPos{ 0.0f, 0.0f, 0.0f };
 		if (entity) {
-			if (const Vector3* p = entity->GetEditableTranslate()) spawnPos = *p;
+			if (const Vector3* p = entity->GetEditableTranslate()) {
+				spawnPos = *p;
+			}
 		}
 		IImGuiEditable* child = ctx.scene->SpawnEnemyAt(ctx.childPrefab, spawnPos);
-		if (!child) return;
+		if (!child) {
+			return;
+		}
 		spawnCount_++;
 
 		// CarrierParams から子のパラメータを取得（運び屋 = entity）

@@ -45,7 +45,9 @@ void FadeTransition::SetFullyCovered() {
 }
 
 void FadeTransition::UpdateVisual() {
-	if (!IsTransitioning()) return;
+	if (!IsTransitioning()) {
+		return;
+	}
 	fadeSprite_->SetColor({ color_.x, color_.y, color_.z, alpha_ });
 	fadeSprite_->Update();
 }
@@ -60,10 +62,14 @@ void FadeTransition::OnFinished() {
 
 void FadeTransition::Draw() {
 	// トランジション中でなければ描画しない
-	if (!IsTransitioning() && GetState() == TransitionState::None) return;
+	if (!IsTransitioning() && GetState() == TransitionState::None) {
+		return;
+	}
 
 	// α値が0なら描画しない
-	if (alpha_ <= 0.0f) return;
+	if (alpha_ <= 0.0f) {
+		return;
+	}
 
 	// スプライト描画
 	GetSpriteManager()->DrawSetting();

@@ -22,7 +22,9 @@ DStorageManager::~DStorageManager()
 
 bool DStorageManager::Initialize(ID3D12Device* device)
 {
-	if (initialized_) return true;
+	if (initialized_) {
+		return true;
+	}
 	assert(device);
 
 	// Factory 作成
@@ -74,7 +76,9 @@ bool DStorageManager::Initialize(ID3D12Device* device)
 
 DSTORAGE_COMPRESSION_SUPPORT DStorageManager::QueryGDeflateSupport() const
 {
-	if (!initialized_ || !queue_) return DSTORAGE_COMPRESSION_SUPPORT_NONE;
+	if (!initialized_ || !queue_) {
+		return DSTORAGE_COMPRESSION_SUPPORT_NONE;
+	}
 	// GetCompressionSupport は IDStorageQueue2 のメソッド
 	Microsoft::WRL::ComPtr<IDStorageQueue2> q2;
 	if (SUCCEEDED(queue_.As(&q2))) {
@@ -85,7 +89,9 @@ DSTORAGE_COMPRESSION_SUPPORT DStorageManager::QueryGDeflateSupport() const
 
 void DStorageManager::Finalize()
 {
-	if (!initialized_) return;
+	if (!initialized_) {
+		return;
+	}
 
 	if (fenceEvent_) {
 		CloseHandle(fenceEvent_);
@@ -100,7 +106,9 @@ void DStorageManager::Finalize()
 
 bool DStorageManager::OpenPackFile(const std::string& path)
 {
-	if (!initialized_) return false;
+	if (!initialized_) {
+		return false;
+	}
 
 	// 事前に存在チェック。DirectStorage::OpenFile は内部で wil 例外を投げるため、
 	// 存在しないパスに対して呼ぶとデバッガ出力が荒れる。
@@ -122,7 +130,9 @@ bool DStorageManager::OpenPackFile(const std::string& path)
 void DStorageManager::EnqueueMemoryRead(IDStorageFile* file, uint64_t offset,
                                         uint32_t size, void* dst)
 {
-	if (!initialized_ || !file || !dst || size == 0) return;
+	if (!initialized_ || !file || !dst || size == 0) {
+		return;
+	}
 
 	DSTORAGE_REQUEST req{};
 	req.Options.SourceType = DSTORAGE_REQUEST_SOURCE_FILE;
@@ -140,7 +150,9 @@ void DStorageManager::EnqueueMemoryRead(IDStorageFile* file, uint64_t offset,
 void DStorageManager::EnqueueBufferRead(IDStorageFile* file, uint64_t offset, uint32_t size,
                                         ID3D12Resource* dst, uint64_t dstOffset)
 {
-	if (!initialized_ || !file || !dst || size == 0) return;
+	if (!initialized_ || !file || !dst || size == 0) {
+		return;
+	}
 
 	DSTORAGE_REQUEST req{};
 	req.Options.SourceType = DSTORAGE_REQUEST_SOURCE_FILE;
@@ -160,7 +172,9 @@ void DStorageManager::EnqueueTextureRead(IDStorageFile* file, uint64_t offset, u
                                          ID3D12Resource* dst, uint32_t subresource,
                                          uint32_t width, uint32_t height, uint32_t depth)
 {
-	if (!initialized_ || !file || !dst || size == 0) return;
+	if (!initialized_ || !file || !dst || size == 0) {
+		return;
+	}
 
 	DSTORAGE_REQUEST req{};
 	req.Options.SourceType = DSTORAGE_REQUEST_SOURCE_FILE;
@@ -188,7 +202,9 @@ void DStorageManager::EnqueueMultipleSubresources(IDStorageFile* file, uint64_t 
                                                   ID3D12Resource* dst,
                                                   uint32_t firstSubresource)
 {
-	if (!initialized_ || !file || !dst || size == 0) return;
+	if (!initialized_ || !file || !dst || size == 0) {
+		return;
+	}
 
 	DSTORAGE_REQUEST req{};
 	req.Options.SourceType = DSTORAGE_REQUEST_SOURCE_FILE;
@@ -208,7 +224,9 @@ void DStorageManager::EnqueueMultipleSubresourcesCompressed(
 	uint32_t uncompressedSize,
 	ID3D12Resource* dst, uint32_t firstSubresource)
 {
-	if (!initialized_ || !file || !dst || srcSize == 0) return;
+	if (!initialized_ || !file || !dst || srcSize == 0) {
+		return;
+	}
 
 	DSTORAGE_REQUEST req{};
 	req.Options.SourceType = DSTORAGE_REQUEST_SOURCE_FILE;
@@ -226,15 +244,23 @@ void DStorageManager::EnqueueMultipleSubresourcesCompressed(
 
 void DStorageManager::Submit()
 {
-	if (!initialized_) return;
-	if (inBatch_) return;  // バッチ中は Enqueue だけ蓄積
+	if (!initialized_) {
+		return;
+	}
+	if (inBatch_) { // バッチ中は Enqueue だけ蓄積
+		return;
+	}
 	queue_->Submit();
 }
 
 void DStorageManager::SubmitAndWait()
 {
-	if (!initialized_) return;
-	if (inBatch_) return;  // バッチ中は Enqueue だけ蓄積、EndBatchAndWait でまとめて待つ
+	if (!initialized_) {
+		return;
+	}
+	if (inBatch_) { // バッチ中は Enqueue だけ蓄積、EndBatchAndWait でまとめて待つ
+		return;
+	}
 
 	++fenceValue_;
 	queue_->EnqueueSignal(fence_.Get(), fenceValue_);
@@ -248,17 +274,23 @@ void DStorageManager::SubmitAndWait()
 
 uint64_t DStorageManager::SubmitWithFence()
 {
-	if (!initialized_) return 0;
+	if (!initialized_) {
+		return 0;
+	}
 
 	++fenceValue_;
 	queue_->EnqueueSignal(fence_.Get(), fenceValue_);
-	if (!inBatch_) queue_->Submit();
+	if (!inBatch_) {
+		queue_->Submit();
+	}
 	return fenceValue_;
 }
 
 bool DStorageManager::IsFenceComplete(uint64_t fenceValue) const
 {
-	if (!initialized_ || fenceValue == 0) return true;
+	if (!initialized_ || fenceValue == 0) {
+		return true;
+	}
 	return fence_->GetCompletedValue() >= fenceValue;
 }
 

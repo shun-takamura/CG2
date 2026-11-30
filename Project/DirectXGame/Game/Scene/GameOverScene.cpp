@@ -112,7 +112,9 @@ namespace {
 	/// <param name="node">読む配列</param>
 	/// <param name="value">読み書きする色</param>
 	void ReadColor3(const JsonValue& node, float (&value)[3]) {
-		if (!node.IsArray() || node.Size() < kRgbComponentCount) return;
+		if (!node.IsArray() || node.Size() < kRgbComponentCount) {
+			return;
+		}
 		for (int i = 0; i < kRgbChannelCount; ++i) value[i] = static_cast<float>(node[static_cast<size_t>(i)].AsDouble(value[i]));
 	}
 	/// <summary>RGB を要素 3 つの JSON 配列にする</summary>
@@ -137,7 +139,9 @@ void GameOverScene::Initialize() {
 
 	hasBossCheckpoint_ = GetGameSession()->GetBossRetryState()->HasCheckpoint();
 	options_.clear();
-	if (hasBossCheckpoint_) options_.push_back(Option::BossRetry);
+	if (hasBossCheckpoint_) {
+		options_.push_back(Option::BossRetry);
+	}
 	options_.push_back(Option::Restart);
 	options_.push_back(Option::Withdraw);
 	selectedIndex_ = 0;
@@ -161,7 +165,9 @@ void GameOverScene::Initialize() {
 }
 
 void GameOverScene::Finalize() {
-	if (room_) room_->Finalize();
+	if (room_) {
+		room_->Finalize();
+	}
 }
 
 void GameOverScene::StartFlow() {
@@ -179,7 +185,9 @@ void GameOverScene::StartFlow() {
 void GameOverScene::SkipToChoose() {
 	vessel_->StopRelease();
 	vessel_->SetFill(fillAfter_, true);
-	if (!tickFired_) vessel_->SetDifficulty01(difficultyAfter01_, false);
+	if (!tickFired_) {
+		vessel_->SetDifficulty01(difficultyAfter01_, false);
+	}
 	tickFired_ = true;
 	step_ = Step::Choose;
 	stepTime_ = 0.0f;
@@ -190,7 +198,9 @@ void GameOverScene::UpdateFlow(float deltaTime) {
 	switch (step_) {
 	case Step::Emerge:
 		// 着水の波紋の中から浮かび上がる間は待つ。カメラが引き終わってから減らす（動いている間は減ったのが見えない）
-		if (transitioning) break;
+		if (transitioning) {
+			break;
+		}
 		stepTime_ += deltaTime;
 		if (pullTimer_ >= pullDelay_ + pullSeconds_ + drainDelay_) {
 			step_ = Step::Drain;
@@ -198,7 +208,9 @@ void GameOverScene::UpdateFlow(float deltaTime) {
 			// 針の動き・液面の減り・昇る糸を同時に始める（2026-10-24 ユーザー）。下げますか？とは聞かない
 			vessel_->SetDifficulty01(difficultyAfter01_, false);
 			tickFired_ = true;
-			if (fillAfter_ < fillBefore_) vessel_->BeginRelease(1.0f);
+			if (fillAfter_ < fillBefore_) {
+				vessel_->BeginRelease(1.0f);
+			}
 		}
 		break;
 	case Step::Drain: {
@@ -210,7 +222,9 @@ void GameOverScene::UpdateFlow(float deltaTime) {
 		// 糸の本数は液面の下がる速さ（傾き 2(1−t)）に合わせる＝始めがいちばん多く、止まる所で 0
 		vessel_->SetReleaseRate(1.0f - t);
 		// 粒は寿命があるので少し前に止め、液面が止まるころに消えるように
-		if (t >= particleStopRatio_) vessel_->StopReleaseParticles();
+		if (t >= particleStopRatio_) {
+			vessel_->StopReleaseParticles();
+		}
 		if (t >= 1.0f) {
 			vessel_->StopRelease();
 			step_ = Step::Tick;
@@ -238,7 +252,9 @@ void GameOverScene::UpdateFlow(float deltaTime) {
 		vessel_->SetGlowBoost(1.0f + (riseGlowBoost_ - 1.0f) * SmoothStep01(t));
 		if (t >= 1.0f) {
 			step_ = Step::Leaving;
-			if (chosen_ == Option::BossRetry) GetGameSession()->GetBossRetryState()->RequestBossRetry();
+			if (chosen_ == Option::BossRetry) {
+				GetGameSession()->GetBossRetryState()->RequestBossRetry();
+			}
 			SceneManager::GetInstance()->ChangeScene("STAGEPLAY");
 		}
 		break;
@@ -249,7 +265,9 @@ void GameOverScene::UpdateFlow(float deltaTime) {
 		// 残ったエーテルが支柱を伝って泉へ下りる（＝手元に戻る）
 		const float t = returnSeconds_ > kNearZero ? std::clamp(stepTime_ / returnSeconds_, 0.0f, 1.0f) : 1.0f;
 		vessel_->SetFill(returnFillFrom_ * (1.0f - SmoothStep01(t)), true);
-		if (t >= 1.0f) vessel_->GetPillarFlow()->StopDescend();
+		if (t >= 1.0f) {
+			vessel_->GetPillarFlow()->StopDescend();
+		}
 		if (stepTime_ >= returnSeconds_ + returnTailSeconds_) {
 			step_ = Step::Leaving;
 			// ポーズの「ステージセレクトに戻る」（⑩）と同じく、コクピットの起動から
@@ -302,9 +320,13 @@ void GameOverScene::UpdateChoose() {
 	const bool transitioning = SceneManager::GetInstance()->IsTransitioning();
 	const bool justRevealed = wasTransitioning_ && !transitioning;
 	wasTransitioning_ = transitioning;
-	if (transitioning || justRevealed) return;
+	if (transitioning || justRevealed) {
+		return;
+	}
 	auto* actions = GetInput()->GetActionMap();
-	if (!actions || options_.empty()) return;
+	if (!actions || options_.empty()) {
+		return;
+	}
 	const bool confirmed = actions->IsTriggered(static_cast<int>(Action::MenuConfirm));
 	// マウス（Debug のビューポート窓・Release の黒帯の換算は UIPointer）
 	const UIPointer pointer = UIPointer::FromInput(GetInput());
@@ -312,11 +334,17 @@ void GameOverScene::UpdateChoose() {
 
 	// 減る〜カチッの途中で決定かクリックをしたら、選択肢まで早送り（押した 1 回は選ばない）
 	if (step_ == Step::Emerge || step_ == Step::Drain || step_ == Step::Tick) {
-		if (confirmed || clicked) SkipToChoose();
+		if (confirmed || clicked) {
+			SkipToChoose();
+		}
 		return;
 	}
-	if (step_ != Step::Choose) return;
-	if (UpdateAttract()) return;
+	if (step_ != Step::Choose) {
+		return;
+	}
+	if (UpdateAttract()) {
+		return;
+	}
 
 	// カーソルを乗せたら選ぶ（動かしたフレームだけ。置きっぱなしのマウスがキー・パッドの操作を奪わないように）。
 	// 左クリックは乗せている選択肢で決定、選択肢の外は何もしない
@@ -346,7 +374,9 @@ void GameOverScene::UpdateChoose() {
 		selectedIndex_ = (selectedIndex_ + count - 1) % count;
 		EmitCursorRing();
 	}
-	if (confirmed && optionsAlpha_ > kOptionsInputAlphaThreshold) Confirm(options_[selectedIndex_]);
+	if (confirmed && optionsAlpha_ > kOptionsInputAlphaThreshold) {
+		Confirm(options_[selectedIndex_]);
+	}
 }
 
 void GameOverScene::Update() {
@@ -372,11 +402,15 @@ void GameOverScene::Update() {
 
 bool GameOverScene::UpdateAttract() {
 	AttractMode* attract = AttractMode::GetInstance();
-	if (!attract->IsEnabled() || optionsAlpha_ < 1.0f) return false;
+	if (!attract->IsEnabled() || optionsAlpha_ < 1.0f) {
+		return false;
+	}
 	const Option want = attractWithdraw_ ? Option::Withdraw : Option::Restart;
 	int target = 0;
 	for (size_t i = 0; i < options_.size(); ++i) {
-		if (options_[i] == want) target = static_cast<int>(i);
+		if (options_[i] == want) {
+			target = static_cast<int>(i);
+		}
 	}
 	switch (attractMenu_.Advance(GetDxCore()->GetDeltaTime(), attract->GetSettings().menuWait, attract->GetSettings().menuConfirmDelay)) {
 	case AttractMenuTimer::Step::MoveCursor:
@@ -413,7 +447,9 @@ const char* GameOverScene::OptionLabel(Option option) const {
 
 void GameOverScene::DrawOptions() {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized() || options_.empty() || optionsAlpha_ <= 0.0f) return;
+	if (!tr->IsInitialized() || options_.empty() || optionsAlpha_ <= 0.0f) {
+		return;
+	}
 
 	const float a = SmoothStep01(optionsAlpha_);
 	const float screenW = static_cast<float>(GetDxCore()->GetUIWidth());
@@ -468,7 +504,9 @@ void GameOverScene::LayoutOptions(std::vector<OptionRect>& rects) const {
 	// 描画とマウスの当たりで同じ並びを使う（文字の左上と幅・高さ。UI 座標）
 	rects.clear();
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized() || options_.empty()) return;
+	if (!tr->IsInitialized() || options_.empty()) {
+		return;
+	}
 	const float a = SmoothStep01(optionsAlpha_);
 	const float screenW = static_cast<float>(GetDxCore()->GetUIWidth());
 	const float screenH = static_cast<float>(GetDxCore()->GetUIHeight());
@@ -510,7 +548,9 @@ void GameOverScene::Draw() {
 }
 
 void GameOverScene::DrawPurityTag() {
-	if (tagAlpha_ <= 0.0f) return;
+	if (tagAlpha_ <= 0.0f) {
+		return;
+	}
 	// 針の傾き → 純度（I が +iDegrees、IX が −iDegrees。EtherVessel::SetDifficulty01 の逆）。0.1 単位に丸める
 	EtherState* ether = GetGameSession()->GetEtherState();
 	const float u = vessel_->GetNeedle01();
@@ -533,13 +573,19 @@ bool GameOverScene::HasBloomSources() const {
 }
 
 void GameOverScene::DrawBloomSources() {
-	if (room_) room_->DrawBloom();
+	if (room_) {
+		room_->DrawBloom();
+	}
 }
 
 bool GameOverScene::LoadTuning() {
-	if (!std::filesystem::exists(kTuningPath)) return false;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return false;
+	}
 	const auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return false;
+	if (!result.success) {
+		return false;
+	}
 	const JsonValue& root = result.value;
 
 	const JsonValue& cam = root["camera"];
@@ -640,15 +686,23 @@ void GameOverScene::OnImGui() {
 		ImGui::Text("Step %s  t %.2f", kStepNames[static_cast<int>(step_)], stepTime_);
 		ImGui::Text("Fill %.3f -> %.3f  Difficulty01 %.3f -> %.3f", fillBefore_, fillAfter_, difficultyBefore01_, difficultyAfter01_);
 		// 死なずに流れをもう一度見る（エーテルの状態は変えない）
-		if (ImGui::Button("Replay Flow")) StartFlow();
+		if (ImGui::Button("Replay Flow")) {
+			StartFlow();
+		}
 		ImGui::SameLine();
-		if (ImGui::Button("Save##GameOver")) SaveTuning();
+		if (ImGui::Button("Save##GameOver")) {
+			SaveTuning();
+		}
 		ImGui::SameLine();
-		if (ImGui::Button("Reload##GameOver")) LoadTuning();
+		if (ImGui::Button("Reload##GameOver")) {
+			LoadTuning();
+		}
 		ImGui::SameLine();
 		ImGui::TextDisabled("%s", kTuningPath);
 
-		if (ImGui::CollapsingHeader("Ether State")) GetGameSession()->GetEtherState()->OnImGui();
+		if (ImGui::CollapsingHeader("Ether State")) {
+			GetGameSession()->GetEtherState()->OnImGui();
+		}
 		if (ImGui::CollapsingHeader("Flow")) {
 			ImGui::DragFloat("Drain Delay after Pull [s]", &drainDelay_, 0.01f, 0.0f, 10.0f);
 			ImGui::DragFloat("Drain Seconds", &drainSeconds_, 0.01f, 0.0f, 10.0f);
@@ -668,7 +722,9 @@ void GameOverScene::OnImGui() {
 			ImGui::DragFloat3("Far Rot [deg]", &cameraFarRotDeg_.x, 0.1f);
 			ImGui::DragFloat("Pull Delay [s]", &pullDelay_, 0.01f, 0.0f, 5.0f);
 			ImGui::DragFloat("Pull Seconds", &pullSeconds_, 0.01f, 0.01f, 10.0f);
-			if (ImGui::Button("Replay Pull")) pullTimer_ = 0.0f;
+			if (ImGui::Button("Replay Pull")) {
+				pullTimer_ = 0.0f;
+			}
 			ImGui::SameLine();
 			if (ImGui::Button("Near <- Debug Cam") && GetUseDebugCamera()) {
 				// デバッグカメラで探した位置をそのまま写す（シーンのカメラはデバッグカメラに差し替わっている）
@@ -687,7 +743,9 @@ void GameOverScene::OnImGui() {
 				cameraFarRotDeg_ = { r.x / kDegToRad, r.y / kDegToRad, r.z / kDegToRad };
 			}
 		}
-		if (ImGui::CollapsingHeader("Water")) room_->OnImGuiWater();
+		if (ImGui::CollapsingHeader("Water")) {
+			room_->OnImGuiWater();
+		}
 		if (ImGui::CollapsingHeader("Options Text")) {
 			ImGui::SliderFloat("Y (ratio)", &optionsYRatio_, 0.0f, 1.0f);
 			ImGui::DragFloat("Gap [px]", &optionsGap_, 1.0f, 0.0f, 600.0f);
@@ -705,10 +763,14 @@ void GameOverScene::OnImGui() {
 			ImGui::SliderFloat("Band Alpha", &bandAlpha_, 0.0f, 1.0f);
 			ImGui::DragFloat("Band Height [px]", &bandHeight_, 1.0f, 0.0f, 600.0f);
 			ImGui::SliderFloat("Band Edge Fade", &bandEdgeFade_, 0.01f, 0.5f);
-			if (ImGui::Button("Show Options")) SkipToChoose();
+			if (ImGui::Button("Show Options")) {
+				SkipToChoose();
+			}
 		}
 		if (ImGui::CollapsingHeader("Vessel")) {
-			if (ImGui::Button("Save Glass (EtherVesselGlass.json)")) vessel_->SaveGlassTuning();
+			if (ImGui::Button("Save Glass (EtherVesselGlass.json)")) {
+				vessel_->SaveGlassTuning();
+			}
 			vessel_->OnImGui();
 		}
 		ImGui::Text("IBL: %s", room_->GetIblPath().c_str());

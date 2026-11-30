@@ -72,7 +72,9 @@ void LootPickupLog::Update(float dt, LootLedger& ledger) {
 			line.label = pickup.itemId;
 		}
 		lines_.push_back(line);
-		if (static_cast<int>(lines_.size()) > kMaxLines) lines_.erase(lines_.begin());
+		if (static_cast<int>(lines_.size()) > kMaxLines) {
+			lines_.erase(lines_.begin());
+		}
 	}
 
 	for (Line& l : lines_) {
@@ -85,9 +87,13 @@ void LootPickupLog::Update(float dt, LootLedger& ledger) {
 }
 
 void LootPickupLog::Draw(float screenWidth, float screenHeight) const {
-	if (lines_.empty()) return;
+	if (lines_.empty()) {
+		return;
+	}
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized()) return;
+	if (!tr->IsInitialized()) {
+		return;
+	}
 
 	const float right = screenWidth - kRightMargin;
 	float y = screenHeight - kBottomMargin;
@@ -100,8 +106,11 @@ void LootPickupLog::Draw(float screenWidth, float screenHeight) const {
 		const float slide = (1.0f - in) * kSlideInPixels + out * kSlideOutPixels;
 
 		char countBuf[24];
-		if (l.itemId == LootLedger::kEtherId) std::snprintf(countBuf, sizeof(countBuf), "+%d", l.count);
-		else std::snprintf(countBuf, sizeof(countBuf), "×%d", l.count);
+		if (l.itemId == LootLedger::kEtherId) {
+			std::snprintf(countBuf, sizeof(countBuf), "+%d", l.count);
+		} else {
+			std::snprintf(countBuf, sizeof(countBuf), "×%d", l.count);
+		}
 
 		const float countScale = kTextScale * (1.0f + kBumpScale * l.bump);
 		const float labelW = tr->MeasureWidth(l.label, kTextScale);

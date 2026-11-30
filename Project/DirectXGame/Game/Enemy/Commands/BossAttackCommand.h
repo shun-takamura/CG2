@@ -70,13 +70,19 @@ private:
 	/// <param name="entity">ボス</param>
 	/// <param name="ctx">敵の入力と結果の書き込み先</param>
 	void FireAtPlayer(IImGuiEditable* entity, EnemyContext& ctx) {
-		if (!entity || !ctx.player || !ctx.scene) return;
+		if (!entity || !ctx.player || !ctx.scene) {
+			return;
+		}
 		const Vector3* bp = entity->GetEditableTranslate();
 		const Vector3* pp = ctx.player->GetEditableTranslate();
-		if (!bp || !pp) return;
+		if (!bp || !pp) {
+			return;
+		}
 		Vector3 d{ pp->x - bp->x, pp->y - bp->y, pp->z - bp->z };
 		const float len = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
-		if (len < kNearZeroLength) return;
+		if (len < kNearZeroLength) {
+			return;
+		}
 		d = { d.x / len, d.y / len, d.z / len };
 		// 弾速/寿命/ホーミングは EnemyBullet プレハブの bullet セクションから（負数＝プレハブ既定）。
 		ctx.scene->SpawnEnemyBullet(*bp, d, -1.0f, -1.0f, "EnemyBullet", ctx.player);

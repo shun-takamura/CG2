@@ -90,7 +90,9 @@ namespace {
 	/// <returns>名前（無ければ空）</returns>
 	std::string_view FindName(const NameCodePair* table, size_t count, uint32_t code) {
 		for (size_t i = 0; i < count; ++i) {
-			if (table[i].code == code) return table[i].name;
+			if (table[i].code == code) {
+				return table[i].name;
+			}
 		}
 		return {};
 	}
@@ -117,17 +119,23 @@ std::string PhysicalBinding::ToString() const {
 	switch (device) {
 	case InputDevice::Keyboard: {
 		auto name = FindName(kKeyboardTable, std::size(kKeyboardTable), code);
-		if (name.empty()) return {};
+		if (name.empty()) {
+			return {};
+		}
 		return std::string("kb.") + std::string(name);
 	}
 	case InputDevice::Mouse: {
 		auto name = FindName(kMouseTable, std::size(kMouseTable), code);
-		if (name.empty()) return {};
+		if (name.empty()) {
+			return {};
+		}
 		return std::string("mouse.") + std::string(name);
 	}
 	case InputDevice::Gamepad: {
 		auto name = FindName(kGamepadTable, std::size(kGamepadTable), code);
-		if (name.empty()) return {};
+		if (name.empty()) {
+			return {};
+		}
 		return std::string("gp.") + std::string(name);
 	}
 	default:
@@ -137,7 +145,9 @@ std::string PhysicalBinding::ToString() const {
 
 PhysicalBinding PhysicalBinding::FromString(std::string_view text) {
 	auto dot = text.find('.');
-	if (dot == std::string_view::npos) return {};
+	if (dot == std::string_view::npos) {
+		return {};
+	}
 	auto prefix = text.substr(0, dot);
 	auto name = text.substr(dot + 1);
 

@@ -49,7 +49,9 @@ void VignetteEffect::Initialize(
 }
 
 void VignetteEffect::UpdateConstantBuffer() {
-    if (!constantBufferMappedPtr_) return;
+    if (!constantBufferMappedPtr_) {
+        return;
+    }
 
     VignetteParamsCB cb;
     cb.intensity = intensity_;

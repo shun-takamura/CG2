@@ -132,7 +132,9 @@ bool GPUParticleManager::IsPreviewName(const std::string& name)
 
 void GPUParticleManager::CreateGroup(const std::string& name, const std::string& texturePath)
 {
-    if (groups_.find(name) != groups_.end()) return;
+    if (groups_.find(name) != groups_.end()) {
+        return;
+    }
 
     GPUParticleGroup g{};
     g.isPreview = IsPreviewName(name);
@@ -143,7 +145,9 @@ void GPUParticleManager::CreateGroup(const std::string& name, const std::string&
 void GPUParticleManager::RemoveGroup(const std::string& name)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end()) return;
+    if (it == groups_.end()) {
+        return;
+    }
     ReleaseGroupResources(it->second);
     groups_.erase(it);
 }
@@ -187,7 +191,9 @@ void GPUParticleManager::BurstEmit(const std::string& name, const Vector3& posit
                                     const Vector3& rotRandomRange, const Vector3& rotateSpeed)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end() || !it->second.emitterData) return;
+    if (it == groups_.end() || !it->second.emitterData) {
+        return;
+    }
 
     auto& e = *it->second.emitterData;
     e.translate = position;
@@ -211,7 +217,9 @@ void GPUParticleManager::BurstEmit(const std::string& name, const Vector3& posit
 void GPUParticleManager::SetContinuousEmit(const std::string& name, bool enabled, float frequency, uint32_t countPerEmit, float radius)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end()) return;
+    if (it == groups_.end()) {
+        return;
+    }
     it->second.continuousEnabled = enabled;
     if (it->second.emitterData) {
         it->second.emitterData->frequency = frequency;
@@ -223,14 +231,18 @@ void GPUParticleManager::SetContinuousEmit(const std::string& name, bool enabled
 void GPUParticleManager::SetEmitterTranslate(const std::string& name, const Vector3& translate)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end() || !it->second.emitterData) return;
+    if (it == groups_.end() || !it->second.emitterData) {
+        return;
+    }
     it->second.emitterData->translate = translate;
 }
 
 void GPUParticleManager::SetEmitterVelocity(const std::string& name, const Vector3& baseVelocity, float jitter, int mode)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end() || !it->second.emitterData) return;
+    if (it == groups_.end() || !it->second.emitterData) {
+        return;
+    }
     auto& e = *it->second.emitterData;
     e.baseVelocity = baseVelocity;
     e.velocityJitter = jitter;
@@ -240,7 +252,9 @@ void GPUParticleManager::SetEmitterVelocity(const std::string& name, const Vecto
 void GPUParticleManager::SetEmitterShape(const std::string& name, int mode, const Vector3& ringNormal, float ringThickness)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end() || !it->second.emitterData) return;
+    if (it == groups_.end() || !it->second.emitterData) {
+        return;
+    }
     auto& e = *it->second.emitterData;
     e.shapeMode = static_cast<float>(mode);
     e.ringNormal = ringNormal;
@@ -253,7 +267,9 @@ void GPUParticleManager::SetGroupOrbit(const std::string& name, bool enabled, co
                                        bool radiusEnable, float radiusEndRatio)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end() || !it->second.orbitData) return;
+    if (it == groups_.end() || !it->second.orbitData) {
+        return;
+    }
     auto& o = *it->second.orbitData;
     o.enabled = enabled ? 1.0f : 0.0f;
     o.center = center;
@@ -268,7 +284,9 @@ void GPUParticleManager::SetGroupOrbit(const std::string& name, bool enabled, co
 void GPUParticleManager::SetGroupConverge(const std::string& name, bool enable, const Vector3& center)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end() || !it->second.orbitData) return;
+    if (it == groups_.end() || !it->second.orbitData) {
+        return;
+    }
     auto& o = *it->second.orbitData;
     o.convergeEnable = enable ? 1.0f : 0.0f;
     o.convergeCenter = center;
@@ -277,7 +295,9 @@ void GPUParticleManager::SetGroupConverge(const std::string& name, bool enable, 
 void GPUParticleManager::SetGroupMotionLUT(const std::string& name, const float lut32[kMotionLutSampleCount])
 {
     auto it = groups_.find(name);
-    if (it == groups_.end() || !it->second.orbitData) return;
+    if (it == groups_.end() || !it->second.orbitData) {
+        return;
+    }
     auto& o = *it->second.orbitData;
     // 32 サンプルを float4[8] にパック（.x..w=連続4サンプル）
     for (int i = 0; i < kMotionLutVec4Count; ++i) {
@@ -288,7 +308,9 @@ void GPUParticleManager::SetGroupMotionLUT(const std::string& name, const float 
 void GPUParticleManager::SetEmitterGradient(const std::string& name, const std::vector<std::pair<float, Vector4>>& keys)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end() || !it->second.gradientData) return;
+    if (it == groups_.end() || !it->second.gradientData) {
+        return;
+    }
     auto& g = *it->second.gradientData;
     const uint32_t n = (keys.size() < kMaxGradientKeys) ? static_cast<uint32_t>(keys.size()) : kMaxGradientKeys;
     // 2個未満は無効化（粒子の start/end 2色補間に戻す）
@@ -302,7 +324,9 @@ void GPUParticleManager::SetEmitterGradient(const std::string& name, const std::
 void GPUParticleManager::SetGroupHueShift(const std::string& name, bool enable, float speed, bool randomPhase)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end() || !it->second.gradientData) return;
+    if (it == groups_.end() || !it->second.gradientData) {
+        return;
+    }
     auto& g = *it->second.gradientData;
     g.hueEnable      = enable ? 1.0f : 0.0f;
     g.hueSpeed       = speed;
@@ -314,7 +338,9 @@ void GPUParticleManager::SetGroupDissolve(const std::string& name, bool enable, 
                                           bool edgeEnable, const Vector4& edgeColor, float edgeWidth)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end() || !it->second.dissolveData) return;
+    if (it == groups_.end() || !it->second.dissolveData) {
+        return;
+    }
     auto& g = it->second;
 
     g.dissolveData->enable     = enable ? 1 : 0;
@@ -341,11 +367,17 @@ void GPUParticleManager::SetGroupDissolve(const std::string& name, bool enable, 
 
 void GPUParticleManager::SetGroupTexture(const std::string& name, const std::string& texturePath)
 {
-    if (texturePath.empty()) return;
+    if (texturePath.empty()) {
+        return;
+    }
     auto it = groups_.find(name);
-    if (it == groups_.end()) return;
+    if (it == groups_.end()) {
+        return;
+    }
     auto& g = it->second;
-    if (g.textureFilePath == texturePath) return; // 変化なし
+    if (g.textureFilePath == texturePath) { // 変化なし
+        return;
+    }
     TextureManager::GetInstance()->LoadTexture(texturePath);
     g.textureSrvIndex = TextureManager::GetInstance()->GetSrvIndex(texturePath);
     g.textureFilePath = texturePath;
@@ -358,18 +390,26 @@ void GPUParticleManager::SetGroupTexture(const std::string& name, const std::str
 void GPUParticleManager::SetGroupBlendMode(const std::string& name, int mode)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end()) return;
-    if (mode < 0 || mode >= kCountOfBlendMode) mode = kBlendModeAdd;
+    if (it == groups_.end()) {
+        return;
+    }
+    if (mode < 0 || mode >= kCountOfBlendMode) {
+        mode = kBlendModeAdd;
+    }
     it->second.blendMode = static_cast<BlendMode>(mode);
 }
 
 void GPUParticleManager::SetGroupBloom(const std::string& name, bool enable, float intensity)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end()) return;
+    if (it == groups_.end()) {
+        return;
+    }
     GPUParticleGroup& g = it->second;
     g.bloomEnable = enable;
-    if (!enable) return;
+    if (!enable) {
+        return;
+    }
 
     if (!g.bloomMaterialResource) {
         g.bloomMaterialResource = dxCore_->CreateBufferResource(sizeof(Material));
@@ -385,7 +425,9 @@ bool GPUParticleManager::HasBloomGroup(bool preview) const
 {
     for (const auto& pair : groups_) {
         const GPUParticleGroup& g = pair.second;
-        if (g.bloomEnable && g.isPreview == preview && g.initializedOnGPU) return true;
+        if (g.bloomEnable && g.isPreview == preview && g.initializedOnGPU) {
+            return true;
+        }
     }
     return false;
 }
@@ -394,7 +436,9 @@ void GPUParticleManager::DrawBloom()
 {
     for (auto& pair : groups_) {
         GPUParticleGroup& g = pair.second;
-        if (g.isPreview) continue;
+        if (g.isPreview) {
+            continue;
+        }
         DrawGroupBloom(g, g.perViewResource.Get());
     }
 }
@@ -403,7 +447,9 @@ void GPUParticleManager::DrawBloomPreview()
 {
     for (auto& pair : groups_) {
         GPUParticleGroup& g = pair.second;
-        if (!g.isPreview) continue;
+        if (!g.isPreview) {
+            continue;
+        }
         DrawGroupBloom(g, g.perViewPreviewResource.Get());
     }
 }
@@ -412,7 +458,9 @@ void GPUParticleManager::DrawGroupBloom(GPUParticleGroup& g, ID3D12Resource* per
 {
     // 未初期化（まだ一度も Draw されていない）グループは粒子バッファが COMMON 状態なので描かない。
     // 初期化済みなら Draw 後の NON_PIXEL_SHADER_RESOURCE のまま残っている。
-    if (!g.bloomEnable || !g.initializedOnGPU || !g.bloomMaterialResource) return;
+    if (!g.bloomEnable || !g.initializedOnGPU || !g.bloomMaterialResource) {
+        return;
+    }
 
     auto commandList = dxCore_->GetCommandList();
     commandList->SetGraphicsRootSignature(drawRootSig_.Get());
@@ -434,7 +482,9 @@ void GPUParticleManager::DrawGroupBloom(GPUParticleGroup& g, ID3D12Resource* per
 void GPUParticleManager::SetGroupReflect(const std::string& name, bool reflect)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end()) return;
+    if (it == groups_.end()) {
+        return;
+    }
     it->second.reflect = reflect;
 }
 
@@ -450,7 +500,9 @@ void GPUParticleManager::DrawReflection(const Matrix4x4& mirroredView, const Mat
     for (auto& pair : groups_) {
         GPUParticleGroup& g = pair.second;
         // 未初期化のグループは粒子バッファが COMMON 状態なので描かない（DrawGroupBloom と同じ）
-        if (g.isPreview || !g.reflect || !g.initializedOnGPU || !g.perViewReflectionData) continue;
+        if (g.isPreview || !g.reflect || !g.initializedOnGPU || !g.perViewReflectionData) {
+            continue;
+        }
 
         g.perViewReflectionData->viewProjection = mirroredViewProjection;
         g.perViewReflectionData->billboardMatrix = bb;
@@ -477,14 +529,18 @@ void GPUParticleManager::DrawReflection(const Matrix4x4& mirroredView, const Mat
 void GPUParticleManager::SetGroupBillboardMode(const std::string& name, BillboardMode mode)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end()) return;
+    if (it == groups_.end()) {
+        return;
+    }
     it->second.billboardMode = mode;
 }
 
 void GPUParticleManager::SetGroupTimeGroup(const std::string& name, TimeGroup group)
 {
     auto it = groups_.find(name);
-    if (it == groups_.end()) return;
+    if (it == groups_.end()) {
+        return;
+    }
     it->second.timeGroup = group;
 }
 
@@ -509,7 +565,9 @@ void GPUParticleManager::Update(const Camera* camera, float deltaTime)
     // 各グループのCBを更新（プレビュー用は UpdatePreviewSim で別途進めるのでスキップ）
     for (auto& pair : groups_) {
         GPUParticleGroup& g = pair.second;
-        if (g.isPreview) continue;
+        if (g.isPreview) {
+            continue;
+        }
 
         // TimeGroup連動dt。供給元（シーン）が無ければ deltaTime にフォールバック。
         const float dt = EngineTime::ScaledDeltaTime(g.timeGroup, deltaTime);
@@ -537,7 +595,9 @@ void GPUParticleManager::UpdateGroupSim(GPUParticleGroup& g, float dt)
         if (o.enabled > 0.5f) {
             if (g.hasLastOrbitCenter) {
                 const Vector3 d{ o.center.x - g.lastOrbitCenter.x, o.center.y - g.lastOrbitCenter.y, o.center.z - g.lastOrbitCenter.z };
-                if (d.x * d.x + d.y * d.y + d.z * d.z < kMaxOrbitCenterJump * kMaxOrbitCenterJump) o.centerDelta = d;
+                if (d.x * d.x + d.y * d.y + d.z * d.z < kMaxOrbitCenterJump * kMaxOrbitCenterJump) {
+                    o.centerDelta = d;
+                }
             }
             g.lastOrbitCenter = o.center;
             g.hasLastOrbitCenter = true;
@@ -585,7 +645,9 @@ void GPUParticleManager::UpdatePreviewSim(float deltaTime)
     // プレビュー用グループだけを unscaled な実 delta で進める（シーンのタイムスケール非依存）。
     for (auto& pair : groups_) {
         GPUParticleGroup& g = pair.second;
-        if (!g.isPreview) continue;
+        if (!g.isPreview) {
+            continue;
+        }
         UpdateGroupSim(g, deltaTime);
     }
 }
@@ -615,7 +677,9 @@ void GPUParticleManager::UpdatePreviewView(const Matrix4x4& viewMatrix, const Ma
 
     for (auto& pair : groups_) {
         GPUParticleGroup& g = pair.second;
-        if (!g.perViewPreviewData) continue;
+        if (!g.perViewPreviewData) {
+            continue;
+        }
         g.perViewPreviewData->viewProjection = viewProjectionMatrix;
         g.perViewPreviewData->billboardMatrix = bb;
         g.perViewPreviewData->cameraPosition = cameraPos;
@@ -625,25 +689,33 @@ void GPUParticleManager::UpdatePreviewView(const Matrix4x4& viewMatrix, const Ma
 
 void GPUParticleManager::DrawPreview()
 {
-    if (groups_.empty()) return;
+    if (groups_.empty()) {
+        return;
+    }
 
     // プレビュー用グループを独立してシミュレート＋描画する（シーンの Draw からは完全に分離）。
     // シーンが停止していても、プレビューは UpdatePreviewSim の unscaled delta で進んだ状態が描かれる。
     for (auto& pair : groups_) {
         GPUParticleGroup& g = pair.second;
-        if (!g.isPreview) continue;
+        if (!g.isPreview) {
+            continue;
+        }
         SimulateAndDrawGroup(g, g.perViewPreviewResource.Get());
     }
 }
 
 void GPUParticleManager::Draw()
 {
-    if (groups_.empty()) return;
+    if (groups_.empty()) {
+        return;
+    }
 
     // シーン用グループのみ（プレビュー用は DrawPreview 側で独立処理）。
     for (auto& pair : groups_) {
         GPUParticleGroup& g = pair.second;
-        if (g.isPreview) continue;
+        if (g.isPreview) {
+            continue;
+        }
         SimulateAndDrawGroup(g, g.perViewResource.Get());
     }
 }

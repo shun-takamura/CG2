@@ -238,10 +238,14 @@ void CockpitConsole::PlaceMenu(const Vector2& screen) {
 CockpitConsole::Result CockpitConsole::Update(InputActionMap* actions, const UIPointer* pointer,
 	const Vector2& screenSize, bool inputEnabled) {
 	PlaceMenu(screenSize);
-	if (!inputEnabled || !actions) return Result::None;
+	if (!inputEnabled || !actions) {
+		return Result::None;
+	}
 
 	const VerticalMenu::Result result = menu_.Update(actions, pointer);
-	if (result == VerticalMenu::Result::Canceled) return Result::BackToHub;
+	if (result == VerticalMenu::Result::Canceled) {
+		return Result::BackToHub;
+	}
 	if (result == VerticalMenu::Result::Confirmed) {
 		switch (menu_.GetSelectedIndex()) {
 		case kItemStage1:    return Result::Stage1;
@@ -255,9 +259,13 @@ CockpitConsole::Result CockpitConsole::Update(InputActionMap* actions, const UIP
 
 void CockpitConsole::SelectItem(Result item, bool playSound) {
 	const int index = (item == Result::Stage1) ? kItemStage1 : (item == Result::Loadout) ? kItemLoadout : kItemBackToHub;
-	if (menu_.GetSelectedIndex() == index) return;
+	if (menu_.GetSelectedIndex() == index) {
+		return;
+	}
 	menu_.SetSelectedIndex(index);
-	if (playSound) SoundManager::GetInstance()->Play2DSound("se_ui_cursor");
+	if (playSound) {
+		SoundManager::GetInstance()->Play2DSound("se_ui_cursor");
+	}
 }
 
 void CockpitConsole::Text(std::string_view text, const Vector2& pos, float scale, const Vector4& color, float glowStrength) {
@@ -281,7 +289,9 @@ void CockpitConsole::Rect(const Vector2& pos, const Vector2& size, const Vector4
 void CockpitConsole::Draw(const Vector2& screenSize, float backgroundAlpha, float menuTime, float collapse,
 	float time, bool glow) {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized() || collapse >= 1.0f) return;
+	if (!tr->IsInitialized() || collapse >= 1.0f) {
+		return;
+	}
 	glow_ = glow;
 	PlaceMenu(screenSize);
 
@@ -296,8 +306,12 @@ void CockpitConsole::Draw(const Vector2& screenSize, float backgroundAlpha, floa
 		tr->SetTransform(center, { scaleX, scaleY });
 	}
 
-	if (backgroundAlpha > 0.0f) DrawBackground(screenSize, backgroundAlpha, time);
-	if (menuTime >= 0.0f) DrawMenu(screenSize, menuTime);
+	if (backgroundAlpha > 0.0f) {
+		DrawBackground(screenSize, backgroundAlpha, time);
+	}
+	if (menuTime >= 0.0f) {
+		DrawMenu(screenSize, menuTime);
+	}
 	tr->ResetTransform();
 
 	// 潰れていく間の横線と、最後の点
@@ -346,7 +360,9 @@ void CockpitConsole::DrawBackground(const Vector2& screen, float alpha, float ti
 	const float radius = ringRadius_ * h;
 	constexpr int kOuterDots = 120;
 	for (int i = 0; i < kOuterDots; ++i) {
-		if (i % kOuterDotsPerSegment >= kOuterDotsShownPerSegment) continue;   // 4 か所の切れ目
+		if (i % kOuterDotsPerSegment >= kOuterDotsShownPerSegment) { // 4 か所の切れ目
+			continue;
+		}
 		const float a = static_cast<float>(i) / kOuterDots * 2.0f * kPi + time * ringSpeed_;
 		const float size = (i % kOuterMajorDotInterval == 0) ? kOuterMajorDotSize : kOuterMinorDotSize;
 		Rect({ c.x + std::cos(a) * radius - size * 0.5f, c.y + std::sin(a) * radius - size * 0.5f }, { size, size },
@@ -377,7 +393,9 @@ void CockpitConsole::DrawBackground(const Vector2& screen, float alpha, float ti
 void CockpitConsole::DrawMenu(const Vector2& screen, float menuTime) {
 	TextRenderer* tr = TextRenderer::GetInstance();
 	const float panelAlpha = CockpitReveal::Flicker(menuTime, kPanelFlickerSeconds);
-	if (panelAlpha <= 0.0f) return;
+	if (panelAlpha <= 0.0f) {
+		return;
+	}
 
 	const int count = menu_.GetItemCount();
 	const float panelW = screen.x * panelWidth_;
@@ -421,7 +439,9 @@ void CockpitConsole::DrawMenu(const Vector2& screen, float menuTime) {
 	// 項目：1 行ずつチラついて出る
 	for (int i = 0; i < count; ++i) {
 		const float appear = CockpitReveal::Flicker(menuTime - kItemAppearDelay - itemStagger_ * static_cast<float>(i), kItemFlickerSeconds);
-		if (appear <= 0.0f) continue;
+		if (appear <= 0.0f) {
+			continue;
+		}
 		const bool selected = (i == menu_.GetSelectedIndex());
 		const bool enabled = menu_.IsItemEnabled(i);
 		const Vector2 pos = menu_.GetItemDrawPosition(i);
@@ -440,7 +460,9 @@ void CockpitConsole::DrawMenu(const Vector2& screen, float menuTime) {
 }
 
 void CockpitConsole::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto readFloat = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};
@@ -477,7 +499,9 @@ void CockpitConsole::SaveTuning(JsonValue& node) const {
 
 void CockpitConsole::OnImGui() {
 #ifdef _DEBUG
-	if (ImGui::Button("Reset To Defaults")) ResetToDefaults();
+	if (ImGui::Button("Reset To Defaults")) {
+		ResetToDefaults();
+	}
 	ImGui::ColorEdit4("Color", &color_.x);
 	ImGui::ColorEdit4("Dim Color", &dimColor_.x);
 	ImGui::DragFloat("Text Glow", &textGlow_, 0.05f, 0.0f, 10.0f);

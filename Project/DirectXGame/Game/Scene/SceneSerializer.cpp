@@ -31,7 +31,9 @@ namespace {
 	/// <returns>"type" 文字列（表に無ければ "Object3D"）</returns>
 	const char* ToTypeName(SceneEntityDesc::Kind kind) {
 		for (const auto& kn : kKindNames) {
-			if (kn.kind == kind) return kn.name;
+			if (kn.kind == kind) {
+				return kn.name;
+			}
 		}
 		return "Object3D";
 	}
@@ -62,7 +64,9 @@ namespace {
 		if (d.kind != SceneEntityDesc::Kind::Prefab) {
 			e["tag"] = std::string(GetTagName(d.tag));
 		}
-		if (!d.streamGroup.empty()) e["streamGroup"] = d.streamGroup;
+		if (!d.streamGroup.empty()) {
+			e["streamGroup"] = d.streamGroup;
+		}
 
 		switch (d.kind) {
 		case SceneEntityDesc::Kind::Object3D:
@@ -75,7 +79,9 @@ namespace {
 			break;
 		case SceneEntityDesc::Kind::Primitive:
 			e["primitiveType"] = static_cast<int64_t>(d.primitiveType);
-			if (!d.texture.empty()) e["texture"] = d.texture;
+			if (!d.texture.empty()) {
+				e["texture"] = d.texture;
+			}
 			break;
 		case SceneEntityDesc::Kind::Sprite: {
 			e["texture"] = d.texture;
@@ -109,7 +115,9 @@ namespace {
 	/// <param name="d">エントリの書き込み先</param>
 	/// <returns>読めたら true（"type" が未知なら false）</returns>
 	bool JsonToDesc(const JsonValue& e, SceneEntityDesc& d) {
-		if (!FromTypeName(e["type"].AsString(), d.kind)) return false;
+		if (!FromTypeName(e["type"].AsString(), d.kind)) {
+			return false;
+		}
 
 		d.name = e["name"].AsString();
 		d.tag = TagFromName(e["tag"].AsString());
@@ -190,7 +198,9 @@ namespace SceneSerializer {
 	bool ReadFile(const std::string& filePath, SceneData& out, std::string* errorMessage) {
 		auto result = JsonParser::ParseFile(filePath);
 		if (!result.success) {
-			if (errorMessage) *errorMessage = result.errorMessage;
+			if (errorMessage) {
+				*errorMessage = result.errorMessage;
+			}
 			return false;
 		}
 

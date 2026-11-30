@@ -86,8 +86,12 @@ void BossGravityOrb::Finalize() {
 }
 
 bool BossGravityOrb::Begin(const Vector3& bossPosition, const Vector3& arenaCenter, float arenaRadius) {
-	if (!host_) return false;
-	if (IsRunning()) Abort();
+	if (!host_) {
+		return false;
+	}
+	if (IsRunning()) {
+		Abort();
+	}
 	const float groundY = host_->GetGravityOrbGroundY();
 	groundY_ = groundY;
 	center_ = { arenaCenter.x, groundY, arenaCenter.z };
@@ -103,7 +107,9 @@ void BossGravityOrb::Abort() {
 	const bool wasRunning = IsRunning();
 	rocks_.Clear();
 	fx_.Abort();
-	if (wasRunning && host_) host_->SetGravityOrbSkyDark(false);
+	if (wasRunning && host_) {
+		host_->SetGravityOrbSkyDark(false);
+	}
 	phase_ = Phase::Idle;
 	phaseTimer_ = 0.0f;
 }
@@ -125,12 +131,16 @@ float BossGravityOrb::PhaseDuration(Phase phase) const {
 
 float BossGravityOrb::GetPhaseProgress() const {
 	const float duration = PhaseDuration(phase_);
-	if (duration <= kNearZeroTime) return 1.0f;
+	if (duration <= kNearZeroTime) {
+		return 1.0f;
+	}
 	return std::clamp(phaseTimer_ / duration, 0.0f, 1.0f);
 }
 
 void BossGravityOrb::Shake(float intensity) const {
-	if (host_ && intensity > 0.0f) host_->ShakeGravityOrbCamera(intensity, tuning_.shakeTime);
+	if (host_ && intensity > 0.0f) {
+		host_->ShakeGravityOrbCamera(intensity, tuning_.shakeTime);
+	}
 }
 
 void BossGravityOrb::EnterPhase(Phase phase) {
@@ -158,7 +168,9 @@ void BossGravityOrb::EnterPhase(Phase phase) {
 		orbStart_ = orbPosition_;
 		fx_.Release(orbStart_);
 		fx_.SetDark(true);
-		if (host_) host_->SetGravityOrbSkyDark(true);
+		if (host_) {
+			host_->SetGravityOrbSkyDark(true);
+		}
 		Shake(tuning_.releaseShake);
 		break;
 	case Phase::Impact:
@@ -178,7 +190,9 @@ void BossGravityOrb::EnterPhase(Phase phase) {
 		rocks_.CrumbleShield();
 		fx_.Aftermath(center_);
 		fx_.SetDark(false);
-		if (host_) host_->SetGravityOrbSkyDark(false);
+		if (host_) {
+			host_->SetGravityOrbSkyDark(false);
+		}
 		break;
 	default:
 		break;
@@ -217,13 +231,21 @@ void BossGravityOrb::UpdateOrb() {
 }
 
 void BossGravityOrb::JudgePlayer() {
-	if (!host_) return;
+	if (!host_) {
+		return;
+	}
 	IImGuiEditable* player = host_->GetGravityOrbPlayer();
-	if (!player) return;
+	if (!player) {
+		return;
+	}
 	const Vector3* position = player->GetEditableTranslate();
-	if (!position) return;
+	if (!position) {
+		return;
+	}
 	lastShielded_ = rocks_.IsShielded(center_, *position);
-	if (!lastShielded_) host_->OnGravityOrbPlayerHit(tuning_.damageRatio);
+	if (!lastShielded_) {
+		host_->OnGravityOrbPlayerHit(tuning_.damageRatio);
+	}
 }
 
 void BossGravityOrb::Update(float dt) {
@@ -231,10 +253,14 @@ void BossGravityOrb::Update(float dt) {
 	fx_.Update(dt);
 	if (rocks_.ConsumeShieldLanded()) {
 		Vector3 shield;
-		if (rocks_.GetShieldPosition(shield)) fx_.RockLanded({ shield.x, groundY_, shield.z });
+		if (rocks_.GetShieldPosition(shield)) {
+			fx_.RockLanded({ shield.x, groundY_, shield.z });
+		}
 		Shake(tuning_.rockLandShake);
 	}
-	if (!IsRunning()) return;
+	if (!IsRunning()) {
+		return;
+	}
 
 	phaseTimer_ += dt;
 	bobTime_ += dt;
@@ -273,9 +299,13 @@ bool BossGravityOrb::ConsumeDebugTrigger() {
 }
 
 void BossGravityOrb::LoadTuning() {
-	if (!std::filesystem::exists(kTuningPath)) return;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return;
+	}
 	const auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return;
+	if (!result.success) {
+		return;
+	}
 	const JsonValue& root = result.value;
 	const JsonValue& timeline = root["timeline"];
 	if (timeline.IsObject()) {
@@ -307,11 +337,17 @@ void BossGravityOrb::OnImGui() {
 #ifdef USE_IMGUI
 	ImGui::Text("段階: %s  %.2f / %.2f s", kPhaseNames[static_cast<int>(phase_)], phaseTimer_, PhaseDuration(phase_));
 	ImGui::Text("最後の判定: %s", lastShielded_ ? "盾に隠れていた" : "当たった（または未判定）");
-	if (ImGui::Button("今すぐ使う（ボス戦中）")) debugTrigger_ = true;
+	if (ImGui::Button("今すぐ使う（ボス戦中）")) {
+		debugTrigger_ = true;
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("中断")) Abort();
+	if (ImGui::Button("中断")) {
+		Abort();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("保存")) SaveTuning();
+	if (ImGui::Button("保存")) {
+		SaveTuning();
+	}
 	ImGui::SameLine();
 	if (ImGui::Button("読み直す")) {
 		LoadTuning();

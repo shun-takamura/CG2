@@ -36,7 +36,9 @@ void LaunchChecklist::Reset() {
 
 void LaunchChecklist::Clear(Item item) {
 	float& t = clearedTime_[static_cast<int>(item)];
-	if (t < 0.0f) t = time_;
+	if (t < 0.0f) {
+		t = time_;
+	}
 }
 
 float LaunchChecklist::TimeSinceCleared(Item item) const {
@@ -59,7 +61,9 @@ void LaunchChecklist::Update(InputManager* input, float deltaTime, bool autoClea
 		UpdateAuto(deltaTime);
 		return;
 	}
-	if (!input) return;
+	if (!input) {
+		return;
+	}
 
 	ControllerInput* pad = input->GetController();
 	const bool padOn = pad && pad->IsConnected();
@@ -70,8 +74,12 @@ void LaunchChecklist::Update(InputManager* input, float deltaTime, bool autoClea
 		const float dy = static_cast<float>(mouse->GetDeltaY());
 		aimDistance_ += std::sqrt(dx * dx + dy * dy);
 	}
-	if (padOn) aimDistance_ += pad->GetRightStick().magnitude * aimStickSpeed_ * deltaTime;
-	if (GetAimProgress() >= 1.0f) Clear(Item::Aim);
+	if (padOn) {
+		aimDistance_ += pad->GetRightStick().magnitude * aimStickSpeed_ * deltaTime;
+	}
+	if (GetAimProgress() >= 1.0f) {
+		Clear(Item::Aim);
+	}
 
 	// スラスター：W A S D（左スティックの 4 方向）
 	if (KeyboardInput* kb = input->GetKeyboard()) {
@@ -90,13 +98,17 @@ void LaunchChecklist::Update(InputManager* input, float deltaTime, bool autoClea
 		thrusterHeld_[kThrusterRight] = thrusterHeld_[kThrusterRight] || x > stickThreshold_;
 	}
 	for (int i = 0; i < kThrusterDirCount; ++i) thrusterDone_[i] = thrusterDone_[i] || thrusterHeld_[i];
-	if (std::all_of(thrusterDone_.begin(), thrusterDone_.end(), [](bool done) { return done; })) Clear(Item::Thruster);
+	if (std::all_of(thrusterDone_.begin(), thrusterDone_.end(), [](bool done) { return done; })) {
+		Clear(Item::Thruster);
+	}
 
 	// 武装：射撃
 	if (InputActionMap* actions = input->GetActionMap(); actions && actions->IsTriggered(static_cast<int>(Action::Fire))) {
 		weaponCount_ = (std::min)(weaponCount_ + 1, weaponShots_);
 	}
-	if (weaponCount_ >= weaponShots_) Clear(Item::Weapon);
+	if (weaponCount_ >= weaponShots_) {
+		Clear(Item::Weapon);
+	}
 }
 
 void LaunchChecklist::UpdateAuto(float deltaTime) {
@@ -107,7 +119,9 @@ void LaunchChecklist::UpdateAuto(float deltaTime) {
 		return std::clamp((time_ - autoStartDelay_ - interval * static_cast<float>(item)) / interval + 1.0f, 0.0f, 1.0f);
 	};
 	aimDistance_ = aimDistancePx_ * progress(0);
-	if (progress(0) >= 1.0f) Clear(Item::Aim);
+	if (progress(0) >= 1.0f) {
+		Clear(Item::Aim);
+	}
 
 	const float thruster = progress(1);
 	for (int i = 0; i < kThrusterDirCount; ++i) {
@@ -115,14 +129,20 @@ void LaunchChecklist::UpdateAuto(float deltaTime) {
 		thrusterDone_[i] = thruster >= on;
 		thrusterHeld_[i] = thruster >= on - kThrusterHeldLead && thruster < on + kThrusterHeldTail;
 	}
-	if (thruster >= 1.0f) Clear(Item::Thruster);
+	if (thruster >= 1.0f) {
+		Clear(Item::Thruster);
+	}
 
 	weaponCount_ = static_cast<int>(std::floor(progress(kWeaponItemOrder) * static_cast<float>(weaponShots_)));
-	if (weaponCount_ >= weaponShots_) Clear(Item::Weapon);
+	if (weaponCount_ >= weaponShots_) {
+		Clear(Item::Weapon);
+	}
 }
 
 void LaunchChecklist::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};
@@ -152,7 +172,9 @@ void LaunchChecklist::OnImGui() {
 	ImGui::Text("aim %.0f / %.0f px  thruster %d%d%d%d  weapon %d / %d  clear %d / %d", aimDistance_, aimDistancePx_,
 		thrusterDone_[0], thrusterDone_[1], thrusterDone_[2], thrusterDone_[3], weaponCount_, weaponShots_,
 		ClearedCount(), kItemCount);
-	if (ImGui::Button("Reset##checklist")) Reset();
+	if (ImGui::Button("Reset##checklist")) {
+		Reset();
+	}
 	ImGui::SameLine();
 	if (ImGui::Button("Clear All##checklist")) {
 		aimDistance_ = aimDistancePx_;

@@ -130,14 +130,20 @@ void PostEffect::Initialize(DirectXCore* dxCore, SRVManager* srvManager, uint32_
 
 void PostEffect::Resize(uint32_t width, uint32_t height)
 {
-	if (width == 0 || height == 0 || (width == width_ && height == height_)) return;
+	if (width == 0 || height == 0 || (width == width_ && height == height_)) {
+		return;
+	}
 	width_ = width;
 	height_ = height;
 	for (RenderTexture* rt : { renderTextureA_.get(), renderTextureB_.get(), idMaskRT_.get(),
 		distortionRT_.get(), bloomRT_.get(), captureRT_.get(), stillCaptureRT_.get() }) {
-		if (rt) rt->Resize(width, height);
+		if (rt) {
+			rt->Resize(width, height);
+		}
 	}
-	if (bloom) bloom->Resize(width, height);
+	if (bloom) {
+		bloom->Resize(width, height);
+	}
 }
 
 // ===================================================================
@@ -182,7 +188,9 @@ void PostEffect::CreateRootSignatures()
 		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob, errorBlob;
 		hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 		if (FAILED(hr)) {
-			if (errorBlob) OutputDebugStringA(static_cast<char*>(errorBlob->GetBufferPointer()));
+			if (errorBlob) {
+				OutputDebugStringA(static_cast<char*>(errorBlob->GetBufferPointer()));
+			}
 			assert(false);
 		}
 		hr = dxCore_->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(),
@@ -229,7 +237,9 @@ void PostEffect::CreateRootSignatures()
 		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob, errorBlob;
 		hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 		if (FAILED(hr)) {
-			if (errorBlob) OutputDebugStringA(static_cast<char*>(errorBlob->GetBufferPointer()));
+			if (errorBlob) {
+				OutputDebugStringA(static_cast<char*>(errorBlob->GetBufferPointer()));
+			}
 			assert(false);
 		}
 		hr = dxCore_->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(),
@@ -299,7 +309,9 @@ void PostEffect::CreateRootSignatures()
 		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob, errorBlob;
 		hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 		if (FAILED(hr)) {
-			if (errorBlob) OutputDebugStringA(static_cast<char*>(errorBlob->GetBufferPointer()));
+			if (errorBlob) {
+				OutputDebugStringA(static_cast<char*>(errorBlob->GetBufferPointer()));
+			}
 			assert(false);
 		}
 		hr = dxCore_->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(),
@@ -373,7 +385,9 @@ void PostEffect::CreateRootSignatures()
 		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob, errorBlob;
 		hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 		if (FAILED(hr)) {
-			if (errorBlob) OutputDebugStringA(static_cast<char*>(errorBlob->GetBufferPointer()));
+			if (errorBlob) {
+				OutputDebugStringA(static_cast<char*>(errorBlob->GetBufferPointer()));
+			}
 			assert(false);
 		}
 		hr = dxCore_->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(),
@@ -445,7 +459,9 @@ void PostEffect::CreateRootSignatures()
 		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob, errorBlob;
 		hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 		if (FAILED(hr)) {
-			if (errorBlob) OutputDebugStringA(static_cast<char*>(errorBlob->GetBufferPointer()));
+			if (errorBlob) {
+				OutputDebugStringA(static_cast<char*>(errorBlob->GetBufferPointer()));
+			}
 			assert(false);
 		}
 		hr = dxCore_->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(),
@@ -652,7 +668,9 @@ void PostEffect::InitializeEffects()
 
 void PostEffect::BeginIdPass(ID3D12GraphicsCommandList* commandList)
 {
-	if (!idMaskRT_) return;
+	if (!idMaskRT_) {
+		return;
+	}
 	// 0 でクリアして開始
 	const float clear[kClearColorComponentCount] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	idMaskRT_->BeginRender(commandList);
@@ -664,7 +682,9 @@ void PostEffect::BeginIdPass(ID3D12GraphicsCommandList* commandList)
 
 void PostEffect::EndIdPass(ID3D12GraphicsCommandList* commandList)
 {
-	if (!idMaskRT_) return;
+	if (!idMaskRT_) {
+		return;
+	}
 	idMaskRT_->EndRender(commandList);
 }
 
@@ -674,7 +694,9 @@ void PostEffect::EndIdPass(ID3D12GraphicsCommandList* commandList)
 
 void PostEffect::BeginDistortionPass(ID3D12GraphicsCommandList* commandList)
 {
-	if (!distortionRT_) return;
+	if (!distortionRT_) {
+		return;
+	}
 	// (0.5, 0.5, 0.5, 0) でクリア（オフセット0・強度0）
 	const float clear[kClearColorComponentCount] = { kDistortionNeutralOffset, kDistortionNeutralOffset, kDistortionNeutralOffset, 0.0f };
 	distortionRT_->BeginRender(commandList);
@@ -684,7 +706,9 @@ void PostEffect::BeginDistortionPass(ID3D12GraphicsCommandList* commandList)
 
 void PostEffect::EndDistortionPass(ID3D12GraphicsCommandList* commandList)
 {
-	if (!distortionRT_) return;
+	if (!distortionRT_) {
+		return;
+	}
 	distortionRT_->EndRender(commandList);
 }
 
@@ -694,20 +718,26 @@ void PostEffect::EndDistortionPass(ID3D12GraphicsCommandList* commandList)
 
 void PostEffect::BeginBloomPass(ID3D12GraphicsCommandList* commandList, D3D12_CPU_DESCRIPTOR_HANDLE* dsvHandle)
 {
-	if (!bloomRT_) return;
+	if (!bloomRT_) {
+		return;
+	}
 	bloomRT_->BeginRender(commandList, dsvHandle); // 初期化時のクリア色（0）でクリアされる
 }
 
 void PostEffect::EndBloomPass(ID3D12GraphicsCommandList* commandList)
 {
-	if (!bloomRT_) return;
+	if (!bloomRT_) {
+		return;
+	}
 	bloomRT_->EndRender(commandList);
 }
 
 void PostEffect::RunDistortionForPreview(ID3D12GraphicsCommandList* commandList,
 	uint32_t colorSrvIndex, uint32_t distortionSrvIndex)
 {
-	if (!distortion) return;
+	if (!distortion) {
+		return;
+	}
 
 	// strength を最新化
 	distortion->UpdateConstantBuffer();
@@ -735,14 +765,18 @@ uint32_t PostEffect::GetCaptureSRVIndex() const
 
 bool PostEffect::ConsumeStillCaptureDone()
 {
-	if (!stillCaptureDone_) return false;
+	if (!stillCaptureDone_) {
+		return false;
+	}
 	stillCaptureDone_ = false;
 	return true;
 }
 
 void PostEffect::CaptureScene(ID3D12GraphicsCommandList* commandList)
 {
-	if (!captureRT_ || !renderTextureA_) return;
+	if (!captureRT_ || !renderTextureA_) {
+		return;
+	}
 
 	// renderTextureA_ は現在 RENDER_TARGET。コピー元にするため SRV に遷移する。
 	ID3D12Resource* sceneRes = renderTextureA_->GetResource();
@@ -1085,7 +1119,9 @@ void PostEffect::ShowImGui()
 
 		// Distortion / Bloom はエフェクト連動の自動制御なので、ON/OFF はユーザー操作の対象外。
 		// ImGui リストからは除外する（Bloom のパラメータは下に別枠で出す）。
-		if (effect == distortion || effect == bloom) continue;
+		if (effect == distortion || effect == bloom) {
+			continue;
+		}
 
 		ImGui::PushID(i);
 
@@ -1153,11 +1189,25 @@ void PostEffect::Finalize()
 	maskedOutlineRootSignature_.Reset();
 	copyPipelineState_.Reset();
 
-	if (renderTextureA_) renderTextureA_->Finalize();
-	if (renderTextureB_) renderTextureB_->Finalize();
-	if (idMaskRT_)       idMaskRT_->Finalize();
-	if (distortionRT_)   distortionRT_->Finalize();
-	if (bloomRT_)        bloomRT_->Finalize();
-	if (captureRT_)      captureRT_->Finalize();
-	if (stillCaptureRT_) stillCaptureRT_->Finalize();
+	if (renderTextureA_) {
+		renderTextureA_->Finalize();
+	}
+	if (renderTextureB_) {
+		renderTextureB_->Finalize();
+	}
+	if (idMaskRT_) {
+		idMaskRT_->Finalize();
+	}
+	if (distortionRT_) {
+		distortionRT_->Finalize();
+	}
+	if (bloomRT_) {
+		bloomRT_->Finalize();
+	}
+	if (captureRT_) {
+		captureRT_->Finalize();
+	}
+	if (stillCaptureRT_) {
+		stillCaptureRT_->Finalize();
+	}
 }

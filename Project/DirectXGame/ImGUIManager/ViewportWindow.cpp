@@ -27,7 +27,9 @@ namespace {
     /// <param name="step">刻み（0 以下なら丸めない）</param>
     /// <returns>丸めた値</returns>
     inline float SnapTo(float v, float step) {
-        if (step <= 0.0f) return v;
+        if (step <= 0.0f) {
+            return v;
+        }
         return std::round(v / step) * step;
     }
 
@@ -40,7 +42,9 @@ namespace {
     /// <param name="outHit">当たった点を書く先</param>
     /// <returns>当たったら true（カメラが無い・ほぼ水平・平面が後ろなら false）</returns>
     bool ScreenToY0Plane(const Camera* camera, float relX, float relY, Vector3& outHit) {
-        if (!camera) return false;
+        if (!camera) {
+            return false;
+        }
 
         // NDC: x,y ∈ [-1, 1], 上方向は +Y。relY は上が0なので反転
         float ndcX = relX * 2.0f - 1.0f;
@@ -60,10 +64,14 @@ namespace {
             farPoint.z - nearPoint.z };
 
         // Y=0 平面と交差。dir.y が極小ならカメラがほぼ水平で交差しない
-        if (std::fabs(dir.y) < kMinRayDirY) return false;
+        if (std::fabs(dir.y) < kMinRayDirY) {
+            return false;
+        }
 
         float t = -nearPoint.y / dir.y;
-        if (t < 0.0f) return false; // 後方なら無効
+        if (t < 0.0f) { // 後方なら無効
+            return false;
+        }
 
         outHit.x = nearPoint.x + dir.x * t;
         outHit.y = 0.0f;
@@ -87,7 +95,9 @@ void ViewportWindow::OnDraw() {
         Scene* scene = ImGuiManager::GetInstance()->GetActiveScene();
         const bool isPaused = scene && scene->GetSceneTimeScale() == 0.0f;
         if (ImGui::Button(isPaused ? "Play" : "Pause")) {
-            if (scene) scene->SetSceneTimeScale(isPaused ? 1.0f : 0.0f);
+            if (scene) {
+                scene->SetSceneTimeScale(isPaused ? 1.0f : 0.0f);
+            }
         }
         ImGui::SameLine();
         ImGui::TextUnformatted(isPaused ? "[ Paused ]" : "[ Playing ]");
@@ -146,8 +156,10 @@ void ViewportWindow::OnDraw() {
         if (const ImGuiPayload* payload =
             ImGui::AcceptDragDropPayload(MODEL_DROP_PAYLOAD_TYPE)) {
             const ModelDropPayload* p = static_cast<const ModelDropPayload*>(payload->Data);
-            if (scene) scene->AddDynamicObject(p->dirPath, p->filename,
-                hasWorldPos ? worldPos : Vector3{});
+            if (scene) {
+                scene->AddDynamicObject(p->dirPath, p->filename,
+                    hasWorldPos ? worldPos : Vector3{});
+            }
         }
         // スプライト（.png） — 2D なのでスクリーン座標（クライアント座標）で配置
         else if (const ImGuiPayload* payload =
@@ -166,8 +178,10 @@ void ViewportWindow::OnDraw() {
         else if (const ImGuiPayload* payload =
             ImGui::AcceptDragDropPayload(ANIMATED_DROP_PAYLOAD_TYPE)) {
             const AnimatedDropPayload* p = static_cast<const AnimatedDropPayload*>(payload->Data);
-            if (scene) scene->AddDynamicAnimated(p->dirPath, p->filename,
-                hasWorldPos ? worldPos : Vector3{});
+            if (scene) {
+                scene->AddDynamicAnimated(p->dirPath, p->filename,
+                    hasWorldPos ? worldPos : Vector3{});
+            }
         }
         // プリミティブ → Y=0 にスナップ配置
         else if (const ImGuiPayload* payload =

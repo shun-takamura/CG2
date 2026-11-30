@@ -123,7 +123,9 @@ bool WindowsApplication::ProcessMessage(){
     // if で1件ずつだとキーボードのオートリピート等でキューが詰まり、
     // WM_MOUSEMOVE が後ろに滞留してマウス座標（＝レティクル）が遅延する。
     while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
-        if (msg.message == WM_QUIT) return false;
+        if (msg.message == WM_QUIT) {
+            return false;
+        }
         TranslateMessage(&msg);
         DispatchMessage(&msg);
     }
@@ -131,7 +133,9 @@ bool WindowsApplication::ProcessMessage(){
 }
 
 bool WindowsApplication::ConsumePendingResize(int32_t& width, int32_t& height) {
-    if (!pendingResize_) return false;
+    if (!pendingResize_) {
+        return false;
+    }
     width = pendingWidth_;
     height = pendingHeight_;
     clientWidth_ = pendingWidth_;
@@ -142,7 +146,9 @@ bool WindowsApplication::ConsumePendingResize(int32_t& width, int32_t& height) {
 
 WindowsApplication::OutputRect WindowsApplication::ComputeOutputRect(int32_t clientWidth, int32_t clientHeight) {
     OutputRect rect;
-    if (clientWidth <= 0 || clientHeight <= 0) return rect;
+    if (clientWidth <= 0 || clientHeight <= 0) {
+        return rect;
+    }
 
     // 縦横どちらかがぴったり収まる倍率。余った方向に黒帯が付く
     const float scale = (std::min)(
@@ -157,7 +163,9 @@ WindowsApplication::OutputRect WindowsApplication::ComputeOutputRect(int32_t cli
 }
 
 void WindowsApplication::SetFullscreen(bool fullscreen) {
-    if (!hwnd_ || fullscreen == fullscreen_) return;
+    if (!hwnd_ || fullscreen == fullscreen_) {
+        return;
+    }
 
     if (fullscreen) {
         // 戻すときのために今のスタイルと位置（最大化していたかも含む）を覚える

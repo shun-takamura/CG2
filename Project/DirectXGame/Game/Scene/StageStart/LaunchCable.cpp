@@ -94,7 +94,9 @@ namespace {
 	/// <param name="node">読み込み元の配列</param>
 	/// <param name="value">読み込み先</param>
 	void ReadColorRgbOrRgba(const JsonValue& node, Vector4& value) {
-		if (!node.IsArray() || node.Size() < kVector3ComponentCount) return;
+		if (!node.IsArray() || node.Size() < kVector3ComponentCount) {
+			return;
+		}
 		value = { static_cast<float>(node[0].AsDouble(value.x)), static_cast<float>(node[1].AsDouble(value.y)),
 			static_cast<float>(node[2].AsDouble(value.z)), node.Size() >= kVector4ComponentCount ? static_cast<float>(node[3].AsDouble(value.w)) : value.w };
 	}
@@ -159,7 +161,9 @@ void LaunchCable::Reset(const Vector3& anchor, const Vector3& attach, const Vect
 }
 
 void LaunchCable::Purge() {
-	if (!attached_) return;
+	if (!attached_) {
+		return;
+	}
 	attached_ = false;
 	purgeTime_ = 0.0f;
 	purgeLength_ = length_;
@@ -187,8 +191,12 @@ Vector3 LaunchCable::SwirlDirection(int i, float angle) const {
 }
 
 void LaunchCable::Update(float deltaTime, const Vector3& anchor, const Vector3& attach, const Vector3& restAttach, float floorY) {
-	if (!valid_) Reset(anchor, attach, restAttach);
-	if (deltaTime <= 0.0f) return;
+	if (!valid_) {
+		Reset(anchor, attach, restAttach);
+	}
+	if (deltaTime <= 0.0f) {
+		return;
+	}
 	if (attached_) {
 		// 機体が離れるとゴムのように伸びる（ほぼ張った長さ）
 		length_ = (std::max)(baseLength_, Len(Sub(attach, anchor)) * stretchSlack_);
@@ -218,17 +226,23 @@ void LaunchCable::Simulate(float dt, const Vector3& anchor, const Vector3& attac
 	float sweepEnvelope = 0.0f;
 	if (!attached_ && sweepSeconds_ > kMinSeconds) {
 		const float st = (purgeTime_ - sweepDelay_) / sweepSeconds_;
-		if (st > 0.0f && st < 1.0f) sweepEnvelope = std::sin(kPi * st);
+		if (st > 0.0f && st < 1.0f) {
+			sweepEnvelope = std::sin(kPi * st);
+		}
 	}
 	for (int step = 0; step < steps; ++step) {
 		// 付け根と（つないでいる間は）機体側の端は決まった位置
 		const float t = static_cast<float>(step + 1) / static_cast<float>(steps);
 		const Vector3 end = attached_ ? LerpV(points_[last], attach, t) : points_[last];
 		for (int i = 0; i < kPointCount; ++i) {
-			if (i == 0 || (attached_ && i == last)) continue;
+			if (i == 0 || (attached_ && i == last)) {
+				continue;
+			}
 			Vector3 v = Mul(Sub(points_[i], previous_[i]), damping);
 			const float speed = Len(v);
-			if (speed > maxMove && speed > kMinNormalizeLength) v = Mul(v, maxMove / speed);
+			if (speed > maxMove && speed > kMinNormalizeLength) {
+				v = Mul(v, maxMove / speed);
+			}
 			Vector3 force = { 0.0f, -gravity_, 0.0f };
 			if (waveFade > 0.0f) {
 				const float u = static_cast<float>(i) / static_cast<float>(last);
@@ -261,10 +275,14 @@ void LaunchCable::Simulate(float dt, const Vector3& anchor, const Vector3& attac
 			for (int i = 0; i < last; ++i) {
 				const bool fixedA = (i == 0);
 				const bool fixedB = (attached_ && i + 1 == last);
-				if (fixedA && fixedB) continue;
+				if (fixedA && fixedB) {
+					continue;
+				}
 				const Vector3 d = Sub(points_[i + 1], points_[i]);
 				const float l = Len(d);
-				if (l < kMinNormalizeLength) continue;
+				if (l < kMinNormalizeLength) {
+					continue;
+				}
 				const Vector3 corr = Mul(d, (l - segment) / l * stiffness_);
 				if (fixedA) {
 					points_[i + 1] = Sub(points_[i + 1], corr);
@@ -280,10 +298,14 @@ void LaunchCable::Simulate(float dt, const Vector3& anchor, const Vector3& attac
 				for (int i = 0; i + 2 <= last; ++i) {
 					const bool fixedA = (i == 0);
 					const bool fixedB = (attached_ && i + 2 == last);
-					if (fixedA && fixedB) continue;
+					if (fixedA && fixedB) {
+						continue;
+					}
 					const Vector3 d = Sub(points_[i + 2], points_[i]);
 					const float l = Len(d);
-					if (l >= bendRest || l < kMinNormalizeLength) continue;
+					if (l >= bendRest || l < kMinNormalizeLength) {
+						continue;
+					}
 					const Vector3 corr = Mul(d, (l - bendRest) / l * bendStiffness_);
 					if (fixedA) {
 						points_[i + 2] = Sub(points_[i + 2], corr);
@@ -298,7 +320,9 @@ void LaunchCable::Simulate(float dt, const Vector3& anchor, const Vector3& attac
 		}
 		// 床
 		for (int i = 1; i < kPointCount; ++i) {
-			if (points_[i].y >= floorLimit) continue;
+			if (points_[i].y >= floorLimit) {
+				continue;
+			}
 			points_[i].y = floorLimit;
 			previous_[i].y = floorLimit;
 			previous_[i].x = points_[i].x - (points_[i].x - previous_[i].x) * floorFriction_;
@@ -364,7 +388,9 @@ void LaunchCable::BuildVertices(const Vector3& cameraPos) {
 }
 
 void LaunchCable::Draw(Camera* camera) {
-	if (!mesh_ || !valid_ || !camera) return;
+	if (!mesh_ || !valid_ || !camera) {
+		return;
+	}
 	BuildVertices(camera->GetTranslate());
 	mesh_->UpdateVertices(vertices_.data(), static_cast<uint32_t>(vertices_.size()));
 	mesh_->Update(camera, 0.0f);
@@ -372,7 +398,9 @@ void LaunchCable::Draw(Camera* camera) {
 }
 
 void LaunchCable::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};

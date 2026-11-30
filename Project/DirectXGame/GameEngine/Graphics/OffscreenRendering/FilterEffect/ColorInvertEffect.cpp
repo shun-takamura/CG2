@@ -35,7 +35,9 @@ void ColorInvertEffect::Initialize(
 
 void ColorInvertEffect::UpdateConstantBuffer()
 {
-	if (!constantBufferMappedPtr_) return;
+	if (!constantBufferMappedPtr_) {
+		return;
+	}
 
 	ColorInvertParamsCB cb;
 	cb.intensity = intensity_;

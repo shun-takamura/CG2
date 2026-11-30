@@ -56,7 +56,9 @@ private:
 	/// <param name="tint">重ねる色（rgb）と重み（a、0〜1）</param>
 	void ApplyTint(IImGuiEditable* entity, const Vector4& tint) {
 		auto* prim = dynamic_cast<PrimitiveInstance*>(entity);
-		if (!prim) return;
+		if (!prim) {
+			return;
+		}
 		PrimitiveMesh& mesh = prim->GetMesh();
 		if (!baseColorCaptured_) {
 			baseColor_ = mesh.GetColor();

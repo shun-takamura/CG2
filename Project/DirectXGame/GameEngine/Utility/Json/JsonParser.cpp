@@ -162,15 +162,29 @@ namespace {
 		/// <returns>読んだ値（入力の終わり・知らない文字なら ParseError を投げる）</returns>
 		JsonValue ParseValue() {
 			SkipWhitespaceAndComments();
-			if (AtEnd()) Throw("Unexpected end of input");
+			if (AtEnd()) {
+				Throw("Unexpected end of input");
+			}
 
 			char c = Peek();
-			if (c == '{') return ParseObject();
-			if (c == '[') return ParseArray();
-			if (c == '"') return JsonValue(ParseString());
-			if (c == 't' || c == 'f') return ParseBool();
-			if (c == 'n') return ParseNull();
-			if (c == '-' || (c >= '0' && c <= '9')) return ParseNumber();
+			if (c == '{') {
+				return ParseObject();
+			}
+			if (c == '[') {
+				return ParseArray();
+			}
+			if (c == '"') {
+				return JsonValue(ParseString());
+			}
+			if (c == 't' || c == 'f') {
+				return ParseBool();
+			}
+			if (c == 'n') {
+				return ParseNull();
+			}
+			if (c == '-' || (c >= '0' && c <= '9')) {
+				return ParseNumber();
+			}
 			Throw(std::string("Unexpected character '") + c + "'");
 		}
 
@@ -180,7 +194,9 @@ namespace {
 			Expect('{');
 			JsonValue::Object obj;
 			SkipWhitespaceAndComments();
-			if (Match('}')) return JsonValue(std::move(obj));
+			if (Match('}')) {
+				return JsonValue(std::move(obj));
+			}
 
 			while (true) {
 				SkipWhitespaceAndComments();
@@ -209,7 +225,9 @@ namespace {
 			Expect('[');
 			JsonValue::Array arr;
 			SkipWhitespaceAndComments();
-			if (Match(']')) return JsonValue(std::move(arr));
+			if (Match(']')) {
+				return JsonValue(std::move(arr));
+			}
 
 			while (true) {
 				arr.push_back(ParseValue());
@@ -233,9 +251,13 @@ namespace {
 			std::string out;
 			while (!AtEnd()) {
 				char c = Advance();
-				if (c == '"') return out;
+				if (c == '"') {
+					return out;
+				}
 				if (c == '\\') {
-					if (AtEnd()) Throw("Unterminated escape sequence");
+					if (AtEnd()) {
+						Throw("Unterminated escape sequence");
+					}
 					char esc = Advance();
 					switch (esc) {
 					case '"':  out.push_back('"');  break;
@@ -281,15 +303,22 @@ namespace {
 		/// <summary>\u の後ろの 16 進 4 桁を読む</summary>
 		/// <returns>読んだ値（0〜0xFFFF。足りない・16 進でない桁は ParseError を投げる）</returns>
 		uint32_t ReadUnicodeEscapeDigits() {
-			if (pos_ + kUnicodeEscapeDigits > src_.size()) Throw("Invalid \\u escape");
+			if (pos_ + kUnicodeEscapeDigits > src_.size()) {
+				Throw("Invalid \\u escape");
+			}
 			uint32_t value = 0;
 			for (int i = 0; i < kUnicodeEscapeDigits; ++i) {
 				const char h = Advance();
 				value <<= kHexDigitBits;
-				if (h >= '0' && h <= '9') value |= static_cast<uint32_t>(h - '0');
-				else if (h >= 'a' && h <= 'f') value |= static_cast<uint32_t>(h - 'a') + kHexLetterOffset;
-				else if (h >= 'A' && h <= 'F') value |= static_cast<uint32_t>(h - 'A') + kHexLetterOffset;
-				else Throw("Invalid hex digit in \\u escape");
+				if (h >= '0' && h <= '9') {
+					value |= static_cast<uint32_t>(h - '0');
+				} else if (h >= 'a' && h <= 'f') {
+					value |= static_cast<uint32_t>(h - 'a') + kHexLetterOffset;
+				} else if (h >= 'A' && h <= 'F') {
+					value |= static_cast<uint32_t>(h - 'A') + kHexLetterOffset;
+				} else {
+					Throw("Invalid hex digit in \\u escape");
+				}
 			}
 			return value;
 		}
@@ -363,20 +392,30 @@ namespace {
 			size_t start = pos_;
 			bool isFloat = false;
 
-			if (Peek() == '-') Advance();
+			if (Peek() == '-') {
+				Advance();
+			}
 
 			// 整数部（"-" だけ・"-." のように数字が無いのはエラー）
-			if (SkipDigits() == 0) Throw("Invalid number: digits expected");
+			if (SkipDigits() == 0) {
+				Throw("Invalid number: digits expected");
+			}
 			if (!AtEnd() && Peek() == '.') {
 				isFloat = true;
 				Advance();
-				if (SkipDigits() == 0) Throw("Invalid number: digits expected after '.'");
+				if (SkipDigits() == 0) {
+					Throw("Invalid number: digits expected after '.'");
+				}
 			}
 			if (!AtEnd() && (Peek() == 'e' || Peek() == 'E')) {
 				isFloat = true;
 				Advance();
-				if (!AtEnd() && (Peek() == '+' || Peek() == '-')) Advance();
-				if (SkipDigits() == 0) Throw("Invalid number: digits expected in exponent");
+				if (!AtEnd() && (Peek() == '+' || Peek() == '-')) {
+					Advance();
+				}
+				if (SkipDigits() == 0) {
+					Throw("Invalid number: digits expected in exponent");
+				}
 			}
 
 			std::string numStr(src_.substr(start, pos_ - start));

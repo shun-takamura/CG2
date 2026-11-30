@@ -89,7 +89,9 @@ namespace {
 			WriteValue(out, arr[i], options, depth + 1);
 			if (i + 1 < arr.size()) {
 				out.push_back(',');
-				if (!options.pretty) out.push_back(' ');
+				if (!options.pretty) {
+					out.push_back(' ');
+				}
 			}
 		}
 		if (options.pretty) {
@@ -118,11 +120,15 @@ namespace {
 			}
 			AppendEscapedString(out, obj[i].first);
 			out.push_back(':');
-			if (options.pretty) out.push_back(' ');
+			if (options.pretty) {
+				out.push_back(' ');
+			}
 			WriteValue(out, obj[i].second, options, depth + 1);
 			if (i + 1 < obj.size()) {
 				out.push_back(',');
-				if (!options.pretty) out.push_back(' ');
+				if (!options.pretty) {
+					out.push_back(' ');
+				}
 			}
 		}
 		if (options.pretty) {
@@ -173,7 +179,9 @@ std::string JsonWriter::Write(const JsonValue& value, const Options& options) {
 
 bool JsonWriter::WriteFile(const std::string& filePath, const JsonValue& value, const Options& options) {
 	std::ofstream ofs(filePath, std::ios::binary);
-	if (!ofs) return false;
+	if (!ofs) {
+		return false;
+	}
 	std::string text = Write(value, options);
 	ofs.write(text.data(), static_cast<std::streamsize>(text.size()));
 	return ofs.good();

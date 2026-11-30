@@ -68,7 +68,9 @@ namespace SceneRoutes {
 	/// <returns>覆う側・開く側のトランジション（表に無ければ kDefault）</returns>
 	constexpr Transitions Find(std::string_view from, std::string_view to) {
 		for (const Route& route : kRoutes) {
-			if (route.from == from && route.to == to) return route.transitions;
+			if (route.from == from && route.to == to) {
+				return route.transitions;
+			}
 		}
 		return kDefault;
 	}

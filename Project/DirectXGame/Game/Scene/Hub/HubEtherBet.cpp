@@ -158,7 +158,9 @@ namespace {
 		std::string digits = std::to_string(value < 0 ? -value : value);
 		std::string out;
 		for (size_t i = 0; i < digits.size(); ++i) {
-			if (i > 0 && (digits.size() - i) % kThousandsGroupDigits == 0) out += ',';
+			if (i > 0 && (digits.size() - i) % kThousandsGroupDigits == 0) {
+				out += ',';
+			}
 			out += digits[i];
 		}
 		return value < 0 ? "-" + out : out;
@@ -185,7 +187,9 @@ void HubEtherBet::Initialize(DirectXCore* dxCore, SRVManager* srvManager, Object
 }
 
 void HubEtherBet::Finalize() {
-	if (room_) room_->Finalize();
+	if (room_) {
+		room_->Finalize();
+	}
 }
 
 Camera* HubEtherBet::GetCamera() const {
@@ -232,7 +236,9 @@ bool HubEtherBet::Step10(int tenths) {
 	const int minTenths = static_cast<int>(std::lround(ether->GetDifficultyMin() * kTenthsPerUnit));
 	const int maxTenths = (std::max)(static_cast<int>(std::floor(ether->GetMaxAffordableDifficulty() * kTenthsPerUnit + kTenthsRoundEpsilon)), minTenths);
 	const int next = std::clamp(valueTenths_ + tenths, minTenths, maxTenths);
-	if (next == valueTenths_) return false;
+	if (next == valueTenths_) {
+		return false;
+	}
 	const int direction = next > valueTenths_ ? 1 : -1;
 	valueTenths_ = next;
 	SoundManager::GetInstance()->Play2DSound("se_ui_cursor");
@@ -297,7 +303,9 @@ HubEtherBet::Result HubEtherBet::Update(float deltaTime, InputManager* input, bo
 					attractStepTimer_ -= deltaTime;
 					while (attractStepTimer_ <= 0.0f && valueTenths_ != targetTenths) {
 						attractStepTimer_ += (std::max)(attractSettings.betStepInterval, kMinStepInterval);
-						if (!Step10(direction)) break;
+						if (!Step10(direction)) {
+							break;
+						}
 					}
 				}
 				if (valueTenths_ == targetTenths) {
@@ -306,7 +314,9 @@ HubEtherBet::Result HubEtherBet::Update(float deltaTime, InputManager* input, bo
 				}
 			} else {
 				heldDirection_ = 0;
-				if (attractTimer_ >= attractSettings.betRaiseDelay + attractSettings.betConfirmWait) Confirm();
+				if (attractTimer_ >= attractSettings.betRaiseDelay + attractSettings.betConfirmWait) {
+					Confirm();
+				}
 			}
 			break;
 		}
@@ -322,9 +332,15 @@ HubEtherBet::Result HubEtherBet::Update(float deltaTime, InputManager* input, bo
 		if (pointer->valid) {
 			Rect left, center, right;
 			LayoutBand(left, center, right);
-			if (left.Contains(pointer->position)) hoverArrow_ = -1;
-			if (right.Contains(pointer->position)) hoverArrow_ = 1;
-			if (pointer->clicked && hoverArrow_ == 0 && center.Contains(pointer->position)) clickedCenter = true;
+			if (left.Contains(pointer->position)) {
+				hoverArrow_ = -1;
+			}
+			if (right.Contains(pointer->position)) {
+				hoverArrow_ = 1;
+			}
+			if (pointer->clicked && hoverArrow_ == 0 && center.Contains(pointer->position)) {
+				clickedCenter = true;
+			}
 		}
 
 		// 左右・A/D・◀ ▶ の長押し：押した瞬間に 0.1、押し続けると repeatDelay 後から連続で（だんだん速く）。
@@ -341,7 +357,9 @@ HubEtherBet::Result HubEtherBet::Update(float deltaTime, InputManager* input, bo
 		const bool rightTriggered = actions->IsTriggered(static_cast<int>(Action::MenuRight))
 			|| (keyboard && keyboard->TriggerKey(DIK_D)) || (pointer->clicked && hoverArrow_ > 0);
 		if ((leftTriggered && direction < 0) || (rightTriggered && direction > 0)) {
-			if (Step10(direction)) room_->EmitCursorRing();
+			if (Step10(direction)) {
+				room_->EmitCursorRing();
+			}
 			heldDirection_ = direction;
 			holdTime_ = 0.0f;
 			repeatTimer_ = repeatDelay_;
@@ -361,7 +379,9 @@ HubEtherBet::Result HubEtherBet::Update(float deltaTime, InputManager* input, bo
 			heldDirection_ = 0;
 		}
 
-		if (actions->IsTriggered(static_cast<int>(Action::MenuConfirm)) || clickedCenter) Confirm();
+		if (actions->IsTriggered(static_cast<int>(Action::MenuConfirm)) || clickedCenter) {
+			Confirm();
+		}
 		break;
 	}
 	case Step::Confirming: {
@@ -400,7 +420,9 @@ void HubEtherBet::UpdateVessel(float deltaTime) {
 	EtherState* ether = gameSession_->GetEtherState();
 	const float target = GetValue();
 	shownValue_ += (target - shownValue_) * (1.0f - std::exp(-followSpeed_ * deltaTime));
-	if (std::fabs(target - shownValue_) < kValueSnapEpsilon) shownValue_ = target;
+	if (std::fabs(target - shownValue_) < kValueSnapEpsilon) {
+		shownValue_ = target;
+	}
 	EtherVessel* vessel = room_->GetVessel();
 	vessel->SetDifficulty01(ether->DifficultyTo01(shownValue_), true);
 	vessel->SetFill(ether->BetToFill(ether->CostOf(target)), false);
@@ -457,12 +479,16 @@ void HubEtherBet::DrawDroplet(const Vector2& center, float height, float alpha) 
 		const float y = top + static_cast<float>(i) + 0.5f;
 		float half = 0.0f;
 		const float dy = y - circleY;
-		if (std::fabs(dy) < radius) half = std::sqrt(radius * radius - dy * dy);
+		if (std::fabs(dy) < radius) {
+			half = std::sqrt(radius * radius - dy * dy);
+		}
 		if (y < circleY) {
 			const float cone = radius * kDropletConeRatio * std::pow(std::clamp((y - top) / (circleY - top), 0.0f, 1.0f), kDropletConeExponent);
 			half = (std::max)(half, cone);
 		}
-		if (half <= kMinDropletHalfWidth) continue;
+		if (half <= kMinDropletHalfWidth) {
+			continue;
+		}
 		tr->DrawRect({ center.x - half, y - 0.5f }, { half * 2.0f, 1.0f }, color);
 	}
 }
@@ -484,7 +510,9 @@ void HubEtherBet::DrawArrow(const Vector2& center, float size, bool right, float
 
 void HubEtherBet::DrawHandPanel(float alpha) const {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized() || alpha <= 0.0f) return;
+	if (!tr->IsInitialized() || alpha <= 0.0f) {
+		return;
+	}
 	const float a = alpha;
 	const float screenW = static_cast<float>(dxCore_->GetUIWidth());
 	const Vector4 gold{ outlineGold_[0], outlineGold_[1], outlineGold_[2], a };
@@ -515,7 +543,9 @@ void HubEtherBet::DrawHandPanel(float alpha) const {
 
 void HubEtherBet::DrawUi() {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized() || uiAlpha_ <= 0.0f) return;
+	if (!tr->IsInitialized() || uiAlpha_ <= 0.0f) {
+		return;
+	}
 	const float a = SmoothStep01(uiAlpha_);
 	const float screenW = static_cast<float>(dxCore_->GetUIWidth());
 	const float screenH = static_cast<float>(dxCore_->GetUIHeight());
@@ -571,7 +601,9 @@ void HubEtherBet::DrawUi() {
 }
 
 void HubEtherBet::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	const JsonValue& cam = node["camera"];
 	cameraPos_ = ReadVector3(cam["pos"], cameraPos_);
 	cameraRotDeg_ = ReadVector3(cam["rotDeg"], cameraRotDeg_);

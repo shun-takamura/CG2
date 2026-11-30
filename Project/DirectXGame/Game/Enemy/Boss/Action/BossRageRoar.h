@@ -21,12 +21,16 @@ public:
 		timer_ = 0.0f;
 		ctx.billboardToPlayer = true;
 		if (ctx.scene) {
-			if (Camera* cam = ctx.scene->GetCamera()) cam->Shake(kShakeIntensity, kDuration * kShakeDurationRate);
+			if (Camera* cam = ctx.scene->GetCamera()) {
+				cam->Shake(kShakeIntensity, kDuration * kShakeDurationRate);
+			}
 		}
 		SoundManager::GetInstance()->Play2DSound("se_shockwave");
 		if (ctx.boss) {
 			if (const Vector3* bp = ctx.boss->GetEditableTranslate()) {
-				if (auto* em = EffectManager::GetInstance()) em->Play("Explosion_00", *bp);
+				if (auto* em = EffectManager::GetInstance()) {
+					em->Play("Explosion_00", *bp);
+				}
 			}
 		}
 	}

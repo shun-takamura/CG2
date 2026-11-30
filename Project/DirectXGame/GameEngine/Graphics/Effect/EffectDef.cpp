@@ -17,9 +17,15 @@ namespace {
 
 // アニメーションカーブの評価（区分線形）。enabled=false や点が2個未満なら t をそのまま返す＝恒等。
 float EffectCurve::Evaluate(float t) const {
-    if (!enabled || points.size() < kMinCurvePoints) return t;
-    if (t <= points.front().x) return points.front().y;
-    if (t >= points.back().x)  return points.back().y;
+    if (!enabled || points.size() < kMinCurvePoints) {
+        return t;
+    }
+    if (t <= points.front().x) {
+        return points.front().y;
+    }
+    if (t >= points.back().x) {
+        return points.back().y;
+    }
     for (size_t i = 1; i < points.size(); ++i) {
         if (t <= points[i].x) {
             const Vector2& a = points[i - 1];
@@ -40,7 +46,9 @@ namespace {
     /// <param name="fallback">数値でない時の値</param>
     /// <returns>読んだ値。数値でなければ fallback</returns>
     float AsFloat(const JsonValue& v, float fallback) {
-        if (!v.IsNumber()) return fallback;
+        if (!v.IsNumber()) {
+            return fallback;
+        }
         return static_cast<float>(v.AsDouble(fallback));
     }
 
@@ -49,9 +57,13 @@ namespace {
     /// <param name="fallback">オブジェクトでない時の値</param>
     /// <returns>読んだカーブ。オブジェクトでなければ fallback</returns>
     EffectCurve AsCurve(const JsonValue& v, const EffectCurve& fallback) {
-        if (!v.IsObject()) return fallback;
+        if (!v.IsObject()) {
+            return fallback;
+        }
         EffectCurve c;
-        if (v["enabled"].IsBool()) c.enabled = v["enabled"].AsBool(c.enabled);
+        if (v["enabled"].IsBool()) {
+            c.enabled = v["enabled"].AsBool(c.enabled);
+        }
         const JsonValue& pts = v["points"];
         if (pts.IsArray() && pts.Size() >= kMinCurvePoints) {
             c.points.clear();
@@ -67,7 +79,9 @@ namespace {
     /// <param name="fallback">数値でない時の値</param>
     /// <returns>読んだ値。数値でなければ fallback</returns>
     int AsInt(const JsonValue& v, int fallback) {
-        if (!v.IsNumber()) return fallback;
+        if (!v.IsNumber()) {
+            return fallback;
+        }
         return static_cast<int>(v.AsInt(fallback));
     }
 
@@ -76,9 +90,13 @@ namespace {
     /// <param name="fallback">数値でない時の値</param>
     /// <returns>読んだ値。数値でなければ fallback</returns>
     uint32_t AsUInt(const JsonValue& v, uint32_t fallback) {
-        if (!v.IsNumber()) return fallback;
+        if (!v.IsNumber()) {
+            return fallback;
+        }
         int64_t i = v.AsInt(static_cast<int64_t>(fallback));
-        if (i < 0) return 0;
+        if (i < 0) {
+            return 0;
+        }
         return static_cast<uint32_t>(i);
     }
 
@@ -89,12 +107,20 @@ namespace {
     BillboardMode AsBillboardMode(const JsonValue& v, BillboardMode fallback) {
         if (v.IsString()) {
             const std::string& s = v.AsString();
-            if (s == "None")  return BillboardMode::None;
-            if (s == "Full")  return BillboardMode::Full;
-            if (s == "YAxis") return BillboardMode::YAxis;
+            if (s == "None") {
+                return BillboardMode::None;
+            }
+            if (s == "Full") {
+                return BillboardMode::Full;
+            }
+            if (s == "YAxis") {
+                return BillboardMode::YAxis;
+            }
         } else if (v.IsNumber()) {
             int i = static_cast<int>(v.AsInt(static_cast<int64_t>(fallback)));
-            if (i >= 0 && i <= kMaxBillboardModeIndex) return static_cast<BillboardMode>(i);
+            if (i >= 0 && i <= kMaxBillboardModeIndex) {
+                return static_cast<BillboardMode>(i);
+            }
         }
         return fallback;
     }
@@ -106,8 +132,12 @@ namespace {
     EffectLightKind AsLightKind(const JsonValue& v, EffectLightKind fallback) {
         if (v.IsString()) {
             const std::string& s = v.AsString();
-            if (s == "Point") return EffectLightKind::Point;
-            if (s == "Spot")  return EffectLightKind::Spot;
+            if (s == "Point") {
+                return EffectLightKind::Point;
+            }
+            if (s == "Spot") {
+                return EffectLightKind::Spot;
+            }
         }
         return fallback;
     }
@@ -118,7 +148,9 @@ namespace {
     /// <param name="o">読む JSON オブジェクト</param>
     /// <param name="p">書き込み先（無いキーは元の値のまま）</param>
     void ParseFrameParams(const JsonValue& o, PrimitiveGenerator::FrameParams& p) {
-        if (!o.IsObject()) return;
+        if (!o.IsObject()) {
+            return;
+        }
         p.outerWidth  = AsFloat(o["outerWidth"],  p.outerWidth);
         p.outerHeight = AsFloat(o["outerHeight"], p.outerHeight);
         p.innerWidth  = AsFloat(o["innerWidth"],  p.innerWidth);
@@ -130,7 +162,9 @@ namespace {
     /// <param name="o">読む JSON オブジェクト</param>
     /// <param name="p">書き込み先（無いキーは元の値のまま）</param>
     void ParseRingParams(const JsonValue& o, PrimitiveGenerator::RingParams& p) {
-        if (!o.IsObject()) return;
+        if (!o.IsObject()) {
+            return;
+        }
         p.outerRadius = AsFloat(o["outerRadius"], p.outerRadius);
         p.innerRadius = AsFloat(o["innerRadius"], p.innerRadius);
         p.divisions   = AsUInt(o["divisions"], p.divisions);
@@ -144,7 +178,9 @@ namespace {
     /// <param name="o">読む JSON オブジェクト</param>
     /// <param name="p">書き込み先（無いキーは元の値のまま）</param>
     void ParseCylinderParams(const JsonValue& o, PrimitiveGenerator::CylinderParams& p) {
-        if (!o.IsObject()) return;
+        if (!o.IsObject()) {
+            return;
+        }
         p.topRadius    = AsFloat(o["topRadius"], p.topRadius);
         p.bottomRadius = AsFloat(o["bottomRadius"], p.bottomRadius);
         p.height       = AsFloat(o["height"], p.height);
@@ -159,7 +195,9 @@ namespace {
     /// <param name="o">読む JSON オブジェクト</param>
     /// <param name="a">書き込み先（無いキーは元の値のまま）</param>
     void ParseBeamAppearance(const JsonValue& o, PrimitiveGenerator::BeamAppearance& a) {
-        if (!o.IsObject()) return;
+        if (!o.IsObject()) {
+            return;
+        }
         a.startWidth      = AsFloat(o["startWidth"], a.startWidth);
         a.endWidth        = AsFloat(o["endWidth"], a.endWidth);
         a.planeCount      = AsUInt(o["planeCount"], a.planeCount);
@@ -167,7 +205,9 @@ namespace {
         a.fadeEndLength   = AsFloat(o["fadeEndLength"], a.fadeEndLength);
         a.startColor      = ReadVector4(o["startColor"], a.startColor);
         a.endColor        = ReadVector4(o["endColor"], a.endColor);
-        if (o["uvWrapByLength"].IsBool()) a.uvWrapByLength = o["uvWrapByLength"].AsBool(a.uvWrapByLength);
+        if (o["uvWrapByLength"].IsBool()) {
+            a.uvWrapByLength = o["uvWrapByLength"].AsBool(a.uvWrapByLength);
+        }
         a.uvTilesPerUnit  = AsFloat(o["uvTilesPerUnit"], a.uvTilesPerUnit);
     }
 
@@ -175,7 +215,9 @@ namespace {
     /// <param name="o">読む JSON オブジェクト</param>
     /// <param name="p">書き込み先（無いキーは元の値のまま）</param>
     void ParseBeamParams(const JsonValue& o, PrimitiveGenerator::BeamParams& p) {
-        if (!o.IsObject()) return;
+        if (!o.IsObject()) {
+            return;
+        }
         p.startPos       = ReadVector3(o["startPos"], p.startPos);
         p.endPos         = ReadVector3(o["endPos"], p.endPos);
         p.lengthSegments = AsUInt(o["lengthSegments"], p.lengthSegments);
@@ -186,7 +228,9 @@ namespace {
     /// <param name="o">読む JSON オブジェクト</param>
     /// <param name="p">書き込み先（無いキーは元の値のまま）</param>
     void ParseLightningParams(const JsonValue& o, PrimitiveGenerator::LightningBoltParams& p) {
-        if (!o.IsObject()) return;
+        if (!o.IsObject()) {
+            return;
+        }
         p.startPos          = ReadVector3(o["startPos"], p.startPos);
         p.endPos            = ReadVector3(o["endPos"], p.endPos);
         p.generations       = AsUInt(o["generations"], p.generations);
@@ -204,7 +248,9 @@ namespace {
     /// <param name="o">読む JSON オブジェクト</param>
     /// <param name="p">書き込み先（無いキーは元の値のまま）</param>
     void ParseHelixParams(const JsonValue& o, PrimitiveGenerator::HelixParams& p) {
-        if (!o.IsObject()) return;
+        if (!o.IsObject()) {
+            return;
+        }
         p.startHelixRadius = AsFloat(o["startHelixRadius"], p.startHelixRadius);
         p.endHelixRadius   = AsFloat(o["endHelixRadius"], p.endHelixRadius);
         p.startTubeRadius  = AsFloat(o["startTubeRadius"], p.startTubeRadius);
@@ -223,7 +269,9 @@ namespace {
     /// <param name="o">読む JSON オブジェクト</param>
     /// <param name="c">書き込み先（無いキーは既定値のまま）</param>
     void ParsePrimitive(const JsonValue& o, EffectPrimitiveComponent& c) {
-        if (o["displayName"].IsString()) c.displayName = o["displayName"].AsString();
+        if (o["displayName"].IsString()) {
+            c.displayName = o["displayName"].AsString();
+        }
         c.meshType   = AsInt(o["meshType"], c.meshType);
         // 形状ごとのジオメトリパラメータ
         ParseRingParams(o["ringParams"], c.ringParams);
@@ -236,7 +284,9 @@ namespace {
         c.beamAnchor = AsInt(o["beamAnchor"], c.beamAnchor);
         c.rotate     = ReadVector3(o["rotate"], c.rotate);
         // 回転アニメーション
-        if (o["randomRotateOnSpawn"].IsBool()) c.randomRotateOnSpawn = o["randomRotateOnSpawn"].AsBool(c.randomRotateOnSpawn);
+        if (o["randomRotateOnSpawn"].IsBool()) {
+            c.randomRotateOnSpawn = o["randomRotateOnSpawn"].AsBool(c.randomRotateOnSpawn);
+        }
         c.randomRotateRange = ReadVector3(o["randomRotateRange"], c.randomRotateRange);
         c.rotateSpeed       = ReadVector3(o["rotateSpeed"], c.rotateSpeed);
         c.startTime  = AsFloat(o["startTime"], c.startTime);
@@ -247,58 +297,96 @@ namespace {
         c.endColor   = ReadVector4(o["endColor"], c.endColor);
         c.scaleCurve = AsCurve(o["scaleCurve"], c.scaleCurve);
         // Hue 回転
-        if (o["hueShiftEnable"].IsBool()) c.hueShiftEnable = o["hueShiftEnable"].AsBool(c.hueShiftEnable);
+        if (o["hueShiftEnable"].IsBool()) {
+            c.hueShiftEnable = o["hueShiftEnable"].AsBool(c.hueShiftEnable);
+        }
         c.hueShiftSpeed = AsFloat(o["hueShiftSpeed"], c.hueShiftSpeed);
         // 位置アニメ
-        if (o["usePositionAnim"].IsBool()) c.usePositionAnim = o["usePositionAnim"].AsBool(c.usePositionAnim);
+        if (o["usePositionAnim"].IsBool()) {
+            c.usePositionAnim = o["usePositionAnim"].AsBool(c.usePositionAnim);
+        }
         c.startPos = ReadVector3(o["startPos"], c.startPos);
         c.endPos   = ReadVector3(o["endPos"],   c.endPos);
         c.posCurve = AsCurve(o["posCurve"], c.posCurve);
-        if (o["texturePath"].IsString()) c.texturePath = o["texturePath"].AsString();
+        if (o["texturePath"].IsString()) {
+            c.texturePath = o["texturePath"].AsString();
+        }
         c.blendMode     = AsInt(o["blendMode"], c.blendMode);
         c.timeGroup     = AsInt(o["timeGroup"], c.timeGroup);
         c.billboardMode = AsBillboardMode(o["billboardMode"], c.billboardMode);
 
         // 静的マテリアル
-        if (o["depthWrite"].IsBool()) c.depthWrite = o["depthWrite"].AsBool(c.depthWrite);
+        if (o["depthWrite"].IsBool()) {
+            c.depthWrite = o["depthWrite"].AsBool(c.depthWrite);
+        }
         c.alphaReference = AsFloat(o["alphaReference"], c.alphaReference);
-        if (o["cullBackface"].IsBool()) c.cullBackface = o["cullBackface"].AsBool(c.cullBackface);
+        if (o["cullBackface"].IsBool()) {
+            c.cullBackface = o["cullBackface"].AsBool(c.cullBackface);
+        }
         c.samplerMode = AsInt(o["samplerMode"], c.samplerMode);
         c.viewAngleFadePower = AsFloat(o["viewAngleFadePower"], c.viewAngleFadePower);
 
         // UV
-        if (o["uvAutoScroll"].IsBool()) c.uvAutoScroll = o["uvAutoScroll"].AsBool(c.uvAutoScroll);
+        if (o["uvAutoScroll"].IsBool()) {
+            c.uvAutoScroll = o["uvAutoScroll"].AsBool(c.uvAutoScroll);
+        }
         c.uvScrollSpeed = ReadVector2(o["uvScrollSpeed"], c.uvScrollSpeed);
         c.uvOffset      = ReadVector2(o["uvOffset"],      c.uvOffset);
         c.uvScale       = ReadVector2(o["uvScale"],       c.uvScale);
-        if (o["uvFlipU"].IsBool()) c.uvFlipU = o["uvFlipU"].AsBool(c.uvFlipU);
-        if (o["uvFlipV"].IsBool()) c.uvFlipV = o["uvFlipV"].AsBool(c.uvFlipV);
+        if (o["uvFlipU"].IsBool()) {
+            c.uvFlipU = o["uvFlipU"].AsBool(c.uvFlipU);
+        }
+        if (o["uvFlipV"].IsBool()) {
+            c.uvFlipV = o["uvFlipV"].AsBool(c.uvFlipV);
+        }
 
         // Bloom
-        if (o["useBloom"].IsBool()) c.useBloom = o["useBloom"].AsBool(c.useBloom);
+        if (o["useBloom"].IsBool()) {
+            c.useBloom = o["useBloom"].AsBool(c.useBloom);
+        }
         c.bloomIntensity = AsFloat(o["bloomIntensity"], c.bloomIntensity);
         // Distortion
-        if (o["useDistortion"].IsBool()) c.useDistortion = o["useDistortion"].AsBool(c.useDistortion);
-        if (o["distortionTexturePath"].IsString()) c.distortionTexturePath = o["distortionTexturePath"].AsString();
+        if (o["useDistortion"].IsBool()) {
+            c.useDistortion = o["useDistortion"].AsBool(c.useDistortion);
+        }
+        if (o["distortionTexturePath"].IsString()) {
+            c.distortionTexturePath = o["distortionTexturePath"].AsString();
+        }
         c.distortionStrength = AsFloat(o["distortionStrength"], c.distortionStrength);
-        if (o["distortionStrengthAnim"].IsBool()) c.distortionStrengthAnim = o["distortionStrengthAnim"].AsBool(c.distortionStrengthAnim);
+        if (o["distortionStrengthAnim"].IsBool()) {
+            c.distortionStrengthAnim = o["distortionStrengthAnim"].AsBool(c.distortionStrengthAnim);
+        }
         c.distortionEndStrength = AsFloat(o["distortionEndStrength"], c.distortionEndStrength);
-        if (o["distortionUvAutoScroll"].IsBool()) c.distortionUvAutoScroll = o["distortionUvAutoScroll"].AsBool(c.distortionUvAutoScroll);
+        if (o["distortionUvAutoScroll"].IsBool()) {
+            c.distortionUvAutoScroll = o["distortionUvAutoScroll"].AsBool(c.distortionUvAutoScroll);
+        }
         c.distortionUvScrollSpeed = ReadVector2(o["distortionUvScrollSpeed"], c.distortionUvScrollSpeed);
         c.distortionUvOffset      = ReadVector2(o["distortionUvOffset"],      c.distortionUvOffset);
         c.distortionUvScale       = ReadVector2(o["distortionUvScale"],       c.distortionUvScale);
-        if (o["distortionUvFlipU"].IsBool()) c.distortionUvFlipU = o["distortionUvFlipU"].AsBool(c.distortionUvFlipU);
-        if (o["distortionUvFlipV"].IsBool()) c.distortionUvFlipV = o["distortionUvFlipV"].AsBool(c.distortionUvFlipV);
+        if (o["distortionUvFlipU"].IsBool()) {
+            c.distortionUvFlipU = o["distortionUvFlipU"].AsBool(c.distortionUvFlipU);
+        }
+        if (o["distortionUvFlipV"].IsBool()) {
+            c.distortionUvFlipV = o["distortionUvFlipV"].AsBool(c.distortionUvFlipV);
+        }
 
         // Dissolve
-        if (o["useDissolve"].IsBool()) c.useDissolve = o["useDissolve"].AsBool(c.useDissolve);
-        if (o["dissolveMaskPath"].IsString()) c.dissolveMaskPath = o["dissolveMaskPath"].AsString();
+        if (o["useDissolve"].IsBool()) {
+            c.useDissolve = o["useDissolve"].AsBool(c.useDissolve);
+        }
+        if (o["dissolveMaskPath"].IsString()) {
+            c.dissolveMaskPath = o["dissolveMaskPath"].AsString();
+        }
         // 出現（In）
-        if (o["dissolveInEnable"].IsBool()) c.dissolveInEnable = o["dissolveInEnable"].AsBool(c.dissolveInEnable);
+        if (o["dissolveInEnable"].IsBool()) {
+            c.dissolveInEnable = o["dissolveInEnable"].AsBool(c.dissolveInEnable);
+        }
         c.dissolveInStartTime = AsFloat(o["dissolveInStartTime"], c.dissolveInStartTime);
         c.dissolveInDuration  = AsFloat(o["dissolveInDuration"],  c.dissolveInDuration);
         // 消滅（Out）。旧キー dissolveStartTime/dissolveDuration を後方互換でフォールバック。
-        if (o["dissolveOutEnable"].IsBool()) c.dissolveOutEnable = o["dissolveOutEnable"].AsBool(c.dissolveOutEnable);
+        if (o["dissolveOutEnable"].IsBool()) {
+            c.dissolveOutEnable = o["dissolveOutEnable"].AsBool(c.dissolveOutEnable);
+        }
         c.dissolveOutStartTime = AsFloat(o["dissolveOutStartTime"], AsFloat(o["dissolveStartTime"], c.dissolveOutStartTime));
         c.dissolveOutDuration  = AsFloat(o["dissolveOutDuration"],  AsFloat(o["dissolveDuration"],  c.dissolveOutDuration));
         // 旧形式（In/Out フラグが無く useDissolve のみ）の互換：Out を有効化。
@@ -307,7 +395,9 @@ namespace {
         }
         c.dissolveCurve = AsCurve(o["dissolveCurve"], c.dissolveCurve);
         // アウトライン
-        if (o["dissolveEdgeEnable"].IsBool()) c.dissolveEdgeEnable = o["dissolveEdgeEnable"].AsBool(c.dissolveEdgeEnable);
+        if (o["dissolveEdgeEnable"].IsBool()) {
+            c.dissolveEdgeEnable = o["dissolveEdgeEnable"].AsBool(c.dissolveEdgeEnable);
+        }
         c.dissolveEdgeColor = ReadVector4(o["dissolveEdgeColor"], c.dissolveEdgeColor);
         c.dissolveEdgeWidth = AsFloat(o["dissolveEdgeWidth"], c.dissolveEdgeWidth);
     }
@@ -316,7 +406,9 @@ namespace {
     /// <param name="o">読む JSON オブジェクト</param>
     /// <param name="c">書き込み先（無いキーは既定値のまま）</param>
     void ParseParticle(const JsonValue& o, EffectParticleComponent& c) {
-        if (o["displayName"].IsString()) c.displayName = o["displayName"].AsString();
+        if (o["displayName"].IsString()) {
+            c.displayName = o["displayName"].AsString();
+        }
         if (o["gpuParticleGroupName"].IsString()) {
             c.gpuParticleGroupName = o["gpuParticleGroupName"].AsString();
         }
@@ -336,7 +428,9 @@ namespace {
         c.endColor   = ReadVector4(o["endColor"], c.endColor);
         c.scaleMin   = ReadVector2(o["scaleMin"], c.scaleMin);
         c.scaleMax   = ReadVector2(o["scaleMax"], c.scaleMax);
-        if (o["uniformScale"].IsBool()) c.uniformScale = o["uniformScale"].AsBool(c.uniformScale);
+        if (o["uniformScale"].IsBool()) {
+            c.uniformScale = o["uniformScale"].AsBool(c.uniformScale);
+        }
         c.startScale = AsFloat(o["startScale"], c.startScale);
         c.endScale   = AsFloat(o["endScale"], c.endScale);
         // 発生
@@ -351,31 +445,51 @@ namespace {
         c.velocitySpeed  = AsFloat(o["velocitySpeed"], c.velocitySpeed);
         c.velocityJitter = AsFloat(o["velocityJitter"], c.velocityJitter);
         // 回転（3D姿勢）
-        if (o["randomRotateOnSpawn"].IsBool()) c.randomRotateOnSpawn = o["randomRotateOnSpawn"].AsBool(c.randomRotateOnSpawn);
+        if (o["randomRotateOnSpawn"].IsBool()) {
+            c.randomRotateOnSpawn = o["randomRotateOnSpawn"].AsBool(c.randomRotateOnSpawn);
+        }
         c.randomRotateRange = ReadVector3(o["randomRotateRange"], c.randomRotateRange);
         c.rotateSpeed       = ReadVector3(o["rotateSpeed"], c.rotateSpeed);
         // 周回（orbit）
-        if (o["orbitEnabled"].IsBool()) c.orbitEnabled = o["orbitEnabled"].AsBool(c.orbitEnabled);
+        if (o["orbitEnabled"].IsBool()) {
+            c.orbitEnabled = o["orbitEnabled"].AsBool(c.orbitEnabled);
+        }
         c.orbitSpinSpeed   = AsFloat(o["orbitSpinSpeed"], c.orbitSpinSpeed);
         c.orbitTumbleSpeed = AsFloat(o["orbitTumbleSpeed"], c.orbitTumbleSpeed);
         c.orbitTumbleAxis  = ReadVector3(o["orbitTumbleAxis"], c.orbitTumbleAxis);
-        if (o["orbitRadiusEnable"].IsBool()) c.orbitRadiusEnable = o["orbitRadiusEnable"].AsBool(c.orbitRadiusEnable);
+        if (o["orbitRadiusEnable"].IsBool()) {
+            c.orbitRadiusEnable = o["orbitRadiusEnable"].AsBool(c.orbitRadiusEnable);
+        }
         c.orbitRadiusEnd   = AsFloat(o["orbitRadiusEnd"], c.orbitRadiusEnd);
         c.orbitRadiusCurve = AsCurve(o["orbitRadiusCurve"], c.orbitRadiusCurve);
         // 収束（spawn→中心）
-        if (o["convergeEnable"].IsBool()) c.convergeEnable = o["convergeEnable"].AsBool(c.convergeEnable);
+        if (o["convergeEnable"].IsBool()) {
+            c.convergeEnable = o["convergeEnable"].AsBool(c.convergeEnable);
+        }
         c.convergeCurve = AsCurve(o["convergeCurve"], c.convergeCurve);
         // Bloom
-        if (o["useBloom"].IsBool()) c.useBloom = o["useBloom"].AsBool(c.useBloom);
+        if (o["useBloom"].IsBool()) {
+            c.useBloom = o["useBloom"].AsBool(c.useBloom);
+        }
         c.bloomIntensity = AsFloat(o["bloomIntensity"], c.bloomIntensity);
         // Dissolve（粒子ごとの寿命）
-        if (o["useDissolve"].IsBool()) c.useDissolve = o["useDissolve"].AsBool(c.useDissolve);
-        if (o["dissolveMaskPath"].IsString()) c.dissolveMaskPath = o["dissolveMaskPath"].AsString();
-        if (o["dissolveInEnable"].IsBool()) c.dissolveInEnable = o["dissolveInEnable"].AsBool(c.dissolveInEnable);
+        if (o["useDissolve"].IsBool()) {
+            c.useDissolve = o["useDissolve"].AsBool(c.useDissolve);
+        }
+        if (o["dissolveMaskPath"].IsString()) {
+            c.dissolveMaskPath = o["dissolveMaskPath"].AsString();
+        }
+        if (o["dissolveInEnable"].IsBool()) {
+            c.dissolveInEnable = o["dissolveInEnable"].AsBool(c.dissolveInEnable);
+        }
         c.dissolveInEnd = AsFloat(o["dissolveInEnd"], c.dissolveInEnd);
-        if (o["dissolveOutEnable"].IsBool()) c.dissolveOutEnable = o["dissolveOutEnable"].AsBool(c.dissolveOutEnable);
+        if (o["dissolveOutEnable"].IsBool()) {
+            c.dissolveOutEnable = o["dissolveOutEnable"].AsBool(c.dissolveOutEnable);
+        }
         c.dissolveOutStart = AsFloat(o["dissolveOutStart"], c.dissolveOutStart);
-        if (o["dissolveEdgeEnable"].IsBool()) c.dissolveEdgeEnable = o["dissolveEdgeEnable"].AsBool(c.dissolveEdgeEnable);
+        if (o["dissolveEdgeEnable"].IsBool()) {
+            c.dissolveEdgeEnable = o["dissolveEdgeEnable"].AsBool(c.dissolveEdgeEnable);
+        }
         c.dissolveEdgeColor = ReadVector4(o["dissolveEdgeColor"], c.dissolveEdgeColor);
         c.dissolveEdgeWidth = AsFloat(o["dissolveEdgeWidth"], c.dissolveEdgeWidth);
         // 多色グラデーションキー
@@ -391,17 +505,25 @@ namespace {
             }
         }
         // Hue 回転
-        if (o["hueShiftEnable"].IsBool()) c.hueShiftEnable = o["hueShiftEnable"].AsBool(c.hueShiftEnable);
+        if (o["hueShiftEnable"].IsBool()) {
+            c.hueShiftEnable = o["hueShiftEnable"].AsBool(c.hueShiftEnable);
+        }
         c.hueShiftSpeed = AsFloat(o["hueShiftSpeed"], c.hueShiftSpeed);
-        if (o["hueShiftRandomPhase"].IsBool()) c.hueShiftRandomPhase = o["hueShiftRandomPhase"].AsBool(c.hueShiftRandomPhase);
+        if (o["hueShiftRandomPhase"].IsBool()) {
+            c.hueShiftRandomPhase = o["hueShiftRandomPhase"].AsBool(c.hueShiftRandomPhase);
+        }
     }
 
     /// <summary>Sound コンポーネント 1 個を読む</summary>
     /// <param name="o">読む JSON オブジェクト</param>
     /// <param name="c">書き込み先（無いキーは既定値のまま）</param>
     void ParseSound(const JsonValue& o, EffectSoundComponent& c) {
-        if (o["displayName"].IsString()) c.displayName = o["displayName"].AsString();
-        if (o["soundName"].IsString()) c.soundName = o["soundName"].AsString();
+        if (o["displayName"].IsString()) {
+            c.displayName = o["displayName"].AsString();
+        }
+        if (o["soundName"].IsString()) {
+            c.soundName = o["soundName"].AsString();
+        }
         c.offset        = ReadVector3(o["offset"], c.offset);
         c.startTime     = AsFloat(o["startTime"], c.startTime);
         c.distanceScale = AsFloat(o["distanceScale"], c.distanceScale);
@@ -412,7 +534,9 @@ namespace {
     /// <param name="o">読む JSON オブジェクト</param>
     /// <param name="c">書き込み先（無いキーは既定値のまま）</param>
     void ParseLight(const JsonValue& o, EffectLightComponent& c) {
-        if (o["displayName"].IsString()) c.displayName = o["displayName"].AsString();
+        if (o["displayName"].IsString()) {
+            c.displayName = o["displayName"].AsString();
+        }
         c.kind           = AsLightKind(o["kind"], c.kind);
         c.offset         = ReadVector3(o["offset"], c.offset);
         c.direction      = ReadVector3(o["direction"], c.direction);
@@ -430,7 +554,9 @@ namespace {
     /// <param name="o">読む JSON オブジェクト</param>
     /// <param name="c">書き込み先（無いキーは既定値のまま）</param>
     void ParseRibbon(const JsonValue& o, EffectRibbonComponent& c) {
-        if (o["displayName"].IsString()) c.displayName = o["displayName"].AsString();
+        if (o["displayName"].IsString()) {
+            c.displayName = o["displayName"].AsString();
+        }
         c.mode      = AsInt(o["mode"], c.mode);
         c.offset    = ReadVector3(o["offset"], c.offset);
         c.startTime = AsFloat(o["startTime"], c.startTime);
@@ -469,12 +595,16 @@ namespace {
         }
         c.coreWhiteness  = AsFloat(o["coreWhiteness"], c.coreWhiteness);
         c.edgeAlpha      = AsFloat(o["edgeAlpha"], c.edgeAlpha);
-        if (o["texturePath"].IsString()) c.texturePath = o["texturePath"].AsString();
+        if (o["texturePath"].IsString()) {
+            c.texturePath = o["texturePath"].AsString();
+        }
         c.blendMode      = AsInt(o["blendMode"], c.blendMode);
         c.timeGroup      = AsInt(o["timeGroup"], c.timeGroup);
         c.uvTilesPerUnit = AsFloat(o["uvTilesPerUnit"], c.uvTilesPerUnit);
         c.uvScrollSpeed  = ReadVector2(o["uvScrollSpeed"], c.uvScrollSpeed);
-        if (o["useBloom"].IsBool()) c.useBloom = o["useBloom"].AsBool(c.useBloom);
+        if (o["useBloom"].IsBool()) {
+            c.useBloom = o["useBloom"].AsBool(c.useBloom);
+        }
         c.bloomIntensity = AsFloat(o["bloomIntensity"], c.bloomIntensity);
     }
 }
@@ -493,8 +623,12 @@ namespace EffectDefIO {
             out.name = root["name"].AsString();
         }
         out.totalDuration = AsFloat(root["totalDuration"], out.totalDuration);
-        if (root["loop"].IsBool()) out.loop = root["loop"].AsBool(out.loop);
-        if (root["reflect"].IsBool()) out.reflect = root["reflect"].AsBool(out.reflect);
+        if (root["loop"].IsBool()) {
+            out.loop = root["loop"].AsBool(out.loop);
+        }
+        if (root["reflect"].IsBool()) {
+            out.reflect = root["reflect"].AsBool(out.reflect);
+        }
 
         // primitives
         const JsonValue& prims = root["primitives"];
@@ -709,7 +843,9 @@ namespace EffectDefIO {
         root["totalDuration"] = static_cast<double>(def.totalDuration);
         root["loop"] = def.loop;
         // 既定（映す）のときは書かない＝既存の JSON を保存し直しても差分が出ない
-        if (!def.reflect) root["reflect"] = false;
+        if (!def.reflect) {
+            root["reflect"] = false;
+        }
 
         JsonValue primArr = JsonValue::MakeArray();
         for (const auto& c : def.primitives) {

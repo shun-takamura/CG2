@@ -31,7 +31,9 @@ void LightningRuntime::SetEndpoints(const Vector3& start, const Vector3& end) {
 void LightningRuntime::SetViewAngleFadePower(float p) {
     viewAngleFadePower_ = p;
     for (auto& bolt : bolts_) {
-        if (bolt.renderer) bolt.renderer->SetViewAngleFadePower(p);
+        if (bolt.renderer) {
+            bolt.renderer->SetViewAngleFadePower(p);
+        }
     }
 }
 
@@ -50,7 +52,9 @@ void LightningRuntime::Regenerate(BoltState& bolt) {
 }
 
 void LightningRuntime::Update(Camera* camera, float deltaTime) {
-    if (!active_) return;
+    if (!active_) {
+        return;
+    }
 
     for (auto& bolt : bolts_) {
         // 寿命を進める
@@ -68,7 +72,9 @@ void LightningRuntime::Update(Camera* camera, float deltaTime) {
 }
 
 void LightningRuntime::Draw() {
-    if (!active_) return;
+    if (!active_) {
+        return;
+    }
     for (auto& bolt : bolts_) {
         if (bolt.renderer && bolt.initialized) {
             // 寿命が後半に入っているほど α を落とすことで「フェードアウト中の古い雷」を演出。
@@ -78,7 +84,9 @@ void LightningRuntime::Draw() {
             float fade = 1.0f;
             if (halfLife > kMinHalfLife && bolt.remaining < halfLife) {
                 fade = bolt.remaining / halfLife;
-                if (fade < 0.0f) fade = 0.0f;
+                if (fade < 0.0f) {
+                    fade = 0.0f;
+                }
             }
             // 元の頂点αは既に焼き込まれている。ここでは MaterialColor の α を fade に。
             // bolt.renderer->SetColor は SetTranslate/Scale と並ぶ動的設定

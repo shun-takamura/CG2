@@ -61,8 +61,12 @@ void BloomEffect::Resize(uint32_t width, uint32_t height)
 	for (auto& level : levels_) {
 		w = (std::max)(w / 2, 1u);
 		h = (std::max)(h / 2, 1u);
-		if (level.ping) level.ping->Resize(w, h);
-		if (level.pong) level.pong->Resize(w, h);
+		if (level.ping) {
+			level.ping->Resize(w, h);
+		}
+		if (level.pong) {
+			level.pong->Resize(w, h);
+		}
 	}
 }
 
@@ -110,7 +114,9 @@ void BloomEffect::CreateRootSignature(DirectXCore* dxCore)
 	Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob, errorBlob;
 	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 	if (FAILED(hr)) {
-		if (errorBlob) OutputDebugStringA(static_cast<char*>(errorBlob->GetBufferPointer()));
+		if (errorBlob) {
+			OutputDebugStringA(static_cast<char*>(errorBlob->GetBufferPointer()));
+		}
 		assert(false);
 	}
 	hr = dxCore->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(),

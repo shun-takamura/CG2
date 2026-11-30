@@ -134,14 +134,18 @@ void HubLoadoutSequence::StartEnter() {
 }
 
 void HubLoadoutSequence::StartLeave() {
-	if (phase_ != Phase::Browsing) return;
+	if (phase_ != Phase::Browsing) {
+		return;
+	}
 	phase_ = Phase::Leaving;
 	time_ = 0.0f;
 }
 
 void HubLoadoutSequence::StartSwap() {
 	// 山のてっぺんの前ならそのまま（てっぺんで最新の装備に入れ替える）
-	if (swapTime_ >= 0.0f && swapTime_ < swapPeakTime_) return;
+	if (swapTime_ >= 0.0f && swapTime_ < swapPeakTime_) {
+		return;
+	}
 	swapTime_ = 0.0f;
 }
 
@@ -154,21 +158,27 @@ void HubLoadoutSequence::Stop() {
 }
 
 void HubLoadoutSequence::Update(float deltaTime) {
-	if (phase_ == Phase::Idle || phase_ == Phase::Finished) return;
+	if (phase_ == Phase::Idle || phase_ == Phase::Finished) {
+		return;
+	}
 	time_ += deltaTime;
 	glitchTime_ += deltaTime;
 
 	switch (phase_) {
 	case Phase::Entering:
 		uiTime_ = time_ - EnterUiStart();
-		if (uiTime_ >= 0.0f) phase_ = Phase::Browsing;
+		if (uiTime_ >= 0.0f) {
+			phase_ = Phase::Browsing;
+		}
 		break;
 	case Phase::Browsing:
 		uiTime_ += deltaTime;
 		break;
 	case Phase::Leaving:
 		uiTime_ += deltaTime;
-		if (time_ >= LeaveEnd()) phase_ = Phase::Finished;
+		if (time_ >= LeaveEnd()) {
+			phase_ = Phase::Finished;
+		}
 		break;
 	default:
 		break;
@@ -179,14 +189,20 @@ void HubLoadoutSequence::Update(float deltaTime) {
 		tweenTime_ += deltaTime;
 		const float k = tweenSeconds_ > 0.0f ? SmoothStep(tweenTime_ / tweenSeconds_) : 1.0f;
 		camera_ = LerpShot(tweenFrom_, tweenTo_, k);
-		if (k >= 1.0f) tweenTime_ = -1.0f;
+		if (k >= 1.0f) {
+			tweenTime_ = -1.0f;
+		}
 	}
 
 	if (swapTime_ >= 0.0f) {
 		const float before = swapTime_;
 		swapTime_ += deltaTime;
-		if (before < swapPeakTime_ && swapTime_ >= swapPeakTime_) swapPeakPending_ = true;
-		if (swapTime_ > swapPeakTime_ + swapFall_) swapTime_ = -1.0f;
+		if (before < swapPeakTime_ && swapTime_ >= swapPeakTime_) {
+			swapPeakPending_ = true;
+		}
+		if (swapTime_ > swapPeakTime_ + swapFall_) {
+			swapTime_ = -1.0f;
+		}
 	}
 }
 
@@ -198,10 +214,14 @@ bool HubLoadoutSequence::ConsumeSwapPeak() {
 
 float HubLoadoutSequence::Bump(float t, float center, float rise, float fall, float peak) {
 	if (t < center) {
-		if (rise <= 0.0f) return 0.0f;
+		if (rise <= 0.0f) {
+			return 0.0f;
+		}
 		return peak * SmoothStep(1.0f - (center - t) / rise);
 	}
-	if (fall <= 0.0f) return t == center ? peak : 0.0f;
+	if (fall <= 0.0f) {
+		return t == center ? peak : 0.0f;
+	}
 	return peak * SmoothStep(1.0f - (t - center) / fall);
 }
 
@@ -264,7 +284,9 @@ HubLoadoutSequence::View HubLoadoutSequence::Evaluate() const {
 }
 
 void HubLoadoutSequence::Orbit(float yawDegrees) {
-	if (yawDegrees == 0.0f) return;
+	if (yawDegrees == 0.0f) {
+		return;
+	}
 	tweenTime_ = -1.0f;
 	camera_.yawDegrees += yawDegrees;
 }
@@ -280,7 +302,9 @@ void HubLoadoutSequence::SetShot(int tab, bool immediate) {
 	tweenFrom_ = camera_;
 	tweenTo_ = target;
 	float delta = std::fmod(target.yawDegrees - camera_.yawDegrees + kHalfTurnDegrees, kFullTurnDegrees);
-	if (delta < 0.0f) delta += kFullTurnDegrees;
+	if (delta < 0.0f) {
+		delta += kFullTurnDegrees;
+	}
 	tweenTo_.yawDegrees = camera_.yawDegrees + delta - kHalfTurnDegrees;
 	tweenTime_ = 0.0f;
 }
@@ -305,7 +329,9 @@ void HubLoadoutSequence::GetCamera(const Vector3& mechOrigin, Vector3& eye, Vect
 }
 
 void HubLoadoutSequence::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};
@@ -333,7 +359,9 @@ void HubLoadoutSequence::LoadTuning(const JsonValue& node) {
 	if (shots.IsArray()) {
 		for (size_t i = 0; i < shots.Size() && i < shots_.size(); ++i) {
 			const JsonValue& s = shots[i];
-			if (!s.IsObject()) continue;
+			if (!s.IsObject()) {
+				continue;
+			}
 			shots_[i].yawDegrees = static_cast<float>(s["yawDegrees"].AsDouble(shots_[i].yawDegrees));
 			shots_[i].pitchDegrees = static_cast<float>(s["pitchDegrees"].AsDouble(shots_[i].pitchDegrees));
 			shots_[i].distance = static_cast<float>(s["distance"].AsDouble(shots_[i].distance));
@@ -418,7 +446,9 @@ void HubLoadoutSequence::OnImGui() {
 #ifdef _DEBUG
 	static const char* kPhaseNames[] = { "Idle", "Entering", "Browsing", "Leaving", "Finished" };
 	ImGui::Text("Phase: %s  t=%.2f  ui=%.2f", kPhaseNames[static_cast<int>(phase_)], time_, uiTime_);
-	if (ImGui::Button("Reset To Defaults##Loadout")) ResetToDefaults();
+	if (ImGui::Button("Reset To Defaults##Loadout")) {
+		ResetToDefaults();
+	}
 	ImGui::SeparatorText("Enter");
 	ImGui::DragFloat("Console Collapse (s)", &consoleCollapseSeconds_, 0.01f, 0.0f, 3.0f);
 	ImGui::DragFloat("Cut Time (s)", &cutTime_, 0.01f, 0.0f, 5.0f);
@@ -458,7 +488,9 @@ void HubLoadoutSequence::OnImGui() {
 		ImGui::PushID(i);
 		if (ImGui::TreeNode(kShotNames[i])) {
 			// 値を変えながら見るときは View で今のカメラをこの位置にする
-			if (ImGui::Button("View")) SetShot(i, true);
+			if (ImGui::Button("View")) {
+				SetShot(i, true);
+			}
 			ImGui::DragFloat("Yaw (deg)", &shots_[i].yawDegrees, 0.5f, -360.0f, 360.0f);
 			ImGui::DragFloat("Pitch (deg)", &shots_[i].pitchDegrees, 0.1f, -60.0f, 60.0f);
 			ImGui::DragFloat("Distance (m)", &shots_[i].distance, 0.1f, 1.0f, 200.0f);

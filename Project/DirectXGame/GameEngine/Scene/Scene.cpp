@@ -59,15 +59,21 @@ DebugCamera* Scene::GetDebugCamera() {
 }
 
 void Scene::AddHighlight(IImGuiEditable* e) {
-	if (!e) return;
+	if (!e) {
+		return;
+	}
 	if (std::find(highlightedEntities_.begin(), highlightedEntities_.end(), e)
-		!= highlightedEntities_.end()) return;
+		!= highlightedEntities_.end()) {
+		return;
+	}
 	highlightedEntities_.push_back(e);
 }
 
 void Scene::RemoveHighlight(IImGuiEditable* e) {
 	auto it = std::find(highlightedEntities_.begin(), highlightedEntities_.end(), e);
-	if (it != highlightedEntities_.end()) highlightedEntities_.erase(it);
+	if (it != highlightedEntities_.end()) {
+		highlightedEntities_.erase(it);
+	}
 }
 
 void Scene::ClearHighlights() {
@@ -76,10 +82,14 @@ void Scene::ClearHighlights() {
 
 void Scene::RunIdPass(ID3D12GraphicsCommandList* commandList) {
 	(void)commandList;
-	if (highlightedEntities_.empty() && !HasExtraIdPassObjects()) return;
+	if (highlightedEntities_.empty() && !HasExtraIdPassObjects()) {
+		return;
+	}
 
 	for (IImGuiEditable* e : highlightedEntities_) {
-		if (!e) continue;
+		if (!e) {
+			continue;
+		}
 		// Object3D
 		for (const auto& obj : object3DInstances_) {
 			if (static_cast<IImGuiEditable*>(obj.get()) == e) {
@@ -104,7 +114,9 @@ void Scene::RunIdPass(ID3D12GraphicsCommandList* commandList) {
 	next: ;
 	}
 
-	if (HasExtraIdPassObjects()) DrawExtraIdPassObjects();
+	if (HasExtraIdPassObjects()) {
+		DrawExtraIdPassObjects();
+	}
 }
 
 void Scene::UpdateGlobalEffects(Camera* camera, float deltaTime) {
@@ -124,7 +136,9 @@ void Scene::DrawGlobalEffects() {
 }
 
 void Scene::SetUseDebugCamera(bool enabled) {
-	if (enabled == useDebugCamera_) return;
+	if (enabled == useDebugCamera_) {
+		return;
+	}
 	Camera* sc = GetCamera();
 	if (!sc) {
 		useDebugCamera_ = enabled;
@@ -161,9 +175,13 @@ void Scene::SetUseDebugCamera(bool enabled) {
 }
 
 void Scene::UpdateDebugCameraIfActive() {
-	if (!useDebugCamera_) return;
+	if (!useDebugCamera_) {
+		return;
+	}
 	Camera* sc = GetCamera();
-	if (!sc || !debugCamera_) return;
+	if (!sc || !debugCamera_) {
+		return;
+	}
 
 #ifdef USE_IMGUI
 	// Scene ビューポートにマウスがホバーしているときだけ入力を受け取る
@@ -199,10 +217,14 @@ void Scene::UpdateDebugCameraIfActive() {
 }
 
 void Scene::DrawSceneCameraGizmo() {
-	if (!useDebugCamera_) return;
+	if (!useDebugCamera_) {
+		return;
+	}
 
 	LineRenderer* lr = LineRenderer::GetInstance();
-	if (!lr) return;
+	if (!lr) {
+		return;
+	}
 
 	// スナップしたシーンカメラの world matrix を構築
 	Transform t{};
@@ -284,21 +306,29 @@ void Scene::ProcessAsyncLoads()
 	// （ここに来た時点で前フレームの GPU 処理は完了している）
 	deferredDeletes_.clear();
 
-	if (!dxCore_) return;
+	if (!dxCore_) {
+		return;
+	}
 	ModelManager::GetInstance()->FlushGPUUpload(dxCore_, 1);
 }
 
 float Scene::GetScaledDeltaTime() const
 {
-	if (!dxCore_) return 0.0f;
+	if (!dxCore_) {
+		return 0.0f;
+	}
 	return dxCore_->GetScaledDeltaTime() * timeScales_[static_cast<int>(TimeGroup::World)];
 }
 
 float Scene::GetScaledDeltaTime(TimeGroup g) const
 {
-	if (!dxCore_) return 0.0f;
+	if (!dxCore_) {
+		return 0.0f;
+	}
 	int i = static_cast<int>(g);
-	if (i < 0 || i >= static_cast<int>(TimeGroup::Count)) return dxCore_->GetScaledDeltaTime();
+	if (i < 0 || i >= static_cast<int>(TimeGroup::Count)) {
+		return dxCore_->GetScaledDeltaTime();
+	}
 	return dxCore_->GetScaledDeltaTime() * timeScales_[i];
 }
 
@@ -317,7 +347,9 @@ Object3DInstance* Scene::AddDynamicObject(const std::string& dirPath, const std:
 }
 
 Object3DInstance* Scene::AdoptDynamicObject(std::unique_ptr<Object3DInstance> object) {
-	if (!object) return nullptr;
+	if (!object) {
+		return nullptr;
+	}
 	Object3DInstance* raw = object.get();
 	object3DInstances_.push_back(std::move(object));
 	return raw;
@@ -340,7 +372,9 @@ SpriteInstance* Scene::AddDynamicSprite(const std::string& texturePath, float cl
 }
 
 SpriteInstance* Scene::AdoptDynamicSprite(std::unique_ptr<SpriteInstance> sprite) {
-	if (!sprite) return nullptr;
+	if (!sprite) {
+		return nullptr;
+	}
 	SpriteInstance* raw = sprite.get();
 	dynamicSprites_.push_back(std::move(sprite));
 	return raw;
@@ -399,7 +433,9 @@ void Scene::DestroyDynamicEntity(IImGuiEditable* e) {
 }
 
 bool Scene::ReleaseDynamicEntity(IImGuiEditable* e) {
-	if (!e) return false;
+	if (!e) {
+		return false;
+	}
 
 	// Primitive
 	{
@@ -438,7 +474,9 @@ void Scene::DestroyDynamicEntitiesIf(const std::function<bool(IImGuiEditable* e)
 	// 当てはまる物を遅延破棄キューへ移し、空になった枠を詰める
 	auto sweep = [this, &shouldDestroy](auto& items) {
 		for (auto& item : items) {
-			if (item && shouldDestroy(item.get())) DeferDelete(std::move(item));
+			if (item && shouldDestroy(item.get())) {
+				DeferDelete(std::move(item));
+			}
 		}
 		items.erase(std::remove(items.begin(), items.end(), nullptr), items.end());
 	};
@@ -461,7 +499,9 @@ void Scene::ClearAllDynamicEntities() {
 }
 
 bool Scene::IsDynamicEntityAlive(IImGuiEditable* e) const {
-	if (!e) return false;
+	if (!e) {
+		return false;
+	}
 	for (const auto& p : dynamicPrimitives_) if (p.get() == e) return true;
 	for (const auto& o : object3DInstances_) if (o.get() == e) return true;
 	for (const auto& a : dynamicAnimated_)   if (a.get() == e) return true;
@@ -491,16 +531,24 @@ void Scene::RemoveDynamicPrimitive(const std::string& name) {
 #ifdef USE_IMGUI
 bool Scene::IsDynamicObject(IImGuiEditable* editable) const {
 	for (const auto& p : dynamicPrimitives_) {
-		if (static_cast<IImGuiEditable*>(p.get()) == editable) return true;
+		if (static_cast<IImGuiEditable*>(p.get()) == editable) {
+			return true;
+		}
 	}
 	for (const auto& o : object3DInstances_) {
-		if (static_cast<IImGuiEditable*>(o.get()) == editable) return true;
+		if (static_cast<IImGuiEditable*>(o.get()) == editable) {
+			return true;
+		}
 	}
 	for (const auto& s : dynamicSprites_) {
-		if (static_cast<IImGuiEditable*>(s.get()) == editable) return true;
+		if (static_cast<IImGuiEditable*>(s.get()) == editable) {
+			return true;
+		}
 	}
 	for (const auto& a : dynamicAnimated_) {
-		if (static_cast<IImGuiEditable*>(a.get()) == editable) return true;
+		if (static_cast<IImGuiEditable*>(a.get()) == editable) {
+			return true;
+		}
 	}
 	return false;
 }

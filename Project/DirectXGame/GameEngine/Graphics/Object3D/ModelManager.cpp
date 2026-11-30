@@ -9,7 +9,9 @@ void ModelManager::Initialize(DirectXCore* dxCore)
 
 void ModelManager::LoadModel(const std::string& directoryPath, const std::string& filePath)
 {
-	if (loadObserver_) loadObserver_(directoryPath, filePath);
+	if (loadObserver_) {
+		loadObserver_(directoryPath, filePath);
+	}
 
 	// ============================================
 	// エントリの取得 or 作成（オーナー権の決定）
@@ -114,15 +116,21 @@ void ModelManager::PreloadCPU(const std::string& directoryPath, const std::strin
 
 bool ModelManager::BeginModelGPUAsync(const std::string& filePath)
 {
-	if (!modelCore_) return false;
+	if (!modelCore_) {
+		return false;
+	}
 	ModelInstance* target = nullptr;
 	{
 		std::lock_guard<std::mutex> lock(mutex_);
 		auto it = models.find(filePath);
-		if (it != models.end()) target = it->second.get();
+		if (it != models.end()) {
+			target = it->second.get();
+		}
 	}
 	// CPU フェーズの途中（別スレッドが読んでいる）・済みの物は触らない
-	if (!target || !target->IsCPUReady() || target->IsGPUReady() || target->IsGPUPending()) return false;
+	if (!target || !target->IsCPUReady() || target->IsGPUReady() || target->IsGPUPending()) {
+		return false;
+	}
 
 	// 待ちの列に入っていれば外す（FlushGPUUpload が同期で仕上げないように）
 	{
@@ -131,7 +139,9 @@ bool ModelManager::BeginModelGPUAsync(const std::string& filePath)
 	}
 
 	DirectXCore* dxCore = modelCore_->GetDXCore();
-	if (target->BeginGPUAsync(modelCore_.get(), dxCore)) return true;
+	if (target->BeginGPUAsync(modelCore_.get(), dxCore)) {
+		return true;
+	}
 	// FS 経路は転送をコマンドリストに積んだだけなので、その場で仕上げてよい
 	target->FinishGPU(dxCore);
 	return false;
@@ -139,14 +149,20 @@ bool ModelManager::BeginModelGPUAsync(const std::string& filePath)
 
 void ModelManager::FinishModelGPU(const std::string& filePath)
 {
-	if (!modelCore_) return;
+	if (!modelCore_) {
+		return;
+	}
 	ModelInstance* target = nullptr;
 	{
 		std::lock_guard<std::mutex> lock(mutex_);
 		auto it = models.find(filePath);
-		if (it != models.end()) target = it->second.get();
+		if (it != models.end()) {
+			target = it->second.get();
+		}
 	}
-	if (target) target->FinishGPU(modelCore_->GetDXCore());
+	if (target) {
+		target->FinishGPU(modelCore_->GetDXCore());
+	}
 }
 
 bool ModelManager::IsCPUReady(const std::string& filePath) const
@@ -165,14 +181,18 @@ bool ModelManager::IsGPUReady(const std::string& filePath) const
 
 void ModelManager::FlushGPUUpload(DirectXCore* dxCore, int maxItems)
 {
-	if (!dxCore || !modelCore_) return;
+	if (!dxCore || !modelCore_) {
+		return;
+	}
 
 	for (int processed = 0; processed < maxItems; ++processed) {
 		// キューから 1 件取り出す
 		std::string key;
 		{
 			std::lock_guard<std::mutex> lock(gpuQueueMutex_);
-			if (pendingGPU_.empty()) return;
+			if (pendingGPU_.empty()) {
+				return;
+			}
 			key = std::move(pendingGPU_.front());
 			pendingGPU_.erase(pendingGPU_.begin());
 		}

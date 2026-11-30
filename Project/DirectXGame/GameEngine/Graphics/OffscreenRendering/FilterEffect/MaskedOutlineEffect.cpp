@@ -44,7 +44,9 @@ void MaskedOutlineEffect::InitializeMaskedOutline(
 
 void MaskedOutlineEffect::UpdateConstantBuffer()
 {
-	if (!constantBufferMappedPtr_) return;
+	if (!constantBufferMappedPtr_) {
+		return;
+	}
 
 	MaskedOutlineParamsCB cb{};
 	cb.projectionInverse = projectionInverse_;

@@ -74,7 +74,9 @@ void SceneManager::Update() {
 	TransitionManager* transitions = TransitionManager::GetInstance();
 	if (transitions->IsSkippable() && input_ && !AttractMode::GetInstance()->IsEnabled()) {
 		const InputActionMap* actions = input_->GetActionMap();
-		if (actions && actions->AnyInputTriggered()) transitions->RequestSkip();
+		if (actions && actions->AnyInputTriggered()) {
+			transitions->RequestSkip();
+		}
 	}
 	transitions->Update();
 
@@ -154,7 +156,9 @@ void SceneManager::ChangeScene(const std::string& sceneName, TransitionType cove
 	// 覆う側も開く側もシーンが演じる（③ リフトの縦穴。16_StageStart.md §4.2）：暗転させずにそのまま差し替える。
 	// ロードの間は前のシーンの最後の1枚が残る（同期ロード）。行き先のシーンは前のシーンの続きの見え方で始める取り決め
 	if (coverType == TransitionManager::kCoverByScene && revealType == TransitionManager::kRevealByScene) {
-		if (!nextScene_) ChangeSceneImmediate(sceneName);
+		if (!nextScene_) {
+			ChangeSceneImmediate(sceneName);
+		}
 		return;
 	}
 
@@ -201,7 +205,9 @@ void SceneManager::ChangeSceneImmediate(const std::string& sceneName) {
 }
 
 void SceneManager::ExecuteSceneChange() {
-	if (pendingSceneName_.empty()) return;
+	if (pendingSceneName_.empty()) {
+		return;
+	}
 
 	MarkSceneChange(SceneChangeTiming::ChangeBegin);
 	if (currentScene_) {
@@ -259,7 +265,9 @@ void SceneManager::LoadCurrentScene() {
 			DStorageManager::GetInstance()->EndBatchAndWait();
 		}
 		// 計測中だけ GPU 転送の完了まで区間に含める（FS も DStorage と同条件で比べるため）
-		if (dxCore_ && lp->IsMeasurementMode()) dxCore_->FlushCommandList();
+		if (dxCore_ && lp->IsMeasurementMode()) {
+			dxCore_->FlushCommandList();
+		}
 	}
 	MarkSceneChange(SceneChangeTiming::Initialized);
 
@@ -290,17 +298,23 @@ void SceneManager::MarkSceneChange(SceneChangeTiming::Mark mark) {
 		t.from = currentSceneName_.empty() ? std::string("(none)") : currentSceneName_;
 		t.to = pendingSceneName_;
 	}
-	if (!t.active) return;
+	if (!t.active) {
+		return;
+	}
 
 	t.wallMs[mark] = LoadProfiler::NowMs();
 	t.cpuMs[mark] = LoadProfiler::ProcessCpuMs();
-	if (mark == SceneChangeTiming::Initialized) t.waitingFirstUpdate = true;
+	if (mark == SceneChangeTiming::Initialized) {
+		t.waitingFirstUpdate = true;
+	}
 }
 
 void SceneManager::OnFramePresented() {
 	SceneChangeTiming& t = changeTiming_;
 	// 最初の Update を通った後のフレームだけ（遷移演出中の Present は対象外）
-	if (!t.active || t.waitingFirstUpdate || t.wallMs[SceneChangeTiming::FirstUpdated] == 0.0) return;
+	if (!t.active || t.waitingFirstUpdate || t.wallMs[SceneChangeTiming::FirstUpdated] == 0.0) {
+		return;
+	}
 
 	MarkSceneChange(SceneChangeTiming::Presented);
 	LogSceneChangeTiming();

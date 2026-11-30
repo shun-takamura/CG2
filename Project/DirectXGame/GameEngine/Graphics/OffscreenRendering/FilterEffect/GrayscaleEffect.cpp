@@ -40,7 +40,9 @@ void GrayscaleEffect::Initialize(
 
 void GrayscaleEffect::UpdateConstantBuffer()
 {
-	if (!constantBufferMappedPtr_) return;
+	if (!constantBufferMappedPtr_) {
+		return;
+	}
 
 	GrayscaleParamsCB cb;
 	cb.intensity = intensity_;

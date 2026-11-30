@@ -21,7 +21,9 @@ namespace {
 	/// <returns>単位ベクトル。長さがほぼ 0 なら +Z</returns>
 	Vector3 SafeNormalize(const Vector3& v) {
 		float len = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-		if (len < kNearZeroLength) return { 0.0f, 0.0f, 1.0f };
+		if (len < kNearZeroLength) {
+			return { 0.0f, 0.0f, 1.0f };
+		}
 		return { v.x / len, v.y / len, v.z / len };
 	}
 
@@ -47,7 +49,9 @@ void RailCameraController::Initialize(Camera* camera) {
 }
 
 void RailCameraController::Update(float deltaTime) {
-	if (!camera_ || !cameraPath_) return;
+	if (!camera_ || !cameraPath_) {
+		return;
+	}
 
 	if (!paused_) {
 		progress_ += speed_ * deltaTime;
@@ -100,7 +104,9 @@ void RailCameraController::Update(float deltaTime) {
 			// progress_ を挟む区間 [A,B] を探す（t 昇順前提）
 			size_t i = 0;
 			for (; i + 1 < n; ++i) {
-				if (progress_ < keys[i + 1]->t) break;
+				if (progress_ < keys[i + 1]->t) {
+					break;
+				}
 			}
 			const CameraRotKey* A = keys[i].get();
 			const CameraRotKey* B = keys[i + 1].get();

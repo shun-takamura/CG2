@@ -44,7 +44,9 @@ void PrecisionBlurEffect::Initialize(
 }
 
 void PrecisionBlurEffect::UpdateConstantBuffer() {
-    if (!constantBufferMappedPtr_) return;
+    if (!constantBufferMappedPtr_) {
+        return;
+    }
 
     PrecisionBlurParamsCB cb;
     cb.intensity = intensity_;

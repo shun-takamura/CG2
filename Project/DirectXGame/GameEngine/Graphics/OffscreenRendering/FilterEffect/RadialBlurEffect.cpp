@@ -42,7 +42,9 @@ void RadialBlurEffect::InitializeDepth(
 
 void RadialBlurEffect::UpdateConstantBuffer()
 {
-	if (!constantBufferMappedPtr_) return;
+	if (!constantBufferMappedPtr_) {
+		return;
+	}
 
 	RadialBlurParamsCB cb{};
 	cb.center[0] = centerArray_[0];
@@ -75,7 +77,9 @@ void RadialBlurEffect::ResetParams()
 float RadialBlurEffect::DepthAtDistance(float distance, float nearClip, float farClip)
 {
 	// MakePerspectiveFovMatrix（z' = f/(f-n)·z − n·f/(f-n)、w = z）の深度
-	if (distance <= nearClip || farClip <= nearClip) return 0.0f;
+	if (distance <= nearClip || farClip <= nearClip) {
+		return 0.0f;
+	}
 	return farClip / (farClip - nearClip) * (1.0f - nearClip / distance);
 }
 
@@ -92,7 +96,11 @@ void RadialBlurEffect::SetBlurWidth(float width)
 
 void RadialBlurEffect::SetNumSamples(int samples)
 {
-	if (samples < 1) samples = 1;
-	if (samples > kMaxNumSamples) samples = kMaxNumSamples;
+	if (samples < 1) {
+		samples = 1;
+	}
+	if (samples > kMaxNumSamples) {
+		samples = kMaxNumSamples;
+	}
 	numSamples_ = samples;
 }

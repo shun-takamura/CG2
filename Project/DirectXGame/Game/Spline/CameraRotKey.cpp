@@ -14,7 +14,9 @@ namespace {
 }
 
 std::string CameraRotKey::GetName() const {
-    if (!name_.empty()) return name_;
+    if (!name_.empty()) {
+        return name_;
+    }
     char buf[kNameBufferSize];
     std::snprintf(buf, sizeof(buf), "RotKey t=%.2f", t);
     return buf;

@@ -47,11 +47,15 @@ namespace {
     /// <returns>整数の列</returns>
     std::vector<long> SplitCsv(const std::string& s) {
         std::vector<long> out;
-        if (s.empty()) return out;
+        if (s.empty()) {
+            return out;
+        }
         std::stringstream ss(s);
         std::string item;
         while (std::getline(ss, item, ',')) {
-            if (!item.empty()) out.push_back(std::strtol(item.c_str(), nullptr, kDecimalBase));
+            if (!item.empty()) {
+                out.push_back(std::strtol(item.c_str(), nullptr, kDecimalBase));
+            }
         }
         return out;
     }
@@ -94,7 +98,9 @@ void ReplaySystem::InitializeReplay(const std::string& dir) {
     std::string line;
     while (std::getline(in, line)) {
         const size_t fp = line.find("frame=");
-        if (fp == std::string::npos) continue;
+        if (fp == std::string::npos) {
+            continue;
+        }
 
         FrameRecord rec;
         std::stringstream ss(line.substr(fp));
@@ -105,7 +111,9 @@ void ReplaySystem::InitializeReplay(const std::string& dir) {
                 rec.dt = std::strtof(v.c_str(), nullptr);
             } else if (token.compare(0, kKeyboardPrefixLength, "kb=") == 0) {
                 for (long code : SplitCsv(token.substr(kKeyboardPrefixLength))) {
-                    if (code >= 0 && code < kKeyCount) rec.keys[code] = kKeyPressedBit;
+                    if (code >= 0 && code < kKeyCount) {
+                        rec.keys[code] = kKeyPressedBit;
+                    }
                 }
             } else if (token.compare(0, kMousePrefixLength, "mouse=") == 0) {
                 auto m = SplitCsv(token.substr(kMousePrefixLength));
@@ -141,7 +149,9 @@ void ReplaySystem::RecordFrame(float dt, InputManager* input) {
         bool first = true;
         for (int i = 0; i < kKeyCount; ++i) {
             if (kb->keys_[i] & kKeyPressedBit) {
-                if (!first) line += ",";
+                if (!first) {
+                    line += ",";
+                }
                 line += std::to_string(i);
                 first = false;
             }
@@ -152,10 +162,18 @@ void ReplaySystem::RecordFrame(float dt, InputManager* input) {
     line += " mouse=";
     if (MouseInput* ms = input->GetMouse()) {
         int btn = 0;
-        if (ms->IsButtonPressed(MouseInput::Button::Left))    btn |= 1 << 0;
-        if (ms->IsButtonPressed(MouseInput::Button::Right))   btn |= 1 << 1;
-        if (ms->IsButtonPressed(MouseInput::Button::Middle))  btn |= 1 << 2;
-        if (ms->IsButtonPressed(MouseInput::Button::Button4)) btn |= 1 << 3;
+        if (ms->IsButtonPressed(MouseInput::Button::Left)) {
+            btn |= 1 << 0;
+        }
+        if (ms->IsButtonPressed(MouseInput::Button::Right)) {
+            btn |= 1 << 1;
+        }
+        if (ms->IsButtonPressed(MouseInput::Button::Middle)) {
+            btn |= 1 << 2;
+        }
+        if (ms->IsButtonPressed(MouseInput::Button::Button4)) {
+            btn |= 1 << 3;
+        }
         line += std::to_string(ms->GetDeltaX()) + "," + std::to_string(ms->GetDeltaY())
               + "," + std::to_string(ms->GetDeltaWheel()) + "," + std::to_string(btn);
     } else {

@@ -78,13 +78,21 @@ bool EffectManager::LoadDef(const std::string& filePath) {
 void EffectManager::LoadAllDefsInDirectory(const std::string& dirPath) {
     namespace fs = std::filesystem;
     std::error_code ec;
-    if (!fs::exists(dirPath, ec) || !fs::is_directory(dirPath, ec)) return;
+    if (!fs::exists(dirPath, ec) || !fs::is_directory(dirPath, ec)) {
+        return;
+    }
 
     for (const auto& entry : fs::directory_iterator(dirPath, ec)) {
-        if (ec) break;
-        if (!entry.is_regular_file()) continue;
+        if (ec) {
+            break;
+        }
+        if (!entry.is_regular_file()) {
+            continue;
+        }
         const auto& path = entry.path();
-        if (path.extension() != ".json") continue;
+        if (path.extension() != ".json") {
+            continue;
+        }
         LoadDef(path.string());
     }
 }
@@ -180,11 +188,15 @@ EffectHandle EffectManager::PlayPreview(const EffectDef& def, const Vector3& wor
 
 void EffectManager::StopAllPreview() {
     for (auto& inst : previewInstances_) {
-        if (inst) inst->Cleanup();
+        if (inst) {
+            inst->Cleanup();
+        }
     }
     // Primitive renderer の解放は Draw のコマンドより遅らせる（次フレーム頭で解放）。
     for (auto& inst : previewInstances_) {
-        if (inst) previewPendingDelete_.push_back(std::move(inst));
+        if (inst) {
+            previewPendingDelete_.push_back(std::move(inst));
+        }
     }
     previewInstances_.clear();
     previewHandleToInstance_.clear();
@@ -192,37 +204,59 @@ void EffectManager::StopAllPreview() {
 
 void EffectManager::Stop(EffectHandle handle) {
     auto it = handleToInstance_.find(handle);
-    if (it == handleToInstance_.end()) return;
-    if (it->second) it->second->RequestStop();
+    if (it == handleToInstance_.end()) {
+        return;
+    }
+    if (it->second) {
+        it->second->RequestStop();
+    }
 }
 
 void EffectManager::SetPosition(EffectHandle handle, const Vector3& pos) {
     auto it = handleToInstance_.find(handle);
-    if (it == handleToInstance_.end()) return;
-    if (it->second) it->second->SetWorldPosition(pos);
+    if (it == handleToInstance_.end()) {
+        return;
+    }
+    if (it->second) {
+        it->second->SetWorldPosition(pos);
+    }
 }
 
 void EffectManager::SetRotation(EffectHandle handle, const Vector3& rotate) {
     auto it = handleToInstance_.find(handle);
-    if (it == handleToInstance_.end()) return;
-    if (it->second) it->second->SetWorldRotation(rotate);
+    if (it == handleToInstance_.end()) {
+        return;
+    }
+    if (it->second) {
+        it->second->SetWorldRotation(rotate);
+    }
 }
 
 void EffectManager::Release(EffectHandle handle) {
     auto it = handleToInstance_.find(handle);
-    if (it == handleToInstance_.end()) return;
-    if (it->second) it->second->RequestRelease();
+    if (it == handleToInstance_.end()) {
+        return;
+    }
+    if (it->second) {
+        it->second->RequestRelease();
+    }
 }
 
 void EffectManager::SetBeamLength(EffectHandle handle, float length) {
     auto it = handleToInstance_.find(handle);
-    if (it == handleToInstance_.end()) return;
-    if (it->second) it->second->SetBeamLength(length);
+    if (it == handleToInstance_.end()) {
+        return;
+    }
+    if (it->second) {
+        it->second->SetBeamLength(length);
+    }
 }
 
 void EffectManager::SetPreviewBeamLength(float length) {
     for (auto& inst : previewInstances_) {
-        if (inst) inst->SetBeamLength(length);
+        if (inst) {
+            inst->SetBeamLength(length);
+        }
     }
 }
 
@@ -233,12 +267,16 @@ bool EffectManager::IsAlive(EffectHandle handle) const {
 void EffectManager::StopAll() {
     // ライト等のスロット予約はその場で解放してOK（GPU描画が参照しないため）。
     for (auto& inst : activeInstances_) {
-        if (inst) inst->Cleanup();
+        if (inst) {
+            inst->Cleanup();
+        }
     }
     // Primitive renderer の解放だけは Draw のコマンドより遅らせる必要があるので
     // 次フレーム頭まで pendingDelete_ で保持する。
     for (auto& inst : activeInstances_) {
-        if (inst) pendingDelete_.push_back(std::move(inst));
+        if (inst) {
+            pendingDelete_.push_back(std::move(inst));
+        }
     }
     activeInstances_.clear();
     handleToInstance_.clear();
@@ -262,7 +300,9 @@ void EffectManager::Update(float deltaTime) {
         PEPPER_SCOPE("EffectManager::UpdateInstances");
         PEPPER_GAUGE("EffectManager.Active", static_cast<double>(activeInstances_.size()));
         for (auto& inst : activeInstances_) {
-            if (inst) inst->Update(camera_, deltaTime);
+            if (inst) {
+                inst->Update(camera_, deltaTime);
+            }
         }
     }
 
@@ -286,7 +326,9 @@ void EffectManager::UpdatePreview(float deltaTime) {
     previewPendingDelete_.clear();
 
     for (auto& inst : previewInstances_) {
-        if (inst) inst->Update(previewCamera_ ? previewCamera_ : camera_, deltaTime);
+        if (inst) {
+            inst->Update(previewCamera_ ? previewCamera_ : camera_, deltaTime);
+        }
     }
 
     for (auto it = previewInstances_.begin(); it != previewInstances_.end();) {
@@ -315,7 +357,9 @@ void EffectManager::UpdatePreview(float deltaTime) {
     if (gpuParticleManager_) {
         std::vector<std::string> keepNames;
         for (const auto& inst : previewInstances_) {
-            if (inst) inst->CollectPreviewGroupNames(keepNames);
+            if (inst) {
+                inst->CollectPreviewGroupNames(keepNames);
+            }
         }
         gpuParticleManager_->UpdatePreviewSim(deltaTime);
         gpuParticleManager_->RecyclePreviewGroups(keepNames);
@@ -324,7 +368,9 @@ void EffectManager::UpdatePreview(float deltaTime) {
 
 void EffectManager::SyncPreview(const EffectDef& def, const Vector3& worldPos) {
     for (auto& inst : previewInstances_) {
-        if (!inst) continue;
+        if (!inst) {
+            continue;
+        }
         inst->SyncFromDef(def);
         inst->SetWorldPosition(worldPos);
     }
@@ -332,29 +378,39 @@ void EffectManager::SyncPreview(const EffectDef& def, const Vector3& worldPos) {
 
 void EffectManager::SetPreviewRotation(const Vector3& rotate) {
     for (auto& inst : previewInstances_) {
-        if (inst) inst->SetWorldRotation(rotate);
+        if (inst) {
+            inst->SetWorldRotation(rotate);
+        }
     }
 }
 
 void EffectManager::RewindPreview() {
     for (auto& inst : previewInstances_) {
-        if (inst) inst->Rewind();
+        if (inst) {
+            inst->Rewind();
+        }
     }
 }
 
 void EffectManager::SeekPreview(float targetTime) {
-    if (targetTime < 0.0f) targetTime = 0.0f;
+    if (targetTime < 0.0f) {
+        targetTime = 0.0f;
+    }
     const float step = 1.0f / kSeekStepFps;
     Camera* cam = previewCamera_ ? previewCamera_ : camera_;
     for (auto& inst : previewInstances_) {
-        if (!inst) continue;
+        if (!inst) {
+            continue;
+        }
         inst->Rewind();
         float remaining = targetTime;
         // ステップ数の暴走ガード（長尺シークでもフレームを潰しすぎない）。
         for (int guard = 0; remaining > kSeekRemainEpsilon && guard < kMaxSeekSteps; ++guard) {
             const float dt = (remaining > step) ? step : remaining;
             inst->Update(cam, dt);
-            if (inst->IsFinished()) break; // 寿命を終えたらそこで停止
+            if (inst->IsFinished()) { // 寿命を終えたらそこで停止
+                break;
+            }
             remaining -= dt;
         }
     }
@@ -362,7 +418,9 @@ void EffectManager::SeekPreview(float targetTime) {
 
 void EffectManager::Draw() {
     for (auto& inst : activeInstances_) {
-        if (inst) inst->Draw();
+        if (inst) {
+            inst->Draw();
+        }
     }
 }
 
@@ -371,54 +429,76 @@ void EffectManager::DrawReflection(const Matrix4x4& mirroredView, const Matrix4x
         gpuParticleManager_->DrawReflection(mirroredView, mirroredViewProjection, mirroredCameraPos);
     }
     for (auto& inst : activeInstances_) {
-        if (inst) inst->DrawReflection(mirroredView, mirroredViewProjection, mirroredCameraPos);
+        if (inst) {
+            inst->DrawReflection(mirroredView, mirroredViewProjection, mirroredCameraPos);
+        }
     }
 }
 
 void EffectManager::DrawDistortionPass() {
     for (auto& inst : activeInstances_) {
-        if (inst) inst->DrawDistortionPass();
+        if (inst) {
+            inst->DrawDistortionPass();
+        }
     }
 }
 
 void EffectManager::DrawDistortionPassPreview() {
     for (auto& inst : previewInstances_) {
-        if (inst) inst->DrawDistortionPassPreview();
+        if (inst) {
+            inst->DrawDistortionPassPreview();
+        }
     }
 }
 
 bool EffectManager::HasActiveDistortionSource() const {
     for (const auto& inst : activeInstances_) {
-        if (inst && inst->HasActiveDistortionSource()) return true;
+        if (inst && inst->HasActiveDistortionSource()) {
+            return true;
+        }
     }
     return false;
 }
 
 void EffectManager::DrawBloomPass() {
     for (auto& inst : activeInstances_) {
-        if (inst) inst->DrawBloomPass();
+        if (inst) {
+            inst->DrawBloomPass();
+        }
     }
-    if (gpuParticleManager_) gpuParticleManager_->DrawBloom();
+    if (gpuParticleManager_) {
+        gpuParticleManager_->DrawBloom();
+    }
 }
 
 void EffectManager::DrawBloomPassPreview() {
     for (auto& inst : previewInstances_) {
-        if (inst) inst->DrawBloomPassPreview();
+        if (inst) {
+            inst->DrawBloomPassPreview();
+        }
     }
-    if (gpuParticleManager_) gpuParticleManager_->DrawBloomPreview();
+    if (gpuParticleManager_) {
+        gpuParticleManager_->DrawBloomPreview();
+    }
 }
 
 bool EffectManager::HasActiveBloomSource(bool preview) const {
     // パーティクルはインスタンス終了後も粒子が残るので、グループの設定で判定する
-    if (gpuParticleManager_ && gpuParticleManager_->HasBloomGroup(preview)) return true;
+    if (gpuParticleManager_ && gpuParticleManager_->HasBloomGroup(preview)) {
+        return true;
+    }
     for (const auto& inst : preview ? previewInstances_ : activeInstances_) {
-        if (inst && inst->HasActiveBloomSource()) return true;
+        if (inst && inst->HasActiveBloomSource()) {
+            return true;
+        }
     }
     return false;
 }
 
 void EffectManager::DrawPreview() {
-    if (!previewCamera_) return;
+    if (!previewCamera_) {
+        return;
+    }
 
     const Matrix4x4 viewMatrix = previewCamera_->GetViewMatrix();
     const Matrix4x4 viewProjectionMatrix = previewCamera_->GetViewProjectionMatrix();
@@ -426,7 +506,9 @@ void EffectManager::DrawPreview() {
 
     // 1. 各Primitive renderer のプレビューWVPを再計算
     for (auto& inst : previewInstances_) {
-        if (inst) inst->UpdatePreviewWVP(viewMatrix, viewProjectionMatrix, cameraPos);
+        if (inst) {
+            inst->UpdatePreviewWVP(viewMatrix, viewProjectionMatrix, cameraPos);
+        }
     }
     // 2. GPU Particle のプレビュー用PerViewを更新
     if (gpuParticleManager_) {
@@ -435,7 +517,9 @@ void EffectManager::DrawPreview() {
 
     // 3. 描画。Primitive → GPU Particle の順（メインと同順）
     for (auto& inst : previewInstances_) {
-        if (inst) inst->DrawPreview();
+        if (inst) {
+            inst->DrawPreview();
+        }
     }
     if (gpuParticleManager_) {
         gpuParticleManager_->DrawPreview();

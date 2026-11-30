@@ -15,10 +15,16 @@ void ScoreManager::OnImGui()
 {
 #ifdef USE_IMGUI
 	ImGui::Text("Score: %d", score_);
-	if (ImGui::Button("Reset")) Reset();
+	if (ImGui::Button("Reset")) {
+		Reset();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("+100")) AddScore(kDebugScoreAddSmall);
+	if (ImGui::Button("+100")) {
+		AddScore(kDebugScoreAddSmall);
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("+1000")) AddScore(kDebugScoreAddLarge);
+	if (ImGui::Button("+1000")) {
+		AddScore(kDebugScoreAddLarge);
+	}
 #endif
 }
