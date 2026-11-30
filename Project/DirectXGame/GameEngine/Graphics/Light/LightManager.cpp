@@ -137,14 +137,18 @@ uint32_t LightManager::AcquireSpotLight() {
 }
 
 void LightManager::ReleasePointLight(uint32_t slot) {
-    if (slot >= kMaxPointLights) return;
+    if (slot >= kMaxPointLights) {
+        return;
+    }
     pointReserved_[slot] = false;
     pointLightGroupData_->lights[slot].intensity = 0.0f;
     // activeCount は縮めない（シェーダ側は intensity=0 のスロットを処理しても無害）
 }
 
 void LightManager::ReleaseSpotLight(uint32_t slot) {
-    if (slot >= kMaxSpotLights) return;
+    if (slot >= kMaxSpotLights) {
+        return;
+    }
     spotReserved_[slot] = false;
     spotLightGroupData_->lights[slot].intensity = 0.0f;
 }

@@ -68,7 +68,9 @@ void ObstacleDebris::Initialize(IObstacleDebrisHost* host) {
 }
 
 void ObstacleDebris::LoadTuning() {
-	if (!std::filesystem::exists(kTuningPath)) return;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return;
+	}
 	auto result = JsonParser::ParseFile(kTuningPath);
 	if (!result.success) {
 		LogBuffer::GetInstance()->Add(std::string("ObstacleDebris: JSON を読めない: ") + kTuningPath, LogBuffer::Level::Warning);
@@ -81,7 +83,9 @@ void ObstacleDebris::LoadTuning() {
 
 	defs_.clear();
 	const JsonValue& breaks = root["breaks"];
-	if (!breaks.IsObject()) return;
+	if (!breaks.IsObject()) {
+		return;
+	}
 	for (const auto& [name, b] : breaks.AsObject()) {
 		BreakDef def;
 		const JsonValue& stays = b["stays"];
@@ -121,9 +125,13 @@ void ObstacleDebris::LoadTuning() {
 
 bool ObstacleDebris::Break(const std::string& prefab, const Vector3& pos, const Vector3& rotate, const Vector3& awayFrom) {
 	PEPPER_SCOPE("ObstacleDebris::Break");
-	if (!host_) return false;
+	if (!host_) {
+		return false;
+	}
 	const auto it = defs_.find(prefab);
-	if (it == defs_.end()) return false;
+	if (it == defs_.end()) {
+		return false;
+	}
 	const BreakDef& def = it->second;
 
 	for (const std::string& p : def.stays) {
@@ -139,7 +147,9 @@ bool ObstacleDebris::Break(const std::string& prefab, const Vector3& pos, const 
 
 void ObstacleDebris::SpawnFall(const FallDef& def, const Vector3& pos, const Vector3& rotate, const Vector3& awayFrom) {
 	IImGuiEditable* e = host_->SpawnDebrisPiece(def.prefab, pos);
-	if (!e) return;
+	if (!e) {
+		return;
+	}
 
 	Moving m;
 	m.entity = e;
@@ -178,14 +188,18 @@ void ObstacleDebris::SpawnFall(const FallDef& def, const Vector3& pos, const Vec
 }
 
 void ObstacleDebris::SpawnChunks(const ChunkDef& def, const Vector3& pos, const Vector3& rotate) {
-	if (def.prefab.empty() || def.count <= 0) return;
+	if (def.prefab.empty() || def.count <= 0) {
+		return;
+	}
 	const Vector3 center = Add(pos, Rotate(def.origin, rotate));
 	for (int i = 0; i < def.count; ++i) {
 		const Vector3 at{ center.x + RandRange(-def.spread, def.spread),
 		                  center.y + RandRange(-def.spread, def.spread),
 		                  center.z + RandRange(-def.spread, def.spread) };
 		IImGuiEditable* e = host_->SpawnDebrisPiece(def.prefab, at);
-		if (!e) continue;
+		if (!e) {
+			continue;
+		}
 		const float s = RandRange(def.scaleMin, def.scaleMax);
 		e->SetScale({ s, s, s });
 
@@ -208,7 +222,9 @@ void ObstacleDebris::SpawnChunks(const ChunkDef& def, const Vector3& pos, const 
 
 void ObstacleDebris::Update(float dt) {
 	PEPPER_SCOPE("ObstacleDebris::Update");
-	if (dt <= 0.0f) return;
+	if (dt <= 0.0f) {
+		return;
+	}
 	for (Moving& m : moving_) {
 		m.life += dt;
 		if (m.hinged) {
@@ -248,26 +264,40 @@ void ObstacleDebris::Update(float dt) {
 }
 
 void ObstacleDebris::Clear() {
-	if (!host_) return;
+	if (!host_) {
+		return;
+	}
 	for (Moving& m : moving_) {
-		if (m.entity) host_->DestroyDebrisPiece(m.entity);
+		if (m.entity) {
+			host_->DestroyDebrisPiece(m.entity);
+		}
 	}
 	for (IImGuiEditable* e : stays_) {
-		if (e) host_->DestroyDebrisPiece(e);
+		if (e) {
+			host_->DestroyDebrisPiece(e);
+		}
 	}
 	moving_.clear();
 	stays_.clear();
 }
 
 bool ObstacleDebris::Owns(const IImGuiEditable* entity) const {
-	if (!entity) return false;
-	if (std::find(stays_.begin(), stays_.end(), entity) != stays_.end()) return true;
+	if (!entity) {
+		return false;
+	}
+	if (std::find(stays_.begin(), stays_.end(), entity) != stays_.end()) {
+		return true;
+	}
 	return std::any_of(moving_.begin(), moving_.end(), [&](const Moving& m) { return m.entity == entity; });
 }
 
 void ObstacleDebris::Apply(Moving& m) const {
-	if (!m.entity) return;
-	if (Vector3* t = m.entity->GetEditableTranslate()) *t = m.position;
+	if (!m.entity) {
+		return;
+	}
+	if (Vector3* t = m.entity->GetEditableTranslate()) {
+		*t = m.position;
+	}
 	m.entity->SetRotate(m.rotate);
 }
 

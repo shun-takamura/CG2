@@ -81,7 +81,9 @@ float CloudTopIntro::GetTotalSeconds() const {
 
 void CloudTopIntro::Apply(Camera* camera, const Vector3& playerWorldPos, float deltaTime) {
 	applied_ = false;
-	if (!active_ || !camera) return;
+	if (!active_ || !camera) {
+		return;
+	}
 	elapsed_ += deltaTime;
 	if (elapsed_ >= GetTotalSeconds()) {
 		// 合流した：このフレームからレールのカメラのまま
@@ -146,7 +148,9 @@ void CloudTopIntro::Apply(Camera* camera, const Vector3& playerWorldPos, float d
 }
 
 void CloudTopIntro::UseRailPose(Camera* camera) const {
-	if (!active_ || !applied_ || !camera) return;
+	if (!active_ || !applied_ || !camera) {
+		return;
+	}
 	camera->SetTranslate(railEye_);
 	camera->SetRotate(railRotate_);
 	camera->SetFovY(railFovY_);
@@ -154,7 +158,9 @@ void CloudTopIntro::UseRailPose(Camera* camera) const {
 }
 
 void CloudTopIntro::UseIntroPose(Camera* camera) const {
-	if (!active_ || !applied_ || !camera) return;
+	if (!active_ || !applied_ || !camera) {
+		return;
+	}
 	camera->SetTranslate(introEye_);
 	camera->SetRotate(introRotate_);
 	camera->SetFovY(introFovY_);
@@ -162,7 +168,9 @@ void CloudTopIntro::UseIntroPose(Camera* camera) const {
 }
 
 void CloudTopIntro::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};

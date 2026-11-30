@@ -68,7 +68,9 @@ void EtherState::Reset() {
 
 void EtherState::PlaceDefaultBetIfEmpty() {
 	// 賭ける画面を通らずに始めた（デバッグの起動など）ときの代わり
-	if (betPlaced_) return;
+	if (betPlaced_) {
+		return;
+	}
 	PlaceBet(initialDifficulty_);
 }
 
@@ -78,15 +80,21 @@ float EtherState::CostOf(float difficulty) const {
 }
 
 float EtherState::GetMaxAffordableDifficulty() const {
-	if (infiniteHand_) return difficultyMax_;
+	if (infiniteHand_) {
+		return difficultyMax_;
+	}
 	// 今の賭け分は手元へ戻してから引くので、使えるのは手元＋賭け分。消費は単調に増えるので 0.1 刻みで下から探す
 	const float budget = hand_ + bet_;
 	float best = difficultyMin_;
 	// float に 0.1 を足し続けると誤差がたまるので、何歩目かを整数で数えて毎回かけ算で出す
 	for (int step = 0;; ++step) {
 		const float d = difficultyMin_ + static_cast<float>(step) * kDifficultyStep;
-		if (d > difficultyMax_ + kDifficultySearchTolerance) break;
-		if (CostOf(d) > budget + kCostTolerance) break;
+		if (d > difficultyMax_ + kDifficultySearchTolerance) {
+			break;
+		}
+		if (CostOf(d) > budget + kCostTolerance) {
+			break;
+		}
 		best = d;
 	}
 	return best;
@@ -120,7 +128,9 @@ EtherState::DeathResult EtherState::ApplyDeath() {
 }
 
 void EtherState::Withdraw() {
-	if (!infiniteHand_) hand_ += bet_;
+	if (!infiniteHand_) {
+		hand_ += bet_;
+	}
 	bet_ = 0.0f;
 	betPlaced_ = false;
 }
@@ -136,9 +146,13 @@ float EtherState::DifficultyTo01(float difficulty) const {
 }
 
 bool EtherState::LoadTuning() {
-	if (!std::filesystem::exists(kTuningPath)) return false;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return false;
+	}
 	const auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return false;
+	if (!result.success) {
+		return false;
+	}
 	const JsonValue& root = result.value;
 	ReadFloat(root, "initialHand", initialHand_);
 	ReadFloat(root, "initialDifficulty", initialDifficulty_);
@@ -174,14 +188,22 @@ void EtherState::OnImGui() {
 	static float betDifficulty = kMidPurity;
 	ImGui::SliderFloat("Purity##EtherStateBet", &betDifficulty, difficultyMin_, difficultyMax_, "%.1f");
 	ImGui::SameLine();
-	if (ImGui::Button("Place Bet##EtherState")) PlaceBet(betDifficulty);
+	if (ImGui::Button("Place Bet##EtherState")) {
+		PlaceBet(betDifficulty);
+	}
 	ImGui::DragFloat("Bet##EtherState", &bet_, 1.0f, 0.0f, CostOf(difficultyMax_));
 	ImGui::SliderFloat("Difficulty##EtherState", &difficulty_, difficultyMin_, difficultyMax_);
-	if (ImGui::Button("Reset##EtherState")) Reset();
+	if (ImGui::Button("Reset##EtherState")) {
+		Reset();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Apply Death##EtherState")) ApplyDeath();
+	if (ImGui::Button("Apply Death##EtherState")) {
+		ApplyDeath();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Withdraw##EtherState")) Withdraw();
+	if (ImGui::Button("Withdraw##EtherState")) {
+		Withdraw();
+	}
 	ImGui::SeparatorText("Tuning");
 	ImGui::DragFloat("Initial Hand", &initialHand_, 1.0f, 0.0f, 10000.0f);
 	ImGui::DragFloat("Initial Difficulty", &initialDifficulty_, 0.1f, difficultyMin_, difficultyMax_);
@@ -193,9 +215,13 @@ void EtherState::OnImGui() {
 	ImGui::DragFloat("Difficulty Divisor (death)", &difficultyDivisor_, 0.01f, 1.0f, 3.0f);
 	ImGui::DragFloat("Difficulty Min (I)", &difficultyMin_, 0.1f, 0.0f, 9.0f);
 	ImGui::DragFloat("Difficulty Max (IX)", &difficultyMax_, 0.1f, 0.0f, 20.0f);
-	if (ImGui::Button("Save##EtherStateTuning")) SaveTuning();
+	if (ImGui::Button("Save##EtherStateTuning")) {
+		SaveTuning();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Reload##EtherStateTuning")) LoadTuning();
+	if (ImGui::Button("Reload##EtherStateTuning")) {
+		LoadTuning();
+	}
 	ImGui::SameLine();
 	ImGui::TextDisabled("%s", kTuningPath);
 #endif

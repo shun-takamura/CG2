@@ -47,13 +47,17 @@ namespace {
 		const Vector3 from = { 0.0f, -1.0f, 0.0f };
 		const Vector3 to = Normalize(dir);
 		const float c = Dot(from, to);
-		if (c > kAlreadyDownCos) return { 0.0f, 0.0f, 0.0f };
+		if (c > kAlreadyDownCos) {
+			return { 0.0f, 0.0f, 0.0f };
+		}
 		Vector3 axis = { from.y * to.z - from.z * to.y, from.z * to.x - from.x * to.z, from.x * to.y - from.y * to.x };
 		const float axisLength = std::sqrt(Dot(axis, axis));
 		axis = axisLength > kMinAxisLength ? Vector3{ axis.x / axisLength, axis.y / axisLength, axis.z / axisLength } : Vector3{ 1.0f, 0.0f, 0.0f };
 		const float angle = std::acos(c < -1.0f ? -1.0f : c);
 		Quaternion q = MakeRotateAxisAngleQuaternion(axis, angle);
-		if (Dot(TransformMatrix(from, MakeRotateMatrix(q)), to) < 0.0f) q = MakeRotateAxisAngleQuaternion(axis, -angle);
+		if (Dot(TransformMatrix(from, MakeRotateMatrix(q)), to) < 0.0f) {
+			q = MakeRotateAxisAngleQuaternion(axis, -angle);
+		}
 		return EulerFromQuaternion(q);
 	}
 }
@@ -94,7 +98,9 @@ const std::string& MechThrusters::EffectName(Size size) const {
 void MechThrusters::StopAll() {
 	EffectManager* em = EffectManager::GetInstance();
 	for (int i = 0; i < kCount; ++i) {
-		if (handles_[i] != kInvalidEffectHandle) em->Stop(handles_[i]);
+		if (handles_[i] != kInvalidEffectHandle) {
+			em->Stop(handles_[i]);
+		}
 		handles_[i] = kInvalidEffectHandle;
 		playing_[i] = Size::Off;
 	}
@@ -117,11 +123,15 @@ void MechThrusters::Update(const AnimatedObject3DInstance* mech, const Sizes& si
 		const Vector3 pos = { w.m[3][0] + offset.x, w.m[3][1] + offset.y, w.m[3][2] + offset.z };
 		// 大きさが変わったら今のを止めて、別の大きさを再生し直す
 		if (sizes[i] != playing_[i] || (sizes[i] != Size::Off && !em->IsAlive(handles_[i]))) {
-			if (handles_[i] != kInvalidEffectHandle) em->Stop(handles_[i]);
+			if (handles_[i] != kInvalidEffectHandle) {
+				em->Stop(handles_[i]);
+			}
 			handles_[i] = sizes[i] == Size::Off ? kInvalidEffectHandle : em->Play(EffectName(sizes[i]), pos);
 			playing_[i] = sizes[i];
 		}
-		if (handles_[i] == kInvalidEffectHandle) continue;
+		if (handles_[i] == kInvalidEffectHandle) {
+			continue;
+		}
 		em->SetPosition(handles_[i], pos);
 		if (followBody_) {
 			// 機体の向きで回した噴く向きへ（ずらしの角度 → 機体の回転の順）
@@ -155,13 +165,19 @@ MechThrusters::Sizes MechThrusters::FromMoveAxis(float x, float y) const {
 }
 
 MechThrusters::Sizes MechThrusters::FromThrust(float thrust) const {
-	if (thrust < smallBelow_) return All(Size::Small);
-	if (thrust < mediumBelow_) return All(Size::Medium);
+	if (thrust < smallBelow_) {
+		return All(Size::Small);
+	}
+	if (thrust < mediumBelow_) {
+		return All(Size::Medium);
+	}
 	return All(Size::Large);
 }
 
 void MechThrusters::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	smallEffect_ = node["smallEffect"].AsString(smallEffect_);
 	mediumEffect_ = node["mediumEffect"].AsString(mediumEffect_);
 	largeEffect_ = node["largeEffect"].AsString(largeEffect_);
@@ -172,7 +188,9 @@ void MechThrusters::LoadTuning(const JsonValue& node) {
 	followBody_ = node["followBody"].AsBool(followBody_);
 	for (int i = 0; i < kCount; ++i) {
 		const JsonValue& m = node[kMountKeys[i]];
-		if (!m.IsObject()) continue;
+		if (!m.IsObject()) {
+			continue;
+		}
 		mounts_[i].bone = m["bone"].AsString(mounts_[i].bone);
 		mounts_[i].offset = ReadVector3(m["offset"], mounts_[i].offset);
 		mounts_[i].rotationDegrees = ReadVector3(m["rotationDegrees"], mounts_[i].rotationDegrees);

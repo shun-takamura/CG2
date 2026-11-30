@@ -293,7 +293,9 @@ void LaunchControlBoard::Initialize(Object3DManager* object3DManager, DirectXCor
 void LaunchControlBoard::Finalize() {
 	// 板のモデルはタイトルのロゴ・HatchSign と共有なので発光を戻す（テクスチャは使う側が毎フレーム貼り直す）
 	if (board_) {
-		if (ModelInstance* model = board_->GetModelInstance()) model->ClearEmissive();
+		if (ModelInstance* model = board_->GetModelInstance()) {
+			model->ClearEmissive();
+		}
 	}
 	TextureManager::GetInstance()->UnregisterExternalTexture(kTextureName);
 	if (texture_) {
@@ -316,7 +318,9 @@ void LaunchControlBoard::SetState(const LaunchChecklist* checklist, Status statu
 void LaunchControlBoard::Update(float deltaTime, const Vector3& mechOrigin, const Vector3& thirdPersonEye,
 	const Vector3& thirdPersonTarget, float fovY, float aspect) {
 	time_ += deltaTime;
-	if (!board_ || !panel_) return;
+	if (!board_ || !panel_) {
+		return;
+	}
 	// 板ポリは 2 × 1。表示の縦横比に合わせる
 	constexpr float kAspect = kHeight / kWidth;
 
@@ -360,10 +364,16 @@ void LaunchControlBoard::PlaceOnScreen(Object3DInstance& panel, const Vector2& a
 void LaunchControlBoard::ApplyMaterial() {
 	ModelInstance* model = board_ ? board_->GetModelInstance() : nullptr;
 	// テクスチャの差し替えは GPU の準備後（準備時に .mat のパスで上書きされるため）
-	if (!model || !model->IsGPUReady()) return;
-	if (model->GetTextureFilePath() != kTextureName) model->SetTextureFilePath(kTextureName);
+	if (!model || !model->IsGPUReady()) {
+		return;
+	}
+	if (model->GetTextureFilePath() != kTextureName) {
+		model->SetTextureFilePath(kTextureName);
+	}
 	for (const RenderSubmesh& sm : model->GetSubmeshes()) {
-		if (!sm.material) continue;
+		if (!sm.material) {
+			continue;
+		}
 		// 光の当たり方で明暗が出ないよう、描いた色をそのまま出す
 		sm.material->enableLighting = 0;
 		sm.material->color = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -375,7 +385,9 @@ void LaunchControlBoard::ApplyMaterial() {
 
 void LaunchControlBoard::RenderBoardTexture(ID3D12GraphicsCommandList* commandList) {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!texture_ || !tr->IsInitialized() || !IsShown()) return;
+	if (!texture_ || !tr->IsInitialized() || !IsShown()) {
+		return;
+	}
 	texture_->BeginRender(commandList);   // 透明でクリア
 	tr->BeginOffscreen(kWidth, kHeight);
 	DrawContents();
@@ -385,16 +397,24 @@ void LaunchControlBoard::RenderBoardTexture(ID3D12GraphicsCommandList* commandLi
 
 void LaunchControlBoard::Draw(DirectXCore* dxCore, bool firstPerson) {
 	Object3DInstance* target = firstPerson ? board_.get() : panel_.get();
-	if (!target || !IsShown()) return;
+	if (!target || !IsShown()) {
+		return;
+	}
 	// 板のモデルはタコメーターと共有なので、描く直前にこの板の絵を貼る（テクスチャは描くときに引かれる）
-	if (ModelInstance* model = target->GetModelInstance(); model && model->IsGPUReady()) model->SetTextureFilePath(kTextureName);
+	if (ModelInstance* model = target->GetModelInstance(); model && model->IsGPUReady()) {
+		model->SetTextureFilePath(kTextureName);
+	}
 	target->Draw(dxCore);
 }
 
 void LaunchControlBoard::DrawBloom(DirectXCore* dxCore, bool firstPerson) {
 	Object3DInstance* target = firstPerson ? board_.get() : panel_.get();
-	if (!target || !IsShown()) return;
-	if (ModelInstance* model = target->GetModelInstance(); model && model->IsGPUReady()) model->SetTextureFilePath(kTextureName);
+	if (!target || !IsShown()) {
+		return;
+	}
+	if (ModelInstance* model = target->GetModelInstance(); model && model->IsGPUReady()) {
+		model->SetTextureFilePath(kTextureName);
+	}
 	target->DrawBloomPass(dxCore, bloomScale_);
 }
 
@@ -435,9 +455,13 @@ void LaunchControlBoard::DrawStatusBox(float x, float y, float w, float h, bool 
 }
 
 void LaunchControlBoard::DrawContents() {
-	if (!checklist_) return;
+	if (!checklist_) {
+		return;
+	}
 	alpha_ = CockpitReveal::Flicker(appearTime_, appearSeconds_);
-	if (alpha_ <= 0.0f) return;
+	if (alpha_ <= 0.0f) {
+		return;
+	}
 	const LaunchChecklist& c = *checklist_;
 	const float right = kWidth - kPad;
 
@@ -544,8 +568,11 @@ void LaunchControlBoard::DrawContents() {
 		const float lampSize = kGlyphHeight * kHintSize + kKeyHintPaddingY;
 		for (int i = 0; i < c.GetWeaponShots(); ++i) {
 			const float x = kWidgetX + hintW + kShotLampGap + static_cast<float>(i) * (lampSize + kShotLampSpacing);
-			if (i < c.GetWeaponCount()) Rect(x, hintY, lampSize, lampSize, green_);
-			else Frame(x, hintY, lampSize, lampSize, kThickFrameThickness, dimGreen_);
+			if (i < c.GetWeaponCount()) {
+				Rect(x, hintY, lampSize, lampSize, green_);
+			} else {
+				Frame(x, hintY, lampSize, lampSize, kThickFrameThickness, dimGreen_);
+			}
 		}
 		DrawStatusBox(statusX, statusY(3), kStatusW, kStatusH, c.IsCleared(LaunchChecklist::Item::Weapon),
 			c.TimeSinceCleared(LaunchChecklist::Item::Weapon));
@@ -611,7 +638,9 @@ void LaunchControlBoard::DrawContents() {
 // ---------------------------------------------------------------- 調整値
 
 void LaunchControlBoard::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};
@@ -661,7 +690,9 @@ void LaunchControlBoard::SaveTuning(JsonValue& node) const {
 
 void LaunchControlBoard::OnImGui() {
 #ifdef _DEBUG
-	if (ImGui::Button("Reset To Defaults##board")) ResetToDefaults();
+	if (ImGui::Button("Reset To Defaults##board")) {
+		ResetToDefaults();
+	}
 	ImGui::TextDisabled("1st person (floating board)");
 	ImGui::DragFloat3("Offset From Eye", &offsetFromEye_.x, 0.005f);
 	ImGui::DragFloat3("Rotation (deg)", &rotationDegrees_.x, 0.5f);

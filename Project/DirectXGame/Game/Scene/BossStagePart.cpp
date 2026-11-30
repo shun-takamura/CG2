@@ -65,7 +65,9 @@ IImGuiEditable* BossStagePart::SpawnRigPiece(const std::string& prefab, const Ve
 }
 
 void BossStagePart::DestroyRigPiece(IImGuiEditable* entity) {
-	if (host_ && entity) host_->DestroyEntity(entity);
+	if (host_ && entity) {
+		host_->DestroyEntity(entity);
+	}
 }
 
 IImGuiEditable* BossStagePart::SpawnLootPiece(const std::string& prefab, const Vector3& pos) {
@@ -73,13 +75,17 @@ IImGuiEditable* BossStagePart::SpawnLootPiece(const std::string& prefab, const V
 }
 
 void BossStagePart::DestroyLootPiece(IImGuiEditable* entity) {
-	if (host_ && entity) host_->DestroyEntity(entity);
+	if (host_ && entity) {
+		host_->DestroyEntity(entity);
+	}
 }
 
 bool BossStagePart::GetLootCollectPoint(Vector3& out) const {
 	IImGuiEditable* player = host_ ? host_->GetPlayer() : nullptr;
 	const Vector3* t = player ? player->GetEditableTranslate() : nullptr;
-	if (!t) return false;
+	if (!t) {
+		return false;
+	}
 	out = *t;
 	return true;
 }
@@ -90,9 +96,13 @@ GameSession* BossStagePart::GetGameSession() const {
 
 void BossStagePart::LoadArenaGeometry() {
 	constexpr const char* kPath = "Resources/Json/Tuning/BossArenaGeometry.json";
-	if (!std::filesystem::exists(kPath)) return;
+	if (!std::filesystem::exists(kPath)) {
+		return;
+	}
 	const auto result = JsonParser::ParseFile(kPath);
-	if (!result.success) return;
+	if (!result.success) {
+		return;
+	}
 	const JsonValue& root = result.value;
 	const JsonValue& c = root["center"];
 	if (c.IsArray() && c.Size() >= kVec3ComponentCount) {
@@ -109,7 +119,9 @@ void BossStagePart::LoadArenaGeometry() {
 }
 
 void BossStagePart::Enter() {
-	if (bossSpawned_ || !host_) return;
+	if (bossSpawned_ || !host_) {
+		return;
+	}
 
 	// ボス本体：アリーナの前（arenaYaw_ の向き）に接地。
 	const Vector3 bossPos = GetBossStartPos();
@@ -219,7 +231,9 @@ void BossStagePart::ComputeStartCamera(Vector3& outEye, float& outYaw, float& ou
 }
 
 void BossStagePart::BeginLanding() {
-	if (!camera_ || !host_) return;
+	if (!camera_ || !host_) {
+		return;
+	}
 	landingActive_ = true;
 	landingTouchedDown_ = false;
 	landingTouchdownEvent_ = false;
@@ -253,7 +267,9 @@ void BossStagePart::BeginLanding() {
 	// 自機：今の位置から、上から足場の開始位置へ降りる。自機が着くまでの時間で同じ速さになるように P1 を置く
 	Vector3 p0 = pEnd;
 	if (IImGuiEditable* pl = host_->GetPlayer()) {
-		if (const Vector3* pp = pl->GetEditableTranslate()) p0 = *pp;
+		if (const Vector3* pp = pl->GetEditableTranslate()) {
+			p0 = *pp;
+		}
 	}
 	const float playerLead = landingStartSpeed_ * landingDuration_ * landingPlayerRatio_ / kBezierStartSpeedDivisor;
 	landingPlayer_[0] = p0;
@@ -263,7 +279,9 @@ void BossStagePart::BeginLanding() {
 }
 
 bool BossStagePart::UpdateLanding(float dt) {
-	if (!landingActive_ || !camera_ || !host_) return true;
+	if (!landingActive_ || !camera_ || !host_) {
+		return true;
+	}
 	landingTimer_ += dt;
 	const float t = (landingDuration_ > kNearZero) ? landingTimer_ / landingDuration_ : 1.0f;
 
@@ -286,7 +304,9 @@ bool BossStagePart::UpdateLanding(float dt) {
 	const float tp = (landingPlayerRatio_ > kNearZero) ? t / landingPlayerRatio_ : 1.0f;
 	const float sp = EaseOutKeepStart(tp);
 	if (IImGuiEditable* pl = host_->GetPlayer()) {
-		if (Vector3* pp = pl->GetEditableTranslate()) *pp = Bezier3(landingPlayer_, sp);
+		if (Vector3* pp = pl->GetEditableTranslate()) {
+			*pp = Bezier3(landingPlayer_, sp);
+		}
 	}
 	// 向き：進む向き → 着く前の 3 割でボスの方へ
 	{
@@ -311,26 +331,34 @@ bool BossStagePart::UpdateLanding(float dt) {
 }
 
 bool BossStagePart::ConsumeLandingTouchdown() {
-	if (!landingTouchdownEvent_) return false;
+	if (!landingTouchdownEvent_) {
+		return false;
+	}
 	landingTouchdownEvent_ = false;
 	return true;
 }
 
 void BossStagePart::Update(float worldDt) {
-	if (!bossSpawned_ || !host_) return;
+	if (!bossSpawned_ || !host_) {
+		return;
+	}
 
 	CheckBossDefeated();
 
 	// ボスAI（敵コントローラ）駆動。静止ボスなので stageTimeSec は未使用（0 を渡す）。
 	// 倒れたボスを残している間は AI を止める（崩すまでその場で固まる）
-	if (!defeatedBoss_) host_->UpdateEnemyControllers(worldDt, host_->GetPlayer(), 0.0f);
+	if (!defeatedBoss_) {
+		host_->UpdateEnemyControllers(worldDt, host_->GetPlayer(), 0.0f);
+	}
 
 	// 手足：本体の動きに付け直し、部位のダメージを本体へ回す。腕が壊れたらひるませて素材を落とす
 	rig_.Update(worldDt);
 	BossRig::Side brokenSide;
 	Vector3 brokenPos;
 	while (rig_.PopBrokenArm(brokenSide, brokenPos)) {
-		if (brain_) brain_->RequestStagger(partStaggerSeconds_);
+		if (brain_) {
+			brain_->RequestStagger(partStaggerSeconds_);
+		}
 		lootDrops_.DropFrom("boss_arm", brokenPos, LootSource::PartBreak);   // リザルトの「部位破壊報酬」
 	}
 	lootDrops_.Update(worldDt);
@@ -338,7 +366,9 @@ void BossStagePart::Update(float worldDt) {
 	// 部位から回したダメージで本体が倒れることがある。掃除（実体の破棄）の前にもう一度見る
 	CheckBossDefeated();
 	// 倒れたボスを残している間は掃除しない（HP 0 の本体が破棄されてしまう）。崩す時に CollapseDefeatedBoss が掃除する
-	if (!defeatedBoss_) host_->SweepDeadEntities();
+	if (!defeatedBoss_) {
+		host_->SweepDeadEntities();
+	}
 }
 
 void BossStagePart::CheckBossDefeated() {
@@ -354,15 +384,21 @@ void BossStagePart::CheckBossDefeated() {
 }
 
 bool BossStagePart::GetDefeatedBossCenter(Vector3& out) const {
-	if (!defeatedBoss_) return false;
+	if (!defeatedBoss_) {
+		return false;
+	}
 	const Vector3* t = defeatedBoss_->GetEditableTranslate();
-	if (!t) return false;
+	if (!t) {
+		return false;
+	}
 	out = *t;
 	return true;
 }
 
 void BossStagePart::CollapseDefeatedBoss() {
-	if (!defeatedBoss_ || !host_) return;
+	if (!defeatedBoss_ || !host_) {
+		return;
+	}
 	rig_.BreakAll();              // 手足が外れて落ちる
 	defeatedBoss_ = nullptr;
 	host_->SweepDeadEntities();   // HP 0 の本体を破棄＋死亡エフェクト（大きな爆発）・爆発音
@@ -371,7 +407,9 @@ void BossStagePart::CollapseDefeatedBoss() {
 void BossStagePart::ComputeGroundBasis(Vector3& outForward, Vector3& outRight) const {
 	// カメラ前方を XZ 平面へ射影して移動基底を作る（forward=奥, right=右）。
 	Vector3 fwd{ 0.0f, 0.0f, 1.0f };
-	if (camera_) fwd = camera_->GetForward();
+	if (camera_) {
+		fwd = camera_->GetForward();
+	}
 	fwd.y = 0.0f;
 	float flen = std::sqrt(fwd.x * fwd.x + fwd.z * fwd.z);
 	if (flen < kTinyEpsilon) { fwd = { 0.0f, 0.0f, 1.0f }; flen = 1.0f; }
@@ -385,7 +423,9 @@ void BossStagePart::ApplyDashImpulse(const Vector2& moveDelta) {
 	// 移動入力方向へ地上速度の初速を上乗せ（入力なしはその場）。以降は UpdatePlayerGroundMovement の
 	// 指数減衰で自然に walk 速度へ落ちる＝STG のダッシュ→減速と同じ手触りになる。
 	const float mlen = std::sqrt(moveDelta.x * moveDelta.x + moveDelta.y * moveDelta.y);
-	if (mlen < kNearZero) return;
+	if (mlen < kNearZero) {
+		return;
+	}
 	Vector3 fwd, right;
 	ComputeGroundBasis(fwd, right);
 	const float nx = moveDelta.x / mlen;
@@ -395,9 +435,13 @@ void BossStagePart::ApplyDashImpulse(const Vector2& moveDelta) {
 }
 
 void BossStagePart::UpdatePlayerGroundMovement(IImGuiEditable* player, float dt, const Vector2& moveDelta) {
-	if (!player || !camera_) return;
+	if (!player || !camera_) {
+		return;
+	}
 	Vector3* tp = player->GetEditableTranslate();
-	if (!tp) return;
+	if (!tp) {
+		return;
+	}
 
 	Vector3 fwd, right;
 	ComputeGroundBasis(fwd, right);
@@ -444,10 +488,14 @@ void BossStagePart::UpdatePlayerGroundMovement(IImGuiEditable* player, float dt,
 }
 
 void BossStagePart::ApplyKnockback(const Vector3& attackerPos, bool heavy) {
-	if (!host_) return;
+	if (!host_) {
+		return;
+	}
 	IImGuiEditable* pl = host_->GetPlayer();
 	const Vector3* pp = pl ? pl->GetEditableTranslate() : nullptr;
-	if (!pp) return;
+	if (!pp) {
+		return;
+	}
 
 	float dx = pp->x - attackerPos.x;
 	float dz = pp->z - attackerPos.z;
@@ -458,7 +506,9 @@ void BossStagePart::ApplyKnockback(const Vector3& attackerPos, bool heavy) {
 		ComputeGroundBasis(fwd, right);
 		dx = -fwd.x; dz = -fwd.z;
 		len = std::sqrt(dx * dx + dz * dz);
-		if (len < kNearZero) return;
+		if (len < kNearZero) {
+			return;
+		}
 	}
 	const float speed = heavy ? knockHeavySpeed_ : knockLightSpeed_;
 	groundVelocity_ = { dx / len * speed, dz / len * speed };
@@ -468,18 +518,28 @@ void BossStagePart::ApplyKnockback(const Vector3& attackerPos, bool heavy) {
 }
 
 bool BossStagePart::ComputeBossYawPitch(float& outYaw, float& outPitch) const {
-	if (!boss_ || !host_) return false;
+	if (!boss_ || !host_) {
+		return false;
+	}
 	Vector3 pPos{ 0.0f, 0.0f, 0.0f };
 	if (IImGuiEditable* pl = host_->GetPlayer()) {
-		if (const Vector3* pp = pl->GetEditableTranslate()) pPos = *pp;
+		if (const Vector3* pp = pl->GetEditableTranslate()) {
+			pPos = *pp;
+		}
 	}
 	Vector3 bPos{ 0.0f, 0.0f, 0.0f };
-	if (const Vector3* bp = boss_->GetEditableTranslate()) bPos = *bp; else return false;
+	if (const Vector3* bp = boss_->GetEditableTranslate()) {
+		bPos = *bp;
+	} else {
+		return false;
+	}
 	// 注視基準（プレイヤー体の中心）からボス中心への方向。
 	const Vector3 focus{ pPos.x, pPos.y + camFocusHeight_, pPos.z };
 	Vector3 d{ bPos.x - focus.x, bPos.y - focus.y, bPos.z - focus.z };
 	const float len = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
-	if (len < kTinyEpsilon) return false;
+	if (len < kTinyEpsilon) {
+		return false;
+	}
 	d.x /= len; d.y /= len; d.z /= len;
 	outYaw   = std::atan2(d.x, d.z);
 	outPitch = -std::asin(std::clamp(d.y, -1.0f, 1.0f));
@@ -488,7 +548,9 @@ bool BossStagePart::ComputeBossYawPitch(float& outYaw, float& outPitch) const {
 
 void BossStagePart::RequestTargetSnap() {
 	float y, p;
-	if (!ComputeBossYawPitch(y, p)) return; // ボスが無ければ無視
+	if (!ComputeBossYawPitch(y, p)) { // ボスが無ければ無視
+		return;
+	}
 	snapFromYaw_   = camYaw_;
 	snapFromPitch_ = camPitch_;
 	// yaw は最短経路になるよう from を基準に補正
@@ -505,14 +567,18 @@ void BossStagePart::ToggleCamMode() {
 }
 
 void BossStagePart::SyncYawPitchFromCamera() {
-	if (!camera_) return;
+	if (!camera_) {
+		return;
+	}
 	const Vector3& rot = camera_->GetRotate(); // {pitch, yaw, roll}
 	camPitch_ = std::clamp(rot.x, pitchMin_, pitchMax_);
 	camYaw_   = rot.y;
 }
 
 void BossStagePart::UpdateCamera(float dt, float stickX, float stickY, float mouseDx, float mouseDy) {
-	if (!camera_ || !host_) return;
+	if (!camera_ || !host_) {
+		return;
+	}
 
 	// 生入力→回転量（感度・反転を内部で適用）。スティックは dt スケール、マウスは相対カウント。
 	// pitch は俯角（+で下向き）。マウス上移動(GetDeltaY<0)で camPitch を下げる＝上を向く（+mouseDy）。
@@ -544,7 +610,9 @@ void BossStagePart::UpdateCamera(float dt, float stickX, float stickY, float mou
 		const float s = u * u * (kSmoothStepCubicCoeff - 2.0f * u); // smoothstep
 		camYaw_   = snapFromYaw_   + (snapToYaw_   - snapFromYaw_)   * s;
 		camPitch_ = std::clamp(snapFromPitch_ + (snapToPitch_ - snapFromPitch_) * s, pitchMin_, pitchMax_);
-		if (u >= 1.0f) snapTimer_ = -1.0f; // 完了：以降はフリー/ロックの現在値として継続
+		if (u >= 1.0f) { // 完了：以降はフリー/ロックの現在値として継続
+			snapTimer_ = -1.0f;
+		}
 	}
 
 	// 4) カメラ姿勢：yaw/pitch から forward を作り、プレイヤー focus の背後 camDistance_ に eye を置く。
@@ -553,7 +621,9 @@ void BossStagePart::UpdateCamera(float dt, float stickX, float stickY, float mou
 
 	Vector3 pPos{ 0.0f, 0.0f, 0.0f };
 	if (IImGuiEditable* pl = host_->GetPlayer()) {
-		if (const Vector3* pp = pl->GetEditableTranslate()) pPos = *pp;
+		if (const Vector3* pp = pl->GetEditableTranslate()) {
+			pPos = *pp;
+		}
 	}
 	const Vector3 focus{ pPos.x, pPos.y + camFocusHeight_, pPos.z };
 
@@ -564,7 +634,9 @@ void BossStagePart::UpdateCamera(float dt, float stickX, float stickY, float mou
 	float targetDist = camDistance_;
 	if (forward.y > kTinyEpsilon) {
 		const float fitDist = (focus.y - minEyeY) / forward.y;
-		if (fitDist < targetDist) targetDist = (std::max)(fitDist, camMinDistance_);
+		if (fitDist < targetDist) {
+			targetDist = (std::max)(fitDist, camMinDistance_);
+		}
 	}
 	// 闘技場の囲い：eye の水平位置が柱の内側（camArenaRadius_）に収まる距離まで寄せる。
 	// |p + u·d| = R を d について解く（p = focus − 中心、u = −forward の水平成分）
@@ -579,7 +651,9 @@ void BossStagePart::UpdateCamera(float dt, float stickX, float stickY, float mou
 		const float r2 = camArenaRadius_ * camArenaRadius_;
 		if (uu > kSquaredEpsilon && pp < r2) {
 			const float fitDist = (-pu + std::sqrt(pu * pu - uu * (pp - r2))) / uu;
-			if (fitDist < targetDist) targetDist = (std::max)(fitDist, camMinDistance_);
+			if (fitDist < targetDist) {
+				targetDist = (std::max)(fitDist, camMinDistance_);
+			}
 		}
 	}
 	if (camEffectiveDistance_ < 0.0f || targetDist < camEffectiveDistance_) {
@@ -594,7 +668,9 @@ void BossStagePart::UpdateCamera(float dt, float stickX, float stickY, float mou
 		focus.y - forward.y * camEffectiveDistance_,
 		focus.z - forward.z * camEffectiveDistance_ };
 	// 最短距離まで寄せても潜る極端な見上げでは高さを持ち上げる
-	if (eye.y < minEyeY) eye.y = minEyeY;
+	if (eye.y < minEyeY) {
+		eye.y = minEyeY;
+	}
 
 	camera_->SetTranslate(eye);
 	camera_->SetRotate({ camPitch_, camYaw_, 0.0f });
@@ -602,7 +678,9 @@ void BossStagePart::UpdateCamera(float dt, float stickX, float stickY, float mou
 }
 
 bool BossStagePart::ConsumeBossDefeated() {
-	if (!bossJustDefeated_) return false;
+	if (!bossJustDefeated_) {
+		return false;
+	}
 	bossJustDefeated_ = false;
 	return true;
 }
@@ -611,7 +689,9 @@ void BossStagePart::Reset() {
 	// 手足（tag None の拳・破片も含む）と落とし物は先に消す（ClearBossRuntimeState は Boss タグ等しか消さない）
 	rig_.Clear();
 	lootDrops_.Clear();
-	if (host_) host_->ClearBossRuntimeState();
+	if (host_) {
+		host_->ClearBossRuntimeState();
+	}
 	landingActive_ = false;
 	landingTouchedDown_ = false;
 	landingTouchdownEvent_ = false;
@@ -624,7 +704,9 @@ void BossStagePart::Reset() {
 }
 
 void BossStagePart::SetBossStandDown(bool standDown) {
-	if (brain_) brain_->SetStandDown(standDown);
+	if (brain_) {
+		brain_->SetStandDown(standDown);
+	}
 }
 
 void BossStagePart::OnImGuiTuning(bool& changed) {
@@ -634,14 +716,22 @@ void BossStagePart::OnImGuiTuning(bool& changed) {
 		ImGui::Text("Arena (%.0f, %.1f, %.0f)  sea %.1f", arenaCenter_.x, arenaCenter_.y, arenaCenter_.z, seaY_);
 		ImGui::TextDisabled("寸法は BossArenaGeometry.json（gen_boss_arena.py が書く）");
 		ImGui::DragFloat("Arena Radius", &arenaRadius_, 0.5f, 1.0f, 200.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Camera Arena Radius", &camArenaRadius_, 0.5f, 0.0f, 200.0f, "%.1f");
 		ImGui::DragFloat("Player Move Speed", &playerMoveSpeed_, 0.2f, 0.0f, 60.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Player Smooth (s)", &playerSmoothTime_, 0.005f, 0.0f, 1.0f, "%.3f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Dodge Dash Speed", &dodgeDashSpeed_, 0.5f, 0.0f, 120.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 
 		ImGui::SeparatorText("Parts (手足・部位破壊)");
 		ImGui::DragFloat("Part Stagger (s)", &partStaggerSeconds_, 0.05f, 0.0f, 10.0f, "%.2f");
@@ -660,44 +750,78 @@ void BossStagePart::OnImGuiTuning(bool& changed) {
 
 		ImGui::SeparatorText("Knockback");
 		ImGui::DragFloat("Light Speed (bullet)", &knockLightSpeed_, 0.5f, 0.0f, 80.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Light Time (bullet)", &knockLightTime_, 0.01f, 0.0f, 2.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Light Hop (bullet)", &knockLightHop_, 0.05f, 0.0f, 10.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Heavy Speed (melee)", &knockHeavySpeed_, 0.5f, 0.0f, 80.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Heavy Time (melee)", &knockHeavyTime_, 0.01f, 0.0f, 2.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Heavy Hop (melee)", &knockHeavyHop_, 0.05f, 0.0f, 10.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Decay Time", &knockbackDecayTime_, 0.01f, 0.01f, 2.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 
 		ImGui::SeparatorText("Camera");
 		ImGui::Text("Mode: %s", (camMode_ == BossCamMode::LockOn) ? "LockOn" : "Free");
 		ImGui::TextDisabled("L1/中ボタン 短押し=ターゲット / 長押し=Free⇔LockOn");
 		ImGui::DragFloat("Look Sens (Stick)", &lookSensStick_, 0.05f, 0.0f, 10.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Look Sens (Mouse)", &lookSensMouse_, 0.0002f, 0.0f, 0.05f, "%.4f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat2("Pitch Clamp (min/max)", &pitchMin_, 0.01f, -1.5f, 1.5f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Cam Distance", &camDistance_, 0.2f, 1.0f, 80.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Focus Height", &camFocusHeight_, 0.1f, 0.0f, 20.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Ground Clearance", &camGroundClearance_, 0.05f, 0.0f, 5.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Min Distance", &camMinDistance_, 0.1f, 0.5f, 20.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Distance Return (s)", &camDistanceReturnTime_, 0.01f, 0.0f, 2.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::Text("Effective Distance: %.2f", camEffectiveDistance_);
 		ImGui::DragFloat("Lock Spring Gain", &lockSpringGain_, 0.05f, 0.1f, 20.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Snap Duration (s)", &snapDuration_, 0.01f, 0.0f, 2.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 	}
 #else
 	(void)changed;

@@ -106,12 +106,16 @@ bool MouseInput::GetUIPosition(float& x, float& y) const {
 	const float uiH = static_cast<float>(WindowsApplication::kUIHeight);
 	x = static_cast<float>(clientPosition_.x);
 	y = static_cast<float>(clientPosition_.y);
-	if (!winApp_) return false;
+	if (!winApp_) {
+		return false;
+	}
 
 	// クライアントの大きさ＝スワップチェーンの大きさなので、描画側（DirectXCore::GetOutputRect）と同じ枠になる
 	const WindowsApplication::OutputRect rect =
 		WindowsApplication::ComputeOutputRect(winApp_->GetClientWidth(), winApp_->GetClientHeight());
-	if (rect.width <= 0.0f || rect.height <= 0.0f) return false;
+	if (rect.width <= 0.0f || rect.height <= 0.0f) {
+		return false;
+	}
 	x = (x - rect.x) * (uiW / rect.width);
 	y = (y - rect.y) * (uiH / rect.height);
 	return x >= 0.0f && y >= 0.0f && x < uiW && y < uiH;
@@ -119,7 +123,9 @@ bool MouseInput::GetUIPosition(float& x, float& y) const {
 
 void MouseInput::SetConfineCursor(bool confine) {
 	confineCursor_ = confine;
-	if (!confine) ReleaseCursorClip();
+	if (!confine) {
+		ReleaseCursorClip();
+	}
 }
 
 void MouseInput::UpdateCursorClip() {
@@ -149,7 +155,9 @@ void MouseInput::UpdateCursorClip() {
 	// ほかのアプリが外すこともあるので、範囲が同じでも今の閉じ込めと違えば掛け直す
 	RECT current{};
 	GetClipCursor(&current);
-	if (cursorClipped_ && EqualRect(&clip, &clipRect_) && EqualRect(&clip, &current)) return;
+	if (cursorClipped_ && EqualRect(&clip, &clipRect_) && EqualRect(&clip, &current)) {
+		return;
+	}
 	if (ClipCursor(&clip)) {
 		clipRect_ = clip;
 		cursorClipped_ = true;
@@ -157,7 +165,9 @@ void MouseInput::UpdateCursorClip() {
 }
 
 void MouseInput::ReleaseCursorClip() {
-	if (!cursorClipped_) return;
+	if (!cursorClipped_) {
+		return;
+	}
 	ClipCursor(nullptr);
 	cursorClipped_ = false;
 }
@@ -179,13 +189,17 @@ void MouseInput::ApplyReplay(LONG dx, LONG dy, LONG wheel, int btnMask) {
 
 bool MouseInput::IsButtonPressed(Button button) const {
 	int index = static_cast<int>(button);
-	if (index < 0 || index >= kButtonCount) return false;
+	if (index < 0 || index >= kButtonCount) {
+		return false;
+	}
 	return (currentState_.rgbButtons[index] & kButtonPressedBit) != 0;
 }
 
 bool MouseInput::IsButtonTriggered(Button button) const {
 	int index = static_cast<int>(button);
-	if (index < 0 || index >= kButtonCount) return false;
+	if (index < 0 || index >= kButtonCount) {
+		return false;
+	}
 	// 現在押されていて、前フレームは押されていなかった
 	return ((currentState_.rgbButtons[index] & kButtonPressedBit) != 0) &&
 		((previousState_.rgbButtons[index] & kButtonPressedBit) == 0);
@@ -193,7 +207,9 @@ bool MouseInput::IsButtonTriggered(Button button) const {
 
 bool MouseInput::IsButtonReleased(Button button) const {
 	int index = static_cast<int>(button);
-	if (index < 0 || index >= kButtonCount) return false;
+	if (index < 0 || index >= kButtonCount) {
+		return false;
+	}
 	// 現在押されていなくて、前フレームは押されていた
 	return ((currentState_.rgbButtons[index] & kButtonPressedBit) == 0) &&
 		((previousState_.rgbButtons[index] & kButtonPressedBit) != 0);

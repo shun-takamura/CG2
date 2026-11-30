@@ -76,15 +76,21 @@ void EtherVessel::Initialize(DirectXCore* dxCore, SRVManager* srvManager, Object
 
 void EtherVessel::Finalize() {
 	StopEffects();
-	if (strands_) strands_->Reset();
+	if (strands_) {
+		strands_->Reset();
+	}
 }
 
 void EtherVessel::LoadGeometry(Object3DManager* object3DManager) {
 	parts_.clear();
 	swing_ = nullptr;
-	if (!std::filesystem::exists(kGeometryPath)) return;
+	if (!std::filesystem::exists(kGeometryPath)) {
+		return;
+	}
 	const auto result = JsonParser::ParseFile(kGeometryPath);
-	if (!result.success) return;
+	if (!result.success) {
+		return;
+	}
 	iDegrees_ = static_cast<float>(result.value["dial"]["iDegrees"].AsDouble(iDegrees_));
 	pointerTipDistance_ = static_cast<float>(result.value["swing"]["pointerTipDistance"].AsDouble(pointerTipDistance_));
 	const JsonValue& parts = result.value["parts"];
@@ -92,21 +98,29 @@ void EtherVessel::LoadGeometry(Object3DManager* object3DManager) {
 		const JsonValue& part = parts[name];
 		const std::string model = part["model"].AsString(std::string());
 		const size_t slash = model.find_last_of('/');
-		if (slash == std::string::npos || !AssetLocator::GetInstance()->Exists(model)) continue;
+		if (slash == std::string::npos || !AssetLocator::GetInstance()->Exists(model)) {
+			continue;
+		}
 		Part p;
 		p.position = ReadVector3(part["position"], p.position);
 		p.object = std::make_unique<Object3DInstance>();
 		p.object->Initialize(object3DManager, dxCore_, model.substr(0, slash), model.substr(slash + 1),
 			std::string("EtherVessel") + name);
-		if (std::string(name) == "Swing") swing_ = p.object.get();
+		if (std::string(name) == "Swing") {
+			swing_ = p.object.get();
+		}
 		parts_.push_back(std::move(p));
 	}
 }
 
 void EtherVessel::SetOrigin(const Vector3& origin) {
 	origin_ = origin;
-	if (glass_) glass_->SetOrigin(origin);
-	if (pillarFlow_) pillarFlow_->SetOrigin(origin);
+	if (glass_) {
+		glass_->SetOrigin(origin);
+	}
+	if (pillarFlow_) {
+		pillarFlow_->SetOrigin(origin);
+	}
 	for (Part& p : parts_) {
 		p.object->SetTranslate({ origin.x + p.position.x, origin.y + p.position.y, origin.z + p.position.z });
 	}
@@ -125,13 +139,17 @@ Vector3 EtherVessel::GetPointerTipWorld() const {
 
 float EtherVessel::GetNeedle01() const {
 	// SetDifficulty01 の逆：傾き = iDegrees·(1 − 2u)
-	if (!glass_ || iDegrees_ <= kMinTiltDegrees) return difficulty01_;
+	if (!glass_ || iDegrees_ <= kMinTiltDegrees) {
+		return difficulty01_;
+	}
 	const float deg = glass_->GetTilt() / kDegToRad;
 	return 0.5f * (1.0f - deg / iDegrees_);
 }
 
 void EtherVessel::SetFill(float fill, bool immediate) {
-	if (glass_) glass_->SetFill(fill, immediate);
+	if (glass_) {
+		glass_->SetFill(fill, immediate);
+	}
 }
 
 void EtherVessel::SetDifficulty01(float difficulty01, bool immediate) {
@@ -160,23 +178,31 @@ void EtherVessel::SetDifficulty01(float difficulty01, bool immediate) {
 }
 
 void EtherVessel::SetGlowBoost(float boost) {
-	if (glass_) glass_->SetGlowBoost(boost);
+	if (glass_) {
+		glass_->SetGlowBoost(boost);
+	}
 }
 
 void EtherVessel::Splash(float strength) {
-	if (glass_) glass_->Splash(strength);
+	if (glass_) {
+		glass_->Splash(strength);
+	}
 }
 
 void EtherVessel::BeginRelease(float rateScale) {
 	releaseRateScale_ = rateScale;
-	if (releasing_) return;
+	if (releasing_) {
+		return;
+	}
 	releasing_ = true;
 	strandAccum_ = 0.0f;
 
 	// 昇る粒：死亡演出の粒を球の大きさに合わせ、球の中心から流す（ループ。StopRelease で止める）
 	EffectManager* em = EffectManager::GetInstance();
 	const EffectDef* source = em->FindDef(kAscendEffect);
-	if (!source || !glass_) return;
+	if (!source || !glass_) {
+		return;
+	}
 	EffectDef def = *source;
 	const float radius = glass_->GetSphereRadius();
 	// 液面のあたりから（糸と同じく液面から抜けていく）
@@ -187,7 +213,9 @@ void EtherVessel::BeginRelease(float rateScale) {
 		p.scaleMin = { p.scaleMin.x * ascendSizeScale_, p.scaleMin.y * ascendSizeScale_ };
 		p.scaleMax = { p.scaleMax.x * ascendSizeScale_, p.scaleMax.y * ascendSizeScale_ };
 		p.particleLifeTime *= ascendLifeScale_;
-		if (p.displayName.rfind(kEtherPrefix, 0) != 0) continue;
+		if (p.displayName.rfind(kEtherPrefix, 0) != 0) {
+			continue;
+		}
 		Tint(p.startColor, etherColor_);
 		Tint(p.endColor, etherColor_);
 		for (EffectColorKey& key : p.colorKeys) Tint(key.color, etherColor_);
@@ -201,16 +229,22 @@ void EtherVessel::StopRelease() {
 }
 
 void EtherVessel::StopEffects() {
-	if (ascendHandle_ != kInvalidEffectHandle) EffectManager::GetInstance()->Stop(ascendHandle_);
+	if (ascendHandle_ != kInvalidEffectHandle) {
+		EffectManager::GetInstance()->Stop(ascendHandle_);
+	}
 	ascendHandle_ = kInvalidEffectHandle;
 }
 
 void EtherVessel::EmitStrand() {
-	if (!glass_) return;
+	if (!glass_) {
+		return;
+	}
 	// 液面のすぐ下から。架空の物なのでガラスをすり抜けて天へ昇る（§4.5）。
 	// 液面に小さな波紋を立てて「液面から抜けていく」ように見せる（中のあちこちから出すと液面が反応せず、減ったように見えなかった）
 	LiquidGlassSphere* sphere = glass_->GetSphere();
-	if (!sphere) return;
+	if (!sphere) {
+		return;
+	}
 	const Vector3 c = GetSphereCenter();
 	const float radius = glass_->GetSphereRadius();
 	const float surface = sphere->GetSurfaceOffset();
@@ -229,7 +263,9 @@ void EtherVessel::EmitStrand() {
 }
 
 void EtherVessel::Update(float deltaTime) {
-	if (!glass_) return;
+	if (!glass_) {
+		return;
+	}
 
 	// 針：目で追える速さで動き、少し行き過ぎて戻る（ease-out-back。2026-10-24 ユーザー「針の動きがわかりやすいように」）。
 	// 止まった所から液面が遅れて揺れる（G5 の揺れ）
@@ -239,14 +275,18 @@ void EtherVessel::Update(float deltaTime) {
 		const float s = t - 1.0f;
 		const float eased = 1.0f + (tickBack_ + 1.0f) * s * s * s + tickBack_ * s * s;
 		glass_->SetTilt((tiltFromDeg_ + (tiltToDeg_ - tiltFromDeg_) * eased) * kDegToRad);
-		if (t >= 1.0f) tickTimer_ = -1.0f;
+		if (t >= 1.0f) {
+			tickTimer_ = -1.0f;
+		}
 	}
 	// 光：新しい難易度の強さへゆっくり寄る
 	if (glowTimer_ >= 0.0f) {
 		glowTimer_ += deltaTime;
 		const float t = glowFadeSeconds_ > kMinFadeSeconds ? std::clamp(glowTimer_ / glowFadeSeconds_, 0.0f, 1.0f) : 1.0f;
 		glass_->SetDifficulty(glowFrom01_ + (glowTo01_ - glowFrom01_) * SmoothStep01(t));
-		if (t >= 1.0f) glowTimer_ = -1.0f;
+		if (t >= 1.0f) {
+			glowTimer_ = -1.0f;
+		}
 	}
 
 	if (releasing_) {
@@ -259,17 +299,23 @@ void EtherVessel::Update(float deltaTime) {
 	strands_->SetAnchor(GetSphereCenter());
 	strands_->Update(deltaTime);
 	pillarFlow_->Update(deltaTime);
-	if (ascendHandle_ != kInvalidEffectHandle) EffectManager::GetInstance()->SetPosition(ascendHandle_, GetSphereCenter());
+	if (ascendHandle_ != kInvalidEffectHandle) {
+		EffectManager::GetInstance()->SetPosition(ascendHandle_, GetSphereCenter());
+	}
 
 	glass_->Update(deltaTime);
 	for (Part& p : parts_) {
-		if (p.object.get() == swing_) p.object->SetRotate({ 0.0f, 0.0f, glass_->GetRotationZ() });
+		if (p.object.get() == swing_) {
+			p.object->SetRotate({ 0.0f, 0.0f, glass_->GetRotationZ() });
+		}
 		p.object->Update();
 	}
 }
 
 void EtherVessel::DispatchSimulation() {
-	if (glass_) glass_->DispatchSimulation();
+	if (glass_) {
+		glass_->DispatchSimulation();
+	}
 }
 
 void EtherVessel::DrawOpaque(DirectXCore* dxCore) {
@@ -277,21 +323,27 @@ void EtherVessel::DrawOpaque(DirectXCore* dxCore) {
 }
 
 void EtherVessel::DrawTransparent(Camera* camera, const std::string& environmentCubemapPath) {
-	if (!glass_ || !camera) return;
+	if (!glass_ || !camera) {
+		return;
+	}
 	glass_->Draw(*camera, environmentCubemapPath);
 	pillarFlow_->Draw(camera, etherColor_);
 	strands_->Draw(camera, etherColor_);
 }
 
 void EtherVessel::DrawBloom(Camera* camera, const std::string& environmentCubemapPath) {
-	if (!glass_ || !camera) return;
+	if (!glass_ || !camera) {
+		return;
+	}
 	glass_->DrawBloom(*camera, environmentCubemapPath);
 	pillarFlow_->DrawBloom();
 	strands_->DrawBloom();
 }
 
 void EtherVessel::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};
@@ -308,8 +360,12 @@ void EtherVessel::LoadTuning(const JsonValue& node) {
 	read("ascendRadiusScale", ascendRadiusScale_);
 	read("ascendSizeScale", ascendSizeScale_);
 	read("ascendLifeScale", ascendLifeScale_);
-	if (strands_) strands_->LoadTuning(node["strands"]);
-	if (pillarFlow_) pillarFlow_->LoadTuning(node["pillarFlow"]);
+	if (strands_) {
+		strands_->LoadTuning(node["strands"]);
+	}
+	if (pillarFlow_) {
+		pillarFlow_->LoadTuning(node["pillarFlow"]);
+	}
 }
 
 void EtherVessel::SaveTuning(JsonValue& node) const {
@@ -330,12 +386,18 @@ void EtherVessel::SaveTuning(JsonValue& node) const {
 	write("ascendRadiusScale", ascendRadiusScale_);
 	write("ascendSizeScale", ascendSizeScale_);
 	write("ascendLifeScale", ascendLifeScale_);
-	if (strands_) strands_->SaveTuning(node["strands"]);
-	if (pillarFlow_) pillarFlow_->SaveTuning(node["pillarFlow"]);
+	if (strands_) {
+		strands_->SaveTuning(node["strands"]);
+	}
+	if (pillarFlow_) {
+		pillarFlow_->SaveTuning(node["pillarFlow"]);
+	}
 }
 
 void EtherVessel::SaveGlassTuning() const {
-	if (glass_) glass_->SaveTuning();
+	if (glass_) {
+		glass_->SaveTuning();
+	}
 }
 
 void EtherVessel::OnImGui() {

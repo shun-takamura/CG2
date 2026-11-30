@@ -491,7 +491,9 @@ namespace {
 		std::string digits = std::to_string(value < 0 ? -value : value);
 		std::string out;
 		for (size_t i = 0; i < digits.size(); ++i) {
-			if (i > 0 && (digits.size() - i) % kDigitGroupSize == 0) out.push_back(',');
+			if (i > 0 && (digits.size() - i) % kDigitGroupSize == 0) {
+				out.push_back(',');
+			}
 			out.push_back(digits[i]);
 		}
 		return value < 0 ? "-" + out : out;
@@ -549,9 +551,13 @@ void ResultScene::BuildRewards() {
 	for (int i = 0; i < catalog->GetItemCount(); ++i) {
 		const LootItemDef* item = catalog->GetItem(i);
 		const int stageCount = ledger->GetStageItemCount(item->id);
-		if (stageCount > 0) stageSlots_.push_back({ item, stageCount, 0.0f });
+		if (stageCount > 0) {
+			stageSlots_.push_back({ item, stageCount, 0.0f });
+		}
 		const int partCount = ledger->GetPartBreakItemCount(item->id);
-		if (partCount > 0) partBreakSlots_.push_back({ item, partCount, 0.0f });
+		if (partCount > 0) {
+			partBreakSlots_.push_back({ item, partCount, 0.0f });
+		}
 	}
 	float t = kSlotStart;
 	for (RewardSlot& s : stageSlots_) { s.startTime = t; t += kSlotStagger; }
@@ -561,7 +567,9 @@ void ResultScene::BuildRewards() {
 void ResultScene::SetupCaptureSprite() {
 	captureSprite_.reset();
 	const StageClearRecord* record = GetGameSession()->GetStageClearRecord();
-	if (!record->HasCapture() || !GetSpriteManager()) return;
+	if (!record->HasCapture() || !GetSpriteManager()) {
+		return;
+	}
 
 	// B が RegisterExternalTexture で登録した名前で引く（§3）。寿命は B の持ち主
 	captureSprite_ = std::make_unique<SpriteInstance>();
@@ -591,10 +599,16 @@ ResultScene::RewardSlot* ResultScene::SelectableAt(int index) {
 }
 
 const ResultScene::RewardSlot* ResultScene::SelectableAt(int index) const {
-	if (index < 0) return nullptr;
+	if (index < 0) {
+		return nullptr;
+	}
 	const size_t i = static_cast<size_t>(index);
-	if (i < stageSlots_.size()) return &stageSlots_[i];
-	if (i - stageSlots_.size() < partBreakSlots_.size()) return &partBreakSlots_[i - stageSlots_.size()];
+	if (i < stageSlots_.size()) {
+		return &stageSlots_[i];
+	}
+	if (i - stageSlots_.size() < partBreakSlots_.size()) {
+		return &partBreakSlots_[i - stageSlots_.size()];
+	}
 	return nullptr;
 }
 
@@ -604,15 +618,21 @@ bool ResultScene::IsPartBreakIndex(int index) const {
 
 void ResultScene::Select(int index, bool playSound) {
 	index = std::clamp(index, 0, ButtonIndex());
-	if (index == selected_) return;
+	if (index == selected_) {
+		return;
+	}
 	selected_ = index;
-	if (playSound) SoundManager::GetInstance()->Play2DSound("se_ui_cursor");
+	if (playSound) {
+		SoundManager::GetInstance()->Play2DSound("se_ui_cursor");
+	}
 }
 
 void ResultScene::MoveHorizontal(int dir) {
 	// マスの間を順に（ステージ報酬 → 部位破壊報酬、端で折り返す）。「ステージ選択へ」の上では動かない
 	const int count = SelectableCount();
-	if (count == 0 || selected_ >= count) return;
+	if (count == 0 || selected_ >= count) {
+		return;
+	}
 	const int next = (selected_ + dir + count) % count;
 	const int local = IsPartBreakIndex(next) ? next - static_cast<int>(stageSlots_.size()) : next;
 	lastColumn_ = local % kSlotColumns;
@@ -637,7 +657,9 @@ void ResultScene::MoveVertical(int dir) {
 		if (selected_ >= rows[r].first && selected_ < rows[r].first + rows[r].count) { current = r; break; }
 	}
 	const int target = current + dir;
-	if (target < 0 || target >= static_cast<int>(rows.size())) return;
+	if (target < 0 || target >= static_cast<int>(rows.size())) {
+		return;
+	}
 	const Row& row = rows[static_cast<size_t>(target)];
 	if (row.first == ButtonIndex()) {
 		Select(ButtonIndex(), true);
@@ -695,7 +717,9 @@ ResultScene::Rect ResultScene::SellButtonRect(const PanelLayout& layout, bool co
 
 void ResultScene::OpenSell() {
 	const RewardSlot* slot = SelectableAt(selected_);
-	if (!slot || !slot->item || slot->count <= 0) return;
+	if (!slot || !slot->item || slot->count <= 0) {
+		return;
+	}
 	if (slot->item->sellPrice <= 0) {
 		SoundManager::GetInstance()->Play2DSound("se_ui_cancel");   // 売れない素材
 		return;
@@ -715,29 +739,44 @@ void ResultScene::UpdateSell(InputActionMap* actions, const UIPointer& pointer) 
 	const PanelLayout layout = MakeLayout(0.0f);
 	auto changeAmount = [this, slot](int delta) {
 		const int next = std::clamp(sellAmount_ + delta, 1, slot->count);
-		if (next == sellAmount_) return;
+		if (next == sellAmount_) {
+			return;
+		}
 		sellAmount_ = next;
 		SoundManager::GetInstance()->Play2DSound("se_ui_cursor");
 	};
 
 	auto focus = [this](bool cancelButton) {
-		if (sellFocusCancel_ == cancelButton) return;
+		if (sellFocusCancel_ == cancelButton) {
+			return;
+		}
 		sellFocusCancel_ = cancelButton;
 		SoundManager::GetInstance()->Play2DSound("se_ui_cursor");
 	};
 
 	// ↑↓：売る数、←→：［売る］［やめる］
-	if (Triggered(actions, Action::MenuUp)) changeAmount(+1);
-	if (Triggered(actions, Action::MenuDown)) changeAmount(-1);
-	if (Triggered(actions, Action::MenuLeft)) focus(false);
-	if (Triggered(actions, Action::MenuRight)) focus(true);
+	if (Triggered(actions, Action::MenuUp)) {
+		changeAmount(+1);
+	}
+	if (Triggered(actions, Action::MenuDown)) {
+		changeAmount(-1);
+	}
+	if (Triggered(actions, Action::MenuLeft)) {
+		focus(false);
+	}
+	if (Triggered(actions, Action::MenuRight)) {
+		focus(true);
+	}
 
 	// 決定は選んでいるボタン。キャンセルはいつでもやめる
 	bool sell = false;
 	bool cancel = Triggered(actions, Action::MenuCancel);
 	if (Triggered(actions, Action::MenuConfirm)) {
-		if (sellFocusCancel_) cancel = true;
-		else sell = true;
+		if (sellFocusCancel_) {
+			cancel = true;
+		} else {
+			sell = true;
+		}
 	}
 
 	// マウス：ボタンに乗せたら選ぶ、クリックで実行。▲▼ のクリックで数を増減
@@ -745,14 +784,22 @@ void ResultScene::UpdateSell(InputActionMap* actions, const UIPointer& pointer) 
 		const bool overSell = SellButtonRect(layout, true).Contains(pointer.position);
 		const bool overCancel = SellButtonRect(layout, false).Contains(pointer.position);
 		if (pointer.moved || pointer.clicked) {
-			if (overSell) focus(false);
-			else if (overCancel) focus(true);
+			if (overSell) {
+				focus(false);
+			} else if (overCancel) {
+				focus(true);
+			}
 		}
 		if (pointer.clicked) {
-			if (SellArrowRect(layout, +1).Contains(pointer.position)) changeAmount(+1);
-			else if (SellArrowRect(layout, -1).Contains(pointer.position)) changeAmount(-1);
-			else if (overSell) sell = true;
-			else if (overCancel) cancel = true;
+			if (SellArrowRect(layout, +1).Contains(pointer.position)) {
+				changeAmount(+1);
+			} else if (SellArrowRect(layout, -1).Contains(pointer.position)) {
+				changeAmount(-1);
+			} else if (overSell) {
+				sell = true;
+			} else if (overCancel) {
+				cancel = true;
+			}
 		}
 	}
 
@@ -767,10 +814,14 @@ void ResultScene::UpdateSell(InputActionMap* actions, const UIPointer& pointer) 
 void ResultScene::ExecuteSell() {
 	RewardSlot* slot = SelectableAt(selected_);
 	sellOpen_ = false;
-	if (!slot || !slot->item) return;
+	if (!slot || !slot->item) {
+		return;
+	}
 	const int amount = std::clamp(sellAmount_, 1, slot->count);
 	const int gain = slot->item->sellPrice * amount;
-	if (gain <= 0) return;
+	if (gain <= 0) {
+		return;
+	}
 
 	// 所持へ足す（無限の扱いの間は表示は 99,999 のまま。「+N」で見せる）。素材の数はこの画面の表示だけ減らす（集計は展示用）
 	GetGameSession()->GetEtherState()->AddHand(static_cast<float>(gain));
@@ -782,10 +833,16 @@ void ResultScene::ExecuteSell() {
 	if (slot->count <= 0) {
 		// 売りきったマスは消して詰める
 		const bool part = IsPartBreakIndex(selected_);
-		if (part) partBreakSlots_.erase(partBreakSlots_.begin() + (selected_ - static_cast<int>(stageSlots_.size())));
-		else stageSlots_.erase(stageSlots_.begin() + selected_);
-		if (SelectableCount() == 0) selected_ = ButtonIndex();
-		else selected_ = (std::min)(selected_, SelectableCount() - 1);
+		if (part) {
+			partBreakSlots_.erase(partBreakSlots_.begin() + (selected_ - static_cast<int>(stageSlots_.size())));
+		} else {
+			stageSlots_.erase(stageSlots_.begin() + selected_);
+		}
+		if (SelectableCount() == 0) {
+			selected_ = ButtonIndex();
+		} else {
+			selected_ = (std::min)(selected_, SelectableCount() - 1);
+		}
 	}
 }
 
@@ -828,7 +885,9 @@ void ResultScene::Update() {
 		SoundManager::GetInstance()->Play2DSound(backgroundOnly_ ? "se_ui_cursor" : "se_ui_cancel");
 		return;
 	}
-	if (backgroundOnly_) return;
+	if (backgroundOnly_) {
+		return;
+	}
 
 	const bool confirm = Triggered(actions, Action::MenuConfirm);
 	const bool leave = Triggered(actions, Action::Pause);
@@ -836,22 +895,34 @@ void ResultScene::Update() {
 
 	// 数え上げの途中なら、まず最後まで飛ばす
 	if (IsCounting()) {
-		if (confirm || leave || click) time_ = CountUpEndTime();
+		if (confirm || leave || click) {
+			time_ = CountUpEndTime();
+		}
 		return;
 	}
 
 	// 十字キーで選ぶ
-	if (Triggered(actions, Action::MenuLeft)) MoveHorizontal(-1);
-	if (Triggered(actions, Action::MenuRight)) MoveHorizontal(+1);
-	if (Triggered(actions, Action::MenuUp)) MoveVertical(-1);
-	if (Triggered(actions, Action::MenuDown)) MoveVertical(+1);
+	if (Triggered(actions, Action::MenuLeft)) {
+		MoveHorizontal(-1);
+	}
+	if (Triggered(actions, Action::MenuRight)) {
+		MoveHorizontal(+1);
+	}
+	if (Triggered(actions, Action::MenuUp)) {
+		MoveVertical(-1);
+	}
+	if (Triggered(actions, Action::MenuDown)) {
+		MoveVertical(+1);
+	}
 
 	// マウス：乗せたら選ぶ、クリックで決定
 	bool clickedTarget = false;
 	if (pointer.valid && (pointer.moved || click)) {
 		const PanelLayout layout = MakeLayout(0.0f);
 		for (int i = 0; i < SelectableCount(); ++i) {
-			if (!SlotRect(layout, i).Contains(pointer.position)) continue;
+			if (!SlotRect(layout, i).Contains(pointer.position)) {
+				continue;
+			}
 			const int local = IsPartBreakIndex(i) ? i - static_cast<int>(stageSlots_.size()) : i;
 			lastColumn_ = local % kSlotColumns;
 			Select(i, true);
@@ -865,8 +936,11 @@ void ResultScene::Update() {
 	}
 
 	if (confirm || clickedTarget) {
-		if (selected_ == ButtonIndex()) GoToStageSelect();
-		else OpenSell();
+		if (selected_ == ButtonIndex()) {
+			GoToStageSelect();
+		} else {
+			OpenSell();
+		}
 		return;
 	}
 	if (leave) {
@@ -879,7 +953,9 @@ void ResultScene::Update() {
 
 void ResultScene::Draw() {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized()) return;
+	if (!tr->IsInitialized()) {
+		return;
+	}
 
 	const float screenW = static_cast<float>(GetDxCore()->GetUIWidth());
 	const float screenH = static_cast<float>(GetDxCore()->GetUIHeight());
@@ -906,8 +982,11 @@ void ResultScene::DrawBackground(float screenW, float screenH) {
 		// キャプチャは描画解像度（GetRenderWidth/Height）、画面は UI 座標なので画面全体に引き伸ばす（§3）
 		const float screenAspect = screenW / screenH;
 		Vector2 crop = captureSize_;
-		if (crop.x / crop.y > screenAspect) crop.x = crop.y * screenAspect;
-		else crop.y = crop.x / screenAspect;
+		if (crop.x / crop.y > screenAspect) {
+			crop.x = crop.y * screenAspect;
+		} else {
+			crop.y = crop.x / screenAspect;
+		}
 		crop = { crop.x / zoom, crop.y / zoom };
 		captureSprite_->SetPosition({ 0.0f, 0.0f });
 		captureSprite_->SetSize({ screenW, screenH });
@@ -971,7 +1050,9 @@ void ResultScene::DrawFallbackBackground(float screenW, float screenH) {
 void ResultScene::DrawRecordPanel(float uiAlpha) {
 	TextRenderer* tr = TextRenderer::GetInstance();
 	const float appear = EaseOutCubic((time_ - kRecordAppear) / kAppearTime);
-	if (appear <= 0.0f) return;
+	if (appear <= 0.0f) {
+		return;
+	}
 	const float a = appear * uiAlpha;
 	const float x = kRecordX - (1.0f - appear) * kSlideDistance;
 	const float y = kRecordY;
@@ -1022,7 +1103,9 @@ void ResultScene::DrawEarnedEther(float uiAlpha) {
 	// 記録の下：このステージで手に入れたエーテル（数え上がる）
 	TextRenderer* tr = TextRenderer::GetInstance();
 	const float appear = EaseOutCubic((time_ - kRecordAppear - kEarnedAppearDelay) / kAppearTime);
-	if (appear <= 0.0f) return;
+	if (appear <= 0.0f) {
+		return;
+	}
 	const float a = appear * uiAlpha;
 	const float x = kRecordX - (1.0f - appear) * kSlideDistance;
 	const LootItemDef& ether = LootCatalog::GetInstance()->GetEther();
@@ -1046,7 +1129,9 @@ void ResultScene::DrawEarnedEther(float uiAlpha) {
 void ResultScene::DrawHandEther(float uiAlpha) {
 	TextRenderer* tr = TextRenderer::GetInstance();
 	const float appear = EaseOutCubic((time_ - kPanelAppear) / kAppearTime);
-	if (appear <= 0.0f) return;
+	if (appear <= 0.0f) {
+		return;
+	}
 	const float a = appear * uiAlpha;
 	const float x = kPanelX + (1.0f - appear) * kSlideDistance;
 	const LootItemDef& ether = LootCatalog::GetInstance()->GetEther();
@@ -1084,7 +1169,9 @@ void ResultScene::DrawHandEther(float uiAlpha) {
 void ResultScene::DrawRewardPanel(float uiAlpha) {
 	TextRenderer* tr = TextRenderer::GetInstance();
 	const float appear = EaseOutCubic((time_ - kPanelAppear) / kAppearTime);
-	if (appear <= 0.0f) return;
+	if (appear <= 0.0f) {
+		return;
+	}
 	const float a = appear * uiAlpha;
 	const PanelLayout layout = MakeLayout((1.0f - appear) * kSlideDistance);
 	const Vector4 shadow{ 0.0f, 0.0f, 0.0f, a };
@@ -1104,8 +1191,11 @@ void ResultScene::DrawRewardPanel(float uiAlpha) {
 	DrawSlotGrid(partBreakSlots_, { layout.innerX, layout.partGridY }, kPartBreakSlotRows,
 		static_cast<int>(stageSlots_.size()), a);
 
-	if (sellOpen_) DrawSellWindow(layout, a);
-	else DrawDescription(layout, a);
+	if (sellOpen_) {
+		DrawSellWindow(layout, a);
+	} else {
+		DrawDescription(layout, a);
+	}
 	DrawStageSelectButton(layout, a);
 }
 
@@ -1129,7 +1219,9 @@ void ResultScene::DrawSlotGrid(const std::vector<RewardSlot>& slots, const Vecto
 		const float appear = Clamp01((time_ - slot.startTime + kSlotAppearLead) / kSlotAppearTime);
 		tr->DrawRect(pos, { kSlotSize, kSlotSize }, { 1.0f, 1.0f, 1.0f, kSlotFillAlpha * uiAlpha });
 		DrawFrame(pos, { kSlotSize, kSlotSize }, 1.0f, { 1.0f, 1.0f, 1.0f, kSlotFrameAlpha * uiAlpha });
-		if (appear <= 0.0f) continue;
+		if (appear <= 0.0f) {
+			continue;
+		}
 		const float a = appear * uiAlpha;
 
 		// 出たときに少し大きい所から収まる
@@ -1183,7 +1275,9 @@ void ResultScene::DrawDescription(const PanelLayout& layout, float uiAlpha) {
 	}
 	// まだ出ていないマスの説明は出さない（数え上げの順を崩さない）
 	const float a = uiAlpha * Clamp01((time_ - slot->startTime + kSlotAppearLead) / kSlotAppearTime);
-	if (a <= 0.0f) return;
+	if (a <= 0.0f) {
+		return;
+	}
 	const Vector4 textShadow{ 0.0f, 0.0f, 0.0f, a };
 	const LootItemDef& item = *slot->item;
 
@@ -1219,7 +1313,9 @@ void ResultScene::DrawSellWindow(const PanelLayout& layout, float uiAlpha) {
 	// 売る数の小窓（説明の欄に重ねる）：素材の名前 → 左に ▲ 数 ▼・右に合計 → [売る] [やめる]
 	TextRenderer* tr = TextRenderer::GetInstance();
 	const RewardSlot* slot = SelectableAt(selected_);
-	if (!slot || !slot->item) return;
+	if (!slot || !slot->item) {
+		return;
+	}
 	const LootItemDef& item = *slot->item;
 	const Vector2 origin{ layout.innerX, layout.descY };
 	const float width = layout.innerW;
@@ -1304,7 +1400,9 @@ void ResultScene::DrawHint(float screenW, float screenH, float uiAlpha) {
 	if (backgroundOnly_) {
 		// 背景を見ている間：戻り方だけ少しの間出して消す
 		const float a = 1.0f - Clamp01((backgroundToggleTime_ - kBgHintShowSeconds) / kBgHintFadeSeconds);
-		if (a <= 0.0f) return;
+		if (a <= 0.0f) {
+			return;
+		}
 		const char* hint = "キャンセル：戻る";
 		const float hw = tr->MeasureWidth(hint, hs);
 		tr->DrawText(hint, { (screenW - hw) * 0.5f, screenH - kBgHintBottom }, hs, { 1.0f, 1.0f, 1.0f, kBgHintAlpha * a }, kTextOutline,
@@ -1313,12 +1411,19 @@ void ResultScene::DrawHint(float screenW, float screenH, float uiAlpha) {
 	}
 
 	const float appear = Clamp01((time_ - kPanelAppear) / kHintAppearTime) * uiAlpha;
-	if (appear <= 0.0f) return;
+	if (appear <= 0.0f) {
+		return;
+	}
 	const char* hint = nullptr;
-	if (IsCounting()) hint = "決定：スキップ　　キャンセル：背景を見る";
-	else if (sellOpen_) hint = "↑↓：売る数　　←→：売る／やめる　　決定：選んだほう　　キャンセル：やめる";
-	else if (selected_ == ButtonIndex()) hint = "十字キー：素材を選ぶ　　決定：ステージ選択へ　　キャンセル：背景を見る";
-	else hint = "十字キー：素材を選ぶ　　決定：売る　　キャンセル：背景を見る　　Esc：ステージ選択へ";
+	if (IsCounting()) {
+		hint = "決定：スキップ　　キャンセル：背景を見る";
+	} else if (sellOpen_) {
+		hint = "↑↓：売る数　　←→：売る／やめる　　決定：選んだほう　　キャンセル：やめる";
+	} else if (selected_ == ButtonIndex()) {
+		hint = "十字キー：素材を選ぶ　　決定：ステージ選択へ　　キャンセル：背景を見る";
+	} else {
+		hint = "十字キー：素材を選ぶ　　決定：売る　　キャンセル：背景を見る　　Esc：ステージ選択へ";
+	}
 	const float hw = tr->MeasureWidth(hint, hs);
 	tr->DrawRect({ 0.0f, screenH - kHintBarTop }, { screenW, kHintBarH }, { 0.0f, 0.0f, 0.0f, kHintBarAlpha * appear });
 	tr->DrawText(hint, { (screenW - hw) * 0.5f, screenH - kHintTextBottom }, hs, { 1.0f, 1.0f, 1.0f, kHintTextAlpha * appear }, kTextOutline,

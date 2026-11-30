@@ -18,7 +18,9 @@ namespace {
 	/// <returns>読んだ定義。オブジェクトでなければ fallback</returns>
 	LootItemDef ReadItem(const JsonValue& node, const LootItemDef& fallback) {
 		LootItemDef d = fallback;
-		if (!node.IsObject()) return d;
+		if (!node.IsObject()) {
+			return d;
+		}
 		d.id = node["id"].AsString(d.id);
 		d.displayName = node["displayName"].AsString(d.id);
 		d.prefab = node["prefab"].AsString(d.prefab);
@@ -27,8 +29,12 @@ namespace {
 		d.spinSpeed = static_cast<float>(node["spinSpeed"].AsDouble(d.spinSpeed));
 		d.description = node["description"].AsString(d.description);
 		d.rarity = static_cast<int>(node["rarity"].AsInt(d.rarity));
-		if (d.rarity < 1) d.rarity = 1;
-		if (d.rarity > kMaxRarity) d.rarity = kMaxRarity;
+		if (d.rarity < 1) {
+			d.rarity = 1;
+		}
+		if (d.rarity > kMaxRarity) {
+			d.rarity = kMaxRarity;
+		}
 		d.sellPrice = static_cast<int>(node["sellPrice"].AsInt(d.sellPrice));
 		return d;
 	}
@@ -38,17 +44,23 @@ namespace {
 	/// <returns>読んだ表。オブジェクトでなければ空の表</returns>
 	LootTable ReadTable(const JsonValue& node) {
 		LootTable t;
-		if (!node.IsObject()) return t;
+		if (!node.IsObject()) {
+			return t;
+		}
 		t.prefab = node["prefab"].AsString(std::string());
 		t.ether = static_cast<int>(node["ether"].AsInt(0));
 		const JsonValue& rolls = node["items"];
 		if (rolls.IsArray()) {
 			for (size_t i = 0; i < rolls.Size(); ++i) {
 				const JsonValue& r = rolls[i];
-				if (!r.IsObject()) continue;
+				if (!r.IsObject()) {
+					continue;
+				}
 				LootRoll roll;
 				roll.itemId = r["id"].AsString(std::string());
-				if (roll.itemId.empty()) continue;
+				if (roll.itemId.empty()) {
+					continue;
+				}
 				roll.chance = static_cast<float>(r["chance"].AsDouble(roll.chance));
 				roll.count = static_cast<int>(r["count"].AsInt(roll.count));
 				t.rolls.push_back(roll);
@@ -71,7 +83,9 @@ LootCatalog::LootCatalog() {
 }
 
 const LootItemDef* LootCatalog::GetItem(int index) const {
-	if (index < 0 || index >= GetItemCount()) return nullptr;
+	if (index < 0 || index >= GetItemCount()) {
+		return nullptr;
+	}
 	return &items_[static_cast<size_t>(index)];
 }
 
@@ -81,22 +95,30 @@ const LootItemDef* LootCatalog::FindItem(const std::string& id) const {
 
 int LootCatalog::IndexOf(const std::string& id) const {
 	for (size_t i = 0; i < items_.size(); ++i) {
-		if (items_[i].id == id) return static_cast<int>(i);
+		if (items_[i].id == id) {
+			return static_cast<int>(i);
+		}
 	}
 	return -1;
 }
 
 const LootTable* LootCatalog::FindTable(const std::string& prefab) const {
 	for (const LootTable& t : tables_) {
-		if (t.prefab == prefab) return &t;
+		if (t.prefab == prefab) {
+			return &t;
+		}
 	}
 	return nullptr;
 }
 
 bool LootCatalog::Load() {
-	if (!std::filesystem::exists(kTuningPath)) return false;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return false;
+	}
 	const auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return false;
+	if (!result.success) {
+		return false;
+	}
 	const JsonValue& root = result.value;
 
 	std::vector<LootItemDef> items;
@@ -104,7 +126,9 @@ bool LootCatalog::Load() {
 	if (list.IsArray()) {
 		for (size_t i = 0; i < list.Size(); ++i) {
 			LootItemDef d = ReadItem(list[i], LootItemDef{});
-			if (!d.id.empty()) items.push_back(d);
+			if (!d.id.empty()) {
+				items.push_back(d);
+			}
 		}
 	}
 	items_ = std::move(items);
@@ -116,7 +140,9 @@ bool LootCatalog::Load() {
 	if (drops.IsArray()) {
 		for (size_t i = 0; i < drops.Size(); ++i) {
 			LootTable t = ReadTable(drops[i]);
-			if (!t.prefab.empty()) tables.push_back(std::move(t));
+			if (!t.prefab.empty()) {
+				tables.push_back(std::move(t));
+			}
 		}
 	}
 	tables_ = std::move(tables);

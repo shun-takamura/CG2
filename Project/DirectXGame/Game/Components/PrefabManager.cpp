@@ -35,9 +35,15 @@ namespace {
 	/// <param name="fallback">どれにも当たらない時の値</param>
 	/// <returns>種別。読めなければ fallback</returns>
 	PrefabKind PrefabKindFromStr(const std::string& s, PrefabKind fallback) {
-		if (s == "Animated")  return PrefabKind::Animated;
-		if (s == "Primitive") return PrefabKind::Primitive;
-		if (s == "Object3D")  return PrefabKind::Object3D;
+		if (s == "Animated") {
+			return PrefabKind::Animated;
+		}
+		if (s == "Primitive") {
+			return PrefabKind::Primitive;
+		}
+		if (s == "Object3D") {
+			return PrefabKind::Object3D;
+		}
 		return fallback;
 	}
 
@@ -57,9 +63,15 @@ namespace {
 	/// <param name="fallback">どれにも当たらない時の値</param>
 	/// <returns>種類。読めなければ fallback</returns>
 	BillboardMode BillboardModeFromStr(const std::string& s, BillboardMode fallback) {
-		if (s == "Full")  return BillboardMode::Full;
-		if (s == "YAxis") return BillboardMode::YAxis;
-		if (s == "None")  return BillboardMode::None;
+		if (s == "Full") {
+			return BillboardMode::Full;
+		}
+		if (s == "YAxis") {
+			return BillboardMode::YAxis;
+		}
+		if (s == "None") {
+			return BillboardMode::None;
+		}
 		return fallback;
 	}
 
@@ -79,9 +91,15 @@ namespace {
 	/// <param name="fallback">どれにも当たらない時の値</param>
 	/// <returns>時間グループ。読めなければ fallback</returns>
 	TimeGroup TimeGroupFromStr(const std::string& s, TimeGroup fallback) {
-		if (s == "Player") return TimeGroup::Player;
-		if (s == "UI")     return TimeGroup::UI;
-		if (s == "World")  return TimeGroup::World;
+		if (s == "Player") {
+			return TimeGroup::Player;
+		}
+		if (s == "UI") {
+			return TimeGroup::UI;
+		}
+		if (s == "World") {
+			return TimeGroup::World;
+		}
 		return fallback;
 	}
 
@@ -187,7 +205,9 @@ const char* PrefabManager::GetPrefabDir() {
 }
 
 bool PrefabManager::Delete(const std::string& name) {
-	if (name.empty()) return false;
+	if (name.empty()) {
+		return false;
+	}
 	std::filesystem::path path = std::filesystem::path(kPrefabDir) / (name + ".json");
 	std::error_code ec;
 	if (!std::filesystem::exists(path, ec)) {
@@ -210,9 +230,15 @@ void PrefabManager::Rescan() {
 		return; // 未作成なら何もしない（プリファブ無し状態）
 	}
 	for (const auto& entry : std::filesystem::directory_iterator(dir, ec)) {
-		if (ec) break;
-		if (!entry.is_regular_file()) continue;
-		if (entry.path().extension() != ".json") continue;
+		if (ec) {
+			break;
+		}
+		if (!entry.is_regular_file()) {
+			continue;
+		}
+		if (entry.path().extension() != ".json") {
+			continue;
+		}
 
 		PrefabDef def;
 		if (LoadFile(entry.path().generic_string(), def)) {
@@ -223,7 +249,9 @@ void PrefabManager::Rescan() {
 
 const PrefabDef* PrefabManager::Find(const std::string& name) const {
 	for (const auto& p : prefabs_) {
-		if (p.name == name) return &p;
+		if (p.name == name) {
+			return &p;
+		}
 	}
 	return nullptr;
 }
@@ -261,7 +289,9 @@ bool PrefabManager::LoadFile(const std::string& filePath, PrefabDef& out) const 
 		const JsonValue& pp = root["primitive"];
 		auto& pr = out.primitiveParams;
 		pr.primitiveType = static_cast<int>(pp["primitiveType"].AsInt(static_cast<int64_t>(pr.primitiveType)));
-		if (pp["texturePath"].IsString()) pr.texturePath = pp["texturePath"].AsString();
+		if (pp["texturePath"].IsString()) {
+			pr.texturePath = pp["texturePath"].AsString();
+		}
 		pr.color          = ReadVector4(pp["color"], pr.color);
 		pr.blendMode      = static_cast<int>(pp["blendMode"].AsInt(static_cast<int64_t>(pr.blendMode)));
 		pr.depthWrite     = pp["depthWrite"].AsBool(pr.depthWrite);
@@ -276,9 +306,15 @@ bool PrefabManager::LoadFile(const std::string& filePath, PrefabDef& out) const 
 		pr.uvFlipV        = pp["uvFlipV"].AsBool(pr.uvFlipV);
 		pr.billboardMode  = BillboardModeFromStr(pp["billboardMode"].AsString(BillboardModeToStr(pr.billboardMode)), pr.billboardMode);
 		pr.timeGroup      = TimeGroupFromStr(pp["timeGroup"].AsString(TimeGroupToStr(pr.timeGroup)), pr.timeGroup);
-		if (pp["ring"].IsObject())     RingParamsFromJson(pp["ring"], pr.ringParams);
-		if (pp["cylinder"].IsObject()) CylinderParamsFromJson(pp["cylinder"], pr.cylinderParams);
-		if (pp["helix"].IsObject())    HelixParamsFromJson(pp["helix"], pr.helixParams);
+		if (pp["ring"].IsObject()) {
+			RingParamsFromJson(pp["ring"], pr.ringParams);
+		}
+		if (pp["cylinder"].IsObject()) {
+			CylinderParamsFromJson(pp["cylinder"], pr.cylinderParams);
+		}
+		if (pp["helix"].IsObject()) {
+			HelixParamsFromJson(pp["helix"], pr.helixParams);
+		}
 	}
 
 	const JsonValue& col = root["collider"];
@@ -286,9 +322,13 @@ bool PrefabManager::LoadFile(const std::string& filePath, PrefabDef& out) const 
 	if (out.hasCollider) {
 		// shape: "Sphere" / "OBB" / "Capsule"。未指定なら Sphere（旧形式互換）。
 		std::string shapeStr = col["shape"].AsString("Sphere");
-		if (shapeStr == "OBB")      out.colliderShape = ColliderShape::OBB;
-		else if (shapeStr == "Capsule") out.colliderShape = ColliderShape::Capsule;
-		else                            out.colliderShape = ColliderShape::Sphere;
+		if (shapeStr == "OBB") {
+			out.colliderShape = ColliderShape::OBB;
+		} else if (shapeStr == "Capsule") {
+			out.colliderShape = ColliderShape::Capsule;
+		} else {
+			out.colliderShape = ColliderShape::Sphere;
+		}
 
 		out.colliderOffset = ReadVector3(col["offset"], { 0,0,0 });
 		out.colliderRadius = static_cast<float>(col["radius"].AsDouble(1.0));
@@ -341,7 +381,9 @@ bool PrefabManager::LoadFile(const std::string& filePath, PrefabDef& out) const 
 		out.bulletColliderGrowth = static_cast<float>(blJ["colliderGrowth"].AsDouble(out.bulletColliderGrowth));
 		out.bulletPenetrate      = blJ["penetrate"].AsBool(out.bulletPenetrate);
 		out.bulletPenetrateDamageRate = static_cast<float>(blJ["penetrateDamageRate"].AsDouble(out.bulletPenetrateDamageRate));
-		if (blJ["penetrateEffect"].IsString()) out.bulletPenetrateEffect = blJ["penetrateEffect"].AsString();
+		if (blJ["penetrateEffect"].IsString()) {
+			out.bulletPenetrateEffect = blJ["penetrateEffect"].AsString();
+		}
 	}
 
 	// Melee（近接攻撃プレハブ用：持続・オフセット・コンボ・本/持続あて）
@@ -399,9 +441,15 @@ bool PrefabManager::LoadFile(const std::string& filePath, PrefabDef& out) const 
 	if (weJ.IsObject()) {
 		out.hasWeapon     = true;
 		out.weaponEnabled = weJ["enabled"].AsBool(out.weaponEnabled);
-		if (weJ["modelDir"].IsString())  out.weaponModelDir  = weJ["modelDir"].AsString();
-		if (weJ["modelFile"].IsString()) out.weaponModelFile = weJ["modelFile"].AsString();
-		if (weJ["bone"].IsString())      out.weaponBone      = weJ["bone"].AsString();
+		if (weJ["modelDir"].IsString()) {
+			out.weaponModelDir  = weJ["modelDir"].AsString();
+		}
+		if (weJ["modelFile"].IsString()) {
+			out.weaponModelFile = weJ["modelFile"].AsString();
+		}
+		if (weJ["bone"].IsString()) {
+			out.weaponBone      = weJ["bone"].AsString();
+		}
 		out.weaponOffsetTranslate = ReadVector3(weJ["translate"], out.weaponOffsetTranslate);
 		out.weaponOffsetRotate    = ReadVector3(weJ["rotate"],    out.weaponOffsetRotate);
 		out.weaponOffsetScale     = ReadVector3(weJ["scale"],     out.weaponOffsetScale);

@@ -139,7 +139,9 @@ void TextRenderer::CreateRootSignature()
 	Microsoft::WRL::ComPtr<ID3DBlob> sigBlob, errBlob;
 	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
 	if (FAILED(hr)) {
-		if (errBlob) Log(reinterpret_cast<const char*>(errBlob->GetBufferPointer()));
+		if (errBlob) {
+			Log(reinterpret_cast<const char*>(errBlob->GetBufferPointer()));
+		}
 		assert(false);
 	}
 	hr = dxCore_->GetDevice()->CreateRootSignature(0, sigBlob->GetBufferPointer(),
@@ -232,8 +234,12 @@ void TextRenderer::ResetTransform()
 void TextRenderer::PushText(std::vector<GlyphInstance>& out, std::string_view utf8, const Vector2& pos, float scale,
 	const Vector4& color, float outlineThickness, const Vector4& outlineColor)
 {
-	if (!initialized_ || !atlas_) return;
-	if (out.size() >= kMaxInstances) return;
+	if (!initialized_ || !atlas_) {
+		return;
+	}
+	if (out.size() >= kMaxInstances) {
+		return;
+	}
 
 	const float baseline = atlas_->GetAscent() * scale;
 	float penX = pos.x;
@@ -242,13 +248,19 @@ void TextRenderer::PushText(std::vector<GlyphInstance>& out, std::string_view ut
 	size_t i = 0;
 	while (i < utf8.size()) {
 		uint32_t cp = Utf8::DecodeNext(utf8, i);
-		if (cp == 0) break;
+		if (cp == 0) {
+			break;
+		}
 
 		const FontAtlas::GlyphInfo& g = atlas_->GetOrBake(cp);
-		if (!g.valid) continue;
+		if (!g.valid) {
+			continue;
+		}
 
 		if (g.width > 0 && g.height > 0) {
-			if (out.size() >= kMaxInstances) break;
+			if (out.size() >= kMaxInstances) {
+				break;
+			}
 			GlyphInstance inst{};
 			inst.screenPosX = penX + g.xoff * scale;
 			inst.screenPosY = penY + g.yoff * scale;
@@ -273,7 +285,9 @@ void TextRenderer::PushText(std::vector<GlyphInstance>& out, std::string_view ut
 
 void TextRenderer::PushRect(std::vector<GlyphInstance>& out, const Vector2& pos, const Vector2& size, const Vector4& color)
 {
-	if (!initialized_ || out.size() >= kMaxInstances) return;
+	if (!initialized_ || out.size() >= kMaxInstances) {
+		return;
+	}
 	GlyphInstance inst{};
 	inst.screenPosX = pos.x;
 	inst.screenPosY = pos.y;
@@ -313,14 +327,20 @@ void TextRenderer::DrawRectGlow(const Vector2& pos, const Vector2& size, const V
 
 float TextRenderer::MeasureWidth(std::string_view utf8, float scale)
 {
-	if (!initialized_ || !atlas_) return 0.0f;
+	if (!initialized_ || !atlas_) {
+		return 0.0f;
+	}
 	float w = 0.0f;
 	size_t i = 0;
 	while (i < utf8.size()) {
 		uint32_t cp = Utf8::DecodeNext(utf8, i);
-		if (cp == 0) break;
+		if (cp == 0) {
+			break;
+		}
 		const FontAtlas::GlyphInfo& g = atlas_->GetOrBake(cp);
-		if (!g.valid) continue;
+		if (!g.valid) {
+			continue;
+		}
 		w += g.advance * scale;
 	}
 	return w;
@@ -340,7 +360,9 @@ void TextRenderer::DrawLayer(Layer layer, ID3D12PipelineState* pso, float target
 	atlas_->FlushPendingUploads(cmd);
 	atlas_->EnsureShaderResourceState(cmd);
 
-	if (instances.empty()) return;
+	if (instances.empty()) {
+		return;
+	}
 
 	// CPU 側のインスタンスを、この層の区画の「このフレームで書いた続き」へ反映
 	// （先頭へ書くと、同じフレームの前の Flush の分を GPU が描く前に上書きしてしまう）
@@ -381,7 +403,9 @@ void TextRenderer::BeginFrame()
 
 void TextRenderer::Flush()
 {
-	if (!dxCore_) return;
+	if (!dxCore_) {
+		return;
+	}
 	// 文字の座標は UI の仮想解像度。シーン RT（描画解像度）にはビューポート全面で描くので、
 	// 射影を仮想解像度にしておけば描画解像度が変わっても同じ配置・同じ大きさになる
 	DrawLayer(kLayerScreen, pipelineState_.Get(),
@@ -390,7 +414,9 @@ void TextRenderer::Flush()
 
 void TextRenderer::FlushGlow()
 {
-	if (!dxCore_) return;
+	if (!dxCore_) {
+		return;
+	}
 	// 発光 RT も同じ（座標は UI の仮想解像度で射影し、ビューポートは RT 全面）
 	DrawLayer(kLayerGlow, glowPipelineState_.Get(),
 		static_cast<float>(dxCore_->GetUIWidth()), static_cast<float>(dxCore_->GetUIHeight()));
@@ -406,6 +432,8 @@ void TextRenderer::BeginOffscreen(float width, float height)
 void TextRenderer::FlushOffscreen()
 {
 	offscreenActive_ = false;
-	if (!dxCore_) return;
+	if (!dxCore_) {
+		return;
+	}
 	DrawLayer(kLayerOffscreen, pipelineState_.Get(), offscreenWidth_, offscreenHeight_);
 }

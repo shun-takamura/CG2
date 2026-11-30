@@ -71,7 +71,9 @@ namespace {
 		};
 		for (const char* name : kSE) {
 			const std::string path = std::string("Resources/Sounds/SE/") + name + ".wav";
-			if (std::filesystem::exists(path)) sm->LoadFile(name, path);
+			if (std::filesystem::exists(path)) {
+				sm->LoadFile(name, path);
+			}
 		}
 		// 魔王魂は二次配布時にファイル名へ maoudamashii を含める決まり（クレジットは Documents/Readme.md）
 		struct Bgm { const char* name; const char* file; };
@@ -82,7 +84,9 @@ namespace {
 		};
 		for (const Bgm& b : kBGM) {
 			const std::string path = std::string("Resources/Sounds/BGM/") + b.file;
-			if (std::filesystem::exists(path)) sm->LoadFile(b.name, path);
+			if (std::filesystem::exists(path)) {
+				sm->LoadFile(b.name, path);
+			}
 		}
 		// タイトル画面専用（クレジットは Documents/Readme.md）。HUB は bgm_title のまま
 		struct TitleSound { const char* name; const char* path; };
@@ -92,7 +96,9 @@ namespace {
 			{ "se_title_in_door",   "Resources/Sounds/TitleScene/SE/InDoor.mp3" },
 		};
 		for (const TitleSound& t : kTitleSounds) {
-			if (std::filesystem::exists(t.path)) sm->LoadFile(t.name, t.path);
+			if (std::filesystem::exists(t.path)) {
+				sm->LoadFile(t.name, t.path);
+			}
 		}
 	}
 
@@ -116,9 +122,13 @@ namespace {
 			{ "None (scene reveals)", TransitionManager::kRevealByScene },
 		};
 		const auto nameOf = [](TransitionType type) -> const char* {
-			if (type == TransitionType::None) return "None (scene)";
+			if (type == TransitionType::None) {
+				return "None (scene)";
+			}
 			for (const TransitionChoice& c : kReveals) {
-				if (c.type == type) return c.name;
+				if (c.type == type) {
+					return c.name;
+				}
 			}
 			return "?";
 		};
@@ -137,11 +147,19 @@ namespace {
 		if (current == "STAGEPLAY") {
 			bool clear = (stageOutcome == 0);
 			bool fail = (stageOutcome == 1);
-			if (ImGui::Checkbox("Clear", &clear)) stageOutcome = clear ? 0 : -1;
+			if (ImGui::Checkbox("Clear", &clear)) {
+				stageOutcome = clear ? 0 : -1;
+			}
 			ImGui::SameLine();
-			if (ImGui::Checkbox("Fail", &fail)) stageOutcome = fail ? 1 : -1;
-			if (stageOutcome == 0) destination = "RESULT";
-			if (stageOutcome == 1) destination = "GAMEOVER";
+			if (ImGui::Checkbox("Fail", &fail)) {
+				stageOutcome = fail ? 1 : -1;
+			}
+			if (stageOutcome == 0) {
+				destination = "RESULT";
+			}
+			if (stageOutcome == 1) {
+				destination = "GAMEOVER";
+			}
 		}
 		ImGui::BeginDisabled(current == "STAGEPLAY" && stageOutcome >= 0);
 		ImGui::Combo("Destination", &sceneIndex, kScenes, IM_ARRAYSIZE(kScenes));
@@ -301,7 +319,9 @@ void Game::Initialize() {
 		LPWSTR* argv = ::CommandLineToArgvW(::GetCommandLineW(), &argc);
 		if (argv) {
 			for (int i = 1; i + 1 < argc; ++i) {
-				if (std::wcscmp(argv[i], L"--render-res") != 0) continue;
+				if (std::wcscmp(argv[i], L"--render-res") != 0) {
+					continue;
+				}
 				// "<幅>x<高さ>" を読む
 				wchar_t* end = nullptr;
 				const long w = std::wcstol(argv[i + 1], &end, kDecimalRadix);
@@ -389,7 +409,9 @@ void Game::Initialize() {
 			}
 			// --fullscreen：枠なしフルスクリーンで起動（展示用）。起動後も Alt+Enter / F11 で切り替えられる
 			for (int i = 1; i < argc; ++i) {
-				if (std::wcscmp(argv[i], L"--fullscreen") == 0) GetWinApp()->SetFullscreen(true);
+				if (std::wcscmp(argv[i], L"--fullscreen") == 0) {
+					GetWinApp()->SetFullscreen(true);
+				}
 			}
 			::LocalFree(argv);
 		}
@@ -431,9 +453,13 @@ void Game::Update() {
 	if (GetDxCore()->ApplyPendingRenderResolution()) {
 		const uint32_t width = static_cast<uint32_t>(GetDxCore()->GetRenderWidth());
 		const uint32_t height = static_cast<uint32_t>(GetDxCore()->GetRenderHeight());
-		if (postEffect_) postEffect_->Resize(width, height);
+		if (postEffect_) {
+			postEffect_->Resize(width, height);
+		}
 #ifdef _DEBUG
-		if (viewportRenderTexture_) viewportRenderTexture_->Resize(width, height);
+		if (viewportRenderTexture_) {
+			viewportRenderTexture_->Resize(width, height);
+		}
 #endif
 	}
 
@@ -499,7 +525,9 @@ void Game::BindRenderSizeTarget(D3D12_CPU_DESCRIPTOR_HANDLE rtv, const D3D12_CPU
 // 影の深度（CSM）。シーンを描く前に、平行光源から見た深度を書いておく。
 // 受光側のリソース(b5/t3)は Object3DManager に渡し、各シーンの DrawSetting でバインドされる。
 void Game::RenderShadowPass() {
-	if (!GetShadowMap()) return;
+	if (!GetShadowMap()) {
+		return;
+	}
 	PEPPER_SCOPE("Game::ShadowPass");
 
 	if (Scene* scene = SceneManager::GetInstance()->GetCurrentScene()) {
@@ -555,7 +583,9 @@ void Game::RenderScenePass() {
 // 強調表示（アウトライン）の対象を idMaskRT に書く。シーンの深度を使って隠れた所は書かない。
 void Game::RenderIdMaskPass() {
 	Scene* scene = SceneManager::GetInstance()->GetCurrentScene();
-	if (!scene) return;
+	if (!scene) {
+		return;
+	}
 	PEPPER_SCOPE("Game::IdPass");
 
 	auto* cmd = GetDxCore()->GetCommandList();
@@ -577,7 +607,9 @@ void Game::RenderDistortionPass() {
 	if (postEffect_ && postEffect_->distortion) {
 		postEffect_->distortion->SetEnabled(distortionActive);
 	}
-	if (!distortionActive) return;
+	if (!distortionActive) {
+		return;
+	}
 	PEPPER_SCOPE("Game::DistortionPass");
 
 	auto* cmd = GetDxCore()->GetCommandList();
@@ -608,7 +640,9 @@ void Game::RenderBloomPass() {
 		postEffect_->bloom->SetEnabled(bloomActive);
 		postEffect_->bloom->SetFade(bloomFade_);
 	}
-	if (!bloomActive) return;
+	if (!bloomActive) {
+		return;
+	}
 	PEPPER_SCOPE("Game::BloomPass");
 
 	auto* cmd = GetDxCore()->GetCommandList();
@@ -616,9 +650,15 @@ void Game::RenderBloomPass() {
 	auto dsv = GetDxCore()->GetDsvHandle();
 	postEffect_->BeginBloomPass(cmd, &dsv);
 	GetSRVManager()->PreDraw();
-	if (effectBloom) EffectManager::GetInstance()->DrawBloomPass();
-	if (sceneBloom) scene->DrawBloomSources();
-	if (textBloom) TextRenderer::GetInstance()->FlushGlow();
+	if (effectBloom) {
+		EffectManager::GetInstance()->DrawBloomPass();
+	}
+	if (sceneBloom) {
+		scene->DrawBloomSources();
+	}
+	if (textBloom) {
+		TextRenderer::GetInstance()->FlushGlow();
+	}
 	postEffect_->EndBloomPass(cmd);
 }
 

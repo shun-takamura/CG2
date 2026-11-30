@@ -51,7 +51,9 @@ namespace DebugDraw {
 	}
 
 	void Sphere(const Vector3& center, float radius, const Vector4& color, int segments) {
-		if (segments < kMinSegments) segments = kMinSegments;
+		if (segments < kMinSegments) {
+			segments = kMinSegments;
+		}
 		auto* lr = LineRenderer::GetInstance();
 		const float step = 2.0f * kPi / static_cast<float>(segments);
 
@@ -143,7 +145,9 @@ namespace DebugDraw {
 	}
 
 	void Grid(const Vector3& center, float size, float step, const Vector4& color) {
-		if (step <= 0.0f) return;
+		if (step <= 0.0f) {
+			return;
+		}
 		auto* lr = LineRenderer::GetInstance();
 		const float half = size * 0.5f;
 		const int lines = static_cast<int>(size / step) + 1;
@@ -165,13 +169,21 @@ namespace DebugDraw {
 	void CatmullRomSpline(const std::vector<Vector3>& controlPoints,
 		const Vector4& color, int samplesPerSegment) {
 		const size_t n = controlPoints.size();
-		if (n < kMinSplinePoints) return;
-		if (samplesPerSegment < 1) samplesPerSegment = 1;
+		if (n < kMinSplinePoints) {
+			return;
+		}
+		if (samplesPerSegment < 1) {
+			samplesPerSegment = 1;
+		}
 
 		// セグメントごとに 4 制御点を取り出してサンプリング。端は重複させる。
 		auto At = [&](int idx) -> const Vector3& {
-			if (idx < 0) return controlPoints[0];
-			if (idx >= static_cast<int>(n)) return controlPoints[n - 1];
+			if (idx < 0) {
+				return controlPoints[0];
+			}
+			if (idx >= static_cast<int>(n)) {
+				return controlPoints[n - 1];
+			}
 			return controlPoints[idx];
 		};
 
@@ -210,7 +222,9 @@ namespace DebugDraw {
 	void Capsule(const Vector3& center, const Vector3 axes[3],
 		float height, float radius, const Vector4& color, int segments)
 	{
-		if (segments < kMinSegments) segments = kMinSegments;
+		if (segments < kMinSegments) {
+			segments = kMinSegments;
+		}
 		auto* lr = LineRenderer::GetInstance();
 		const float step = 2.0f * kPi / static_cast<float>(segments);
 

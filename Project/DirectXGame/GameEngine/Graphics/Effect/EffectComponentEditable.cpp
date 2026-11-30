@@ -46,7 +46,9 @@ EffectComponentEditable::EffectComponentEditable(EffectEditorWindow* owner, Kind
 
 std::string EffectComponentEditable::GetName() const {
     // editBuffer 上の displayName が空ならデフォルト "<Kind> #<index>" を返す
-    if (!owner_) return "(no owner)";
+    if (!owner_) {
+        return "(no owner)";
+    }
     const EffectDef& buf = owner_->GetEditBuffer();
     auto inRange = [](int i, size_t n) { return i >= 0 && i < static_cast<int>(n); };
 
@@ -58,7 +60,9 @@ std::string EffectComponentEditable::GetName() const {
     case Kind::Sound:     if (inRange(index_, buf.sounds.size()))     dn = &buf.sounds[index_].displayName;     break;
     case Kind::Ribbon:    if (inRange(index_, buf.ribbons.size()))    dn = &buf.ribbons[index_].displayName;    break;
     }
-    if (dn && !dn->empty()) return *dn;
+    if (dn && !dn->empty()) {
+        return *dn;
+    }
 
     char def[kDefaultNameBufferSize];
     switch (kind_) {
@@ -72,7 +76,9 @@ std::string EffectComponentEditable::GetName() const {
 }
 
 void EffectComponentEditable::SetName(const std::string& name) {
-    if (!owner_) return;
+    if (!owner_) {
+        return;
+    }
     EffectDef& buf = owner_->GetEditBuffer();
     auto inRange = [](int i, size_t n) { return i >= 0 && i < static_cast<int>(n); };
     switch (kind_) {
@@ -116,7 +122,9 @@ void EffectComponentEditable::OnImGuiInspector() {
             dirty |= ImGui::Combo("Mesh", &c.meshType, MeshTypeNames, IM_ARRAYSIZE(MeshTypeNames));
             dirty |= ImGui::DragFloat3("Offset", &c.offset.x, 0.05f);
             dirty |= ImGui::Combo("Beam Anchor", &c.beamAnchor, BeamAnchorNames, IM_ARRAYSIZE(BeamAnchorNames));
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("Beam End: Ribbon の Beam の先（ビームの長さだけ前）に付ける。着弾点の光など");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("Beam End: Ribbon の Beam の先（ビームの長さだけ前）に付ける。着弾点の光など");
+            }
             // 回転をDegreeで表示（内部・保存はラジアンのまま）
             Vector3 rotateDegree = RadToDeg(c.rotate);
             if (ImGui::DragFloat3("Rotate (deg)", &rotateDegree.x, 1.0f)) {
@@ -127,7 +135,9 @@ void EffectComponentEditable::OnImGuiInspector() {
             // ----- 回転アニメーション（内部はクオータニオン。度数で表示） -----
             ImGui::SeparatorText("Rotation Animation");
             dirty |= ImGui::Checkbox("Random Rotate On Spawn", &c.randomRotateOnSpawn);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("出現時に各軸 ±範囲 のランダム角を1回だけ加える");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("出現時に各軸 ±範囲 のランダム角を1回だけ加える");
+            }
             if (c.randomRotateOnSpawn) {
                 Vector3 randRangeDeg = RadToDeg(c.randomRotateRange);
                 if (ImGui::DragFloat3("Random Range (±deg)", &randRangeDeg.x, 1.0f, 0.0f, 360.0f)) {
@@ -140,7 +150,9 @@ void EffectComponentEditable::OnImGuiInspector() {
                 c.rotateSpeed = DegToRad(rotateSpeedDeg);
                 dirty = true;
             }
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("出ている間、各軸を回し続ける角速度（0で停止）");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("出ている間、各軸を回し続ける角速度（0で停止）");
+            }
 
             dirty |= ImGui::DragFloat("Start Time", &c.startTime, 0.01f, 0.0f, 60.0f);
             dirty |= ImGui::DragFloat("Lifetime",   &c.lifetime,  0.01f, 0.0f, 60.0f);
@@ -166,7 +178,9 @@ void EffectComponentEditable::OnImGuiInspector() {
             // ===== 位置アニメ（StartPos→EndPos を時間で補間） =====
             ImGui::SeparatorText("Position Anim");
             dirty |= ImGui::Checkbox("Use Position Anim", &c.usePositionAnim);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("ON で offset の代わりに StartPos→EndPos を時間補間（Plane等を動かす用途）");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("ON で offset の代わりに StartPos→EndPos を時間補間（Plane等を動かす用途）");
+            }
             if (c.usePositionAnim) {
                 ImGui::Indent();
                 dirty |= ImGui::DragFloat3("Start Pos", &c.startPos.x, 0.05f);
@@ -308,7 +322,9 @@ void EffectComponentEditable::OnImGuiInspector() {
         if (ImGui::CollapsingHeader("Material", ImGuiTreeNodeFlags_DefaultOpen)) {
             dirty |= ImGui::Combo("BlendMode", &c.blendMode, BlendModeNames, IM_ARRAYSIZE(BlendModeNames));
             dirty |= ImGui::Combo("Time Group", &c.timeGroup, TimeGroupNames, IM_ARRAYSIZE(TimeGroupNames));
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("アニメ進行の時間グループ。World=シーンのスローに従う / Effect=必殺技の全停止中でも動く");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("アニメ進行の時間グループ。World=シーンのスローに従う / Effect=必殺技の全停止中でも動く");
+            }
             dirty |= ImGui::Checkbox("DepthWrite", &c.depthWrite);
             dirty |= ImGui::SliderFloat("Alpha Discard", &c.alphaReference, 0.0f, 1.0f, "%.3f");
             dirty |= ImGui::Checkbox("Cull Backface", &c.cullBackface);
@@ -321,9 +337,13 @@ void EffectComponentEditable::OnImGuiInspector() {
         // ===== UV =====
         if (ImGui::CollapsingHeader("UV", ImGuiTreeNodeFlags_DefaultOpen)) {
             dirty |= ImGui::Checkbox("Auto Scroll", &c.uvAutoScroll);
-            if (!c.uvAutoScroll) ImGui::BeginDisabled();
+            if (!c.uvAutoScroll) {
+                ImGui::BeginDisabled();
+            }
             dirty |= ImGui::DragFloat2("Scroll Speed", &c.uvScrollSpeed.x, 0.01f);
-            if (!c.uvAutoScroll) ImGui::EndDisabled();
+            if (!c.uvAutoScroll) {
+                ImGui::EndDisabled();
+            }
 
             ImGui::Separator();
             dirty |= ImGui::DragFloat2("Manual Offset", &c.uvOffset.x, 0.01f);
@@ -367,7 +387,9 @@ void EffectComponentEditable::OnImGuiInspector() {
         // ===== Bloom（発光） =====
         if (ImGui::CollapsingHeader("Bloom##Primitive", ImGuiTreeNodeFlags_DefaultOpen)) {
             dirty |= ImGui::Checkbox("Use Bloom##Primitive", &c.useBloom);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("見た目 × 強度 を発光として周りにぼかして足す。\n空や白い物は光らず、ON にしたものだけが光る");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("見た目 × 強度 を発光として周りにぼかして足す。\n空や白い物は光らず、ON にしたものだけが光る");
+            }
             if (c.useBloom) {
                 dirty |= ImGui::DragFloat("Intensity##PrimitiveBloom", &c.bloomIntensity, 0.02f, 0.0f, 20.0f);
             }
@@ -403,17 +425,25 @@ void EffectComponentEditable::OnImGuiInspector() {
                 // --- 強度（per-instance） ---
                 dirty |= ImGui::SliderFloat("Strength##Distortion", &c.distortionStrength, 0.0f, 1.0f, "%.3f");
                 dirty |= ImGui::Checkbox("Animate Strength##Distortion", &c.distortionStrengthAnim);
-                if (!c.distortionStrengthAnim) ImGui::BeginDisabled();
+                if (!c.distortionStrengthAnim) {
+                    ImGui::BeginDisabled();
+                }
                 dirty |= ImGui::SliderFloat("End Strength##Distortion", &c.distortionEndStrength, 0.0f, 1.0f, "%.3f");
-                if (!c.distortionStrengthAnim) ImGui::EndDisabled();
+                if (!c.distortionStrengthAnim) {
+                    ImGui::EndDisabled();
+                }
 
                 ImGui::Separator();
 
                 // --- 自動スクロール ---
                 dirty |= ImGui::Checkbox("Auto Scroll##Distortion", &c.distortionUvAutoScroll);
-                if (!c.distortionUvAutoScroll) ImGui::BeginDisabled();
+                if (!c.distortionUvAutoScroll) {
+                    ImGui::BeginDisabled();
+                }
                 dirty |= ImGui::DragFloat2("Scroll Speed##Distortion", &c.distortionUvScrollSpeed.x, 0.01f);
-                if (!c.distortionUvAutoScroll) ImGui::EndDisabled();
+                if (!c.distortionUvAutoScroll) {
+                    ImGui::EndDisabled();
+                }
 
                 ImGui::Separator();
 
@@ -548,7 +578,9 @@ void EffectComponentEditable::OnImGuiInspector() {
         }
         dirty |= ImGui::DragFloat3("Offset", &c.offset.x, 0.05f);
         dirty |= ImGui::Combo("Beam Anchor", &c.beamAnchor, BeamAnchorNames, IM_ARRAYSIZE(BeamAnchorNames));
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Beam End: Ribbon の Beam の先（ビームの長さだけ前）に付ける。着弾点の光など");
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("Beam End: Ribbon の Beam の先（ビームの長さだけ前）に付ける。着弾点の光など");
+        }
         dirty |= ImGui::DragFloat("Start Time", &c.startTime, 0.01f, 0.0f, 60.0f);
         dirty |= ImGui::DragFloat("Duration",   &c.duration,  0.01f, 0.0f, 60.0f);
         int burst = static_cast<int>(c.burstCount);
@@ -563,12 +595,18 @@ void EffectComponentEditable::OnImGuiInspector() {
         }
         dirty |= ImGui::Combo("BlendMode", &c.blendMode, BlendModeNames, IM_ARRAYSIZE(BlendModeNames));
         dirty |= ImGui::Combo("Time Group", &c.timeGroup, TimeGroupNames, IM_ARRAYSIZE(TimeGroupNames));
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("粒子シミュの時間グループ。World=シーンのスローに従う / Effect=必殺技の全停止中でも動く");
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("加算(Add)では黒系の粒子が映らない。黒い煙などは Normal を選ぶ");
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("粒子シミュの時間グループ。World=シーンのスローに従う / Effect=必殺技の全停止中でも動く");
+        }
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("加算(Add)では黒系の粒子が映らない。黒い煙などは Normal を選ぶ");
+        }
 
         // ===== Bloom（発光） =====
         dirty |= ImGui::Checkbox("Use Bloom##Particle", &c.useBloom);
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("粒子の見た目 × 強度 を発光として周りにぼかして足す。\nGPU グループ単位の設定（同じグループ名を使う他の成分とも共有）");
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("粒子の見た目 × 強度 を発光として周りにぼかして足す。\nGPU グループ単位の設定（同じグループ名を使う他の成分とも共有）");
+        }
         if (c.useBloom) {
             dirty |= ImGui::DragFloat("Bloom Intensity##Particle", &c.bloomIntensity, 0.02f, 0.0f, 20.0f);
         }
@@ -579,7 +617,9 @@ void EffectComponentEditable::OnImGuiInspector() {
             ImGui::TextColored(kWarningTextColor, "Billboard を None にすると3D回転が有効（破片タンブル）");
         }
         dirty |= ImGui::Checkbox("Random Rotate On Spawn", &c.randomRotateOnSpawn);
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("出現時に各軸 ±範囲のランダム初期姿勢を粒子ごとに与える");
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("出現時に各軸 ±範囲のランダム初期姿勢を粒子ごとに与える");
+        }
         if (c.randomRotateOnSpawn) {
             Vector3 randRangeDeg = RadToDeg(c.randomRotateRange);
             if (ImGui::DragFloat3("Random Range (±deg)", &randRangeDeg.x, 1.0f, 0.0f, 180.0f)) {
@@ -592,7 +632,9 @@ void EffectComponentEditable::OnImGuiInspector() {
             c.rotateSpeed = DegToRad(rotateSpeedDeg);
             dirty = true;
         }
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("出ている間、各軸を回し続ける角速度（全粒子共通。0で停止）");
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("出ている間、各軸を回し続ける角速度（全粒子共通。0で停止）");
+        }
 
         // ===== Color =====
         ImGui::Separator();
@@ -615,7 +657,9 @@ void EffectComponentEditable::OnImGuiInspector() {
                 ImGui::SameLine();
                 dirty |= ImGui::ColorEdit4("##col", &c.colorKeys[k].color.x, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaPreviewHalf);
                 ImGui::SameLine();
-                if (ImGui::SmallButton("X")) removeIdx = static_cast<int>(k);
+                if (ImGui::SmallButton("X")) {
+                    removeIdx = static_cast<int>(k);
+                }
                 ImGui::PopID();
             }
             if (removeIdx >= 0) { c.colorKeys.erase(c.colorKeys.begin() + removeIdx); dirty = true; }
@@ -662,14 +706,22 @@ void EffectComponentEditable::OnImGuiInspector() {
         dirty |= ImGui::Combo("Emit Shape", &c.emitShape, shapeNames, IM_ARRAYSIZE(shapeNames));
         if (c.emitShape == 1) {
             dirty |= ImGui::DragFloat3("Ring Normal", &c.ringNormal.x, 0.01f);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("リング平面の法線（向き）。例: (0,0,1)=画面に正対 / (0,1,0)=水平");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("リング平面の法線（向き）。例: (0,0,1)=画面に正対 / (0,1,0)=水平");
+            }
             dirty |= ImGui::DragFloat("Ring Thickness", &c.ringThickness, 0.005f, 0.0f, 10.0f);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("円周まわりの散らばり（太さ）");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("円周まわりの散らばり（太さ）");
+            }
         }
         dirty |= ImGui::DragFloat("Emit Radius", &c.emitRadius, 0.01f, 0.0f, 100.0f);
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("発生位置の散らばり半径（Ring では円の半径）");
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("発生位置の散らばり半径（Ring では円の半径）");
+        }
         dirty |= ImGui::DragFloat("Particle Life (s)", &c.particleLifeTime, 0.01f, 0.0001f, 60.0f);
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("各粒子の寿命（Effect の totalDuration を超えない範囲でクランプ）");
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("各粒子の寿命（Effect の totalDuration を超えない範囲でクランプ）");
+        }
 
         // ===== Velocity =====
         ImGui::Separator();
@@ -695,39 +747,55 @@ void EffectComponentEditable::OnImGuiInspector() {
         // ===== Orbit（周回）=====
         ImGui::Separator();
         dirty |= ImGui::Checkbox("Orbit (周回/外に出ない)", &c.orbitEnabled);
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("ON で粒子を中心まわりに回し続ける（初速で飛ばさず一定半径）。\nSpin=帯上を流れる / Tumble=帯自体が回る。両方を粒子が受ける。");
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("ON で粒子を中心まわりに回し続ける（初速で飛ばさず一定半径）。\nSpin=帯上を流れる / Tumble=帯自体が回る。両方を粒子が受ける。");
+        }
         if (c.orbitEnabled) {
             dirty |= ImGui::DragFloat("Spin Speed (帯上を流れる)", &c.orbitSpinSpeed, 0.05f, -50.0f, 50.0f);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("Ring Normal 軸まわりにリング上を流れる速度");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("Ring Normal 軸まわりにリング上を流れる速度");
+            }
             dirty |= ImGui::DragFloat("Tumble Speed (帯自体の回転)", &c.orbitTumbleSpeed, 0.05f, -50.0f, 50.0f);
             dirty |= ImGui::DragFloat3("Tumble Axis", &c.orbitTumbleAxis.x, 0.01f);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("帯（リング平面）自体を回す軸。Ring Normal と直交させると首を振る");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("帯（リング平面）自体を回す軸。Ring Normal と直交させると首を振る");
+            }
 
             dirty |= ImGui::Checkbox("Radius Change (円の収縮/拡大)", &c.orbitRadiusEnable);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("各粒子の寿命に沿って周回半径を 生成時の円 → 最終円 へ変える。\nburst でまとめて出すと円全体が縮む。連続 emit なら内へ吸われる渦になる。");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("各粒子の寿命に沿って周回半径を 生成時の円 → 最終円 へ変える。\nburst でまとめて出すと円全体が縮む。連続 emit なら内へ吸われる渦になる。");
+            }
             if (c.orbitRadiusEnable) {
                 // 生成時の円は発生半径そのもの（Emit Radius と同じ値を編集する）
                 dirty |= ImGui::DragFloat("Start Radius (生成時の円)", &c.emitRadius, 0.01f, 0.0f, 100.0f);
                 dirty |= ImGui::DragFloat("End Radius (最終円)", &c.orbitRadiusEnd, 0.01f, 0.0f, 100.0f);
                 dirty |= DrawCurveEditor("OrbitRadiusCurve", c.orbitRadiusCurve);
-                if (ImGui::IsItemHovered()) ImGui::SetTooltip("半径変化の進み具合（横=寿命比率0..1 / 縦=生成時の円→最終円 0..1）");
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("半径変化の進み具合（横=寿命比率0..1 / 縦=生成時の円→最終円 0..1）");
+                }
             }
         }
 
         // ===== Converge（収束：spawn位置→中心。移動をカーブで制御）=====
         ImGui::Separator();
         dirty |= ImGui::Checkbox("Converge (中心へ収束)", &c.convergeEnable);
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("ON で各粒子を spawn 位置からエミッタ中心へ寄せる（初速/Orbit より優先）。\n集まり方は下のカーブで制御（0=spawn, 1=中心）。Emit Shape を球にすると球状から収束。");
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("ON で各粒子を spawn 位置からエミッタ中心へ寄せる（初速/Orbit より優先）。\n集まり方は下のカーブで制御（0=spawn, 1=中心）。Emit Shape を球にすると球状から収束。");
+        }
         if (c.convergeEnable) {
             dirty |= DrawCurveEditor("ConvergeCurve", c.convergeCurve);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("収束の進み具合（横=寿命比率0..1 / 縦=spawn→中心 0..1）。\n後半で急に寄せる、等の緩急を Scale/Dissolve と同じ感覚で描ける。");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("収束の進み具合（横=寿命比率0..1 / 縦=spawn→中心 0..1）。\n後半で急に寄せる、等の緩急を Scale/Dissolve と同じ感覚で描ける。");
+            }
         }
 
         // ===== Dissolve（粒子ごとの寿命ディゾルブ）=====
         ImGui::Separator();
         if (ImGui::CollapsingHeader("Dissolve", ImGuiTreeNodeFlags_DefaultOpen)) {
             dirty |= ImGui::Checkbox("Use Dissolve##Particle", &c.useDissolve);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("各粒子が自分の寿命比率(0..1)に応じて個別に溶ける");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("各粒子が自分の寿命比率(0..1)に応じて個別に溶ける");
+            }
 
             if (c.useDissolve) {
                 ImGui::Indent();
@@ -757,7 +825,9 @@ void EffectComponentEditable::OnImGuiInspector() {
                 if (c.dissolveInEnable) {
                     ImGui::Indent();
                     dirty |= ImGui::SliderFloat("In End (寿命比)##Particle", &c.dissolveInEnd, 0.0f, 1.0f, "%.2f");
-                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("寿命のこの比率までに出現完了");
+                    if (ImGui::IsItemHovered()) {
+                        ImGui::SetTooltip("寿命のこの比率までに出現完了");
+                    }
                     ImGui::Unindent();
                 }
 
@@ -768,7 +838,9 @@ void EffectComponentEditable::OnImGuiInspector() {
                 if (c.dissolveOutEnable) {
                     ImGui::Indent();
                     dirty |= ImGui::SliderFloat("Out Start (寿命比)##Particle", &c.dissolveOutStart, 0.0f, 1.0f, "%.2f");
-                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("寿命のこの比率から消え始める");
+                    if (ImGui::IsItemHovered()) {
+                        ImGui::SetTooltip("寿命のこの比率から消え始める");
+                    }
                     ImGui::Unindent();
                 }
 
@@ -832,7 +904,9 @@ void EffectComponentEditable::OnImGuiInspector() {
         // ===== 動き方・時間 =====
         if (ImGui::CollapsingHeader("Ribbon", ImGuiTreeNodeFlags_DefaultOpen)) {
             dirty |= ImGui::Combo("Mode", &c.mode, RibbonModeNames, IM_ARRAYSIZE(RibbonModeNames));
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("Trail: 中心が通った所をつなぐ（弾の尾）\nBeam: 中心から前(+Z)へまっすぐ伸びる");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("Trail: 中心が通った所をつなぐ（弾の尾）\nBeam: 中心から前(+Z)へまっすぐ伸びる");
+            }
             dirty |= ImGui::DragFloat3("Offset##Ribbon", &c.offset.x, 0.05f);
             dirty |= ImGui::DragFloat("Start Time##Ribbon", &c.startTime, 0.01f, 0.0f, 60.0f);
             dirty |= ImGui::DragFloat("Lifetime##Ribbon", &c.lifetime, 0.01f, 0.0f, 60.0f, "%.2f (0=止められるまで)");
@@ -842,7 +916,9 @@ void EffectComponentEditable::OnImGuiInspector() {
         if (c.mode == EffectRibbonMode::Trail) {
             if (ImGui::CollapsingHeader("Trail", ImGuiTreeNodeFlags_DefaultOpen)) {
                 dirty |= ImGui::DragFloat("Point Lifetime", &c.pointLifetime, 0.005f, 0.001f, 10.0f, "%.3f s");
-                if (ImGui::IsItemHovered()) ImGui::SetTooltip("点が残る時間。尾の長さ＝速さ × これ（650m/s で 0.1s なら 65m）");
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("点が残る時間。尾の長さ＝速さ × これ（650m/s で 0.1s なら 65m）");
+                }
                 dirty |= ImGui::DragFloat("Min Point Distance", &c.minPointDistance, 0.01f, 0.0f, 100.0f, "%.2f m");
                 int maxPoints = static_cast<int>(c.maxPoints);
                 if (ImGui::DragInt("Max Points", &maxPoints, 0.2f, 2, 512)) {
@@ -854,9 +930,13 @@ void EffectComponentEditable::OnImGuiInspector() {
         } else {
             if (ImGui::CollapsingHeader("Beam", ImGuiTreeNodeFlags_DefaultOpen)) {
                 dirty |= ImGui::DragFloat("Length Scale", &c.lengthScale, 0.01f, 0.0f, 10.0f);
-                if (ImGui::IsItemHovered()) ImGui::SetTooltip("ゲームから渡す長さに掛ける倍率（芯と外側の光で長さを変える時など）");
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("ゲームから渡す長さに掛ける倍率（芯と外側の光で長さを変える時など）");
+                }
                 dirty |= ImGui::DragFloat("Default Length", &c.defaultLength, 0.1f, 0.0f, 1000.0f, "%.1f m");
-                if (ImGui::IsItemHovered()) ImGui::SetTooltip("長さを渡されていない時の長さ（エディタの Beam Length で上書きできる）");
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("長さを渡されていない時の長さ（エディタの Beam Length で上書きできる）");
+                }
                 int segments = static_cast<int>(c.beamSegments);
                 if (ImGui::DragInt("Segments", &segments, 0.2f, 1, 256)) {
                     c.beamSegments = static_cast<uint32_t>((std::max)(1, segments));
@@ -864,18 +944,26 @@ void EffectComponentEditable::OnImGuiInspector() {
                 }
                 dirty |= ImGui::DragFloat("Extend Time", &c.extendTime, 0.005f, 0.0f, 5.0f, "%.3f s");
                 dirty |= ImGui::DragFloat("Release Time", &c.releaseTime, 0.005f, 0.0f, 5.0f, "%.3f s");
-                if (ImGui::IsItemHovered()) ImGui::SetTooltip("撃ち終わり（Release / Lifetime 切れ）から細くなって消えるまで");
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("撃ち終わり（Release / Lifetime 切れ）から細くなって消えるまで");
+                }
                 ImGui::SeparatorText("Wobble");
                 dirty |= ImGui::DragFloat("Amplitude", &c.wobbleAmplitude, 0.005f, 0.0f, 2.0f);
                 dirty |= ImGui::DragFloat("Frequency", &c.wobbleFrequency, 0.1f, 0.0f, 200.0f, "%.1f rad/s");
                 dirty |= ImGui::DragFloat("Wave Length", &c.wobbleWaveLength, 0.05f, 0.0f, 200.0f, "%.2f m");
                 ImGui::SeparatorText("Flare (付け根の広がり)");
                 dirty |= ImGui::DragFloat("Flare Length", &c.flareLength, 0.05f, 0.0f, 200.0f, "%.2f m (0=広げない)");
-                if (ImGui::IsItemHovered()) ImGui::SetTooltip("根元からこの長さをかけて太さを広げる（付け根の四角い角を消す）");
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("根元からこの長さをかけて太さを広げる（付け根の四角い角を消す）");
+                }
                 dirty |= ImGui::SliderFloat("Flare Start Scale", &c.flareStartScale, 0.0f, 1.0f);
-                if (ImGui::IsItemHovered()) ImGui::SetTooltip("根元の太さの倍率（0 なら点から広がる）");
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("根元の太さの倍率（0 なら点から広がる）");
+                }
                 dirty |= ImGui::DragFloat("Segment Power", &c.segmentPower, 0.01f, 0.1f, 6.0f, "%.2f");
-                if (ImGui::IsItemHovered()) ImGui::SetTooltip("区切りの寄せ方。1=等間隔 / 2 以上で根元ほど細かい（付け根の広がりがなめらかになる）");
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("区切りの寄せ方。1=等間隔 / 2 以上で根元ほど細かい（付け根の広がりがなめらかになる）");
+                }
             }
         }
 
@@ -899,7 +987,9 @@ void EffectComponentEditable::OnImGuiInspector() {
                 ImGui::SameLine();
                 dirty |= ImGui::ColorEdit4("##col", &c.colorKeys[k].color.x, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaPreviewHalf | ImGuiColorEditFlags_HDR);
                 ImGui::SameLine();
-                if (ImGui::SmallButton("x")) removeIdx = static_cast<int>(k);
+                if (ImGui::SmallButton("x")) {
+                    removeIdx = static_cast<int>(k);
+                }
                 ImGui::PopID();
             }
             if (removeIdx >= 0) { c.colorKeys.erase(c.colorKeys.begin() + removeIdx); dirty = true; }
@@ -913,9 +1003,13 @@ void EffectComponentEditable::OnImGuiInspector() {
             }
             ImGui::SeparatorText("Cross Section");
             dirty |= ImGui::SliderFloat("Core Whiteness", &c.coreWhiteness, 0.0f, 1.0f);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("帯の中央を白へ寄せる（芯が白く光る）");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("帯の中央を白へ寄せる（芯が白く光る）");
+            }
             dirty |= ImGui::SliderFloat("Edge Alpha", &c.edgeAlpha, 0.0f, 1.0f);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("縁の不透明さ。0 で縁へ向かって柔らかく消える");
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("縁の不透明さ。0 で縁へ向かって柔らかく消える");
+            }
         }
 
         // ===== 材質 =====

@@ -41,14 +41,20 @@ namespace {
 std::string ReadMatBaseColorPath_V2(const std::string& matPath)
 {
     auto h = AssetLocator::GetInstance()->Open(matPath);
-    if (!h.IsValid()) return {};
+    if (!h.IsValid()) {
+        return {};
+    }
     char magic[kMagicSize]{};
     h.Read(magic, kMagicSize);
-    if (std::memcmp(magic, "MATL", kMagicSize) != 0) return {};
+    if (std::memcmp(magic, "MATL", kMagicSize) != 0) {
+        return {};
+    }
     uint32_t version = 0;
     h.Read(&version, kFieldSize);
     // base_color_path は version 直後で全バージョン共通オフセット。v1〜v5 を許容
-    if (version < 1 || version > kMatMaxVersion) return {};
+    if (version < 1 || version > kMatMaxVersion) {
+        return {};
+    }
     char path[kAssetPathLength]{};
     h.Read(path, kAssetPathLength);
     return std::string(path);
@@ -60,13 +66,19 @@ std::string ReadMatBaseColorPath_V2(const std::string& matPath)
 std::string ReadMatNormalMapPath_V2(const std::string& matPath)
 {
     auto h = AssetLocator::GetInstance()->Open(matPath);
-    if (!h.IsValid()) return {};
+    if (!h.IsValid()) {
+        return {};
+    }
     char magic[kMagicSize]{};
     h.Read(magic, kMagicSize);
-    if (std::memcmp(magic, "MATL", kMagicSize) != 0) return {};
+    if (std::memcmp(magic, "MATL", kMagicSize) != 0) {
+        return {};
+    }
     uint32_t version = 0;
     h.Read(&version, kFieldSize);
-    if (version < kMatNormalMapMinVersion) return {};  // v3 から normal_map_path
+    if (version < kMatNormalMapMinVersion) { // v3 から normal_map_path
+        return {};
+    }
     h.Seek(kMatNormalMapPathOffset);
     char path[kAssetPathLength]{};
     h.Read(path, kAssetPathLength);
@@ -90,16 +102,22 @@ std::vector<SkelJoint> ReadSkelFile(const std::string& skelPath)
 {
     std::vector<SkelJoint> joints;
     auto h = AssetLocator::GetInstance()->Open(skelPath);
-    if (!h.IsValid()) return joints;
+    if (!h.IsValid()) {
+        return joints;
+    }
 
     char magic[kMagicSize]{};
     h.Read(magic, kMagicSize);
-    if (std::memcmp(magic, "SKEL", kMagicSize) != 0) return joints;
+    if (std::memcmp(magic, "SKEL", kMagicSize) != 0) {
+        return joints;
+    }
     uint32_t version = 0, jointCount = 0, reserved = 0;
     h.Read(&version, kFieldSize);
     h.Read(&jointCount, kFieldSize);
     h.Read(&reserved, kFieldSize);
-    if (version != 1) return joints;
+    if (version != 1) {
+        return joints;
+    }
 
     joints.resize(jointCount);
     h.Read(joints.data(), static_cast<size_t>(jointCount) * sizeof(SkelJoint));
@@ -148,7 +166,9 @@ Node BuildNodeTreeFromSkel(const std::vector<SkelJoint>& joints)
         }
     }
 
-    if (rootIdx < 0) rootIdx = 0; // フォールバック
+    if (rootIdx < 0) { // フォールバック
+        rootIdx = 0;
+    }
     return std::move(tempNodes[rootIdx]);
 }
 
@@ -160,11 +180,15 @@ Animation ReadAnimFile(const std::string& animPath)
     Animation anim{};
     anim.duration = 0.0f;
     auto h = AssetLocator::GetInstance()->Open(animPath);
-    if (!h.IsValid()) return anim;
+    if (!h.IsValid()) {
+        return anim;
+    }
 
     char magic[kMagicSize]{};
     h.Read(magic, kMagicSize);
-    if (std::memcmp(magic, "ANIM", kMagicSize) != 0) return anim;
+    if (std::memcmp(magic, "ANIM", kMagicSize) != 0) {
+        return anim;
+    }
     uint32_t version = 0, channelCount = 0, channelsOffset = 0, reserved = 0;
     float duration = 0.0f;
     h.Read(&version, kFieldSize);
@@ -172,7 +196,9 @@ Animation ReadAnimFile(const std::string& animPath)
     h.Read(&channelCount, kFieldSize);
     h.Read(&channelsOffset, kFieldSize);
     h.Read(&reserved, kFieldSize);
-    if (version != 1) return anim;
+    if (version != 1) {
+        return anim;
+    }
 
     anim.duration = duration;
 
@@ -261,16 +287,22 @@ void AnimatedMeshCache::Finalize()
 std::shared_ptr<const AnimatedMeshData> AnimatedMeshCache::Acquire(
     const std::string& directoryPath, const std::string& filename, DirectXCore* dxCore)
 {
-    if (meshObserver_) meshObserver_(directoryPath, filename);
+    if (meshObserver_) {
+        meshObserver_(directoryPath, filename);
+    }
 
     const std::string key = directoryPath + "/" + filename;
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        if (auto it = meshes_.find(key); it != meshes_.end()) return it->second;
+        if (auto it = meshes_.find(key); it != meshes_.end()) {
+            return it->second;
+        }
     }
 
     std::shared_ptr<AnimatedMeshData> data = LoadCPU(directoryPath, filename);
-    if (!data) return nullptr;
+    if (!data) {
+        return nullptr;
+    }
     CreateGPU(*data, dxCore, true);
 
     std::lock_guard<std::mutex> lock(mutex_);
@@ -285,20 +317,30 @@ bool AnimatedMeshCache::Contains(const std::string& directoryPath, const std::st
 
 void AnimatedMeshCache::Insert(std::shared_ptr<AnimatedMeshData> data)
 {
-    if (!data) return;
+    if (!data) {
+        return;
+    }
     std::lock_guard<std::mutex> lock(mutex_);
     meshes_.emplace(data->key, std::move(data));
 }
 
 std::shared_ptr<const Animation> AnimatedMeshCache::GetAnimation(const std::string& animPath)
 {
-    if (animPath.empty()) return nullptr;
-    if (animObserver_) animObserver_(animPath);
+    if (animPath.empty()) {
+        return nullptr;
+    }
+    if (animObserver_) {
+        animObserver_(animPath);
+    }
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        if (auto it = animations_.find(animPath); it != animations_.end()) return it->second;
+        if (auto it = animations_.find(animPath); it != animations_.end()) {
+            return it->second;
+        }
     }
-    if (!AssetLocator::GetInstance()->Exists(animPath)) return nullptr;
+    if (!AssetLocator::GetInstance()->Exists(animPath)) {
+        return nullptr;
+    }
     auto clip = std::make_shared<const Animation>(ReadAnimFile(animPath));
     std::lock_guard<std::mutex> lock(mutex_);
     return animations_.emplace(animPath, std::move(clip)).first->second;
@@ -308,11 +350,15 @@ std::shared_ptr<AnimatedMeshData> AnimatedMeshCache::LoadCPU(const std::string& 
 {
     const std::string meshPath = directoryPath + "/" + filename;
     auto h = AssetLocator::GetInstance()->Open(meshPath);
-    if (!h.IsValid()) return nullptr;  // 呼び出し側（Acquire の使い手）が assert する。先読みのマニフェストが古いこともある
+    if (!h.IsValid()) { // 呼び出し側（Acquire の使い手）が assert する。先読みのマニフェストが古いこともある
+        return nullptr;
+    }
 
     char magic[kMagicSize]{};
     h.Read(magic, kMagicSize);
-    if (std::memcmp(magic, "MESH", kMagicSize) != 0) return nullptr;
+    if (std::memcmp(magic, "MESH", kMagicSize) != 0) {
+        return nullptr;
+    }
 
     uint32_t version = 0, flags = 0;
     uint32_t vertexCount = 0, indexCount = 0, submeshCount = 0;
@@ -407,9 +453,13 @@ std::shared_ptr<AnimatedMeshData> AnimatedMeshCache::LoadCPU(const std::string& 
         for (uint32_t v = 0; v < vertexCount; ++v) {
             for (int k = 0; k < kSkinInfluenceCount; ++k) {
                 float w = skinData[v].weights[k];
-                if (w <= 0.0f) continue;
+                if (w <= 0.0f) {
+                    continue;
+                }
                 uint32_t jointIdx = skinData[v].joint_indices[k];
-                if (jointIdx >= skelJoints.size()) continue;
+                if (jointIdx >= skelJoints.size()) {
+                    continue;
+                }
                 const std::string jointName(skelJoints[jointIdx].name);
                 auto& jwd = modelData.skinClusterData[jointName];
                 jwd.inverseBindPoseMatrix = skelJoints[jointIdx].inverse_bind_matrix;
@@ -513,8 +563,12 @@ bool AnimatedMeshCache::CreateGPU(AnimatedMeshData& data, DirectXCore* dxCore, b
     data.indexBufferView.SizeInBytes = UINT(indexBytes);
     data.indexBufferView.Format = DXGI_FORMAT_R32_UINT;
 
-    if (!data.useDirectStorage) return false;
-    if (!wait) return true;
+    if (!data.useDirectStorage) {
+        return false;
+    }
+    if (!wait) {
+        return true;
+    }
     // シーンの読み込みのバッチ中は no-op（EndBatchAndWait でまとめて待つ。バリアはその後に実行される）
     DStorageManager::GetInstance()->SubmitAndWait();
     FinishGPU(data, dxCore);
@@ -523,7 +577,9 @@ bool AnimatedMeshCache::CreateGPU(AnimatedMeshData& data, DirectXCore* dxCore, b
 
 void AnimatedMeshCache::FinishGPU(AnimatedMeshData& data, DirectXCore* dxCore)
 {
-    if (!data.useDirectStorage || !data.indexResource) return;
+    if (!data.useDirectStorage || !data.indexResource) {
+        return;
+    }
     // COMMON → INDEX_BUFFER（頂点・影響度は暗黙プロモーションで読む）
     D3D12_RESOURCE_BARRIER barrier{};
     barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;

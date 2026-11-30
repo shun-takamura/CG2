@@ -114,8 +114,12 @@ void RenderTexture::CreateRTV()
 
 void RenderTexture::Resize(uint32_t width, uint32_t height)
 {
-	if (!dxCore_ || width == 0 || height == 0) return;
-	if (width == width_ && height == height_ && resource_) return;
+	if (!dxCore_ || width == 0 || height == 0) {
+		return;
+	}
+	if (width == width_ && height == height_ && resource_) {
+		return;
+	}
 	width_ = width;
 	height_ = height;
 	resource_.Reset();

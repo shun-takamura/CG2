@@ -104,7 +104,9 @@ void AnimatedModelInstance::Initialize(ModelCore* modelCore, const std::string& 
                 sm.normalMapFilePath.clear();
             }
         }
-        if (sm.material) sm.material->useNormalMap = sm.normalMapFilePath.empty() ? 0 : 1;
+        if (sm.material) {
+            sm.material->useNormalMap = sm.normalMapFilePath.empty() ? 0 : 1;
+        }
     }
 
     // 後方互換: submesh[0] を既存メンバへ反映（フォールバック適用後の非空パス）
@@ -128,7 +130,9 @@ void AnimatedModelInstance::Draw(DirectXCore* dxCore)
 
     // submesh ごとに Material / テクスチャ / 法線を貼り替えて分割ドロー
     for (const auto& sm : submeshes_) {
-        if (sm.indexCount == 0) continue;
+        if (sm.indexCount == 0) {
+            continue;
+        }
 
         cmd->SetGraphicsRootConstantBufferView(
             Object3DManager::kRootMaterial, sm.materialResource->GetGPUVirtualAddress()
@@ -159,7 +163,9 @@ void AnimatedModelInstance::DrawSkinning(DirectXCore* dxCore, const SkinCluster&
 
     // submesh ごとに Object3DManager の RootSignature に合わせて貼り替えて分割ドロー
     for (const auto& sm : submeshes_) {
-        if (sm.indexCount == 0) continue;
+        if (sm.indexCount == 0) {
+            continue;
+        }
 
         // RootParam[0] Material
         cmd->SetGraphicsRootConstantBufferView(
@@ -199,9 +205,13 @@ void AnimatedModelInstance::DrawBloomPassSkinning(DirectXCore* dxCore, const Ski
     cmd->IASetIndexBuffer(&indexBufferView_);
     for (size_t i = 0; i < submeshes_.size(); ++i) {
         const RenderSubmesh& sm = submeshes_[i];
-        if (sm.indexCount == 0) continue;
+        if (sm.indexCount == 0) {
+            continue;
+        }
         const bool dissolve = i < drawSubmesh.size() && drawSubmesh[i] != 0;
-        if (!dissolve && !sm.hasEmissive) continue;
+        if (!dissolve && !sm.hasEmissive) {
+            continue;
+        }
         cmd->SetGraphicsRootConstantBufferView(Object3DManager::kBloomRootMaterial, sm.materialResource->GetGPUVirtualAddress());
         const std::string& texPath = !sm.textureFilePath.empty() ? sm.textureFilePath : textureFilePath_;
         cmd->SetGraphicsRootDescriptorTable(Object3DManager::kBloomRootBaseColor, TextureManager::GetInstance()->GetSrvHandleGPU(texPath));
@@ -470,7 +480,9 @@ ID3D12Resource* AnimatedModelInstance::GetSharedInfluenceResource() const
 void AnimatedModelInstance::AttachSharedMesh(std::shared_ptr<const AnimatedMeshData> mesh)
 {
     mesh_ = std::move(mesh);
-    if (!mesh_) return;
+    if (!mesh_) {
+        return;
+    }
     const AnimatedMeshData& m = *mesh_;
 
     animation_        = m.animation;
@@ -500,7 +512,9 @@ void AnimatedModelInstance::ReplaceAnimation(const std::string& animPath)
 {
     // クリップはパスでキャッシュする（呼ぶたびにファイルを読むと、姿勢を切り替えるフレームがカクつく）
     auto clip = AnimatedMeshCache::GetInstance()->GetAnimation(animPath);
-    if (!clip) return;
+    if (!clip) {
+        return;
+    }
     animation_ = *clip;
     animationPath_ = animPath;
 }

@@ -210,7 +210,9 @@ void WaterSurface::CreateRootSignature()
 	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
 	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 	if (FAILED(hr)) {
-		if (errorBlob) Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		if (errorBlob) {
+			Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		}
 		assert(false);
 	}
 	hr = dxCore_->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(),
@@ -277,7 +279,9 @@ Microsoft::WRL::ComPtr<ID3D12PipelineState> WaterSurface::CreatePipelineState(bo
 
 void WaterSurface::InitializeRiverMode()
 {
-	if (riverPipelineState_) return;
+	if (riverPipelineState_) {
+		return;
+	}
 	riverPipelineState_ = CreatePipelineState(true);
 	// 大河は一方向に流れるので、タイトルの同心円の波は出さない
 	params_.ambientRingScale = 0.0f;
@@ -459,10 +463,14 @@ int WaterSurface::GetActiveEmittedRingCount() const
 {
 	int count = 0;
 	for (const EmittedRingForGPU& ring : params_.emittedRings) {
-		if (ring.amplitude <= 0.0f) continue;
+		if (ring.amplitude <= 0.0f) {
+			continue;
+		}
 		// 束の後端が maxRadius を越えるまでは見えている
 		const float tail = (params_.time - ring.emitTime) * params_.ringSpeed - ring.packetLength * ring.wavelength;
-		if (tail < ring.maxRadius) ++count;
+		if (tail < ring.maxRadius) {
+			++count;
+		}
 	}
 	return count;
 }
@@ -473,8 +481,12 @@ void WaterSurface::SetFloorMaps(const std::string& normalMapPath, const std::str
 	TextureManager* tm = TextureManager::GetInstance();
 	floorNormalMapPath_ = normalMapPath;
 	floorHeightMapPath_ = heightMapPath;
-	if (!floorNormalMapPath_.empty()) tm->LoadTextureLinear(floorNormalMapPath_);
-	if (!floorHeightMapPath_.empty()) tm->LoadTextureLinear(floorHeightMapPath_);
+	if (!floorNormalMapPath_.empty()) {
+		tm->LoadTextureLinear(floorNormalMapPath_);
+	}
+	if (!floorHeightMapPath_.empty()) {
+		tm->LoadTextureLinear(floorHeightMapPath_);
+	}
 	params_.floorUseNormalMap = (!floorNormalMapPath_.empty() && tm->HasTexture(floorNormalMapPath_)) ? 1 : 0;
 	params_.floorUseParallax = (!floorHeightMapPath_.empty() && tm->HasTexture(floorHeightMapPath_)) ? 1 : 0;
 	params_.floorParallaxDepth = parallaxDepth;
@@ -524,7 +536,9 @@ void WaterSurface::OnImGui()
 	ImGui::DragFloat("Water Size", &size_, 1.0f, 1.0f, 5000.0f);
 	if (ImGui::TreeNode("Octagon Hole")) {
 		bool hole = params_.holeEnabled != 0;
-		if (ImGui::Checkbox("Enabled##Hole", &hole)) params_.holeEnabled = hole ? 1 : 0;
+		if (ImGui::Checkbox("Enabled##Hole", &hole)) {
+			params_.holeEnabled = hole ? 1 : 0;
+		}
 		ImGui::DragFloat2("Center XZ##Hole", &params_.holeCenter.x, 0.1f);
 		ImGui::DragFloat("Half Width [m]##Hole", &params_.holeHalfWidth, 0.05f, 0.0f, 500.0f);
 		ImGui::DragFloat("Chamfer [m]##Hole", &params_.holeChamfer, 0.05f, 0.0f, 500.0f);
@@ -541,7 +555,9 @@ void WaterSurface::OnImGui()
 	if (params_.floorUseNormalMap) {
 		ImGui::DragFloat("Floor Normal Strength", &params_.floorNormalStrength, 0.01f, 0.0f, 4.0f);
 		bool flip = params_.floorNormalFlipY < 0.0f;
-		if (ImGui::Checkbox("Floor Normal Flip Y", &flip)) params_.floorNormalFlipY = flip ? -1.0f : 1.0f;
+		if (ImGui::Checkbox("Floor Normal Flip Y", &flip)) {
+			params_.floorNormalFlipY = flip ? -1.0f : 1.0f;
+		}
 	}
 	if (params_.floorUseParallax) {
 		ImGui::DragFloat("Floor Parallax Depth", &params_.floorParallaxDepth, 0.0005f, 0.0f, 0.1f, "%.4f");
@@ -595,7 +611,9 @@ void WaterSurface::OnImGui()
 		ImGui::DragFloat("Normal Scale", &sim.normalScale, 0.01f, 0.0f, 20.0f);
 		rippleSimulation_->SetSettings(sim);
 		ImGui::DragFloat("Max Slope (0=off)", &params_.simMaxSlope, 0.005f, 0.0f, 5.0f, "%.3f");
-		if (ImGui::Button("Clear Ripples")) rippleSimulation_->Clear();
+		if (ImGui::Button("Clear Ripples")) {
+			rippleSimulation_->Clear();
+		}
 	}
 	ImGui::SeparatorText("Undulation (noise)");
 	ImGui::DragFloat("Noise Amplitude", &params_.noiseAmplitude, 0.001f, 0.0f, 0.5f);

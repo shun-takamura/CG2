@@ -77,7 +77,9 @@ void ScreenShardRenderer::CreateRootSignature() {
 	Microsoft::WRL::ComPtr<ID3DBlob> sigBlob, errBlob;
 	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
 	if (FAILED(hr)) {
-		if (errBlob) OutputDebugStringA(static_cast<char*>(errBlob->GetBufferPointer()));
+		if (errBlob) {
+			OutputDebugStringA(static_cast<char*>(errBlob->GetBufferPointer()));
+		}
 		assert(false);
 	}
 	hr = dxCore_->GetDevice()->CreateRootSignature(0, sigBlob->GetBufferPointer(),
@@ -152,7 +154,9 @@ void ScreenShardRenderer::CreateConstantBuffer() {
 }
 
 void ScreenShardRenderer::EnsureVertexCapacity(uint32_t vertexCount) {
-	if (vertexCount <= vbCapacityVerts_ && vertexBuffer_) return;
+	if (vertexCount <= vbCapacityVerts_ && vertexBuffer_) {
+		return;
+	}
 
 	// 既存をアンマップして作り直す（SetCells は崩壊開始に1回＝フレーム途中の描画中ではない）
 	if (vertexBuffer_ && vbMapped_) {
@@ -179,7 +183,9 @@ void ScreenShardRenderer::SetCells(const std::vector<CellMesh>& cells) {
 	}
 
 	EnsureVertexCapacity(total);
-	if (!vbMapped_) return;
+	if (!vbMapped_) {
+		return;
+	}
 
 	uint32_t cursor = 0;
 	for (const auto& c : cells) {
@@ -200,7 +206,9 @@ void ScreenShardRenderer::SetCells(const std::vector<CellMesh>& cells) {
 
 void ScreenShardRenderer::Draw(const Matrix4x4& viewProjection, uint32_t captureSrvIndex,
 	const std::vector<DrawItem>& items) {
-	if (items.empty() || !pipelineState_ || !cbMapped_ || cellRanges_.empty() || vbView_.SizeInBytes == 0) return;
+	if (items.empty() || !pipelineState_ || !cbMapped_ || cellRanges_.empty() || vbView_.SizeInBytes == 0) {
+		return;
+	}
 
 	ID3D12GraphicsCommandList* cmd = dxCore_->GetCommandList();
 	cmd->SetGraphicsRootSignature(rootSignature_.Get());
@@ -212,9 +220,13 @@ void ScreenShardRenderer::Draw(const Matrix4x4& viewProjection, uint32_t capture
 	const size_t n = (std::min)(items.size(), static_cast<size_t>(maxCells_));
 	for (size_t i = 0; i < n; ++i) {
 		const DrawItem& it = items[i];
-		if (it.cellIndex >= cellRanges_.size()) continue;
+		if (it.cellIndex >= cellRanges_.size()) {
+			continue;
+		}
 		const CellRange& range = cellRanges_[it.cellIndex];
-		if (range.count == 0) continue;
+		if (range.count == 0) {
+			continue;
+		}
 
 		ShardCB cb{};
 		cb.wvp = Multiply(it.world, viewProjection);

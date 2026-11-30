@@ -36,9 +36,11 @@ public:
 			sUseRight = !sUseRight;
 			const BossRig::Side first = sUseRight ? BossRig::Side::Right : BossRig::Side::Left;
 			const BossRig::Side second = sUseRight ? BossRig::Side::Left : BossRig::Side::Right;
-			if (ctx.rig->IsArmAlive(first)) side_ = first;
-			else if (ctx.rig->IsArmAlive(second)) side_ = second;
-			else { phase_ = Phase::Done; return; }
+			if (ctx.rig->IsArmAlive(first)) {
+				side_ = first;
+			} else if (ctx.rig->IsArmAlive(second)) {
+				side_ = second;
+			} else { phase_ = Phase::Done; return; }
 			useArm_ = true;
 			activeDuration_ = (std::max)(activeDuration_, kArmSweepTime);
 		}
@@ -54,7 +56,9 @@ public:
 		if (phase_ == Phase::Telegraph) {
 			SetBossTelegraphTint(ctx, { 1.0f, 1.0f, 1.0f }, timer_, telegraphTime_); // 弾幕系=黄 / 近接系=白
 			// 予兆（判定なし）：腕を外へ振りかぶる
-			if (useArm_ && ctx.rig) ctx.rig->SetArmTarget(side_, kWindRaise, kWindSwing, kWindSmoothTime);
+			if (useArm_ && ctx.rig) {
+				ctx.rig->SetArmTarget(side_, kWindRaise, kWindSwing, kWindSmoothTime);
+			}
 			if (timer_ >= telegraphTime_) {
 				SpawnHitVolume(ctx);
 				phase_ = Phase::Active;
@@ -73,8 +77,12 @@ public:
 				timer_ = 0.0f;
 			}
 		} else if (phase_ == Phase::Recover) {
-			if (useArm_ && ctx.rig && timer_ < recoverTime_ * kRecoverHoldRate) ctx.rig->SetArmTarget(side_, kSweepRaise, kSweepEndSwing, kRecoverSmoothTime);
-			if (timer_ >= recoverTime_) phase_ = Phase::Done;
+			if (useArm_ && ctx.rig && timer_ < recoverTime_ * kRecoverHoldRate) {
+				ctx.rig->SetArmTarget(side_, kSweepRaise, kSweepEndSwing, kRecoverSmoothTime);
+			}
+			if (timer_ >= recoverTime_) {
+				phase_ = Phase::Done;
+			}
 		}
 	}
 
@@ -92,7 +100,9 @@ private:
 	/// <summary>"BossMeleeHit" の判定を拳（無ければ胴の前）に出し、自機の方へ向ける</summary>
 	/// <param name="ctx">ボス・自機・シーンと共有データ</param>
 	void SpawnHitVolume(BossStateContext& ctx) {
-		if (!ctx.scene) return;
+		if (!ctx.scene) {
+			return;
+		}
 		const Vector3 pos = HitPos(ctx);
 		hitVolume_ = ctx.scene->SpawnEnemyAt("BossMeleeHit", pos);
 		if (hitVolume_) {
@@ -103,7 +113,9 @@ private:
 	/// <summary>判定を拳（無ければ胴の前）へ付いていかせる</summary>
 	/// <param name="ctx">ボス・自機・シーンと共有データ</param>
 	void UpdateHitVolume(BossStateContext& ctx) {
-		if (!hitVolume_) return;
+		if (!hitVolume_) {
+			return;
+		}
 		if (Vector3* p = hitVolume_->GetEditableTranslate()) {
 			*p = HitPos(ctx);
 		}
@@ -112,8 +124,12 @@ private:
 	/// <summary>判定の実体を消す。無ければ何もしない</summary>
 	/// <param name="ctx">ボス・自機・シーンと共有データ</param>
 	void DestroyHitVolume(BossStateContext& ctx) {
-		if (!hitVolume_) return;
-		if (ctx.scene) ctx.scene->DestroyDynamicEntity(hitVolume_);
+		if (!hitVolume_) {
+			return;
+		}
+		if (ctx.scene) {
+			ctx.scene->DestroyDynamicEntity(hitVolume_);
+		}
 		hitVolume_ = nullptr;
 	}
 
@@ -121,7 +137,9 @@ private:
 	/// <param name="ctx">ボス・自機・シーンと共有データ</param>
 	/// <returns>腕があれば拳の中心、無ければ従来どおり胴の前（ワールド）</returns>
 	Vector3 HitPos(const BossStateContext& ctx) const {
-		if (useArm_ && ctx.rig && ctx.rig->IsArmAlive(side_)) return ctx.rig->GetFistPos(side_);
+		if (useArm_ && ctx.rig && ctx.rig->IsArmAlive(side_)) {
+			return ctx.rig->GetFistPos(side_);
+		}
 		return ResolveBossHitAnchor(ctx, hitLocalOffset_);
 	}
 
@@ -136,7 +154,9 @@ private:
 			if (bp && pp) {
 				Vector3 d{ pp->x - bp->x, 0.0f, pp->z - bp->z };
 				const float len = std::sqrt(d.x * d.x + d.z * d.z);
-				if (len > kNearZeroLength) fwd = { d.x / len, 0.0f, d.z / len };
+				if (len > kNearZeroLength) {
+					fwd = { d.x / len, 0.0f, d.z / len };
+				}
 			}
 		}
 		return { 0.0f, std::atan2(fwd.x, fwd.z), 0.0f };

@@ -130,7 +130,9 @@ namespace {
 		for (size_t i = 0; i + 1 < points.size(); ++i) {
 			const Vector3& a = points[i];
 			const Vector3& b = points[i + 1];
-			if ((a.y - y) * (b.y - y) > 0.0f || a.y == b.y) continue;
+			if ((a.y - y) * (b.y - y) > 0.0f || a.y == b.y) {
+				continue;
+			}
 			const float t = (y - a.y) / (b.y - a.y);
 			out = { a.x + (b.x - a.x) * t, y, a.z + (b.z - a.z) * t };
 			return true;
@@ -142,14 +144,24 @@ namespace {
 CloudRaymarcher::CloudRaymarcher() = default;
 CloudRaymarcher::~CloudRaymarcher() {
 	// ステージごとに作られるので、SRV の番号を全部返す（返さないと枠が尽きて雲が消える）
-	if (target_) target_->Finalize();
-	if (depthTarget_) depthTarget_->Finalize();
+	if (target_) {
+		target_->Finalize();
+	}
+	if (depthTarget_) {
+		depthTarget_->Finalize();
+	}
 	for (auto& h : history_) {
-		if (h) h->Finalize();
+		if (h) {
+			h->Finalize();
+		}
 	}
 	if (srvManager_) {
-		if (shape3D_) srvManager_->Free(shape3DSrv_);
-		if (detail3D_) srvManager_->Free(detail3DSrv_);
+		if (shape3D_) {
+			srvManager_->Free(shape3DSrv_);
+		}
+		if (detail3D_) {
+			srvManager_->Free(detail3DSrv_);
+		}
 	}
 }
 
@@ -286,7 +298,9 @@ void CloudRaymarcher::CreateRootSignature()
 	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
 	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 	if (FAILED(hr)) {
-		if (errorBlob) Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		if (errorBlob) {
+			Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		}
 		assert(false);
 	}
 	hr = dxCore_->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(),
@@ -349,18 +363,24 @@ Microsoft::WRL::ComPtr<ID3D12PipelineState> CloudRaymarcher::CreatePipelineState
 
 void CloudRaymarcher::CreateTarget()
 {
-	if (target_) target_->Finalize();
+	if (target_) {
+		target_->Finalize();
+	}
 	targetScale_ = std::clamp(params_.resolutionScale, kMinResolutionScale, 1.0f);
 	const uint32_t width = (std::max)(1u, static_cast<uint32_t>(screenWidth_ * targetScale_));
 	const uint32_t height = (std::max)(1u, static_cast<uint32_t>(screenHeight_ * targetScale_));
 	const float clear[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	target_ = std::make_unique<RenderTexture>();
 	target_->Initialize(dxCore_, srvManager_, width, height, kTargetFormat, clear);
-	if (depthTarget_) depthTarget_->Finalize();
+	if (depthTarget_) {
+		depthTarget_->Finalize();
+	}
 	depthTarget_ = std::make_unique<RenderTexture>();
 	depthTarget_->Initialize(dxCore_, srvManager_, width, height, kDepthFormat, clear);
 	for (auto& h : history_) {
-		if (h) h->Finalize();
+		if (h) {
+			h->Finalize();
+		}
 		h = std::make_unique<RenderTexture>();
 		h->Initialize(dxCore_, srvManager_, width, height, kTargetFormat, clear);
 	}
@@ -406,10 +426,14 @@ void CloudRaymarcher::Update(float deltaTime)
 	volOffset_.z -= shapeWind.y * deltaTime;
 	volOffset_.y -= kVolumeRiseSpeed * deltaTime;
 	for (float* v : { &volOffset_.x, &volOffset_.y, &volOffset_.z }) {
-		if (std::fabs(*v) > kVolumeOffsetWrap) *v = 0.0f;
+		if (std::fabs(*v) > kVolumeOffsetWrap) {
+			*v = 0.0f;
+		}
 	}
 	// 3D ノイズは時間×風で直接ずらす（周期が無いので折り返せない）。長時間で精度が落ちないよう 1 時間で戻す
-	if (time_ > kTimeWrapSeconds) time_ -= kTimeWrapSeconds;
+	if (time_ > kTimeWrapSeconds) {
+		time_ -= kTimeWrapSeconds;
+	}
 }
 
 float CloudRaymarcher::ComputeVolumeWeight(const Vector3& eye) const
@@ -420,8 +444,12 @@ float CloudRaymarcher::ComputeVolumeWeight(const Vector3& eye) const
 		return 1.0f - t * t * (kSmoothstepSquareCoef - kSmoothstepCubeCoef * t);
 	};
 	float w = 0.0f;
-	if (hasEntry_) w = (std::max)(w, weightAt(shaftEntry_, params_.volumeZoneInner, params_.volumeZoneOuter));
-	if (hasExit_) w = (std::max)(w, weightAt(shaftExit_, params_.exitZoneInner, params_.exitZoneOuter));
+	if (hasEntry_) {
+		w = (std::max)(w, weightAt(shaftEntry_, params_.volumeZoneInner, params_.volumeZoneOuter));
+	}
+	if (hasExit_) {
+		w = (std::max)(w, weightAt(shaftExit_, params_.exitZoneInner, params_.exitZoneOuter));
+	}
 
 	// 縦穴の中（層の高さの中で、中心線から半径以内）にいる間は volumeShaftWeight。壁の手前がちぎれたもやになり、筒の見通しは残る
 	if (shaftPoints_.size() >= kMinShaftPoints && eye.y <= params_.top && eye.y >= params_.bottom) {
@@ -619,14 +647,22 @@ void CloudRaymarcher::WriteConstants(const Camera& camera)
 
 void CloudRaymarcher::Draw(const Camera& camera, RenderTexture* sceneTarget, const std::string& skyCubemapPath)
 {
-	if (!params_.enabled || params_.opacity <= 0.0f || !sceneTarget) return;
-	if (std::clamp(params_.resolutionScale, kMinResolutionScale, 1.0f) != targetScale_) CreateTarget();
+	if (!params_.enabled || params_.opacity <= 0.0f || !sceneTarget) {
+		return;
+	}
+	if (std::clamp(params_.resolutionScale, kMinResolutionScale, 1.0f) != targetScale_) {
+		CreateTarget();
+	}
 
 	PEPPER_SCOPE("CloudRaymarcher::Draw");
 	auto* cmd = dxCore_->GetCommandList();
 	// カメラが飛んだら（ワープ・シーンの切り替え）積み重ねを捨てる
-	if (Distance(camera.GetTranslate(), prevEye_) > kHistoryResetDistance) historyValid_ = false;
-	if (!params_.temporal) historyValid_ = false;
+	if (Distance(camera.GetTranslate(), prevEye_) > kHistoryResetDistance) {
+		historyValid_ = false;
+	}
+	if (!params_.temporal) {
+		historyValid_ = false;
+	}
 	WriteConstants(camera);
 
 	// 不透明物の深度を読む（この間は DSV を貼れない）
@@ -710,7 +746,9 @@ void CloudRaymarcher::Draw(const Camera& camera, RenderTexture* sceneTarget, con
 
 void CloudRaymarcher::LoadFromJson(const JsonValue& j)
 {
-	if (!j.IsObject()) return;
+	if (!j.IsObject()) {
+		return;
+	}
 	Params& p = params_;
 	const auto f = [&j](const char* key, float& v) { v = static_cast<float>(j[key].AsDouble(v)); };
 	const auto i = [&j](const char* key, int& v) { v = static_cast<int>(j[key].AsInt(v)); };
@@ -958,7 +996,9 @@ void CloudRaymarcher::OnImGui()
 	bool layerChanged = false;
 	layerChanged |= ImGui::DragFloat("Top [m]", &p.top, 1.0f, -1000.0f, 5000.0f);
 	layerChanged |= ImGui::DragFloat("Bottom [m]", &p.bottom, 1.0f, -1000.0f, 5000.0f);
-	if (layerChanged) SetShaftPath(std::vector<Vector3>(shaftPoints_));
+	if (layerChanged) {
+		SetShaftPath(std::vector<Vector3>(shaftPoints_));
+	}
 	ImGui::DragFloat("Sea Depth [m]", &p.seaDepth, 1.0f, 1.0f, 2000.0f);
 	ImGui::DragFloat("Bottom Fade [m]", &p.bottomFade, 1.0f, 1.0f, 500.0f);
 	ImGui::SliderFloat("Noise Floor", &p.noiseFloor, 0.0f, 0.95f);

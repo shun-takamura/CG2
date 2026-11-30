@@ -34,7 +34,9 @@ namespace {
 	/// <param name="node">読む JSON オブジェクト</param>
 	/// <param name="s">書き込み先（無いキーは元の値のまま）</param>
 	void ReadShot(const JsonValue& node, MainWeaponShot& s) {
-		if (!node.IsObject()) return;
+		if (!node.IsObject()) {
+			return;
+		}
 		s.speedScale = static_cast<float>(node["speedScale"].AsDouble(s.speedScale));
 		s.sizeScale = static_cast<float>(node["sizeScale"].AsDouble(s.sizeScale));
 		s.homingScale = static_cast<float>(node["homingScale"].AsDouble(s.homingScale));
@@ -62,12 +64,16 @@ MainWeaponCatalog::MainWeaponCatalog() {
 }
 
 const MainWeaponDef* MainWeaponCatalog::GetDef(int index) const {
-	if (index < 0 || index >= GetCount()) return nullptr;
+	if (index < 0 || index >= GetCount()) {
+		return nullptr;
+	}
 	return &weapons_[static_cast<size_t>(index)];
 }
 
 MainWeaponDef* MainWeaponCatalog::GetDefMutable(int index) {
-	if (index < 0 || index >= GetCount()) return nullptr;
+	if (index < 0 || index >= GetCount()) {
+		return nullptr;
+	}
 	return &weapons_[static_cast<size_t>(index)];
 }
 
@@ -77,26 +83,38 @@ const MainWeaponDef* MainWeaponCatalog::Find(const std::string& id) const {
 
 int MainWeaponCatalog::IndexOf(const std::string& id) const {
 	for (size_t i = 0; i < weapons_.size(); ++i) {
-		if (weapons_[i].id == id) return static_cast<int>(i);
+		if (weapons_[i].id == id) {
+			return static_cast<int>(i);
+		}
 	}
 	return -1;
 }
 
 bool MainWeaponCatalog::Load() {
-	if (!std::filesystem::exists(kTuningPath)) return false;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return false;
+	}
 	const auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return false;
+	if (!result.success) {
+		return false;
+	}
 	const JsonValue& root = result.value;
 	const JsonValue& list = root["weapons"];
-	if (!list.IsArray()) return false;
+	if (!list.IsArray()) {
+		return false;
+	}
 
 	std::vector<MainWeaponDef> weapons;
 	for (size_t i = 0; i < list.Size(); ++i) {
 		const JsonValue& w = list[i];
-		if (!w.IsObject()) continue;
+		if (!w.IsObject()) {
+			continue;
+		}
 		MainWeaponDef d;
 		d.id = w["id"].AsString(std::string());
-		if (d.id.empty()) continue;
+		if (d.id.empty()) {
+			continue;
+		}
 		d.displayName = w["displayName"].AsString(d.id);
 		d.description = w["description"].AsString(std::string());
 		d.attackBonus = static_cast<int>(w["attackBonus"].AsInt(d.attackBonus));
@@ -134,7 +152,9 @@ bool MainWeaponCatalog::Load() {
 	weapons_ = std::move(weapons);
 
 	defaultId_ = root["default"].AsString(std::string());
-	if (IndexOf(defaultId_) < 0) defaultId_ = weapons_.empty() ? std::string() : weapons_.front().id;
+	if (IndexOf(defaultId_) < 0) {
+		defaultId_ = weapons_.empty() ? std::string() : weapons_.front().id;
+	}
 	return true;
 }
 

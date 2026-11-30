@@ -48,9 +48,13 @@ AttractMode::AttractMode() {
 }
 
 void AttractMode::DrawExhibitionLabels(float screenWidth) const {
-	if (!exhibitionLocked_ && !showcase_) return;
+	if (!exhibitionLocked_ && !showcase_) {
+		return;
+	}
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized()) return;
+	if (!tr->IsInitialized()) {
+		return;
+	}
 
 	float y = kExhibitionLabelPosY;
 	// 右寄せで 1 行描いて、次の行へ
@@ -60,8 +64,12 @@ void AttractMode::DrawExhibitionLabels(float screenWidth) const {
 			color, kDemoLabelOutlineThickness, { 0.0f, 0.0f, 0.0f, kDemoLabelOutlineAlpha });
 		y += kExhibitionLabelLineHeight;
 	};
-	if (exhibitionLocked_) drawLine(kExhibitionLockLabel, { 1.0f, 1.0f, 1.0f, kExhibitionLabelAlpha });
-	if (showcase_) drawLine(kShowcaseLabel, { 1.0f, kShowcaseLabelColorG, kShowcaseLabelColorB, kExhibitionLabelAlpha });
+	if (exhibitionLocked_) {
+		drawLine(kExhibitionLockLabel, { 1.0f, 1.0f, 1.0f, kExhibitionLabelAlpha });
+	}
+	if (showcase_) {
+		drawLine(kShowcaseLabel, { 1.0f, kShowcaseLabelColorG, kShowcaseLabelColorB, kExhibitionLabelAlpha });
+	}
 	tr->Flush();
 }
 
@@ -75,9 +83,13 @@ void AttractMode::SetEnabled(bool enabled) {
 }
 
 void AttractMode::DrawLabel() const {
-	if (!enabled_) return;
+	if (!enabled_) {
+		return;
+	}
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized()) return;
+	if (!tr->IsInitialized()) {
+		return;
+	}
 	tr->DrawText("デモプレイ中　F8 で通常モードに戻る", { kDemoLabelPosX, kDemoLabelPosY }, kDemoLabelScale,
 		{ 1.0f, 1.0f, 1.0f, kDemoLabelAlpha }, kDemoLabelOutlineThickness, { 0.0f, 0.0f, 0.0f, kDemoLabelOutlineAlpha });
 	tr->Flush();

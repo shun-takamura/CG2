@@ -51,7 +51,9 @@ void DissolveEffect::InitializeMasked(
 
 void DissolveEffect::UpdateConstantBuffer()
 {
-	if (!constantBufferMappedPtr_) return;
+	if (!constantBufferMappedPtr_) {
+		return;
+	}
 
 	// GPUノイズモードのときだけSeedを変化させるための経過時間を進める
 	if (maskMode_ == MaskMode::GPUNoise && dxCore_) {

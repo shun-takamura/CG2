@@ -69,10 +69,14 @@ void PrimitiveMesh::ReleaseSharedGeometry() {
 }
 
 void PrimitiveMesh::UpdateVertices(const MeshVertex* vertices, uint32_t count) {
-    if (sharedGeometry_ || !vertexResource_ || !vertices || vertexCount_ == 0) return;
+    if (sharedGeometry_ || !vertexResource_ || !vertices || vertexCount_ == 0) {
+        return;
+    }
     const uint32_t n = (std::min)(count, vertexCount_);
     MeshVertex* vertexData = nullptr;
-    if (FAILED(vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&vertexData)))) return;
+    if (FAILED(vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&vertexData)))) {
+        return;
+    }
     std::memcpy(vertexData, vertices, sizeof(MeshVertex) * n);
     vertexResource_->Unmap(0, nullptr);
 }
@@ -94,15 +98,23 @@ void PrimitiveMesh::Update(Camera* camera, float deltaTime) {
     float sx = uvScale_.x;
     float sy = uvScale_.y;
     // Flip適用（flipするとScaleに-1倍）
-    if (uvFlipU_) sx = -sx;
-    if (uvFlipV_) sy = -sy;
+    if (uvFlipU_) {
+        sx = -sx;
+    }
+    if (uvFlipV_) {
+        sy = -sy;
+    }
 
     // Translate（累積スクロール + 手動オフセット + Flipの中心補正）
     float tx = uvScrollAccumulated_.x + uvOffset_.x;
     float ty = uvScrollAccumulated_.y + uvOffset_.y;
     // Flip時はUVが負になるので+1オフセットで0〜1範囲に戻す
-    if (uvFlipU_) tx += 1.0f;
-    if (uvFlipV_) ty += 1.0f;
+    if (uvFlipU_) {
+        tx += 1.0f;
+    }
+    if (uvFlipV_) {
+        ty += 1.0f;
+    }
 
     // uvTransform行列に設定
     Matrix4x4 uvMat = MakeIdentity4x4();
@@ -142,19 +154,29 @@ void PrimitiveMesh::Update(Camera* camera, float deltaTime) {
     // --- Distortion 用 UV 変換の累積（通常 UV と完全に独立）。CB は歪みを描く時に作るので、累積だけは常に進める ---
     distortionUVScrollAccumulated_.x += distortionUVScrollSpeed_.x * deltaTime;
     distortionUVScrollAccumulated_.y += distortionUVScrollSpeed_.y * deltaTime;
-    if (distortionMaterialData_) WriteDistortionMaterial();
+    if (distortionMaterialData_) {
+        WriteDistortionMaterial();
+    }
 }
 
 void PrimitiveMesh::WriteDistortionMaterial() {
     float dsx = distortionUVScale_.x;
     float dsy = distortionUVScale_.y;
-    if (distortionUVFlipU_) dsx = -dsx;
-    if (distortionUVFlipV_) dsy = -dsy;
+    if (distortionUVFlipU_) {
+        dsx = -dsx;
+    }
+    if (distortionUVFlipV_) {
+        dsy = -dsy;
+    }
 
     float dtx = distortionUVScrollAccumulated_.x + distortionUVOffset_.x;
     float dty = distortionUVScrollAccumulated_.y + distortionUVOffset_.y;
-    if (distortionUVFlipU_) dtx += 1.0f;
-    if (distortionUVFlipV_) dty += 1.0f;
+    if (distortionUVFlipU_) {
+        dtx += 1.0f;
+    }
+    if (distortionUVFlipV_) {
+        dty += 1.0f;
+    }
 
     Matrix4x4 distUvMat = MakeIdentity4x4();
     distUvMat.m[0][0] = dsx;
@@ -170,7 +192,9 @@ void PrimitiveMesh::WriteDistortionMaterial() {
 }
 
 void PrimitiveMesh::UpdatePreviewWVP(const Matrix4x4& viewMatrix, const Matrix4x4& viewProjectionMatrix, const Vector3& cameraPos) {
-    if (!transformResource_) return;
+    if (!transformResource_) {
+        return;
+    }
     EnsurePreviewTransform();
 
     // プレビュー用のワールド行列（billboardはプレビューカメラ基準で再計算される）
@@ -257,7 +281,9 @@ Matrix4x4 PrimitiveMesh::BuildWorldMatrix(Camera* camera) const {
 
 void PrimitiveMesh::Draw() {
     // 空メッシュは描画スキップ
-    if (indexCount_ == 0 || vertexCount_ == 0) return;
+    if (indexCount_ == 0 || vertexCount_ == 0) {
+        return;
+    }
 
     // パイプラインの事前設定
     PrimitivePipeline::GetInstance()->PreDraw(blendMode_, depthWrite_, cullBackface_);
@@ -297,7 +323,9 @@ void PrimitiveMesh::Draw() {
 }
 
 void PrimitiveMesh::DrawIdPass(uint32_t objectId) {
-    if (!transformResource_) return;
+    if (!transformResource_) {
+        return;
+    }
 
     auto* pp = PrimitivePipeline::GetInstance();
     auto* cmd = pp->GetDxCore()->GetCommandList();
@@ -319,7 +347,9 @@ void PrimitiveMesh::DrawIdPass(uint32_t objectId) {
 }
 
 void PrimitiveMesh::DrawDistortionPass(uint32_t normalMapSrvIndex) {
-    if (!transformResource_) return;
+    if (!transformResource_) {
+        return;
+    }
     EnsureDistortionMaterial();
 
     auto* pp = PrimitivePipeline::GetInstance();
@@ -349,7 +379,9 @@ void PrimitiveMesh::DrawDistortionPass(uint32_t normalMapSrvIndex) {
 }
 
 void PrimitiveMesh::DrawDistortionPassPreview(uint32_t normalMapSrvIndex) {
-    if (!transformPreviewResource_) return;
+    if (!transformPreviewResource_) {
+        return;
+    }
     EnsureDistortionMaterial();
 
     auto* pp = PrimitivePipeline::GetInstance();
@@ -384,7 +416,9 @@ void PrimitiveMesh::DrawBloomPassPreview(float intensity) {
 }
 
 void PrimitiveMesh::DrawBloomPassImpl(ID3D12Resource* transformResource, float intensity) {
-    if (!transformResource || !materialData_ || indexCount_ == 0 || vertexCount_ == 0) return;
+    if (!transformResource || !materialData_ || indexCount_ == 0 || vertexCount_ == 0) {
+        return;
+    }
 
     auto* pp = PrimitivePipeline::GetInstance();
     if (!bloomMaterialResource_) {
@@ -416,7 +450,9 @@ void PrimitiveMesh::DrawBloomPassImpl(ID3D12Resource* transformResource, float i
 }
 
 void PrimitiveMesh::DrawPreview() {
-    if (!transformPreviewResource_) return;
+    if (!transformPreviewResource_) {
+        return;
+    }
 
     // パイプラインの事前設定
     PrimitivePipeline::GetInstance()->PreDraw(blendMode_, depthWrite_, cullBackface_);
@@ -451,7 +487,9 @@ void PrimitiveMesh::DrawPreview() {
 }
 
 void PrimitiveMesh::DrawReflection(const Matrix4x4& mirroredView, const Matrix4x4& mirroredViewProjection, const Vector3& mirroredCameraPos) {
-    if (!transformResource_ || indexCount_ == 0 || vertexCount_ == 0) return;
+    if (!transformResource_ || indexCount_ == 0 || vertexCount_ == 0) {
+        return;
+    }
     EnsureReflectionTransform();
 
     // ビルボードは鏡像の視点基準で組む（鏡像の View で組むと、反射の中でも画面を向く）
@@ -563,7 +601,9 @@ void PrimitiveMesh::CreateTransformResource() {
 }
 
 void PrimitiveMesh::EnsurePreviewTransform() {
-    if (transformPreviewResource_) return;
+    if (transformPreviewResource_) {
+        return;
+    }
     // プレビュー用（同じインスタンスを別カメラで描画するため）
     transformPreviewResource_ = PrimitivePipeline::GetInstance()->GetDxCore()->CreateBufferResource(sizeof(TransformationMatrix));
     transformPreviewResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformPreviewData_));
@@ -572,7 +612,9 @@ void PrimitiveMesh::EnsurePreviewTransform() {
 }
 
 void PrimitiveMesh::EnsureReflectionTransform() {
-    if (transformReflectionResource_) return;
+    if (transformReflectionResource_) {
+        return;
+    }
     transformReflectionResource_ = PrimitivePipeline::GetInstance()->GetDxCore()->CreateBufferResource(sizeof(TransformationMatrix));
     transformReflectionResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformReflectionData_));
 }
@@ -603,7 +645,9 @@ void PrimitiveMesh::CreateMaterialResource() {
 }
 
 void PrimitiveMesh::EnsureDistortionMaterial() {
-    if (distortionMaterialResource_) return;
+    if (distortionMaterialResource_) {
+        return;
+    }
     // Distortion 用 CB（PS の Material と同じレイアウト、独立した uvTransform を持つ）
     distortionMaterialResource_ = PrimitivePipeline::GetInstance()->GetDxCore()->CreateBufferResource(sizeof(PrimitiveMaterial));
     distortionMaterialResource_->Map(0, nullptr, reinterpret_cast<void**>(&distortionMaterialData_));

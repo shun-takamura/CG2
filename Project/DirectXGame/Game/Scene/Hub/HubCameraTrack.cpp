@@ -64,7 +64,9 @@ namespace {
 	/// <param name="t">区間の進み 0〜1</param>
 	/// <returns>補間した値</returns>
 	float CatmullRom(float p0, float p1, float p2, float p3, float t) {
-		if (std::fabs(p2 - p1) < kMinSegmentDelta) return p1;
+		if (std::fabs(p2 - p1) < kMinSegmentDelta) {
+			return p1;
+		}
 		const float t2 = t * t;
 		const float t3 = t2 * t;
 		return 0.5f * ((2.0f * p1) + (-p0 + p2) * t + (2.0f * p0 - 5.0f * p1 + 4.0f * p2 - p3) * t2
@@ -83,7 +85,9 @@ void HubCameraTrack::SortKeys() {
 
 HubCameraTrack::Sample HubCameraTrack::Evaluate(float time) const {
 	Sample s{};
-	if (keys_.empty()) return s;
+	if (keys_.empty()) {
+		return s;
+	}
 
 	const int n = static_cast<int>(keys_.size());
 	int seg = n - 1;
@@ -136,7 +140,9 @@ HubCameraTrack::Sample HubCameraTrack::Evaluate(float time) const {
 }
 
 void HubCameraTrack::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	bobAmplitude_ = static_cast<float>(node["bobAmplitude"].AsDouble(bobAmplitude_));
 	stepsPerSecond_ = static_cast<float>(node["stepsPerSecond"].AsDouble(stepsPerSecond_));
 
@@ -196,16 +202,22 @@ bool HubCameraTrack::OnImGui(float& previewTime) {
 			ImGui::DragFloat("Yaw (deg)", &key.yawDegrees, 0.5f);
 			ImGui::DragFloat("Pitch (deg)", &key.pitchDegrees, 0.5f, -89.0f, 89.0f);
 			int ease = static_cast<int>(key.ease);
-			if (ImGui::Combo("Ease (into)", &ease, kEaseNames, IM_ARRAYSIZE(kEaseNames))) key.ease = static_cast<Ease>(ease);
+			if (ImGui::Combo("Ease (into)", &ease, kEaseNames, IM_ARRAYSIZE(kEaseNames))) {
+				key.ease = static_cast<Ease>(ease);
+			}
 			ImGui::Checkbox("Walk (into)", &key.walk);
 			if (ImGui::Button("Preview Here")) {
 				previewTime = key.time;
 				previewRequested = true;
 			}
 			ImGui::SameLine();
-			if (ImGui::Button("Duplicate")) duplicateIndex = i;
+			if (ImGui::Button("Duplicate")) {
+				duplicateIndex = i;
+			}
 			ImGui::SameLine();
-			if (ImGui::Button("Remove") && keys_.size() > 1) removeIndex = i;
+			if (ImGui::Button("Remove") && keys_.size() > 1) {
+				removeIndex = i;
+			}
 			ImGui::TreePop();
 		}
 		ImGui::PopID();
@@ -216,8 +228,12 @@ bool HubCameraTrack::OnImGui(float& previewTime) {
 		keys_.insert(keys_.begin() + duplicateIndex + 1, copy);
 		timeEdited = true;
 	}
-	if (removeIndex >= 0) keys_.erase(keys_.begin() + removeIndex);
-	if (timeEdited) SortKeys();
+	if (removeIndex >= 0) {
+		keys_.erase(keys_.begin() + removeIndex);
+	}
+	if (timeEdited) {
+		SortKeys();
+	}
 #endif // _DEBUG
 	return previewRequested;
 }

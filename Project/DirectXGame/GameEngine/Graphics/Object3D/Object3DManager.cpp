@@ -589,7 +589,9 @@ void Object3DManager::CreateIdPassObjects()
 
     Microsoft::WRL::ComPtr<ID3DBlob> sigBlob, errBlob;
     hr = D3D12SerializeRootSignature(&rsDesc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
-    if (FAILED(hr) && errBlob) Log(static_cast<char*>(errBlob->GetBufferPointer()));
+    if (FAILED(hr) && errBlob) {
+        Log(static_cast<char*>(errBlob->GetBufferPointer()));
+    }
     assert(SUCCEEDED(hr));
     hr = dxCore_->GetDevice()->CreateRootSignature(
         0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(),
@@ -718,7 +720,9 @@ void Object3DManager::CreateBloomPassObjects()
 
     Microsoft::WRL::ComPtr<ID3DBlob> sigBlob, errBlob;
     hr = D3D12SerializeRootSignature(&rsDesc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
-    if (FAILED(hr) && errBlob) Log(static_cast<char*>(errBlob->GetBufferPointer()));
+    if (FAILED(hr) && errBlob) {
+        Log(static_cast<char*>(errBlob->GetBufferPointer()));
+    }
     assert(SUCCEEDED(hr));
     hr = dxCore_->GetDevice()->CreateRootSignature(
         0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(),

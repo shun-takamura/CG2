@@ -17,11 +17,17 @@ public:
 	/// <param name="entity">敵</param>
 	/// <param name="ctx">敵の入力と結果の書き込み先</param>
 	void Update(float dt, IImGuiEditable* entity, EnemyContext& ctx) override {
-		if (!ctx.player || !entity || !ctx.scene) return;
-		if (ctx.shootIntervalSec <= 0.0f) return;
+		if (!ctx.player || !entity || !ctx.scene) {
+			return;
+		}
+		if (ctx.shootIntervalSec <= 0.0f) {
+			return;
+		}
 
 		const float secSinceSpawn = ctx.stageTimeSec - ctx.triggerSec;
-		if (secSinceSpawn < 0.0f) return;
+		if (secSinceSpawn < 0.0f) {
+			return;
+		}
 
 		const int shotIdx = static_cast<int>(secSinceSpawn / ctx.shootIntervalSec);
 		if (shotIdx > lastShotIdx_) {
@@ -30,7 +36,9 @@ public:
 			// 発射をスキップしても shotIdx は進めるので、画面内に入った瞬間に
 			// 溜まっていた分を連射することはない。
 			if (const Vector3* pos = entity->GetEditableTranslate()) {
-				if (!ctx.CanAttackFrom(*pos)) return;
+				if (!ctx.CanAttackFrom(*pos)) {
+					return;
+				}
 			}
 			Fire(entity, ctx);
 		}
@@ -58,7 +66,9 @@ private:
 	void Fire(IImGuiEditable* entity, EnemyContext& ctx) {
 		Vector3* pos   = entity->GetEditableTranslate();
 		Vector3* ppos  = ctx.player->GetEditableTranslate();
-		if (!pos || !ppos) return;
+		if (!pos || !ppos) {
+			return;
+		}
 
 		// 偏差射撃：着弾までの時間ぶん先の位置を狙う。レールの前進は完全に、
 		// プレイヤー自身の移動は shotLeadRate だけ先読みする（動き続ければ避けられ、止まると当たる）。
@@ -81,7 +91,9 @@ private:
 
 		Vector3 dir{ aim.x - pos->x, aim.y - pos->y, aim.z - pos->z };
 		const float len = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-		if (len < kNearZeroLength) return;
+		if (len < kNearZeroLength) {
+			return;
+		}
 		dir = { dir.x / len, dir.y / len, dir.z / len };
 
 		// プレイヤーを homingTarget として渡す（ホーミング強度はプレハブから）

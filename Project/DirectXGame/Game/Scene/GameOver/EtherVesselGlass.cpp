@@ -52,9 +52,13 @@ void EtherVesselGlass::Initialize(DirectXCore* dxCore, SRVManager* srvManager) {
 }
 
 void EtherVesselGlass::LoadGeometry() {
-	if (!std::filesystem::exists(kGeometryPath)) return;
+	if (!std::filesystem::exists(kGeometryPath)) {
+		return;
+	}
 	const auto result = JsonParser::ParseFile(kGeometryPath);
-	if (!result.success) return;
+	if (!result.success) {
+		return;
+	}
 	const JsonValue& sphere = result.value["sphere"];
 	sphereCenter_ = ReadVector3(sphere["center"], sphereCenter_);
 	ReadFloat(sphere, "radius", sphereRadius_);
@@ -102,9 +106,13 @@ void EtherVesselGlass::DrawBloom(const Camera& camera, const std::string& enviro
 }
 
 bool EtherVesselGlass::LoadTuning() {
-	if (!std::filesystem::exists(kTuningPath)) return false;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return false;
+	}
 	const auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return false;
+	if (!result.success) {
+		return false;
+	}
 	const JsonValue& root = result.value;
 
 	ReadFloat(root, "glowAtMin", glowAtMin_);
@@ -213,16 +221,22 @@ void EtherVesselGlass::SaveTuning() const {
 
 void EtherVesselGlass::OnImGui() {
 #ifdef _DEBUG
-	if (ImGui::Button("Save##EtherGlass")) SaveTuning();
+	if (ImGui::Button("Save##EtherGlass")) {
+		SaveTuning();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Reload##EtherGlass")) LoadTuning();
+	if (ImGui::Button("Reload##EtherGlass")) {
+		LoadTuning();
+	}
 	ImGui::SameLine();
 	ImGui::TextDisabled("%s", kTuningPath);
 	ImGui::Text("Sphere center (%.3f, %.3f, %.3f) r %.3f", sphereCenter_.x, sphereCenter_.y, sphereCenter_.z, sphereRadius_);
 	bool glowChanged = false;
 	glowChanged |= ImGui::DragFloat("Glow at Difficulty 0", &glowAtMin_, 0.01f, 0.0f, 10.0f);
 	glowChanged |= ImGui::DragFloat("Glow at Difficulty 1", &glowAtMax_, 0.01f, 0.0f, 10.0f);
-	if (glowChanged) ApplyGlow();
+	if (glowChanged) {
+		ApplyGlow();
+	}
 	ImGui::DragFloat("Splash Radius [m]", &splashRadius_, 0.001f, 0.001f, 0.3f, "%.3f");
 	sphere_->OnImGui();
 	// Liquid の Glow は難易度から決まるので、ImGui で直接いじった値は次の SetDifficulty で上書きされる

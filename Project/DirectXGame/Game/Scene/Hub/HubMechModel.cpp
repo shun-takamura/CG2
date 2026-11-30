@@ -109,11 +109,15 @@ void HubMechModel::Draw(DirectXCore* dxCore) {
 
 void HubMechModel::DrawBloom(DirectXCore* dxCore, float bloomScale, bool includeAll) {
 	cockpit_->DrawBloom(dxCore, bloomScale, includeAll);
-	if (pose_.chestOpen > 0.0f) body_->DrawBloomPass(dxCore, chestBloomScale_);
+	if (pose_.chestOpen > 0.0f) {
+		body_->DrawBloomPass(dxCore, chestBloomScale_);
+	}
 }
 
 void HubMechModel::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto readFloat = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};

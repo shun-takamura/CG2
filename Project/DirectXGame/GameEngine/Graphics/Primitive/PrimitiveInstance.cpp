@@ -20,7 +20,9 @@ const char* PrimitiveInstance::PrimitiveTypeToString(PrimitiveType type) {
 
 bool PrimitiveInstance::PrimitiveTypeFromInt(int value, PrimitiveType& outType) {
     const int count = static_cast<int>(PrimitiveType::kCount);
-    if (value < 0 || value >= count) return false;
+    if (value < 0 || value >= count) {
+        return false;
+    }
     outType = static_cast<PrimitiveType>(value);
     return true;
 }
@@ -107,14 +109,18 @@ void PrimitiveInstance::Update() {
 
 void PrimitiveInstance::Draw() {
 #ifdef _DEBUG
-    if (!visibleInEditor_) return;
+    if (!visibleInEditor_) {
+        return;
+    }
 #endif
     mesh_.Draw();
 }
 
 void PrimitiveInstance::DrawIdPass() {
 #ifdef _DEBUG
-    if (!visibleInEditor_) return;
+    if (!visibleInEditor_) {
+        return;
+    }
 #endif
     mesh_.DrawIdPass(static_cast<uint32_t>(objectId_));
 }
@@ -318,13 +324,17 @@ void PrimitiveInstance::OnImGuiInspector() {
         }
 
         // 速度入力（OFF の間も値は保持し、ON のときだけ反映）
-        if (!autoScrollEnabled_) ImGui::BeginDisabled();
+        if (!autoScrollEnabled_) {
+            ImGui::BeginDisabled();
+        }
         if (ImGui::DragFloat2("Scroll Speed", &scrollSpeed_.x, 0.01f)) {
             if (autoScrollEnabled_) {
                 mesh_.SetUVScroll(scrollSpeed_);
             }
         }
-        if (!autoScrollEnabled_) ImGui::EndDisabled();
+        if (!autoScrollEnabled_) {
+            ImGui::EndDisabled();
+        }
 
         ImGui::Separator();
 

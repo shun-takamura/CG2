@@ -152,7 +152,9 @@ void HubDisembarkSequence::ResetToDefaults() {
 
 void HubDisembarkSequence::MatchHome(const HubCameraTrack::Key& home) {
 	auto& keys = track_.GetKeys();
-	if (keys.size() < kHomeMatchedKeyCount) return;
+	if (keys.size() < kHomeMatchedKeyCount) {
+		return;
+	}
 	HubCameraTrack::Key& walkEnd = keys[keys.size() - kHomeMatchedKeyCount];
 	HubCameraTrack::Key& turn = keys.back();
 	walkEnd.eye = home.eye;
@@ -178,7 +180,9 @@ void HubDisembarkSequence::Stop() {
 }
 
 void HubDisembarkSequence::Update(float deltaTime) {
-	if (!playing_) return;
+	if (!playing_) {
+		return;
+	}
 	time_ += deltaTime;
 }
 
@@ -212,7 +216,9 @@ HubDisembarkSequence::Pose HubDisembarkSequence::Evaluate(float time) const {
 }
 
 void HubDisembarkSequence::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto readFloat = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};
@@ -253,7 +259,9 @@ void HubDisembarkSequence::OnImGui(const HubCameraTrack::Key& home, float minLig
 	ImGui::SetNextItemWidth(-1.0f);
 	ImGui::SliderFloat("##DisembarkPreviewTime", &previewTime_, 0.0f, endTime_, "%.2f s");
 
-	if (ImGui::Button("Reset To Defaults")) ResetToDefaults();
+	if (ImGui::Button("Reset To Defaults")) {
+		ResetToDefaults();
+	}
 
 	ImGui::SeparatorText("Timing");
 	ImGui::DragFloat("Hatch Start", &hatchStartTime_, 0.01f, 0.0f, 30.0f);

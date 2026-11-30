@@ -46,7 +46,9 @@ void SmoothingEffect::Initialize(
 
 void SmoothingEffect::UpdateConstantBuffer()
 {
-	if (!constantBufferMappedPtr_) return;
+	if (!constantBufferMappedPtr_) {
+		return;
+	}
 
 	SmootingParamsCB cb;
 	cb.kernelSize = kernelSize_;
@@ -58,7 +60,9 @@ void SmoothingEffect::ShowImGui()
 #ifdef USE_IMGUI
 	if (ImGui::SliderInt("Kernel Size##Smoothing", &kernelSize_, 1, 15)) {
 		// 奇数に補正
-		if (kernelSize_ % 2 == 0) kernelSize_ += 1;
+		if (kernelSize_ % 2 == 0) {
+			kernelSize_ += 1;
+		}
 	}
 #endif
 }
@@ -70,7 +74,11 @@ void SmoothingEffect::ResetParams()
 
 void SmoothingEffect::SetKernelSize(int size)
 {
-	if (size % 2 == 0) size += 1;
-	if (size < 1) size = 1;
+	if (size % 2 == 0) {
+		size += 1;
+	}
+	if (size < 1) {
+		size = 1;
+	}
 	kernelSize_ = size;
 }

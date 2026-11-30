@@ -57,8 +57,12 @@ void ScenePreloader::Finalize() {
 //====================
 
 void ScenePreloader::Begin(const std::string& sceneName) {
-	if (!dxCore_) return;
-	if (IsBusy()) CompleteNow();
+	if (!dxCore_) {
+		return;
+	}
+	if (IsBusy()) {
+		CompleteNow();
+	}
 
 	sceneName_ = sceneName;
 	manifest_.Clear();
@@ -87,11 +91,15 @@ void ScenePreloader::Update() {
 	case Stage::GpuTextures:
 		UpdateGpuTextures(kGpuBudgetMs);
 		FinishCompletedTextureBatches(false);
-		if (nextTexture_ >= manifest_.textures.size() && nextMesh_ >= pendingMeshes_.size()) stage_ = Stage::WaitTextures;
+		if (nextTexture_ >= manifest_.textures.size() && nextMesh_ >= pendingMeshes_.size()) {
+			stage_ = Stage::WaitTextures;
+		}
 		break;
 	case Stage::WaitTextures:
 		FinishCompletedTextureBatches(false);
-		if (textureBatches_.empty()) StartModels();
+		if (textureBatches_.empty()) {
+			StartModels();
+		}
 		break;
 	case Stage::CpuModels:
 		if (workerDone_) {
@@ -102,11 +110,15 @@ void ScenePreloader::Update() {
 	case Stage::GpuModels:
 		UpdateGpuModels(kGpuBudgetMs);
 		FinishCompletedTextureBatches(false);
-		if (nextModel_ >= manifest_.models.size()) stage_ = Stage::WaitModels;
+		if (nextModel_ >= manifest_.models.size()) {
+			stage_ = Stage::WaitModels;
+		}
 		break;
 	case Stage::WaitModels:
 		FinishCompletedTextureBatches(false);
-		if (textureBatches_.empty()) Finish();
+		if (textureBatches_.empty()) {
+			Finish();
+		}
 		break;
 	default:
 		break;
@@ -114,7 +126,9 @@ void ScenePreloader::Update() {
 }
 
 void ScenePreloader::CompleteNow() {
-	if (!IsBusy()) return;
+	if (!IsBusy()) {
+		return;
+	}
 
 	JoinWorker();
 	if (stage_ == Stage::CpuTextures || stage_ == Stage::GpuTextures || stage_ == Stage::WaitTextures) {
@@ -165,11 +179,17 @@ void ScenePreloader::StartWorker(Stage stage) {
 			// アニメーションするモデル（.mesh のヘッダ・.skel・既定の .anim）と、姿勢の切り替えで使う .anim
 			auto* amc = AnimatedMeshCache::GetInstance();
 			for (const ModelEntry& m : manifest_.animatedModels) {
-				if (amc->Contains(m.directory, m.file)) continue;
-				if (auto data = AnimatedMeshCache::LoadCPU(m.directory, m.file)) pendingMeshes_.push_back(std::move(data));
+				if (amc->Contains(m.directory, m.file)) {
+					continue;
+				}
+				if (auto data = AnimatedMeshCache::LoadCPU(m.directory, m.file)) {
+					pendingMeshes_.push_back(std::move(data));
+				}
 			}
 			for (const std::string& a : manifest_.animations) amc->GetAnimation(a);
-			if (SUCCEEDED(co)) CoUninitialize();
+			if (SUCCEEDED(co)) {
+				CoUninitialize();
+			}
 			workerDone_ = true;
 		});
 	}
@@ -186,7 +206,9 @@ void ScenePreloader::StartWorker(Stage stage) {
 }
 
 void ScenePreloader::JoinWorker() {
-	if (worker_.joinable()) worker_.join();
+	if (worker_.joinable()) {
+		worker_.join();
+	}
 }
 
 void ScenePreloader::UpdateGpuTextures(double budgetMs) {
@@ -198,7 +220,9 @@ void ScenePreloader::UpdateGpuTextures(double budgetMs) {
 	while (nextTexture_ < manifest_.textures.size()) {
 		const std::string path = manifest_.textures[nextTexture_++].path;
 		// DirectStorage 経路は登録だけ（待たない）。それ以外の経路はその場でアップロードまで済む
-		if (tm->BeginTextureGPUAsync(path)) batch.finishers.push_back([tm, path]() { tm->FinishTextureGPU(path); });
+		if (tm->BeginTextureGPUAsync(path)) {
+			batch.finishers.push_back([tm, path]() { tm->FinishTextureGPU(path); });
+		}
 		if (LoadProfiler::NowMs() - start >= budgetMs) { overBudget = true; break; }
 	}
 	// アニメーションするモデル：バッファを作って転送を登録。仕上げ（インデックスのバリア）が済んでからキャッシュへ入れる
@@ -210,7 +234,9 @@ void ScenePreloader::UpdateGpuTextures(double budgetMs) {
 		} else {
 			amc->Insert(data);
 		}
-		if (LoadProfiler::NowMs() - start >= budgetMs) break;
+		if (LoadProfiler::NowMs() - start >= budgetMs) {
+			break;
+		}
 	}
 	if (!batch.finishers.empty()) {
 		batch.fence = DStorageManager::GetInstance()->SubmitWithFence();
@@ -225,8 +251,12 @@ void ScenePreloader::UpdateGpuModels(double budgetMs) {
 	while (nextModel_ < manifest_.models.size()) {
 		const std::string file = manifest_.models[nextModel_++].file;
 		// DirectStorage 経路はバッファを作って積むだけ（待たない）。FS 経路はその場で仕上げまで済む
-		if (mm->BeginModelGPUAsync(file)) batch.finishers.push_back([mm, file]() { mm->FinishModelGPU(file); });
-		if (LoadProfiler::NowMs() - start >= budgetMs) break;
+		if (mm->BeginModelGPUAsync(file)) {
+			batch.finishers.push_back([mm, file]() { mm->FinishModelGPU(file); });
+		}
+		if (LoadProfiler::NowMs() - start >= budgetMs) {
+			break;
+		}
 	}
 	if (!batch.finishers.empty()) {
 		batch.fence = DStorageManager::GetInstance()->SubmitWithFence();
@@ -235,14 +265,20 @@ void ScenePreloader::UpdateGpuModels(double budgetMs) {
 }
 
 void ScenePreloader::FinishCompletedTextureBatches(bool wait) {
-	if (textureBatches_.empty()) return;
+	if (textureBatches_.empty()) {
+		return;
+	}
 	auto* ds = DStorageManager::GetInstance();
-	if (wait) ds->SubmitAndWait();
+	if (wait) {
+		ds->SubmitAndWait();
+	}
 
 	// fence は送った順に終わるので、前から見て終わっていない所で止める
 	size_t done = 0;
 	for (; done < textureBatches_.size(); ++done) {
-		if (!ds->IsFenceComplete(textureBatches_[done].fence)) break;
+		if (!ds->IsFenceComplete(textureBatches_[done].fence)) {
+			break;
+		}
 		for (const auto& finish : textureBatches_[done].finishers) finish();
 	}
 	textureBatches_.erase(textureBatches_.begin(), textureBatches_.begin() + done);
@@ -257,7 +293,9 @@ void ScenePreloader::StartModels() {
 }
 
 void ScenePreloader::Finish() {
-	if (stage_ == Stage::Done || stage_ == Stage::Idle) return;
+	if (stage_ == Stage::Done || stage_ == Stage::Idle) {
+		return;
+	}
 	stage_ = Stage::Done;
 	SessionLogger::GetInstance()->Write(SessionLogger::Category::Profile, SessionLogger::Level::Info,
 		std::format("LOAD kind=preload scene={} shaders={} textures={} models={} animated_models={} animations={} wall_ms={:.2f}",
@@ -271,7 +309,9 @@ void ScenePreloader::Finish() {
 //====================
 
 void ScenePreloader::BeginRecording() {
-	if (!dxCore_) return;
+	if (!dxCore_) {
+		return;
+	}
 	{
 		std::lock_guard<std::mutex> lock(recordMutex_);
 		recorded_.Clear();
@@ -281,19 +321,27 @@ void ScenePreloader::BeginRecording() {
 	auto seen = std::make_shared<std::unordered_set<std::string>>();
 	TextureManager::GetInstance()->SetLoadObserver([this, seen](const std::string& path, bool linear) {
 		std::lock_guard<std::mutex> lock(recordMutex_);
-		if (recording_ && seen->insert("t:" + path).second) recorded_.textures.push_back({ path, linear });
+		if (recording_ && seen->insert("t:" + path).second) {
+			recorded_.textures.push_back({ path, linear });
+		}
 	});
 	ModelManager::GetInstance()->SetLoadObserver([this, seen](const std::string& dir, const std::string& file) {
 		std::lock_guard<std::mutex> lock(recordMutex_);
-		if (recording_ && seen->insert("m:" + file).second) recorded_.models.push_back({ dir, file });
+		if (recording_ && seen->insert("m:" + file).second) {
+			recorded_.models.push_back({ dir, file });
+		}
 	});
 	AnimatedMeshCache::GetInstance()->SetLoadObserver([this, seen](const std::string& dir, const std::string& file) {
 		std::lock_guard<std::mutex> lock(recordMutex_);
-		if (recording_ && seen->insert("a:" + dir + "/" + file).second) recorded_.animatedModels.push_back({ dir, file });
+		if (recording_ && seen->insert("a:" + dir + "/" + file).second) {
+			recorded_.animatedModels.push_back({ dir, file });
+		}
 	});
 	AnimatedMeshCache::GetInstance()->SetAnimationObserver([this, seen](const std::string& path) {
 		std::lock_guard<std::mutex> lock(recordMutex_);
-		if (recording_ && seen->insert("c:" + path).second) recorded_.animations.push_back(path);
+		if (recording_ && seen->insert("c:" + path).second) {
+			recorded_.animations.push_back(path);
+		}
 	});
 	dxCore_->SetShaderLoadObserver([this, seen](const std::wstring& path, const wchar_t* profile) {
 		std::lock_guard<std::mutex> lock(recordMutex_);
@@ -304,7 +352,9 @@ void ScenePreloader::BeginRecording() {
 }
 
 void ScenePreloader::EndRecording(const std::string& sceneName) {
-	if (!dxCore_) return;
+	if (!dxCore_) {
+		return;
+	}
 	TextureManager::GetInstance()->SetLoadObserver(nullptr);
 	ModelManager::GetInstance()->SetLoadObserver(nullptr);
 	AnimatedMeshCache::GetInstance()->SetLoadObserver(nullptr);
@@ -314,7 +364,9 @@ void ScenePreloader::EndRecording(const std::string& sceneName) {
 	Manifest recorded;
 	{
 		std::lock_guard<std::mutex> lock(recordMutex_);
-		if (!recording_) return;
+		if (!recording_) {
+			return;
+		}
 		recording_ = false;
 		recorded = std::move(recorded_);
 		recorded_.Clear();
@@ -327,13 +379,19 @@ void ScenePreloader::EndRecording(const std::string& sceneName) {
 		for (const TextureEntry& t : recorded.textures) seenTextures.insert(t.path);
 		auto addTexture = [&](const std::string& path, bool linear) {
 			// 白のフォールバックは手続きで作る物なのでファイルから読まない
-			if (path.empty() || path == "Resources/Textures/white1x1.dds") return;
-			if (seenTextures.insert(path).second) recorded.textures.push_back({ path, linear });
+			if (path.empty() || path == "Resources/Textures/white1x1.dds") {
+				return;
+			}
+			if (seenTextures.insert(path).second) {
+				recorded.textures.push_back({ path, linear });
+			}
 		};
 		auto* mm = ModelManager::GetInstance();
 		for (const ModelEntry& m : recorded.models) {
 			const ModelInstance* model = mm->FindModel(m.file);
-			if (!model || !model->IsGPUReady()) continue;
+			if (!model || !model->IsGPUReady()) {
+				continue;
+			}
 			for (const RenderSubmesh& sm : model->GetSubmeshes()) {
 				addTexture(sm.textureFilePath, false);
 				addTexture(sm.normalMapFilePath, true);
@@ -343,7 +401,9 @@ void ScenePreloader::EndRecording(const std::string& sceneName) {
 			}
 		}
 	}
-	if (recorded.Empty()) return;
+	if (recorded.Empty()) {
+		return;
+	}
 	// 上書きせず、今のマニフェストに無い物だけ足す（雲の上から始めた時と HUB から来た時で読む物が少し違うため。
 	// 一から作り直すときはファイルを消す）
 	const std::string path = ManifestPath(sceneName);
@@ -357,19 +417,29 @@ void ScenePreloader::EndRecording(const std::string& sceneName) {
 	for (const ModelEntry& m : merged.animatedModels) have.insert("a:" + m.directory + "/" + m.file);
 	for (const std::string& a : merged.animations) have.insert("c:" + a);
 	for (const ShaderEntry& s : recorded.shaders) {
-		if (have.insert("s:" + ConvertString(s.path) + "|" + ConvertString(s.profile)).second) merged.shaders.push_back(s);
+		if (have.insert("s:" + ConvertString(s.path) + "|" + ConvertString(s.profile)).second) {
+			merged.shaders.push_back(s);
+		}
 	}
 	for (const TextureEntry& t : recorded.textures) {
-		if (have.insert("t:" + t.path).second) merged.textures.push_back(t);
+		if (have.insert("t:" + t.path).second) {
+			merged.textures.push_back(t);
+		}
 	}
 	for (const ModelEntry& m : recorded.models) {
-		if (have.insert("m:" + m.file).second) merged.models.push_back(m);
+		if (have.insert("m:" + m.file).second) {
+			merged.models.push_back(m);
+		}
 	}
 	for (const ModelEntry& m : recorded.animatedModels) {
-		if (have.insert("a:" + m.directory + "/" + m.file).second) merged.animatedModels.push_back(m);
+		if (have.insert("a:" + m.directory + "/" + m.file).second) {
+			merged.animatedModels.push_back(m);
+		}
 	}
 	for (const std::string& a : recorded.animations) {
-		if (have.insert("c:" + a).second) merged.animations.push_back(a);
+		if (have.insert("c:" + a).second) {
+			merged.animations.push_back(a);
+		}
 	}
 	if (merged.Count() != before || before == 0) {
 		SaveManifest(path, sceneName, merged);
@@ -388,38 +458,52 @@ std::string ScenePreloader::ManifestPath(const std::string& sceneName) {
 }
 
 bool ScenePreloader::LoadManifest(const std::string& path, Manifest& out) {
-	if (!std::filesystem::exists(path)) return false;
+	if (!std::filesystem::exists(path)) {
+		return false;
+	}
 	const auto parsed = JsonParser::ParseFile(path);
-	if (!parsed.success || !parsed.value.IsObject()) return false;
+	if (!parsed.success || !parsed.value.IsObject()) {
+		return false;
+	}
 	const JsonValue& root = parsed.value;
 
 	if (const JsonValue* a = root.Find("shaders"); a && a->IsArray()) {
 		for (const JsonValue& e : a->AsArray()) {
-			if (!e.IsObject()) continue;
+			if (!e.IsObject()) {
+				continue;
+			}
 			out.shaders.push_back({ ConvertString(e["path"].AsString(std::string())), ConvertString(e["profile"].AsString(std::string())) });
 		}
 	}
 	if (const JsonValue* a = root.Find("textures"); a && a->IsArray()) {
 		for (const JsonValue& e : a->AsArray()) {
-			if (!e.IsObject()) continue;
+			if (!e.IsObject()) {
+				continue;
+			}
 			out.textures.push_back({ e["path"].AsString(std::string()), e["linear"].AsBool(false) });
 		}
 	}
 	if (const JsonValue* a = root.Find("models"); a && a->IsArray()) {
 		for (const JsonValue& e : a->AsArray()) {
-			if (!e.IsObject()) continue;
+			if (!e.IsObject()) {
+				continue;
+			}
 			out.models.push_back({ e["dir"].AsString(std::string()), e["file"].AsString(std::string()) });
 		}
 	}
 	if (const JsonValue* a = root.Find("animatedModels"); a && a->IsArray()) {
 		for (const JsonValue& e : a->AsArray()) {
-			if (!e.IsObject()) continue;
+			if (!e.IsObject()) {
+				continue;
+			}
 			out.animatedModels.push_back({ e["dir"].AsString(std::string()), e["file"].AsString(std::string()) });
 		}
 	}
 	if (const JsonValue* a = root.Find("animations"); a && a->IsArray()) {
 		for (const JsonValue& e : a->AsArray()) {
-			if (e.IsString()) out.animations.push_back(e.AsString());
+			if (e.IsString()) {
+				out.animations.push_back(e.AsString());
+			}
 		}
 	}
 	// 空のパスは読まない

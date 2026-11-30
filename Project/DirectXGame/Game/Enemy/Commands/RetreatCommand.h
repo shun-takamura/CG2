@@ -21,10 +21,11 @@ public:
 		: speed_(speed), maxDistance_(maxDistance) {
 		const float len = std::sqrt(
 			direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
-		if (len > kNearZeroLength)
+		if (len > kNearZeroLength) {
 			dir_ = { direction.x / len, direction.y / len, direction.z / len };
-		else
+		} else {
 			dir_ = { 0.0f, 1.0f, 0.0f };
+		}
 	}
 
 	/// <summary>スプライン追従を切り離し、退避の速度を自由移動として設定する</summary>

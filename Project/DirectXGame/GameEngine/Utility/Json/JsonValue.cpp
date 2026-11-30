@@ -129,39 +129,57 @@ void JsonValue::MoveFrom(JsonValue&& other) noexcept {
 }
 
 bool JsonValue::AsBool(bool defaultValue) const {
-	if (type_ == Type::Bool) return boolValue_;
+	if (type_ == Type::Bool) {
+		return boolValue_;
+	}
 	return defaultValue;
 }
 
 int64_t JsonValue::AsInt(int64_t defaultValue) const {
-	if (type_ == Type::Int) return intValue_;
-	if (type_ == Type::Double) return static_cast<int64_t>(doubleValue_);
+	if (type_ == Type::Int) {
+		return intValue_;
+	}
+	if (type_ == Type::Double) {
+		return static_cast<int64_t>(doubleValue_);
+	}
 	return defaultValue;
 }
 
 double JsonValue::AsDouble(double defaultValue) const {
-	if (type_ == Type::Double) return doubleValue_;
-	if (type_ == Type::Int) return static_cast<double>(intValue_);
+	if (type_ == Type::Double) {
+		return doubleValue_;
+	}
+	if (type_ == Type::Int) {
+		return static_cast<double>(intValue_);
+	}
 	return defaultValue;
 }
 
 const std::string& JsonValue::AsString() const {
-	if (type_ == Type::String) return stringValue_;
+	if (type_ == Type::String) {
+		return stringValue_;
+	}
 	return kEmptyString;
 }
 
 std::string JsonValue::AsString(const std::string& defaultValue) const {
-	if (type_ == Type::String) return stringValue_;
+	if (type_ == Type::String) {
+		return stringValue_;
+	}
 	return defaultValue;
 }
 
 const JsonValue::Array& JsonValue::AsArray() const {
-	if (type_ == Type::Array) return *arrayValue_;
+	if (type_ == Type::Array) {
+		return *arrayValue_;
+	}
 	return kEmptyArray;
 }
 
 const JsonValue::Object& JsonValue::AsObject() const {
-	if (type_ == Type::Object) return *objectValue_;
+	if (type_ == Type::Object) {
+		return *objectValue_;
+	}
 	return kEmptyObject;
 }
 
@@ -180,17 +198,25 @@ bool JsonValue::Contains(const std::string& key) const {
 }
 
 const JsonValue* JsonValue::Find(const std::string& key) const {
-	if (type_ != Type::Object) return nullptr;
+	if (type_ != Type::Object) {
+		return nullptr;
+	}
 	for (const auto& entry : *objectValue_) {
-		if (entry.first == key) return &entry.second;
+		if (entry.first == key) {
+			return &entry.second;
+		}
 	}
 	return nullptr;
 }
 
 JsonValue* JsonValue::Find(const std::string& key) {
-	if (type_ != Type::Object) return nullptr;
+	if (type_ != Type::Object) {
+		return nullptr;
+	}
 	for (auto& entry : *objectValue_) {
-		if (entry.first == key) return &entry.second;
+		if (entry.first == key) {
+			return &entry.second;
+		}
 	}
 	return nullptr;
 }
@@ -203,7 +229,9 @@ JsonValue& JsonValue::operator[](const std::string& key) {
 		objectValue_ = std::make_unique<Object>();
 	}
 	for (auto& entry : *objectValue_) {
-		if (entry.first == key) return entry.second;
+		if (entry.first == key) {
+			return entry.second;
+		}
 	}
 	objectValue_->emplace_back(key, JsonValue{});
 	return objectValue_->back().second;
@@ -215,9 +243,15 @@ const JsonValue& JsonValue::operator[](const std::string& key) const {
 }
 
 size_t JsonValue::Size() const {
-	if (type_ == Type::Array) return arrayValue_->size();
-	if (type_ == Type::Object) return objectValue_->size();
-	if (type_ == Type::String) return stringValue_.size();
+	if (type_ == Type::Array) {
+		return arrayValue_->size();
+	}
+	if (type_ == Type::Object) {
+		return objectValue_->size();
+	}
+	if (type_ == Type::String) {
+		return stringValue_.size();
+	}
 	return 0;
 }
 

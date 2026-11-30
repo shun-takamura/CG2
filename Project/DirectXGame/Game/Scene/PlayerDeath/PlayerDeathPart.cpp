@@ -110,8 +110,12 @@ void PlayerDeathPart::Finalize() {
 }
 
 void PlayerDeathPart::Begin(Kind kind, AnimatedObject3DInstance* player, bool preview) {
-	if (!player) return;
-	if (IsActive()) Cancel();
+	if (!player) {
+		return;
+	}
+	if (IsActive()) {
+		Cancel();
+	}
 	kind_ = kind;
 	player_ = player;
 	preview_ = preview;
@@ -130,7 +134,9 @@ void PlayerDeathPart::Begin(Kind kind, AnimatedObject3DInstance* player, bool pr
 }
 
 void PlayerDeathPart::Cancel() {
-	if (!IsActive()) return;
+	if (!IsActive()) {
+		return;
+	}
 	StopEffects();
 	strands_->Reset();
 	RestorePlayer();
@@ -140,12 +146,16 @@ void PlayerDeathPart::Cancel() {
 }
 
 void PlayerDeathPart::RestorePlayer() {
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 	player_->ClearDissolve();
 	player_->SetVisible(true);
 	dissolving_ = false;
 	// ボス戦の膝つきのクリップを、いまのフェーズの姿勢へ戻す
-	if (host_) host_->RestorePlayerPose();
+	if (host_) {
+		host_->RestorePlayerPose();
+	}
 }
 
 void PlayerDeathPart::BuildCoughSchedule() {
@@ -167,9 +177,13 @@ void PlayerDeathPart::BuildCoughSchedule() {
 }
 
 bool PlayerDeathPart::GetThrusterSizes(MechThrusters::Sizes& out) const {
-	if (!IsActive() || kind_ != Kind::Boss) return false;
+	if (!IsActive() || kind_ != Kind::Boss) {
+		return false;
+	}
 	out = MechThrusters::All(MechThrusters::Size::Off);
-	if (state_ != State::Prelude) return true;   // 光り始めからは止まったまま
+	if (state_ != State::Prelude) { // 光り始めからは止まったまま
+		return true;
+	}
 	for (int i = 0; i < MechThrusters::kCount; ++i) {
 		const std::vector<Puff>& puffs = coughs_[i];
 		// 咳き込み始めるまではいつもの中（ニュートラル）で噴く
@@ -197,7 +211,9 @@ void PlayerDeathPart::Enter(State state) {
 	EffectManager* em = EffectManager::GetInstance();
 	switch (state) {
 	case State::Glow:
-		if (player_) lightHandle_ = PlayEther(kLightEffect, player_->GetTranslate());
+		if (player_) {
+			lightHandle_ = PlayEther(kLightEffect, player_->GetTranslate());
+		}
 		// シューティング：羽根が開いた形のまま焼け落ちる（オレンジの縁のディゾルブ＋羽根の関節から焼ける羽根の粒子）。
 		// 機体のエーテル化と同時に進める（§1.1）
 		if (kind_ == Kind::Rail && host_) {
@@ -206,7 +222,9 @@ void PlayerDeathPart::Enter(State state) {
 		}
 		break;
 	case State::Unravel:
-		if (player_) ascendHandle_ = PlayEther(kAscendEffect, player_->GetTranslate());
+		if (player_) {
+			ascendHandle_ = PlayEther(kAscendEffect, player_->GetTranslate());
+		}
 		break;
 	case State::Linger:
 		// 機体はほどけ切った。影のパスはディゾルブを見ないので、隠して影も消す
@@ -237,10 +255,14 @@ void PlayerDeathPart::Enter(State state) {
 }
 
 bool PlayerDeathPart::RefreshBody(float& minY, float& maxY) {
-	if (!player_ || !player_->HasSkeleton()) return false;
+	if (!player_ || !player_->HasSkeleton()) {
+		return false;
+	}
 	const Skeleton& skeleton = player_->GetSkeleton();
 	const size_t count = skeleton.joints.size();
-	if (count == 0) return false;
+	if (count == 0) {
+		return false;
+	}
 	jointPositions_.resize(count);
 	jointParents_.resize(count);
 	minY = kHugeHeight;
@@ -259,7 +281,9 @@ bool PlayerDeathPart::RefreshBody(float& minY, float& maxY) {
 }
 
 void PlayerDeathPart::ApplyDissolve(float planeHeight) {
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 	const float s = player_->GetScale().x;
 	DissolvePlane d{};
 	d.height = planeHeight;
@@ -272,7 +296,9 @@ void PlayerDeathPart::ApplyDissolve(float planeHeight) {
 }
 
 void PlayerDeathPart::EmitStrands(float planeHeight, float deltaTime) {
-	if (!player_ || jointPositions_.empty()) return;
+	if (!player_ || jointPositions_.empty()) {
+		return;
+	}
 	strandCarry_ += strandRate_ * deltaTime;
 	const int count = static_cast<int>(strandCarry_);
 	strandCarry_ -= static_cast<float>(count);
@@ -292,7 +318,9 @@ void PlayerDeathPart::EmitStrands(float planeHeight, float deltaTime) {
 			const Vector3& b = parent >= 0 ? jointPositions_[parent] : a;
 			const float u = unit(random_);
 			Vector3 p = { a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u };
-			if (p.y < planeHeight - band || p.y > planeHeight + band) continue;
+			if (p.y < planeHeight - band || p.y > planeHeight + band) {
+				continue;
+			}
 			// 骨の線から水平に散らす（体の表面のあたりから出す）
 			const float angle = unit(random_) * kTwoPi;
 			const float r = radius * std::sqrt(unit(random_));
@@ -305,15 +333,21 @@ void PlayerDeathPart::EmitStrands(float planeHeight, float deltaTime) {
 }
 
 void PlayerDeathPart::EmitFeatherBits(float deltaTime) {
-	if (wingBurnTime_ < 0.0f) return;
+	if (wingBurnTime_ < 0.0f) {
+		return;
+	}
 	wingBurnTime_ += deltaTime;
 	if (wingBurnTime_ >= wingBurnSeconds_) {
 		wingBurnTime_ = -1.0f;
 		return;
 	}
-	if (!host_) return;
+	if (!host_) {
+		return;
+	}
 	host_->CollectWingBurnPoints(wingPoints_);
-	if (wingPoints_.empty()) return;
+	if (wingPoints_.empty()) {
+		return;
+	}
 	featherCarry_ += featherBitRate_ * deltaTime;
 	const int count = static_cast<int>(featherCarry_);
 	featherCarry_ -= static_cast<float>(count);
@@ -323,7 +357,9 @@ void PlayerDeathPart::EmitFeatherBits(float deltaTime) {
 }
 
 void PlayerDeathPart::Update(float deltaTime) {
-	if (!IsActive()) return;
+	if (!IsActive()) {
+		return;
+	}
 	stateTime_ += deltaTime;
 	elapsed_ += deltaTime;
 	EmitFeatherBits(deltaTime);
@@ -332,18 +368,26 @@ void PlayerDeathPart::Update(float deltaTime) {
 	EffectManager* em = EffectManager::GetInstance();
 	if (player_) {
 		strands_->SetAnchor(player_->GetTranslate());
-		if (ascendHandle_ != 0) em->SetPosition(ascendHandle_, player_->GetTranslate());
-		if (lightHandle_ != 0) em->SetPosition(lightHandle_, player_->GetTranslate());
+		if (ascendHandle_ != 0) {
+			em->SetPosition(ascendHandle_, player_->GetTranslate());
+		}
+		if (lightHandle_ != 0) {
+			em->SetPosition(lightHandle_, player_->GetTranslate());
+		}
 	}
 	strands_->Update(deltaTime);
 
 	switch (state_) {
 	case State::Prelude:
 		// ボス戦の膝つきはクリップが進め、スラスターの咳き込みは StagePlay が GetThrusterSizes で引く
-		if (stateTime_ >= PreludeSeconds()) Enter(State::Glow);
+		if (stateTime_ >= PreludeSeconds()) {
+			Enter(State::Glow);
+		}
 		break;
 	case State::Glow:
-		if (stateTime_ >= glowSeconds_) Enter(State::Unravel);
+		if (stateTime_ >= glowSeconds_) {
+			Enter(State::Unravel);
+		}
 		break;
 	case State::Unravel: {
 		float minY = 0.0f;
@@ -360,11 +404,15 @@ void PlayerDeathPart::Update(float deltaTime) {
 		planeHeight_ = from + (to - from) * SmoothStep01(u);
 		ApplyDissolve(planeHeight_);
 		EmitStrands(planeHeight_, deltaTime);
-		if (u >= 1.0f) Enter(State::Linger);
+		if (u >= 1.0f) {
+			Enter(State::Linger);
+		}
 		break;
 	}
 	case State::Linger:
-		if (stateTime_ >= lingerSeconds_) Enter(State::Finished);
+		if (stateTime_ >= lingerSeconds_) {
+			Enter(State::Finished);
+		}
 		break;
 	default:
 		break;
@@ -372,7 +420,9 @@ void PlayerDeathPart::Update(float deltaTime) {
 }
 
 void PlayerDeathPart::Draw(Camera* camera) {
-	if (!IsActive() && !strands_->HasAlive()) return;
+	if (!IsActive() && !strands_->HasAlive()) {
+		return;
+	}
 	strands_->Draw(camera, etherColor_);
 }
 
@@ -381,15 +431,21 @@ bool PlayerDeathPart::HasBloom() const {
 }
 
 void PlayerDeathPart::DrawBloom(DirectXCore* dxCore) {
-	if (dissolving_ && player_ && player_->GetVisible()) player_->DrawBloomPass(dxCore, bloomScale_);
+	if (dissolving_ && player_ && player_->GetVisible()) {
+		player_->DrawBloomPass(dxCore, bloomScale_);
+	}
 	strands_->DrawBloom();
 }
 
 void PlayerDeathPart::ApplyCamera(Camera& camera) const {
-	if (!IsActive() || !player_) return;
+	if (!IsActive() || !player_) {
+		return;
+	}
 	const float blendSeconds = kind_ == Kind::Boss ? bossCamOrbitSeconds_ : cameraBlendSeconds_;
 	const float w = blendSeconds > kMinSeconds ? SmoothStep01(elapsed_ / blendSeconds) : 1.0f;
-	if (w <= 0.0f) return;
+	if (w <= 0.0f) {
+		return;
+	}
 	if (kind_ == Kind::Boss) {
 		ApplyBossCamera(camera, w);
 	} else {
@@ -481,30 +537,42 @@ Vector3 PlayerDeathPart::GetBodyGlow() const {
 uint64_t PlayerDeathPart::PlayEther(const char* effectName, const Vector3& position) const {
 	EffectManager* em = EffectManager::GetInstance();
 	const EffectDef* source = em->FindDef(effectName);
-	if (!source) return kInvalidEffectHandle;
+	if (!source) {
+		return kInvalidEffectHandle;
+	}
 	EffectDef def = *source;
 	for (EffectParticleComponent& p : def.particles) {
-		if (!IsEther(p.displayName)) continue;
+		if (!IsEther(p.displayName)) {
+			continue;
+		}
 		Tint(p.startColor, etherColor_);
 		Tint(p.endColor, etherColor_);
 		for (EffectColorKey& key : p.colorKeys) Tint(key.color, etherColor_);
 	}
 	for (EffectLightComponent& l : def.lights) {
-		if (IsEther(l.displayName)) Tint(l.color, etherColor_);
+		if (IsEther(l.displayName)) {
+			Tint(l.color, etherColor_);
+		}
 	}
 	return em->PlayWithDef(def, position);
 }
 
 void PlayerDeathPart::StopEffects() {
 	EffectManager* em = EffectManager::GetInstance();
-	if (ascendHandle_ != kInvalidEffectHandle) em->Stop(ascendHandle_);
-	if (lightHandle_ != kInvalidEffectHandle) em->Stop(lightHandle_);
+	if (ascendHandle_ != kInvalidEffectHandle) {
+		em->Stop(ascendHandle_);
+	}
+	if (lightHandle_ != kInvalidEffectHandle) {
+		em->Stop(lightHandle_);
+	}
 	ascendHandle_ = kInvalidEffectHandle;
 	lightHandle_ = kInvalidEffectHandle;
 }
 
 void PlayerDeathPart::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};

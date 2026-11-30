@@ -248,11 +248,15 @@ public:
     /// </summary>
     /// <param name="params">フォグの設定</param>
     void SetFogParams(const FogParams& params) {
-        if (fogData_) *fogData_ = params;
+        if (fogData_) {
+            *fogData_ = params;
+        }
     }
     /// <summary>距離フォグを切る</summary>
     void DisableFog() {
-        if (fogData_) fogData_->enabled = 0;
+        if (fogData_) {
+            fogData_->enabled = 0;
+        }
     }
 
     /// <summary>

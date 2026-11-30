@@ -95,7 +95,9 @@ namespace {
 	/// <param name="node">読み込み元の配列</param>
 	/// <param name="value">読み込み先</param>
 	void ReadColor3(const JsonValue& node, float (&value)[3]) {
-		if (!node.IsArray() || node.Size() < kVector3ComponentCount) return;
+		if (!node.IsArray() || node.Size() < kVector3ComponentCount) {
+			return;
+		}
 		for (int i = 0; i < kVector3ComponentCount; ++i) value[i] = static_cast<float>(node[static_cast<size_t>(i)].AsDouble(value[i]));
 	}
 	/// <summary>RGB の配列を要素 3 つの JSON 配列にする</summary>
@@ -151,7 +153,9 @@ void EtherVesselRoom::Initialize(DirectXCore* dxCore, SRVManager* srvManager, Ob
 }
 
 void EtherVesselRoom::Finalize() {
-	if (vessel_) vessel_->Finalize();
+	if (vessel_) {
+		vessel_->Finalize();
+	}
 }
 
 void EtherVesselRoom::Activate() {
@@ -173,7 +177,9 @@ void EtherVesselRoom::EmitCursorRing() {
 
 bool EtherVesselRoom::ProjectToUi(const Vector3& world, Vector2& out) const {
 	const Vector3 view = TransformCoordinate(world, camera_->GetViewMatrix());
-	if (view.z <= kMinViewDepth) return false;
+	if (view.z <= kMinViewDepth) {
+		return false;
+	}
 	const Vector3 ndc = TransformCoordinate(world, camera_->GetViewProjectionMatrix());
 	const float w = static_cast<float>(dxCore_->GetUIWidth());
 	const float h = static_cast<float>(dxCore_->GetUIHeight());
@@ -183,9 +189,13 @@ bool EtherVesselRoom::ProjectToUi(const Vector3& world, Vector2& out) const {
 
 void EtherVesselRoom::DrawPurityTag(float purity, float alpha, float scale, float offset, const float (&gold)[3]) const {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized() || alpha <= 0.0f) return;
+	if (!tr->IsInitialized() || alpha <= 0.0f) {
+		return;
+	}
 	Vector2 tip, center;
-	if (!ProjectToUi(vessel_->GetPointerTipWorld(), tip) || !ProjectToUi(vessel_->GetSphereCenter(), center)) return;
+	if (!ProjectToUi(vessel_->GetPointerTipWorld(), tip) || !ProjectToUi(vessel_->GetSphereCenter(), center)) {
+		return;
+	}
 	Vector2 dir{ tip.x - center.x, tip.y - center.y };
 	const float len = std::sqrt(dir.x * dir.x + dir.y * dir.y);
 	dir = len > kMinDirectionLength ? Vector2{ dir.x / len, dir.y / len } : Vector2{ 0.0f, -1.0f };
@@ -229,7 +239,9 @@ void EtherVesselRoom::Update(float deltaTime) {
 			water_->EmitRing(origin_, arrivalRingAmplitude_, cursorRingWavelength_, kRingPacketLength, cursorRingRadius_);
 		}
 		// 支柱を昇った光が球に着いたら、液面が小さく揺れる（賭ける）
-		if (flow->GetTopArrivals() > 0 && topArrivalSplash_ > 0.0f) vessel_->Splash(topArrivalSplash_);
+		if (flow->GetTopArrivals() > 0 && topArrivalSplash_ > 0.0f) {
+			vessel_->Splash(topArrivalSplash_);
+		}
 	}
 
 	backgroundSprite_->SetColor({ background_[0], background_[1], background_[2], 1.0f });
@@ -324,13 +336,17 @@ void EtherVesselRoom::OnImGuiWater() {
 	changed |= ImGui::DragFloat("Sky Intensity", &waterSkyIntensity_, 0.01f, 0.0f, 3.0f);
 	changed |= ImGui::DragFloat("Ambient Ring Amplitude", &waterRingAmplitude_, 0.0005f, 0.0f, 0.1f, "%.4f");
 	changed |= ImGui::DragFloat("Ambient Ring Interval", &waterRingInterval_, 0.05f, 0.1f, 30.0f);
-	if (changed) ApplyWaterTuning();
+	if (changed) {
+		ApplyWaterTuning();
+	}
 	ImGui::DragFloat("Cursor Ring Amplitude", &cursorRingAmplitude_, 0.0005f, 0.0f, 0.2f, "%.4f");
 	ImGui::DragFloat("Cursor Ring Wavelength", &cursorRingWavelength_, 0.005f, 0.01f, 3.0f);
 	ImGui::DragFloat("Cursor Ring Radius", &cursorRingRadius_, 0.05f, 0.1f, 50.0f);
 	ImGui::DragFloat("Arrival Ring Amplitude", &arrivalRingAmplitude_, 0.0005f, 0.0f, 0.2f, "%.4f");
 	ImGui::DragFloat("Top Arrival Splash (bet)", &topArrivalSplash_, 0.0001f, 0.0f, 0.05f, "%.4f");
-	if (ImGui::Button("Cursor Ring")) EmitCursorRing();
+	if (ImGui::Button("Cursor Ring")) {
+		EmitCursorRing();
+	}
 	ImGui::ColorEdit3("Background", background_);
 	if (ImGui::TreeNode("WaterSurface (raw)")) {
 		water_->OnImGui();

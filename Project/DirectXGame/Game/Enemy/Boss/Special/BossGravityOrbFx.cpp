@@ -49,20 +49,30 @@ namespace {
 
 EffectHandle BossGravityOrbFx::PlayFx(const char* name, const Vector3& position) const {
 	EffectManager* em = EffectManager::GetInstance();
-	if (!em || !em->HasDef(name)) return kInvalidEffectHandle;
+	if (!em || !em->HasDef(name)) {
+		return kInvalidEffectHandle;
+	}
 	return em->Play(name, position);
 }
 
 void BossGravityOrbFx::StopFx(EffectHandle& handle) const {
-	if (handle == kInvalidEffectHandle) return;
-	if (EffectManager* em = EffectManager::GetInstance()) em->Release(handle);
+	if (handle == kInvalidEffectHandle) {
+		return;
+	}
+	if (EffectManager* em = EffectManager::GetInstance()) {
+		em->Release(handle);
+	}
 	handle = kInvalidEffectHandle;
 }
 
 void BossGravityOrbFx::PlayMonochrome(const char* name, bool impact) const {
 	PostEffect* pe = Game::GetPostEffect();
-	if (!pe || !pe->monochrome) return;
-	if (pe->monochrome->Play(std::string(name))) return;
+	if (!pe || !pe->monochrome) {
+		return;
+	}
+	if (pe->monochrome->Play(std::string(name))) {
+		return;
+	}
 	std::vector<MonochromeKey> keys;
 	if (impact) {
 		keys.push_back(MonochromeEffect::MakeKey(MonochromeStage::InvertInk, 0.0f, kImpactInvertHold));
@@ -80,9 +90,13 @@ void BossGravityOrbFx::AddFlash(float peak, float rise, float hold, float fall) 
 }
 
 float BossGravityOrbFx::FlashAlpha(const Flash& flash) const {
-	if (flash.time < flash.rise) return flash.peak * (flash.time / (std::max)(flash.rise, kNearZeroTime));
+	if (flash.time < flash.rise) {
+		return flash.peak * (flash.time / (std::max)(flash.rise, kNearZeroTime));
+	}
 	const float afterRise = flash.time - flash.rise;
-	if (afterRise < flash.hold) return flash.peak;
+	if (afterRise < flash.hold) {
+		return flash.peak;
+	}
 	const float t = (afterRise - flash.hold) / flash.fall;
 	return flash.peak * (1.0f - std::clamp(t, 0.0f, 1.0f));
 }
@@ -113,10 +127,18 @@ void BossGravityOrbFx::Release(const Vector3& position) {
 
 void BossGravityOrbFx::SetOrbPosition(const Vector3& position) {
 	EffectManager* em = EffectManager::GetInstance();
-	if (!em) return;
-	if (charge_ != kInvalidEffectHandle) em->SetPosition(charge_, position);
-	if (orb_ != kInvalidEffectHandle) em->SetPosition(orb_, position);
-	if (pillar_ != kInvalidEffectHandle) em->SetPosition(pillar_, position);
+	if (!em) {
+		return;
+	}
+	if (charge_ != kInvalidEffectHandle) {
+		em->SetPosition(charge_, position);
+	}
+	if (orb_ != kInvalidEffectHandle) {
+		em->SetPosition(orb_, position);
+	}
+	if (pillar_ != kInvalidEffectHandle) {
+		em->SetPosition(pillar_, position);
+	}
 }
 
 void BossGravityOrbFx::Land(const Vector3& position) {
@@ -160,7 +182,9 @@ void BossGravityOrbFx::Abort() {
 	StopFx(orb_);
 	StopFx(pillar_);
 	flashes_.clear();
-	if (PostEffect* pe = Game::GetPostEffect(); pe && pe->monochrome && pe->monochrome->IsPlaying()) pe->monochrome->Stop();
+	if (PostEffect* pe = Game::GetPostEffect(); pe && pe->monochrome && pe->monochrome->IsPlaying()) {
+		pe->monochrome->Stop();
+	}
 	dark_ = false;
 	if (lightCaptured_) {
 		if (auto* lm = LightManager::GetInstance(); lm && lm->GetDirectionalLightData()) {
@@ -188,15 +212,22 @@ void BossGravityOrbFx::Update(float dt) {
 		return f.time >= f.rise + f.hold + f.fall;
 	}), flashes_.end());
 
-	if (!lightCaptured_) return;
+	if (!lightCaptured_) {
+		return;
+	}
 	const float target = dark_ ? tuning_.darkLightScale : 1.0f;
 	const float fadeTime = (std::max)(dark_ ? tuning_.darkFadeIn : tuning_.darkFadeOut, kNearZeroTime);
 	const float step = std::fabs(1.0f - tuning_.darkLightScale) / fadeTime * dt;
-	if (lightScale_ < target) lightScale_ = (std::min)(lightScale_ + step, target);
-	else lightScale_ = (std::max)(lightScale_ - step, target);
+	if (lightScale_ < target) {
+		lightScale_ = (std::min)(lightScale_ + step, target);
+	} else {
+		lightScale_ = (std::max)(lightScale_ - step, target);
+	}
 
 	auto* lm = LightManager::GetInstance();
-	if (!lm || !lm->GetDirectionalLightData()) return;
+	if (!lm || !lm->GetDirectionalLightData()) {
+		return;
+	}
 	lm->GetDirectionalLightData()->intensity = baseLightIntensity_ * lightScale_;
 	// 明るさが戻り切ったら元の値へ戻して手を離す
 	if (!dark_ && lightScale_ >= 1.0f) {
@@ -208,14 +239,20 @@ void BossGravityOrbFx::Update(float dt) {
 void BossGravityOrbFx::DrawOverlay(float screenW, float screenH) const {
 	float alpha = 0.0f;
 	for (const Flash& flash : flashes_) alpha = (std::max)(alpha, FlashAlpha(flash));
-	if (alpha <= 0.0f) return;
+	if (alpha <= 0.0f) {
+		return;
+	}
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr || !tr->IsInitialized()) return;
+	if (!tr || !tr->IsInitialized()) {
+		return;
+	}
 	tr->DrawRect({ 0.0f, 0.0f }, { screenW, screenH }, { 1.0f, 1.0f, 1.0f, std::clamp(alpha, 0.0f, 1.0f) });
 }
 
 void BossGravityOrbFx::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	for (const FloatField& field : kFloatFields) {
 		tuning_.*field.member = static_cast<float>(node[field.key].AsDouble(tuning_.*field.member));
 	}

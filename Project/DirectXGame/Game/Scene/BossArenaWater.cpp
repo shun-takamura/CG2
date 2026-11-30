@@ -110,11 +110,15 @@ void BossArenaWater::SetArena(const Vector3& center, float groundY, float waterR
 }
 
 void BossArenaWater::EmitSplash(const Vector3& position) {
-	if (water_) water_->EmitRing(position, kSplashRingAmplitude, kSplashRingWavelength, kSplashRingPacketLength, kSplashRingMaxRadius);
+	if (water_) {
+		water_->EmitRing(position, kSplashRingAmplitude, kSplashRingWavelength, kSplashRingPacketLength, kSplashRingMaxRadius);
+	}
 }
 
 void BossArenaWater::ApplyHeight() {
-	if (!water_) return;
+	if (!water_) {
+		return;
+	}
 	WaterSurface::Params p = water_->GetParams();
 	p.depth = depth_;
 	water_->SetParams(p);
@@ -122,23 +126,37 @@ void BossArenaWater::ApplyHeight() {
 }
 
 void BossArenaWater::Update(float deltaTime) {
-	if (water_) water_->Update(deltaTime);
-	if (sea_) sea_->Update(deltaTime);
+	if (water_) {
+		water_->Update(deltaTime);
+	}
+	if (sea_) {
+		sea_->Update(deltaTime);
+	}
 }
 
 void BossArenaWater::DispatchSimulation() {
-	if (water_) water_->DispatchSimulation();
-	if (sea_) sea_->DispatchSimulation();
+	if (water_) {
+		water_->DispatchSimulation();
+	}
+	if (sea_) {
+		sea_->DispatchSimulation();
+	}
 }
 
 void BossArenaWater::Draw(const Camera& camera, const std::string& skyCubemapPath) {
-	if (sea_) sea_->Draw(camera, skyCubemapPath, nullptr);
-	if (water_) water_->Draw(camera, skyCubemapPath, nullptr);
+	if (sea_) {
+		sea_->Draw(camera, skyCubemapPath, nullptr);
+	}
+	if (water_) {
+		water_->Draw(camera, skyCubemapPath, nullptr);
+	}
 }
 
 void BossArenaWater::OnImGui() {
 #ifdef _DEBUG
-	if (!water_) return;
+	if (!water_) {
+		return;
+	}
 	// 床の高さを固定したまま水深だけ変える（WaterSurface 側の Water Height / Depth は個別に動く）
 	if (ImGui::DragFloat("Boss Water Depth", &depth_, 0.005f, 0.0f, 1.0f, "%.3f")) {
 		ApplyHeight();

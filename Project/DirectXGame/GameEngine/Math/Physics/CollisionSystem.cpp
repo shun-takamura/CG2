@@ -33,8 +33,12 @@ void CollisionSystem::SetHostHooks(const CollisionHostHooks& hooks) {
 }
 
 void CollisionSystem::Register(IImGuiEditable* e) {
-	if (!e) return;
-	if (std::find(entities_.begin(), entities_.end(), e) != entities_.end()) return;
+	if (!e) {
+		return;
+	}
+	if (std::find(entities_.begin(), entities_.end(), e) != entities_.end()) {
+		return;
+	}
 	entities_.push_back(e);
 }
 
@@ -61,44 +65,66 @@ void CollisionSystem::Clear() {
 
 void CollisionSystem::Update() {
 	for (IImGuiEditable* e : entities_) {
-		if (e) ColliderOf(e).isCollidingThisFrame = false;
+		if (e) {
+			ColliderOf(e).isCollidingThisFrame = false;
+		}
 	}
 
 	const size_t n = entities_.size();
 	for (size_t i = 0; i < n; ++i) {
 		IImGuiEditable* a = entities_[i];
-		if (!a) continue;
+		if (!a) {
+			continue;
+		}
 		Collider& ca = ColliderOf(a);
-		if (!ca.enabled) continue;
+		if (!ca.enabled) {
+			continue;
+		}
 
 		const int layerA = hostHooks_.getLayer ? hostHooks_.getLayer(a) : 0;
 
 		CollisionGeometry::WorldData wA;
-		if (!CollisionGeometry::TryGetWorldData(a, ca, wA)) continue;
+		if (!CollisionGeometry::TryGetWorldData(a, ca, wA)) {
+			continue;
+		}
 
 		for (size_t j = i + 1; j < n; ++j) {
 			IImGuiEditable* b = entities_[j];
-			if (!b) continue;
+			if (!b) {
+				continue;
+			}
 			Collider& cb = ColliderOf(b);
-			if (!cb.enabled) continue;
+			if (!cb.enabled) {
+				continue;
+			}
 
 			const int layerB = hostHooks_.getLayer ? hostHooks_.getLayer(b) : 0;
 
 			// ルール未配線なら全ペアを判定する
-			if (hostHooks_.shouldCollide && !hostHooks_.shouldCollide(layerA, layerB)) continue;
+			if (hostHooks_.shouldCollide && !hostHooks_.shouldCollide(layerA, layerB)) {
+				continue;
+			}
 
 			CollisionGeometry::WorldData wB;
-			if (!CollisionGeometry::TryGetWorldData(b, cb, wB)) continue;
+			if (!CollisionGeometry::TryGetWorldData(b, cb, wB)) {
+				continue;
+			}
 
 			if (CollisionGeometry::TestPair(ca, wA, cb, wB)) {
 				ca.isCollidingThisFrame = true;
 				cb.isCollidingThisFrame = true;
 
 				// ゲーム側の結果処理（ダメージ交換など）
-				if (hostHooks_.onHit) hostHooks_.onHit(a, b);
+				if (hostHooks_.onHit) {
+					hostHooks_.onHit(a, b);
+				}
 
-				if (ca.onCollision) ca.onCollision(b);
-				if (cb.onCollision) cb.onCollision(a);
+				if (ca.onCollision) {
+					ca.onCollision(b);
+				}
+				if (cb.onCollision) {
+					cb.onCollision(a);
+				}
 			}
 		}
 	}
@@ -109,14 +135,22 @@ void CollisionSystem::Update() {
 }
 
 void CollisionSystem::DrawDebug() {
-	if (!drawDebugEnabled_) return;
+	if (!drawDebugEnabled_) {
+		return;
+	}
 
 	for (IImGuiEditable* e : entities_) {
-		if (!e) continue;
+		if (!e) {
+			continue;
+		}
 		const Collider& c = ColliderOf(e);
-		if (!c.enabled || !c.showDebug) continue;
+		if (!c.enabled || !c.showDebug) {
+			continue;
+		}
 		CollisionGeometry::WorldData w;
-		if (!CollisionGeometry::TryGetWorldData(e, c, w)) continue;
+		if (!CollisionGeometry::TryGetWorldData(e, c, w)) {
+			continue;
+		}
 
 		Vector4 color;
 		if (c.isCollidingThisFrame) {

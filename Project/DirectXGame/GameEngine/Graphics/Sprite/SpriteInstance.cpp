@@ -44,7 +44,9 @@ void SpriteInstance::Initialize(SpriteManager* spriteManager, const std::string&
 
 void SpriteInstance::SetTexture(const std::string& filePath)
 {
-    if (filePath.empty() || filePath == textureFilePath_) return;
+    if (filePath.empty() || filePath == textureFilePath_) {
+        return;
+    }
     textureFilePath_ = filePath;
     TextureManager::GetInstance()->LoadTexture(filePath);
     textureGpuHandle_ = TextureManager::GetInstance()->GetSrvHandleGPU(filePath);
@@ -121,7 +123,9 @@ void SpriteInstance::Update()
 void SpriteInstance::Draw()
 {
 #ifdef _DEBUG
-    if (!visibleInEditor_) return;
+    if (!visibleInEditor_) {
+        return;
+    }
 #endif
     Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> commandList = spriteManager_->GetDxCore()->GetCommandList();
 

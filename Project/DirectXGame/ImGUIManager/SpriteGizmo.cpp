@@ -30,9 +30,13 @@ Vector2 SpriteGizmo::ScreenToSprite(ImVec2 screenPos,
 void SpriteGizmo::Draw(IImGuiEditable* selected,
                        ImVec2 imagePos, ImVec2 imageSize,
                        float clientWidth, float clientHeight) {
-    if (!selected) return;
+    if (!selected) {
+        return;
+    }
     Vector2* posPtr = selected->GetEditable2DPosition();
-    if (!posPtr) return;
+    if (!posPtr) {
+        return;
+    }
 
     Vector2 origin = *posPtr;
     ImVec2 originScreen = SpriteToScreen(origin, imagePos, imageSize, clientWidth, clientHeight);

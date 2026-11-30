@@ -207,7 +207,9 @@ void CatapultLightning::Jitter(Bolt& bolt) {
 void CatapultLightning::Spawn(const Vector3& a, const Vector3& b, float life, float width, float brightness, bool followClamp,
 	float travel) {
 	for (Bolt& bolt : bolts_) {
-		if (bolt.alive) continue;
+		if (bolt.alive) {
+			continue;
+		}
 		bolt.alive = true;
 		bolt.a = a;
 		bolt.b = b;
@@ -224,17 +226,23 @@ void CatapultLightning::Spawn(const Vector3& a, const Vector3& b, float life, fl
 }
 
 float CatapultLightning::LaunchLevelAt(float z) const {
-	if (!launching_) return 1.0f;
+	if (!launching_) {
+		return 1.0f;
+	}
 	const float start = geometry_.liftGrooveStartZ;
 	const float length = (std::max)(geometry_.catapultTunnelEndZ - start, 1.0f);
 	const int b = std::clamp(static_cast<int>((z - start) / length * kPassBuckets), 0, kPassBuckets - 1);
-	if (passTime_[b] < 0.0f) return 1.0f;
+	if (passTime_[b] < 0.0f) {
+		return 1.0f;
+	}
 	return std::exp(-(launchTime_ - passTime_[b]) / (std::max)(afterFadeSeconds_, kMinFadeSeconds));
 }
 
 bool CatapultLightning::CullByLaunch(float z, float& brightness) {
 	const float level = LaunchLevelAt(z);
-	if (level < 1.0f && Rand(0.0f, 1.0f) > level) return true;
+	if (level < 1.0f && Rand(0.0f, 1.0f) > level) {
+		return true;
+	}
 	brightness *= std::sqrt(level);
 	return false;
 }
@@ -243,7 +251,9 @@ void CatapultLightning::SpawnSweep(float frontZ, float count) {
 	// 点け直しの先頭のすぐ後ろで、溝の底から前へ這うように伸びる雷
 	const float bottom = -geometry_.grooveDepth + kBottomLift;
 	const float gw = geometry_.grooveHalfWidth;
-	if (frontZ < geometry_.liftGrooveStartZ || frontZ > geometry_.catapultTunnelEndZ + kSweepEndMargin) return;
+	if (frontZ < geometry_.liftGrooveStartZ || frontZ > geometry_.catapultTunnelEndZ + kSweepEndMargin) {
+		return;
+	}
 	for (int n = 0; n < static_cast<int>(count); ++n) {
 		const float x = geometry_.railX[n % kRailCount];
 		const float z0 = frontZ - Rand(0.0f, sweepTail_);
@@ -269,7 +279,9 @@ void CatapultLightning::SpawnIdle(float thrust, float count) {
 			? Vector3{ x + side * (gw + Rand(kBigArcOutMin, kBigArcOutMax)), Rand(kBigArcHeightMin, idleArcHeight_) * (kBigArcHeightBase + kBigArcHeightThrust * thrust + kBigArcHeightExtra), z + Rand(-kBigArcSpreadZ, kBigArcSpreadZ) }
 			: Vector3{ x + side * gw * kSmallArcReach, bottom + Rand(0.0f, kSmallArcRise), z + Rand(-1.0f, 1.0f) };
 		float brightness = 1.0f + thrust;
-		if (CullByLaunch(z, brightness)) continue;
+		if (CullByLaunch(z, brightness)) {
+			continue;
+		}
 		Spawn(a, b, Rand(kIdleLifeMin, kIdleLifeMax), idleWidth_ * (1.0f + kIdleWidthThrust * thrust), brightness, false, 0.0f);
 	}
 }
@@ -290,14 +302,18 @@ void CatapultLightning::SpawnClamp(float clampTravel, float count, float width, 
 void CatapultLightning::SpawnRailRun(float zMin, float zMax, float count, float brightness) {
 	// 溝の底のレールに沿って縦に走る長い雷（レール全体に電気が走っている感じ）
 	const float bottom = -geometry_.grooveDepth + kBottomLift;
-	if (zMax - zMin < kMinRunRange) return;
+	if (zMax - zMin < kMinRunRange) {
+		return;
+	}
 	for (int n = 0; n < static_cast<int>(count); ++n) {
 		const float x = geometry_.railX[n % kRailCount];
 		const float length = Rand(runLengthMin_, runLengthMax_);
 		const float z0 = Rand(zMin, (std::max)(zMax - length * 0.5f, zMin));
 		const float z1 = (std::min)(z0 + length, zMax);
 		float b = brightness;
-		if (CullByLaunch((z0 + z1) * 0.5f, b)) continue;
+		if (CullByLaunch((z0 + z1) * 0.5f, b)) {
+			continue;
+		}
 		Spawn({ x + Rand(-kRunSideSpread, kRunSideSpread), bottom + Rand(0.0f, kRunStartRise), z0 }, { x + Rand(-kRunSideSpread, kRunSideSpread), bottom + Rand(0.0f, kRunEndRise), z1 },
 			Rand(kRunLifeMin, kRunLifeMax), runWidth_, b, false, 0.0f);
 	}
@@ -310,7 +326,9 @@ void CatapultLightning::SpawnTrail(float clampTravel, float count) {
 	for (int n = 0; n < static_cast<int>(count); ++n) {
 		const Vector3& clamp = geometry_.clamps[n % kRailCount];
 		const float z = clamp.z + clampTravel - Rand(0.0f, trailLength_);
-		if (z < geometry_.liftGrooveStartZ) continue;
+		if (z < geometry_.liftGrooveStartZ) {
+			continue;
+		}
 		Spawn({ clamp.x - gw * kTrailSpan, bottom + Rand(0.0f, kTrailRise), z }, { clamp.x + gw * kTrailSpan, bottom + Rand(0.0f, kTrailRise), z + Rand(-kTrailSpreadZ, kTrailSpreadZ) },
 			Rand(kTrailLifeMin, kTrailLifeMax), idleWidth_ * kWideBoltScale, 1.0f, false, 0.0f);
 	}
@@ -319,7 +337,9 @@ void CatapultLightning::SpawnTrail(float clampTravel, float count) {
 void CatapultLightning::Update(float deltaTime, const Drive& drive) {
 	clampTravel_ = drive.clampTravel;
 	for (Bolt& bolt : bolts_) {
-		if (!bolt.alive) continue;
+		if (!bolt.alive) {
+			continue;
+		}
 		bolt.age += deltaTime;
 		if (bolt.age >= bolt.life) {
 			bolt.alive = false;
@@ -364,7 +384,9 @@ void CatapultLightning::Update(float deltaTime, const Drive& drive) {
 		const float clampZ = geometry_.clamps[0].z + drive.clampTravel;
 		for (int b = 0; b < kPassBuckets; ++b) {
 			const float z = grooveStart + grooveLength * (static_cast<float>(b) + 0.5f) / kPassBuckets;
-			if (passTime_[b] < 0.0f && z <= clampZ) passTime_[b] = launchTime_;
+			if (passTime_[b] < 0.0f && z <= clampZ) {
+				passTime_[b] = launchTime_;
+			}
 		}
 		if (drive.clampRunning) {
 			SpawnClamp(drive.clampTravel, take(clampCarry_, launchClampRate_, deltaTime), launchWidth_, launchBrightness_);
@@ -429,12 +451,16 @@ void CatapultLightning::BuildVertices(const Vector3& cameraPos) {
 
 void CatapultLightning::Draw(Camera* camera) {
 	built_ = false;
-	if (!mesh_ || !camera) return;
+	if (!mesh_ || !camera) {
+		return;
+	}
 	bool any = false;
 	for (const Bolt& bolt : bolts_) {
 		if (bolt.alive) { any = true; break; }
 	}
-	if (!any) return;
+	if (!any) {
+		return;
+	}
 	BuildVertices(camera->GetTranslate());
 	mesh_->UpdateVertices(vertices_.data(), static_cast<uint32_t>(vertices_.size()));
 	mesh_->Update(camera, 0.0f);
@@ -443,11 +469,15 @@ void CatapultLightning::Draw(Camera* camera) {
 }
 
 void CatapultLightning::DrawBloom() {
-	if (mesh_ && built_) mesh_->DrawBloomPass(bloomIntensity_);
+	if (mesh_ && built_) {
+		mesh_->DrawBloomPass(bloomIntensity_);
+	}
 }
 
 void CatapultLightning::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};

@@ -36,7 +36,9 @@ AnimatedObject3DInstance::~AnimatedObject3DInstance()
 void AnimatedObject3DInstance::FreeSkinClusterDescriptors()
 {
     // スキニング用に確保した 4 つの番号を返す。シーンごとに作られるので、返さないと SRV の枠が尽きてモデルが消える
-    if (!hasSkinCluster_ || !srvManager_) return;
+    if (!hasSkinCluster_ || !srvManager_) {
+        return;
+    }
     srvManager_->Free(skinCluster_.paletteSrvIndex);
     srvManager_->Free(skinCluster_.influenceSrvIndex);
     srvManager_->Free(skinCluster_.inputVertexSrvIndex);
@@ -95,7 +97,9 @@ void AnimatedObject3DInstance::Initialize(Object3DManager* object3DManager,
 #ifdef USE_IMGUI
 void AnimatedObject3DInstance::EnsureDebugSpheres()
 {
-    if (debugSpheres_.size() == skeleton_.joints.size()) return;
+    if (debugSpheres_.size() == skeleton_.joints.size()) {
+        return;
+    }
     debugSpheres_.clear();
     debugSpheres_.resize(skeleton_.joints.size());
     for (size_t i = 0; i < skeleton_.joints.size(); ++i) {
@@ -111,8 +115,12 @@ void AnimatedObject3DInstance::EnsureDebugSpheres()
 
 void AnimatedObject3DInstance::PlayAnimation(const std::string& animPath, float fadeTime)
 {
-    if (!animatedModelInstance_) return;
-    if (animPath.empty()) return;
+    if (!animatedModelInstance_) {
+        return;
+    }
+    if (animPath.empty()) {
+        return;
+    }
 
     if (fadeTime > 0.0f) {
         // 現在のアニメを snapshot して旧クリップ側に。フェード中の再ドロップは prev を上書き
@@ -300,9 +308,13 @@ void AnimatedObject3DInstance::DispatchSkinning(DirectXCore* dxCore)
 
 void AnimatedObject3DInstance::Draw(DirectXCore* dxCore)
 {
-    if (!visible_) return;
+    if (!visible_) {
+        return;
+    }
 #ifdef _DEBUG
-    if (!visibleInEditor_) return;
+    if (!visibleInEditor_) {
+        return;
+    }
 #endif
     if (!animatedModelInstance_ || !hasSkinCluster_ || !skinningComputeManager_) {
         return;
@@ -361,11 +373,17 @@ void AnimatedObject3DInstance::DrawReflection(DirectXCore* dxCore,
     D3D12_GPU_VIRTUAL_ADDRESS reflectionViewProjAddress,
     D3D12_GPU_VIRTUAL_ADDRESS reflectionCameraAddress)
 {
-    if (!visible_) return;
+    if (!visible_) {
+        return;
+    }
 #ifdef _DEBUG
-    if (!visibleInEditor_) return;
+    if (!visibleInEditor_) {
+        return;
+    }
 #endif
-    if (!animatedModelInstance_ || !hasSkinCluster_ || !skinningComputeManager_ || !object3DManager_) return;
+    if (!animatedModelInstance_ || !hasSkinCluster_ || !skinningComputeManager_ || !object3DManager_) {
+        return;
+    }
 
     // 反射のパスはシーン描画の最初なので、ここで今フレームのスキニングを済ませる（本編の Draw では二重に回らない）
     DispatchSkinning(dxCore);
@@ -387,9 +405,13 @@ bool AnimatedObject3DInstance::GetWorldBoundingSphere(Vector3& center, float& ra
     // バインドポーズから外へ出る分の余白（距離判定はもともと大ざっぱな間引きなので多めでよい）
     constexpr float kPoseMargin = 1.5f;
 
-    if (!animatedModelInstance_) return false;
+    if (!animatedModelInstance_) {
+        return false;
+    }
     const BoundingSphere& local = animatedModelInstance_->GetBoundingSphere();
-    if (!local.IsValid()) return false;
+    if (!local.IsValid()) {
+        return false;
+    }
 
     center = TransformCoordinate(local.center, worldMatrix_);
     // 行ベクトル規約なので、各軸のスケールは 0〜2 行目の長さ
@@ -402,11 +424,17 @@ bool AnimatedObject3DInstance::GetWorldBoundingSphere(Vector3& center, float& ra
 
 void AnimatedObject3DInstance::DrawIdPass(DirectXCore* dxCore)
 {
-    if (!visible_) return; // 非描画なら ID マスクにも書かない（グレースケールのシルエット残り防止）
+    if (!visible_) { // 非描画なら ID マスクにも書かない（グレースケールのシルエット残り防止）
+        return;
+    }
 #ifdef _DEBUG
-    if (!visibleInEditor_) return;
+    if (!visibleInEditor_) {
+        return;
+    }
 #endif
-    if (!animatedModelInstance_ || !hasSkinCluster_ || !object3DManager_) return;
+    if (!animatedModelInstance_ || !hasSkinCluster_ || !object3DManager_) {
+        return;
+    }
 
     auto* cmd = dxCore->GetCommandList();
     cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -422,7 +450,9 @@ void AnimatedObject3DInstance::DrawIdPass(DirectXCore* dxCore)
 #ifdef USE_IMGUI
 void AnimatedObject3DInstance::DrawSkeletonDebug(DirectXCore* dxCore)
 {
-    if (!showSkeleton_ || !hasSkeleton_ || !camera_) return;
+    if (!showSkeleton_ || !hasSkeleton_ || !camera_) {
+        return;
+    }
     EnsureDebugSpheres();
 
     // Skinning時はメッシュのworldMatrix = transform_由来のworldMatrix なので
@@ -461,11 +491,17 @@ void AnimatedObject3DInstance::DrawSkeletonDebug(DirectXCore* dxCore)
 
 void AnimatedObject3DInstance::DrawShadowPass(DirectXCore* dxCore)
 {
-    if (!visible_) return;
+    if (!visible_) {
+        return;
+    }
 #ifdef _DEBUG
-    if (!visibleInEditor_) return;
+    if (!visibleInEditor_) {
+        return;
+    }
 #endif
-    if (!animatedModelInstance_ || !hasSkinCluster_) return;
+    if (!animatedModelInstance_ || !hasSkinCluster_) {
+        return;
+    }
 
     // VS CBV b0 = TransformationMatrix（シャドウVSは .World を使う）
     dxCore->GetCommandList()->SetGraphicsRootConstantBufferView(
@@ -477,11 +513,17 @@ void AnimatedObject3DInstance::DrawShadowPass(DirectXCore* dxCore)
 
 void AnimatedObject3DInstance::DrawBloomPass(DirectXCore* dxCore, float bloomScale)
 {
-    if (!visible_) return;
+    if (!visible_) {
+        return;
+    }
 #ifdef _DEBUG
-    if (!visibleInEditor_) return;
+    if (!visibleInEditor_) {
+        return;
+    }
 #endif
-    if (!animatedModelInstance_ || !hasSkinCluster_ || !object3DManager_) return;
+    if (!animatedModelInstance_ || !hasSkinCluster_ || !object3DManager_) {
+        return;
+    }
 
     auto* cmd = dxCore->GetCommandList();
     cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -497,13 +539,19 @@ void AnimatedObject3DInstance::DrawBloomPass(DirectXCore* dxCore, float bloomSca
 template <class Write>
 void AnimatedObject3DInstance::ApplyDissolveToSubmeshes(const std::string& textureKeyword, Write&& write)
 {
-    if (!animatedModelInstance_) return;
+    if (!animatedModelInstance_) {
+        return;
+    }
     auto& submeshes = animatedModelInstance_->GetSubmeshes();
     dissolveSubmeshes_.resize(submeshes.size(), 0);
     for (size_t i = 0; i < submeshes.size(); ++i) {
         RenderSubmesh& sm = submeshes[i];
-        if (!sm.material) continue;
-        if (!textureKeyword.empty() && sm.textureFilePath.find(textureKeyword) == std::string::npos) continue;
+        if (!sm.material) {
+            continue;
+        }
+        if (!textureKeyword.empty() && sm.textureFilePath.find(textureKeyword) == std::string::npos) {
+            continue;
+        }
         write(*sm.material);
         dissolveSubmeshes_[i] = 1;
     }
@@ -526,9 +574,13 @@ void AnimatedObject3DInstance::SetDissolveNoise(const DissolveNoise& dissolve, c
 
 void AnimatedObject3DInstance::ClearDissolve()
 {
-    if (!animatedModelInstance_) return;
+    if (!animatedModelInstance_) {
+        return;
+    }
     for (RenderSubmesh& sm : animatedModelInstance_->GetSubmeshes()) {
-        if (sm.material) sm.material->dissolveEnable = kDissolveOff;
+        if (sm.material) {
+            sm.material->dissolveEnable = kDissolveOff;
+        }
     }
     dissolveSubmeshes_.clear();
 }
@@ -556,42 +608,62 @@ void AnimatedObject3DInstance::CreateCameraResource(DirectXCore* dxCore)
 // 部位（submesh）ごとにマテリアルを持つので、全部の部位に書く（部位 0 だけだと、部位が複数のモデルは一部しか変わらない）
 void AnimatedObject3DInstance::SetUseEnvironmentMap(bool use)
 {
-    if (!animatedModelInstance_) return;
+    if (!animatedModelInstance_) {
+        return;
+    }
     for (RenderSubmesh& sm : animatedModelInstance_->GetSubmeshes()) {
-        if (sm.material) sm.material->useEnvironmentMap = use ? 1 : 0;
+        if (sm.material) {
+            sm.material->useEnvironmentMap = use ? 1 : 0;
+        }
     }
 }
 
 void AnimatedObject3DInstance::SetEnvironmentCoefficient(float coef)
 {
-    if (!animatedModelInstance_) return;
+    if (!animatedModelInstance_) {
+        return;
+    }
     for (RenderSubmesh& sm : animatedModelInstance_->GetSubmeshes()) {
-        if (sm.material) sm.material->environmentCoefficient = coef;
+        if (sm.material) {
+            sm.material->environmentCoefficient = coef;
+        }
     }
 }
 
 void AnimatedObject3DInstance::SetMaterialColor(const Vector4& color)
 {
-    if (!animatedModelInstance_) return;
+    if (!animatedModelInstance_) {
+        return;
+    }
     for (RenderSubmesh& sm : animatedModelInstance_->GetSubmeshes()) {
-        if (sm.material) sm.material->color = color;
+        if (sm.material) {
+            sm.material->color = color;
+        }
     }
 }
 
 void AnimatedObject3DInstance::SetEmissive(const Vector3& emissive)
 {
     emissive_ = emissive;
-    if (!animatedModelInstance_) return;
+    if (!animatedModelInstance_) {
+        return;
+    }
     for (RenderSubmesh& sm : animatedModelInstance_->GetSubmeshes()) {
-        if (sm.material) sm.material->emissive = { emissive.x, emissive.y, emissive.z, 0.0f };
+        if (sm.material) {
+            sm.material->emissive = { emissive.x, emissive.y, emissive.z, 0.0f };
+        }
     }
 }
 
 void AnimatedObject3DInstance::SetMetallicRoughness(float metallic, float roughness)
 {
-    if (!animatedModelInstance_) return;
+    if (!animatedModelInstance_) {
+        return;
+    }
     for (RenderSubmesh& sm : animatedModelInstance_->GetSubmeshes()) {
-        if (!sm.material) continue;
+        if (!sm.material) {
+            continue;
+        }
         sm.material->metallic = metallic;
         sm.material->roughness = roughness;
     }
@@ -599,9 +671,13 @@ void AnimatedObject3DInstance::SetMetallicRoughness(float metallic, float roughn
 
 Vector4 AnimatedObject3DInstance::GetMaterialColor() const
 {
-    if (!animatedModelInstance_) return Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+    if (!animatedModelInstance_) {
+        return Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+    }
     Material* mat = animatedModelInstance_->GetMaterialPointer();
-    if (!mat) return Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+    if (!mat) {
+        return Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+    }
     return mat->color;
 }
 

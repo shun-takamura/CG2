@@ -61,7 +61,9 @@ namespace {
 	/// <returns>どれかを含めば true</returns>
 	bool MatchesAny(const std::string& path, const std::vector<std::string>& names) {
 		for (const std::string& name : names) {
-			if (!name.empty() && path.find(name) != std::string::npos) return true;
+			if (!name.empty() && path.find(name) != std::string::npos) {
+				return true;
+			}
 		}
 		return false;
 	}
@@ -105,17 +107,25 @@ void CockpitLighting::Initialize() {
 void CockpitLighting::Finalize(CockpitModel* cockpit) {
 	auto* lm = LightManager::GetInstance();
 	for (uint32_t& slot : lampSlots_) {
-		if (slot != kInvalidLightSlot) lm->ReleasePointLight(slot);
+		if (slot != kInvalidLightSlot) {
+			lm->ReleasePointLight(slot);
+		}
 		slot = kInvalidLightSlot;
 	}
 	// 共有のマテリアルを他のシーンへ持ち越さない
-	if (!cockpit) return;
+	if (!cockpit) {
+		return;
+	}
 	for (Object3DInstance* part : { cockpit->GetCockpit(), cockpit->GetHatch() }) {
 		ModelInstance* model = part ? part->GetModelInstance() : nullptr;
-		if (!model) continue;
+		if (!model) {
+			continue;
+		}
 		model->ClearEmissive();
 		for (const RenderSubmesh& sm : model->GetSubmeshes()) {
-			if (sm.material) sm.material->dissolveEnable = kDissolveOff;
+			if (sm.material) {
+				sm.material->dissolveEnable = kDissolveOff;
+			}
 		}
 	}
 }
@@ -131,7 +141,9 @@ void CockpitLighting::Apply(CockpitModel& cockpit, float level, float reveal, co
 	const Vector3 axis = CockpitModel::GetAxis();
 	for (uint32_t i = 0; i < kLampCount; ++i) {
 		const uint32_t slot = lampSlots_[i];
-		if (slot == kInvalidLightSlot) continue;
+		if (slot == kInvalidLightSlot) {
+			continue;
+		}
 		const Lamp& lamp = lamps_[i];
 		const Vector3& lampColor = lampFollowSign_ ? signColor : lampColor_;
 		lm->SetPointLightColor(slot, { lampColor.x, lampColor.y, lampColor.z, 1.0f });
@@ -146,7 +158,9 @@ void CockpitLighting::Apply(CockpitModel& cockpit, float level, float reveal, co
 	const float cellPixels = hexCellPixels_ * (std::max)(screenSize.y, 1.0f) / kHexReferenceScreenHeight;
 	for (Object3DInstance* part : { cockpit.GetCockpit(), cockpit.GetHatch() }) {
 		ModelInstance* model = part ? part->GetModelInstance() : nullptr;
-		if (!model) continue;
+		if (!model) {
+			continue;
+		}
 
 		// 光る部位
 		model->ClearEmissive();
@@ -161,7 +175,9 @@ void CockpitLighting::Apply(CockpitModel& cockpit, float level, float reveal, co
 		// 外を映す部位
 		for (const RenderSubmesh& sm : model->GetSubmeshes()) {
 			Material* m = sm.material;
-			if (!m) continue;
+			if (!m) {
+				continue;
+			}
 			if (reveal_ <= 0.0f || !MatchesAny(sm.matFilePath, monitorParts_)) {
 				m->dissolveEnable = kDissolveOff;
 				continue;
@@ -179,7 +195,9 @@ void CockpitLighting::Apply(CockpitModel& cockpit, float level, float reveal, co
 }
 
 void CockpitLighting::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	const JsonValue& glows = node["glowParts"];
 	if (glows.IsArray()) {
 		glowParts_.clear();
@@ -255,7 +273,9 @@ void CockpitLighting::SaveTuning(JsonValue& node) const {
 void CockpitLighting::OnImGui() {
 #ifdef _DEBUG
 	ImGui::Text("Level %.2f  Reveal %.2f", level_, reveal_);
-	if (ImGui::Button("Reset To Defaults")) ResetToDefaults();
+	if (ImGui::Button("Reset To Defaults")) {
+		ResetToDefaults();
+	}
 
 	ImGui::SeparatorText("Glow Parts (material name in .mat path)");
 	for (size_t i = 0; i < glowParts_.size(); ++i) {
@@ -263,14 +283,18 @@ void CockpitLighting::OnImGui() {
 		ImGui::PushID(static_cast<int>(i));
 		ImGui::Text("%s", part.material.c_str());
 		ImGui::Checkbox("Follow Sign Color", &part.followSign);
-		if (!part.followSign) ImGui::ColorEdit3("Color", &part.color.x);
+		if (!part.followSign) {
+			ImGui::ColorEdit3("Color", &part.color.x);
+		}
 		ImGui::DragFloat("Strength", &part.strength, 0.01f, 0.0f, 10.0f);
 		ImGui::PopID();
 	}
 
 	ImGui::SeparatorText("Lamps (from cockpit axis)");
 	ImGui::Checkbox("Lamp Follows Sign Color", &lampFollowSign_);
-	if (!lampFollowSign_) ImGui::ColorEdit3("Lamp Color", &lampColor_.x);
+	if (!lampFollowSign_) {
+		ImGui::ColorEdit3("Lamp Color", &lampColor_.x);
+	}
 	for (uint32_t i = 0; i < kLampCount; ++i) {
 		Lamp& lamp = lamps_[i];
 		ImGui::PushID(1000 + static_cast<int>(i));

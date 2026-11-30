@@ -42,10 +42,14 @@ public:
 			if (timer_ >= volleyInterval_) {
 				timer_ = 0.0f;
 				FireVolley(ctx);
-				if (++volleysFired_ >= volleyCount_) phase_ = Phase::Recover;
+				if (++volleysFired_ >= volleyCount_) {
+					phase_ = Phase::Recover;
+				}
 			}
 		} else if (phase_ == Phase::Recover) {
-			if (timer_ >= recoverTime_) phase_ = Phase::Done;
+			if (timer_ >= recoverTime_) {
+				phase_ = Phase::Done;
+			}
 		}
 	}
 
@@ -62,9 +66,13 @@ private:
 	/// <summary>照準を取り直し、自機の方向へ扇形に 1 斉射する。奇数回目は半ピッチずらす</summary>
 	/// <param name="ctx">ボス・自機・シーンと共有データ</param>
 	void FireVolley(BossStateContext& ctx) {
-		if (!ctx.scene || bulletCount_ <= 0) return;
+		if (!ctx.scene || bulletCount_ <= 0) {
+			return;
+		}
 		const BossAimInfo aim = ComputeBossAim(ctx);
-		if (!aim.valid) return;
+		if (!aim.valid) {
+			return;
+		}
 		const float step = (bulletCount_ > 1) ? spreadAngle_ / static_cast<float>(bulletCount_ - 1) : 0.0f;
 		const float start = -spreadAngle_ * 0.5f + ((volleysFired_ % 2 == 1) ? step * 0.5f : 0.0f);
 		for (int i = 0; i < bulletCount_; ++i) {

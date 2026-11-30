@@ -314,7 +314,9 @@ public:
     /// <returns>インスタンス。無ければ nullptr</returns>
     EffectInstance* GetInstanceByHandle(EffectHandle handle) {
         auto pit = previewHandleToInstance_.find(handle);
-        if (pit != previewHandleToInstance_.end()) return pit->second;
+        if (pit != previewHandleToInstance_.end()) {
+            return pit->second;
+        }
         auto it = handleToInstance_.find(handle);
         return (it != handleToInstance_.end()) ? it->second : nullptr;
     }

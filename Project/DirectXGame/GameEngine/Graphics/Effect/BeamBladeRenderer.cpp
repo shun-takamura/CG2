@@ -78,7 +78,9 @@ void BeamBladeRenderer::CreateRootSignature()
 	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
 	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 	if (FAILED(hr)) {
-		if (errorBlob) Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		if (errorBlob) {
+			Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		}
 		assert(false);
 	}
 	hr = dxCore_->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(),
@@ -188,7 +190,9 @@ void BeamBladeRenderer::SnapExtend(float extend)
 
 void BeamBladeRenderer::DrawImpl(const Camera& camera, bool bloomPass)
 {
-	if (extend_ <= 0.0f) return;
+	if (extend_ <= 0.0f) {
+		return;
+	}
 	const BeamBladeAppearance& a = appearance_;
 	const float eased = extend_ * extend_ * (kSmoothstepSquareCoef - kSmoothstepCubeCoef * extend_);
 

@@ -217,7 +217,9 @@ void DirectXCore::SetOutputViewport(ID3D12GraphicsCommandList* commandList)
 }
 
 void DirectXCore::WaitForGpu() {
-    if (!commandQueue_ || !fence_) return;
+    if (!commandQueue_ || !fence_) {
+        return;
+    }
     ++fenceValue_;
     commandQueue_->Signal(fence_.Get(), fenceValue_);
     if (fence_->GetCompletedValue() < fenceValue_) {
@@ -227,7 +229,9 @@ void DirectXCore::WaitForGpu() {
 }
 
 void DirectXCore::FlushCommandList() {
-    if (!commandList_ || !commandQueue_ || !commandAllocator_) return;
+    if (!commandList_ || !commandQueue_ || !commandAllocator_) {
+        return;
+    }
     HRESULT hr = commandList_->Close();
     assert(SUCCEEDED(hr));
     ID3D12CommandList* commandLists[] = { commandList_.Get() };
@@ -240,9 +244,15 @@ void DirectXCore::FlushCommandList() {
 }
 
 void DirectXCore::Resize(int32_t width, int32_t height) {
-    if (width <= 0 || height <= 0) return;
-    if (width == swapChainWidth_ && height == swapChainHeight_) return;
-    if (!swapChain_) return;
+    if (width <= 0 || height <= 0) {
+        return;
+    }
+    if (width == swapChainWidth_ && height == swapChainHeight_) {
+        return;
+    }
+    if (!swapChain_) {
+        return;
+    }
 
     // 進行中の GPU 作業が backBuffers_ を参照している可能性があるので完了待ち
     WaitForGpu();
@@ -423,7 +433,9 @@ void DirectXCore::TrackIntermediateResource(ComPtr<ID3D12Resource> resource)
 
 void DirectXCore::TickIntermediateResources()
 {
-    if (intermediateResources_.empty()) return;
+    if (intermediateResources_.empty()) {
+        return;
+    }
 
     const uint64_t completed = GetCompletedFenceValue();
     auto newEnd = std::remove_if(
@@ -439,7 +451,9 @@ void DirectXCore::EnqueueOnFenceComplete(uint64_t fenceValue, std::function<void
 
 void DirectXCore::TickPendingCallbacks()
 {
-    if (pendingCallbacks_.empty()) return;
+    if (pendingCallbacks_.empty()) {
+        return;
+    }
 
     const uint64_t completed = GetCompletedFenceValue();
 
@@ -524,11 +538,15 @@ namespace {
 
         std::wstring p = hlslPath;
         for (wchar_t& c : p) {
-            if (c == L'\\') c = L'/';   // 区切りを正規化してから探す
+            if (c == L'\\') { // 区切りを正規化してから探す
+                c = L'/';
+            }
         }
 
         const size_t pos = p.find(kSrcDir);
-        if (pos == std::wstring::npos) return {};
+        if (pos == std::wstring::npos) {
+            return {};
+        }
         p.replace(pos, kSrcDir.size(), kDstDir);
 
         static const std::wstring kExt = L".hlsl";
@@ -544,7 +562,9 @@ IDxcBlob* DirectXCore::LoadShaderBlob(const std::wstring& hlslPath, const wchar_
 {
     // 同じシェーダを複数の部品が使う（WaterSurface はボス戦の床・大河・神殿の床）ので、
     // 一度得たバイナリを使い回してシーン切り替えのコンパイル待ちを減らす
-    if (shaderLoadObserver_) shaderLoadObserver_(hlslPath, profile);
+    if (shaderLoadObserver_) {
+        shaderLoadObserver_(hlslPath, profile);
+    }
 
     const std::wstring key = hlslPath + L"|" + profile;
 #ifdef _DEBUG
@@ -564,12 +584,16 @@ IDxcBlob* DirectXCore::LoadShaderBlob(const std::wstring& hlslPath, const wchar_
     shaderStats_.loadMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
     ++shaderStats_.loadCount;
 
-    if (!blob) return nullptr;
+    if (!blob) {
+        return nullptr;
+    }
 
     // 取得した参照はキャッシュへ移す（今までどおり呼び出し側は Release しない）。
     // 作り直したときの古い blob は、呼び出し側が持ち続けているかもしれないので手放さずに退避する
     ShaderCacheEntry& entry = shaderCache_[key];
-    if (entry.blob) retiredShaderBlobs_.push_back(std::move(entry.blob));
+    if (entry.blob) {
+        retiredShaderBlobs_.push_back(std::move(entry.blob));
+    }
     entry.blob.Attach(blob);
     entry.hlslTime = hlslTime;
     return blob;
@@ -580,17 +604,25 @@ IDxcBlob* DirectXCore::LoadShaderBlobUncached(const std::wstring& hlslPath, cons
     // 事前コンパイル済み .cso を読む。無ければ空の blob を返す
     auto tryLoadCso = [this](const std::wstring& hlsl) -> IDxcBlob* {
         const std::wstring csoPath = ToCompiledShaderPath(hlsl);
-        if (csoPath.empty()) return nullptr;
+        if (csoPath.empty()) {
+            return nullptr;
+        }
 
         std::ifstream ifs(csoPath, std::ios::binary | std::ios::ate);
-        if (!ifs) return nullptr;
+        if (!ifs) {
+            return nullptr;
+        }
 
         const std::streamsize size = ifs.tellg();
-        if (size <= 0) return nullptr;
+        if (size <= 0) {
+            return nullptr;
+        }
         ifs.seekg(0, std::ios::beg);
 
         std::vector<char> data(static_cast<size_t>(size));
-        if (!ifs.read(data.data(), size)) return nullptr;
+        if (!ifs.read(data.data(), size)) {
+            return nullptr;
+        }
 
         // DXC のブロブとして包むことで、呼び出し側は .hlsl 経路と同じ扱いができる
         IDxcBlobEncoding* blob = nullptr;
@@ -966,23 +998,31 @@ void DirectXCore::RequestRenderResolution(int32_t width, int32_t height)
 
 bool DirectXCore::ApplyPendingRenderResolution()
 {
-    if (!pendingRenderResolution_) return false;
+    if (!pendingRenderResolution_) {
+        return false;
+    }
     pendingRenderResolution_ = false;
-    if (pendingRenderWidth_ == renderWidth_ && pendingRenderHeight_ == renderHeight_) return false;
+    if (pendingRenderWidth_ == renderWidth_ && pendingRenderHeight_ == renderHeight_) {
+        return false;
+    }
 
     // 古い深度を使うコマンドが GPU に残っていないことを確かめてから作り直す
     WaitForGpu();
     renderWidth_ = pendingRenderWidth_;
     renderHeight_ = pendingRenderHeight_;
     CreateDepthStencilView(renderWidth_, renderHeight_);
-    if (depthSrvManager_) RegisterDepthSRV(depthSrvManager_);
+    if (depthSrvManager_) {
+        RegisterDepthSRV(depthSrvManager_);
+    }
     Log(std::format("[DirectXCore] render resolution {}x{}\n", renderWidth_, renderHeight_));
     return true;
 }
 
 void DirectXCore::TransitionDepthState(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES afterState)
 {
-    if (depthState_ == afterState) return;
+    if (depthState_ == afterState) {
+        return;
+    }
 
     D3D12_RESOURCE_BARRIER barrier{};
     barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;

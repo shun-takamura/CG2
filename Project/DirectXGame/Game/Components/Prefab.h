@@ -50,10 +50,18 @@ inline const char* MovementTypeToStr(MovementType m) {
 /// <param name="fallback">どれにも当たらない時の値</param>
 /// <returns>移動方法。読めなければ fallback</returns>
 inline MovementType MovementTypeFromStr(const std::string& s, MovementType fallback = MovementType::SplineFollow) {
-	if (s == "ScreenHover")  return MovementType::ScreenHover;
-	if (s == "Drift")        return MovementType::Drift;
-	if (s == "Static")       return MovementType::Static;
-	if (s == "SplineFollow") return MovementType::SplineFollow;
+	if (s == "ScreenHover") {
+		return MovementType::ScreenHover;
+	}
+	if (s == "Drift") {
+		return MovementType::Drift;
+	}
+	if (s == "Static") {
+		return MovementType::Static;
+	}
+	if (s == "SplineFollow") {
+		return MovementType::SplineFollow;
+	}
 	return fallback;
 }
 

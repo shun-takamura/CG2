@@ -18,7 +18,9 @@ void VerticalMenu::SetItems(std::vector<std::string> items, int initialIndex) {
 }
 
 void VerticalMenu::SetItemEnabled(int index, bool enabled) {
-	if (index < 0 || index >= static_cast<int>(enabled_.size())) return;
+	if (index < 0 || index >= static_cast<int>(enabled_.size())) {
+		return;
+	}
 	enabled_[index] = enabled;
 	if (!enabled && index == selectedIndex_) {
 		selectedIndex_ = FindEnabled(selectedIndex_, +1);
@@ -33,7 +35,9 @@ int VerticalMenu::FindEnabled(int from, int step) const {
 	const int count = static_cast<int>(items_.size());
 	for (int i = 1; i <= count; ++i) {
 		const int index = ((from + step * i) % count + count) % count;
-		if (enabled_[index]) return index;
+		if (enabled_[index]) {
+			return index;
+		}
 	}
 	return from;
 }
@@ -49,7 +53,9 @@ void VerticalMenu::SetSelectedIndex(int index) {
 
 VerticalMenu::Result VerticalMenu::Update(InputActionMap* actions, const UIPointer* pointer) {
 	const int count = static_cast<int>(items_.size());
-	if (!actions || count == 0) return Result::None;
+	if (!actions || count == 0) {
+		return Result::None;
+	}
 
 	auto* sm = SoundManager::GetInstance();
 
@@ -57,7 +63,9 @@ VerticalMenu::Result VerticalMenu::Update(InputActionMap* actions, const UIPoint
 	// 項目の上で左クリックしたら決定
 	if (pointer && pointer->valid) {
 		int hovered = HitTest(pointer->position);
-		if (!IsItemEnabled(hovered)) hovered = -1;
+		if (!IsItemEnabled(hovered)) {
+			hovered = -1;
+		}
 		if (hovered >= 0 && pointer->moved && hovered != selectedIndex_) {
 			selectedIndex_ = hovered;
 			sm->Play2DSound("se_ui_cursor");
@@ -95,7 +103,9 @@ std::string VerticalMenu::MakeLabel(size_t index, bool selected) const {
 
 int VerticalMenu::HitTest(const Vector2& position) const {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized()) return -1;
+	if (!tr->IsInitialized()) {
+		return -1;
+	}
 
 	const float totalHeight = lineHeight_ * static_cast<float>(items_.size());
 	const float top = center_.y - totalHeight * 0.5f;
@@ -104,8 +114,12 @@ int VerticalMenu::HitTest(const Vector2& position) const {
 	for (size_t i = 0; i < items_.size(); ++i) {
 		const float halfWidth = tr->MeasureWidth(MakeLabel(i, true), scale_) * 0.5f + kPaddingX;
 		const float y0 = top + lineHeight_ * static_cast<float>(i) - lineHeight_ * kHitBandRaiseRate;
-		if (position.y < y0 || position.y >= y0 + lineHeight_) continue;
-		if (position.x < center_.x - halfWidth || position.x > center_.x + halfWidth) continue;
+		if (position.y < y0 || position.y >= y0 + lineHeight_) {
+			continue;
+		}
+		if (position.x < center_.x - halfWidth || position.x > center_.x + halfWidth) {
+			continue;
+		}
 		return static_cast<int>(i);
 	}
 	return -1;
@@ -121,7 +135,9 @@ Vector2 VerticalMenu::GetItemDrawPosition(int index) const {
 
 void VerticalMenu::Draw() const {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized()) return;
+	if (!tr->IsInitialized()) {
+		return;
+	}
 
 	const float totalHeight = lineHeight_ * static_cast<float>(items_.size());
 	const float top = center_.y - totalHeight * 0.5f;

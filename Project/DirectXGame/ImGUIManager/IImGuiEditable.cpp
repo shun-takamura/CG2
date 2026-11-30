@@ -6,7 +6,9 @@ namespace {
     uint8_t NextObjectId() {
         static uint8_t s_counter = 0; // 1 から始めるため pre-increment
         ++s_counter;
-        if (s_counter == 0) s_counter = 1; // 0 はスキップ
+        if (s_counter == 0) { // 0 はスキップ
+            s_counter = 1;
+        }
         return s_counter;
     }
 }
@@ -22,7 +24,9 @@ void IImGuiEditable::SetHooks(LifecycleHook onConstructed, LifecycleHook onDestr
 IImGuiEditable::IImGuiEditable() {
     objectId_ = NextObjectId();
     // 生成フック（ゲーム側で CollisionManager 登録・GameplayComponents 確保・ImGuiManager 登録など）
-    if (s_onConstructed) s_onConstructed(this);
+    if (s_onConstructed) {
+        s_onConstructed(this);
+    }
 }
 
 IImGuiEditable::IImGuiEditable(NoAutoRegister) {
@@ -33,5 +37,7 @@ IImGuiEditable::IImGuiEditable(NoAutoRegister) {
 
 IImGuiEditable::~IImGuiEditable() {
     // 破棄フック（ゲーム側で登録解除・GameplayComponents 破棄など）
-    if (s_onDestroyed) s_onDestroyed(this);
+    if (s_onDestroyed) {
+        s_onDestroyed(this);
+    }
 }

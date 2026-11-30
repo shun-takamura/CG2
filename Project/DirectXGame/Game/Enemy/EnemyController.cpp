@@ -55,7 +55,9 @@ void EnemyController::Update(float dt, EnemyContext& ctx) {
 }
 
 void EnemyController::TriggerRetreat() {
-	if (commands_.empty()) return;
+	if (commands_.empty()) {
+		return;
+	}
 	AdvanceTo(commands_.size() - 1);
 }
 
@@ -70,8 +72,12 @@ bool EnemyController::ConsumeDetachRequest() {
 }
 
 void EnemyController::AdvanceTo(size_t idx) {
-	if (idx >= commands_.size()) return;
-	if (idx == commandIdx_ && entered_) return;
+	if (idx >= commands_.size()) {
+		return;
+	}
+	if (idx == commandIdx_ && entered_) {
+		return;
+	}
 	commandIdx_ = idx;
 	entered_    = false;
 }

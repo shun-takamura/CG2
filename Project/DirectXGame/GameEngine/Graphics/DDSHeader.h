@@ -133,20 +133,28 @@ inline DXGI_FORMAT FourCCToFormat(uint32_t fourCC) {
 /// <param name="out">解析結果（大きさ・ミップ数・配列数・フォーマット・ピクセルデータの開始位置）</param>
 /// <returns>成功なら true、不正なフォーマット / バイト数不足なら false</returns>
 inline bool ParseDDS(const void* data, size_t size, ParsedDDS& out) {
-	if (!data || size < kMagicSize + kHeaderSize) return false;
+	if (!data || size < kMagicSize + kHeaderSize) {
+		return false;
+	}
 
 	const auto* bytes = static_cast<const uint8_t*>(data);
 
 	// マジック
 	uint32_t magic = 0;
 	std::memcpy(&magic, bytes, kMagicSize);
-	if (magic != kMagic) return false;
+	if (magic != kMagic) {
+		return false;
+	}
 
 	// メインヘッダー
 	Header header{};
 	std::memcpy(&header, bytes + kMagicSize, kHeaderSize);
-	if (header.size != kHeaderSize) return false;
-	if (header.ddspf.size != kPixelFormatSize) return false;
+	if (header.size != kHeaderSize) {
+		return false;
+	}
+	if (header.ddspf.size != kPixelFormatSize) {
+		return false;
+	}
 
 	out.width = header.width;
 	out.height = header.height;
@@ -161,12 +169,16 @@ inline bool ParseDDS(const void* data, size_t size, ParsedDDS& out) {
 	const bool hasDXT10 = hasFourCC && header.ddspf.fourCC == kFourCC_DX10;
 
 	if (hasDXT10) {
-		if (size < kMagicSize + kHeaderSize + kDXT10HeaderSize) return false;
+		if (size < kMagicSize + kHeaderSize + kDXT10HeaderSize) {
+			return false;
+		}
 		HeaderDXT10 dxt10{};
 		std::memcpy(&dxt10, bytes + kMagicSize + kHeaderSize, kDXT10HeaderSize);
 
 		out.format = static_cast<DXGI_FORMAT>(dxt10.dxgiFormat);
-		if (dxt10.arraySize > 0) out.arraySize = dxt10.arraySize;
+		if (dxt10.arraySize > 0) {
+			out.arraySize = dxt10.arraySize;
+		}
 		out.payloadOffset = kMagicSize + kHeaderSize + kDXT10HeaderSize;
 
 		// DX10 拡張ではキューブマップは miscFlag で判定（caps2 ではなく）

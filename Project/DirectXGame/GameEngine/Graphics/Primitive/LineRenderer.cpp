@@ -50,7 +50,9 @@ void LineRenderer::AddLine(const Vector3& start, const Vector3& end, const Vecto
 void LineRenderer::Draw(Pass pass) {
     PEPPER_SCOPE("LineRenderer::Draw");
     PassState& s = passes_[static_cast<int>(pass)];
-    if (s.lineCount == 0) return;
+    if (s.lineCount == 0) {
+        return;
+    }
     if (!s.camera) { s.lineCount = 0; return; }
 
     *s.viewProjectionData = s.camera->GetViewProjectionMatrix();

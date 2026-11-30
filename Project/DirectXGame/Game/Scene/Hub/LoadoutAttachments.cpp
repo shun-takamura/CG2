@@ -107,7 +107,9 @@ void LoadoutAttachments::Initialize(Object3DManager* object3DManager, SkinningCo
 	wings_->Initialize(object3DManager, skinningComputeManager, dxCore, srvManager);
 	if (std::filesystem::exists(kStagePlayTuningPath)) {
 		const auto result = JsonParser::ParseFile(kStagePlayTuningPath);
-		if (result.success) wings_->LoadTuning(result.value["playerWings"]);
+		if (result.success) {
+			wings_->LoadTuning(result.value["playerWings"]);
+		}
 	}
 
 	Rebuild();
@@ -157,7 +159,9 @@ void LoadoutAttachments::Rebuild() {
 
 void LoadoutAttachments::Update(AnimatedObject3DInstance* body, float deltaTime) {
 	body_ = body;
-	if (!body) return;
+	if (!body) {
+		return;
+	}
 	const float k = body->GetScale().x;
 
 	if (weaponShown_ && weapon_) {
@@ -206,24 +210,36 @@ void LoadoutAttachments::Update(AnimatedObject3DInstance* body, float deltaTime)
 void LoadoutAttachments::OnImGuiFlightUnit() {
 	const FlightUnitKind before = gameSession_->GetLoadoutState()->GetFlightUnit();
 	flightUnit_->OnImGui();
-	if (gameSession_->GetLoadoutState()->GetFlightUnit() != before) Rebuild();
+	if (gameSession_->GetLoadoutState()->GetFlightUnit() != before) {
+		Rebuild();
+	}
 }
 
 bool LoadoutAttachments::IsShieldBeamShown() const {
-	if (!shieldShown_ || !body_ || !body_->GetVisible()) return false;
+	if (!shieldShown_ || !body_ || !body_->GetVisible()) {
+		return false;
+	}
 	return shieldDef_ && shieldDef_->beam;
 }
 
 void LoadoutAttachments::Draw(DirectXCore* dxCore) {
-	if (!body_ || !body_->GetVisible()) return;
-	if (weaponShown_ && weapon_) weapon_->Draw(dxCore);
-	if (shieldShown_ && shield_) shield_->Draw(dxCore);
+	if (!body_ || !body_->GetVisible()) {
+		return;
+	}
+	if (weaponShown_ && weapon_) {
+		weapon_->Draw(dxCore);
+	}
+	if (shieldShown_ && shield_) {
+		shield_->Draw(dxCore);
+	}
 	flightUnit_->DrawModels(dxCore);
 	wings_->Draw(dxCore);
 }
 
 void LoadoutAttachments::DrawTransparent(const Camera& camera) {
-	if (IsShieldBeamShown()) beamShield_->Draw(camera);
+	if (IsShieldBeamShown()) {
+		beamShield_->Draw(camera);
+	}
 }
 
 bool LoadoutAttachments::HasBloom() const {
@@ -231,16 +247,28 @@ bool LoadoutAttachments::HasBloom() const {
 }
 
 void LoadoutAttachments::DrawBloom(DirectXCore* dxCore, const Camera& camera) {
-	if (!body_ || !body_->GetVisible()) return;
-	if (IsShieldBeamShown()) beamShield_->DrawBloomPass(camera);
-	if (wings_->HasBloom()) wings_->DrawBloom(dxCore);
+	if (!body_ || !body_->GetVisible()) {
+		return;
+	}
+	if (IsShieldBeamShown()) {
+		beamShield_->DrawBloomPass(camera);
+	}
+	if (wings_->HasBloom()) {
+		wings_->DrawBloom(dxCore);
+	}
 }
 
 void LoadoutAttachments::DrawIdPass(DirectXCore* dxCore, Part part) {
-	if (!body_ || !body_->GetVisible()) return;
+	if (!body_ || !body_->GetVisible()) {
+		return;
+	}
 	const bool all = part == Part::All;
-	if ((all || part == Part::MainWeapon) && weaponShown_ && weapon_) weapon_->DrawIdPass(dxCore);
-	if ((all || part == Part::Shield) && shieldShown_ && shield_) shield_->DrawIdPass(dxCore);
+	if ((all || part == Part::MainWeapon) && weaponShown_ && weapon_) {
+		weapon_->DrawIdPass(dxCore);
+	}
+	if ((all || part == Part::Shield) && shieldShown_ && shield_) {
+		shield_->DrawIdPass(dxCore);
+	}
 	if (all || part == Part::FlightUnit) {
 		flightUnit_->DrawModelsIdPass(dxCore);
 		wings_->DrawIdPass(dxCore);

@@ -51,9 +51,13 @@ void Object3DInstance::Initialize(Object3DManager* object3DManager, DirectXCore*
 
 bool Object3DInstance::GetWorldBoundingSphere(Vector3& center, float& radius) const
 {
-    if (!modelInstance_) return false;
+    if (!modelInstance_) {
+        return false;
+    }
     const BoundingSphere& local = modelInstance_->GetBoundingSphere();
-    if (!local.IsValid()) return false;
+    if (!local.IsValid()) {
+        return false;
+    }
 
     // Update と同じ合成（rootNode の localMatrix → ワールド）。転送用の CB は書き込み専用メモリなので読まない
     const Matrix4x4 worldMatrix = hasWorldOverride_ ? worldOverride_ : MakeAffineMatrix(transform_);
@@ -95,7 +99,9 @@ void Object3DInstance::Update()
 void Object3DInstance::Draw(DirectXCore* dxCore)
 {
 #ifdef _DEBUG
-    if (!visibleInEditor_) return;
+    if (!visibleInEditor_) {
+        return;
+    }
 #endif
   // Materialのフラグに応じてPSOを切り替え
     if (modelInstance_) {
@@ -122,9 +128,13 @@ void Object3DInstance::Draw(DirectXCore* dxCore)
 void Object3DInstance::DrawIdPass(DirectXCore* dxCore)
 {
 #ifdef _DEBUG
-    if (!visibleInEditor_) return;
+    if (!visibleInEditor_) {
+        return;
+    }
 #endif
-    if (!modelInstance_) return;
+    if (!modelInstance_) {
+        return;
+    }
 
     auto* cmd = dxCore->GetCommandList();
     cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -165,10 +175,16 @@ void Object3DInstance::DrawIdPass(DirectXCore* dxCore)
 void Object3DInstance::DrawBloomPass(DirectXCore* dxCore, float bloomScale, bool includeAll)
 {
 #ifdef _DEBUG
-    if (!visibleInEditor_) return;
+    if (!visibleInEditor_) {
+        return;
+    }
 #endif
-    if (!modelInstance_) return;
-    if (!includeAll && !modelInstance_->HasEmissive()) return;
+    if (!modelInstance_) {
+        return;
+    }
+    if (!includeAll && !modelInstance_->HasEmissive()) {
+        return;
+    }
 
     auto* cmd = dxCore->GetCommandList();
     cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -184,9 +200,13 @@ void Object3DInstance::DrawBloomPass(DirectXCore* dxCore, float bloomScale, bool
 void Object3DInstance::DrawShadowPass(DirectXCore* dxCore)
 {
 #ifdef _DEBUG
-    if (!visibleInEditor_) return;
+    if (!visibleInEditor_) {
+        return;
+    }
 #endif
-    if (!modelInstance_) return;
+    if (!modelInstance_) {
+        return;
+    }
 
     // VS CBV b0 = TransformationMatrix（シャドウVSは .World を使う）
     dxCore->GetCommandList()->SetGraphicsRootConstantBufferView(
@@ -200,9 +220,13 @@ void Object3DInstance::DrawReflection(DirectXCore* dxCore,
     D3D12_GPU_VIRTUAL_ADDRESS reflectionCameraAddress)
 {
 #ifdef _DEBUG
-    if (!visibleInEditor_) return;
+    if (!visibleInEditor_) {
+        return;
+    }
 #endif
-    if (!modelInstance_) return;
+    if (!modelInstance_) {
+        return;
+    }
 
     auto* cmd = dxCore->GetCommandList();
 
@@ -292,41 +316,61 @@ void Object3DInstance::SetEnvironmentCoefficient(float coef)
 
 void Object3DInstance::SetMaterialColor(const Vector4& color)
 {
-    if (!modelInstance_) return;
+    if (!modelInstance_) {
+        return;
+    }
     Material* mat = modelInstance_->GetMaterialPointer();
-    if (!mat) return;
+    if (!mat) {
+        return;
+    }
     mat->color = color;
 }
 
 void Object3DInstance::SetMetallic(float metallic)
 {
-    if (!modelInstance_) return;
+    if (!modelInstance_) {
+        return;
+    }
     Material* mat = modelInstance_->GetMaterialPointer();
-    if (!mat) return;
+    if (!mat) {
+        return;
+    }
     mat->metallic = metallic;
 }
 
 void Object3DInstance::SetRoughness(float roughness)
 {
-    if (!modelInstance_) return;
+    if (!modelInstance_) {
+        return;
+    }
     Material* mat = modelInstance_->GetMaterialPointer();
-    if (!mat) return;
+    if (!mat) {
+        return;
+    }
     mat->roughness = roughness;
 }
 
 void Object3DInstance::SetShadingModel(int shadingModel)
 {
-    if (!modelInstance_) return;
+    if (!modelInstance_) {
+        return;
+    }
     Material* mat = modelInstance_->GetMaterialPointer();
-    if (!mat) return;
+    if (!mat) {
+        return;
+    }
     mat->shadingModel = shadingModel;
 }
 
 Vector4 Object3DInstance::GetMaterialColor() const
 {
-    if (!modelInstance_) return Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+    if (!modelInstance_) {
+        return Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+    }
     Material* mat = modelInstance_->GetMaterialPointer();
-    if (!mat) return Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+    if (!mat) {
+        return Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+    }
     return mat->color;
 }
 
@@ -435,7 +479,9 @@ void Object3DInstance::OnImGuiInspector()
                 const auto* p = static_cast<const SpriteDropPayload*>(payload->Data);
                 textureFilePath_ = p->texturePath;
                 TextureManager::GetInstance()->LoadTexture(textureFilePath_);
-                if (modelInstance_) modelInstance_->SetTextureFilePath(textureFilePath_);
+                if (modelInstance_) {
+                    modelInstance_->SetTextureFilePath(textureFilePath_);
+                }
             }
             ImGui::EndDragDropTarget();
         }

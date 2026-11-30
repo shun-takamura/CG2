@@ -42,13 +42,17 @@ namespace {
 	/// <returns>百分率の文字列</returns>
 	std::string SignedPercent(float ratio) {
 		const int pct = static_cast<int>(std::lround(ratio * kPercentScale));
-		if (pct == 0) return "±0%";
+		if (pct == 0) {
+			return "±0%";
+		}
 		return (pct > 0 ? "+" : "") + std::to_string(pct) + "%";
 	}
 }
 
 int ShieldDef::ReduceDamage(int damage) const {
-	if (damage <= 0 || damageCut <= 0.0f) return damage;
+	if (damage <= 0 || damageCut <= 0.0f) {
+		return damage;
+	}
 	const int reduced = static_cast<int>(std::lround(static_cast<float>(damage) * (1.0f - damageCut)));
 	return reduced < 1 ? 1 : reduced;
 }
@@ -63,12 +67,16 @@ ShieldCatalog::ShieldCatalog() {
 }
 
 const ShieldDef* ShieldCatalog::GetDef(int index) const {
-	if (index < 0 || index >= GetCount()) return nullptr;
+	if (index < 0 || index >= GetCount()) {
+		return nullptr;
+	}
 	return &shields_[static_cast<size_t>(index)];
 }
 
 ShieldDef* ShieldCatalog::GetDefMutable(int index) {
-	if (index < 0 || index >= GetCount()) return nullptr;
+	if (index < 0 || index >= GetCount()) {
+		return nullptr;
+	}
 	return &shields_[static_cast<size_t>(index)];
 }
 
@@ -78,7 +86,9 @@ const ShieldDef* ShieldCatalog::Find(const std::string& id) const {
 
 int ShieldCatalog::IndexOf(const std::string& id) const {
 	for (size_t i = 0; i < shields_.size(); ++i) {
-		if (shields_[i].id == id) return static_cast<int>(i);
+		if (shields_[i].id == id) {
+			return static_cast<int>(i);
+		}
 	}
 	return -1;
 }
@@ -92,20 +102,30 @@ std::vector<ShieldStatLine> ShieldCatalog::GetStatLines(const ShieldDef& def) {
 }
 
 bool ShieldCatalog::Load() {
-	if (!std::filesystem::exists(kTuningPath)) return false;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return false;
+	}
 	const auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return false;
+	if (!result.success) {
+		return false;
+	}
 	const JsonValue& root = result.value;
 	const JsonValue& list = root["shields"];
-	if (!list.IsArray()) return false;
+	if (!list.IsArray()) {
+		return false;
+	}
 
 	std::vector<ShieldDef> shields;
 	for (size_t i = 0; i < list.Size(); ++i) {
 		const JsonValue& s = list[i];
-		if (!s.IsObject()) continue;
+		if (!s.IsObject()) {
+			continue;
+		}
 		ShieldDef d;
 		d.id = s["id"].AsString(std::string());
-		if (d.id.empty()) continue;
+		if (d.id.empty()) {
+			continue;
+		}
 		d.displayName = s["displayName"].AsString(d.id);
 		d.description = s["description"].AsString(std::string());
 		d.maxHpAdd = static_cast<int>(s["maxHpAdd"].AsInt(d.maxHpAdd));
@@ -135,7 +155,9 @@ bool ShieldCatalog::Load() {
 	shields_ = std::move(shields);
 
 	defaultId_ = root["default"].AsString(std::string());
-	if (IndexOf(defaultId_) < 0) defaultId_ = shields_.empty() ? std::string() : shields_.front().id;
+	if (IndexOf(defaultId_) < 0) {
+		defaultId_ = shields_.empty() ? std::string() : shields_.front().id;
+	}
 	return true;
 }
 

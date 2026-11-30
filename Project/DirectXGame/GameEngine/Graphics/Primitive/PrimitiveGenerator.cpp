@@ -31,8 +31,12 @@ namespace PrimitiveGenerator {
         MeshData mesh;
 
         // 0除算防止（最低1分割）
-        if (divisionsX < 1) divisionsX = 1;
-        if (divisionsY < 1) divisionsY = 1;
+        if (divisionsX < 1) {
+            divisionsX = 1;
+        }
+        if (divisionsY < 1) {
+            divisionsY = 1;
+        }
 
         uint32_t vertexCountX = divisionsX + 1;
         uint32_t vertexCountY = divisionsY + 1;
@@ -143,7 +147,9 @@ namespace PrimitiveGenerator {
         MeshData mesh;
 
         // 最小分割数チェック
-        if (divisions < kMinCircleDivisions) divisions = kMinCircleDivisions;
+        if (divisions < kMinCircleDivisions) {
+            divisions = kMinCircleDivisions;
+        }
 
         const float radianPerDivide = 2.0f * kPi / static_cast<float>(divisions);
 
@@ -205,7 +211,9 @@ namespace PrimitiveGenerator {
         MeshData mesh;
 
         uint32_t divisions = params.divisions;
-        if (divisions < kMinCircleDivisions) divisions = kMinCircleDivisions;
+        if (divisions < kMinCircleDivisions) {
+            divisions = kMinCircleDivisions;
+        }
 
         // 角度の正規化
         float startAngle = params.startAngle;
@@ -220,9 +228,15 @@ namespace PrimitiveGenerator {
         // フェード範囲のクランプ
         float fadeStart = params.fadeStart;
         float fadeEnd = params.fadeEnd;
-        if (fadeStart < 0.0f) fadeStart = 0.0f;
-        if (fadeEnd > 1.0f) fadeEnd = 1.0f;
-        if (fadeEnd < fadeStart) fadeEnd = fadeStart;
+        if (fadeStart < 0.0f) {
+            fadeStart = 0.0f;
+        }
+        if (fadeEnd > 1.0f) {
+            fadeEnd = 1.0f;
+        }
+        if (fadeEnd < fadeStart) {
+            fadeEnd = fadeStart;
+        }
 
         // 半径4点：外径(t=1.0)、fadeEnd(t=fadeEnd)、fadeStart(t=fadeStart)、内径(t=0.0)
         // ここでtは「内径から外径への割合」(0.0=内径、1.0=外径)
@@ -336,7 +350,9 @@ namespace PrimitiveGenerator {
         MeshData mesh;
 
         uint32_t divisions = params.divisions;
-        if (divisions < kMinCircleDivisions) divisions = kMinCircleDivisions;
+        if (divisions < kMinCircleDivisions) {
+            divisions = kMinCircleDivisions;
+        }
 
         const float halfHeight = params.height * 0.5f;
         const float angleRange = params.endAngle - params.startAngle;
@@ -413,7 +429,9 @@ namespace PrimitiveGenerator {
 
     MeshData CreateSphere(float radius, uint32_t divisions, const Vector4& color) {
         MeshData mesh;
-        if (divisions < kMinCircleDivisions) divisions = kMinCircleDivisions;
+        if (divisions < kMinCircleDivisions) {
+            divisions = kMinCircleDivisions;
+        }
 
         const uint32_t latDivisions = divisions;          // 緯度方向（縦）
         const uint32_t lonDivisions = divisions * 2;      // 経度方向（横）
@@ -467,7 +485,9 @@ namespace PrimitiveGenerator {
 
     MeshData CreateHemisphere(float radius, uint32_t divisions, const Vector4& color) {
         MeshData mesh;
-        if (divisions < kMinCircleDivisions) divisions = kMinCircleDivisions;
+        if (divisions < kMinCircleDivisions) {
+            divisions = kMinCircleDivisions;
+        }
 
         const uint32_t latDivisions = divisions;          // 緯度方向（縦）：頂点[0]→赤道[latDivisions]
         const uint32_t lonDivisions = divisions * 2;      // 経度方向（横）：全周
@@ -527,10 +547,18 @@ namespace PrimitiveGenerator {
         float iw = p.innerWidth  * 0.5f;
         float ih = p.innerHeight * 0.5f;
         // 穴は非負かつ外周を超えないようにクランプ
-        if (iw < 0.0f) iw = 0.0f;
-        if (ih < 0.0f) ih = 0.0f;
-        if (iw > ow)   iw = ow;
-        if (ih > oh)   ih = oh;
+        if (iw < 0.0f) {
+            iw = 0.0f;
+        }
+        if (ih < 0.0f) {
+            ih = 0.0f;
+        }
+        if (iw > ow) {
+            iw = ow;
+        }
+        if (ih > oh) {
+            ih = oh;
+        }
 
         const float fullW = (p.outerWidth  > kMinOuterSize) ? p.outerWidth  : 1.0f;
         const float fullH = (p.outerHeight > kMinOuterSize) ? p.outerHeight : 1.0f;
@@ -563,7 +591,9 @@ namespace PrimitiveGenerator {
 
     MeshData CreateBeamFromPolyline(const std::vector<Vector3>& polyline, const BeamAppearance& app) {
         MeshData mesh;
-        if (polyline.size() < kMinPolylinePoints) return mesh;
+        if (polyline.size() < kMinPolylinePoints) {
+            return mesh;
+        }
 
         const uint32_t planeCount = app.planeCount < 1 ? 1 : app.planeCount;
 
@@ -572,7 +602,9 @@ namespace PrimitiveGenerator {
             };
         auto normalize3 = [&](const Vector3& v) -> Vector3 {
             float len = length3(v);
-            if (len < kMinLength) return { 1.0f, 0.0f, 0.0f };
+            if (len < kMinLength) {
+                return { 1.0f, 0.0f, 0.0f };
+            }
             return { v.x / len, v.y / len, v.z / len };
             };
         auto cross3 = [](const Vector3& a, const Vector3& b) -> Vector3 {
@@ -601,7 +633,9 @@ namespace PrimitiveGenerator {
                 polyline[i].z - polyline[i - 1].z });
         }
         const float totalLen = cumLen.back();
-        if (totalLen < kMinLength) return mesh;
+        if (totalLen < kMinLength) {
+            return mesh;
+        }
 
         // 各点での接線とその直交基底（right, up）を事前計算
         std::vector<Vector3> tangents(n), rights(n), ups(n);
@@ -799,7 +833,9 @@ namespace PrimitiveGenerator {
                       params.endPos.y - params.startPos.y,
                       params.endPos.z - params.startPos.z };
         float totalLen = std::sqrt(d.x*d.x + d.y*d.y + d.z*d.z);
-        if (totalLen < kMinLength) return mesh;
+        if (totalLen < kMinLength) {
+            return mesh;
+        }
         float maxOffset = totalLen * params.maxOffsetRatio;
 
         // 本線
@@ -829,13 +865,17 @@ namespace PrimitiveGenerator {
             branchApp.endColor.w *= params.branchColorScale;
 
             for (size_t i = 0; i + 1 < mainPoly.size(); ++i) {
-                if (dist01(rng) > params.branchProbability) continue;
+                if (dist01(rng) > params.branchProbability) {
+                    continue;
+                }
 
                 Vector3 a = mainPoly[i];
                 Vector3 b = mainPoly[i + 1];
                 Vector3 seg = { b.x - a.x, b.y - a.y, b.z - a.z };
                 float segLen = std::sqrt(seg.x*seg.x + seg.y*seg.y + seg.z*seg.z);
-                if (segLen < kMinLength) continue;
+                if (segLen < kMinLength) {
+                    continue;
+                }
 
                 // 軸まわりにランダム角度で回転（本線方向から少しズラす）
                 Vector3 nSeg = { seg.x / segLen, seg.y / segLen, seg.z / segLen };
@@ -846,7 +886,9 @@ namespace PrimitiveGenerator {
                     nSeg.x * upRef.y - nSeg.y * upRef.x
                 };
                 float arLen = std::sqrt(axR.x*axR.x + axR.y*axR.y + axR.z*axR.z);
-                if (arLen < kMinLength) continue;
+                if (arLen < kMinLength) {
+                    continue;
+                }
                 axR = { axR.x / arLen, axR.y / arLen, axR.z / arLen };
                 Vector3 axU = {
                     axR.y * nSeg.z - axR.z * nSeg.y,
@@ -923,7 +965,9 @@ namespace PrimitiveGenerator {
 
         auto normalize3 = [](const Vector3& v) -> Vector3 {
             float len = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-            if (len < kMinLength) return { 1.0f, 0.0f, 0.0f };
+            if (len < kMinLength) {
+                return { 1.0f, 0.0f, 0.0f };
+            }
             return { v.x / len, v.y / len, v.z / len };
             };
         auto cross3 = [](const Vector3& a, const Vector3& b) -> Vector3 {

@@ -43,10 +43,14 @@ public:
 			if (timer_ >= ringInterval_) {
 				timer_ = 0.0f;
 				FireRing(ctx);
-				if (++ringsFired_ >= ringCount_) phase_ = Phase::Recover;
+				if (++ringsFired_ >= ringCount_) {
+					phase_ = Phase::Recover;
+				}
 			}
 		} else if (phase_ == Phase::Recover) {
-			if (timer_ >= recoverTime_) phase_ = Phase::Done;
+			if (timer_ >= recoverTime_) {
+				phase_ = Phase::Done;
+			}
 		}
 	}
 
@@ -63,9 +67,13 @@ private:
 	/// <summary>自機の方向を基準に 360° へ弾を 1 周撃つ。奇数周目は半ピッチずらす</summary>
 	/// <param name="ctx">ボス・自機・シーンと共有データ</param>
 	void FireRing(BossStateContext& ctx) {
-		if (!ctx.scene || bulletCount_ <= 0) return;
+		if (!ctx.scene || bulletCount_ <= 0) {
+			return;
+		}
 		const BossAimInfo aim = ComputeBossAim(ctx);
-		if (!aim.valid) return;
+		if (!aim.valid) {
+			return;
+		}
 		const float step = kTwoPi / static_cast<float>(bulletCount_);
 		const float base = aim.yaw + ((ringsFired_ % 2 == 1) ? step * 0.5f : 0.0f);
 		for (int i = 0; i < bulletCount_; ++i) {

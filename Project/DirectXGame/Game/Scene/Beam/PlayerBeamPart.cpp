@@ -94,11 +94,15 @@ void PlayerBeamPart::Initialize(IPlayerBeamHost* host) {
 }
 
 PlayerBeamPart::BeamId PlayerBeamPart::Fire(Kind kind, const Vector3& from, const Vector3& dir, int attackPower, float radiusScale) {
-	if (kind == Kind::Count) return kInvalidBeam;
+	if (kind == Kind::Count) {
+		return kInvalidBeam;
+	}
 	const PlayerBeamProfile& p = GetProfile(kind);
 	Beam b{};
 	b.id = nextId_++;
-	if (nextId_ == kInvalidBeam) nextId_ = 1;
+	if (nextId_ == kInvalidBeam) {
+		nextId_ = 1;
+	}
 	b.kind = kind;
 	b.from = from;
 	b.dir = dir;
@@ -130,18 +134,24 @@ bool PlayerBeamPart::IsActive(BeamId id) const {
 }
 
 void PlayerBeamPart::Stop(BeamId id) {
-	if (Beam* b = Find(id)) b->ending = true;
+	if (Beam* b = Find(id)) {
+		b->ending = true;
+	}
 }
 
 void PlayerBeamPart::StopAll() {
 	for (auto& b : beams_) {
-		if (b.effectHandle != 0) EffectManager::GetInstance()->Release(b.effectHandle);
+		if (b.effectHandle != 0) {
+			EffectManager::GetInstance()->Release(b.effectHandle);
+		}
 	}
 	beams_.clear();
 }
 
 void PlayerBeamPart::ApplyEffectPose(const Beam& b, float length) const {
-	if (b.effectHandle == 0) return;
+	if (b.effectHandle == 0) {
+		return;
+	}
 	EffectManager* em = EffectManager::GetInstance();
 	em->SetPosition(b.effectHandle, b.from);
 	em->SetRotation(b.effectHandle, DirectionToEuler(b.dir));
@@ -149,12 +159,18 @@ void PlayerBeamPart::ApplyEffectPose(const Beam& b, float length) const {
 }
 
 void PlayerBeamPart::Update(float dt) {
-	if (beams_.empty()) return;
+	if (beams_.empty()) {
+		return;
+	}
 	for (auto& b : beams_) {
 		const PlayerBeamProfile& p = GetProfile(b.kind);
 		b.timer += dt;
-		if (p.duration > 0.0f && b.timer >= p.duration) b.ending = true;
-		if (b.ending) continue;
+		if (p.duration > 0.0f && b.timer >= p.duration) {
+			b.ending = true;
+		}
+		if (b.ending) {
+			continue;
+		}
 
 		// 判定もエフェクトと同じ速さで先まで伸びる
 		const float extend = p.extendTime > kMinSeconds ? Smooth01(b.timer / p.extendTime) : 1.0f;
@@ -163,7 +179,9 @@ void PlayerBeamPart::Update(float dt) {
 		ApplyEffectPose(b, p.length);
 
 		for (auto& kv : b.cooldowns) kv.second -= dt;
-		if (!host_ || b.damage <= 0 || length <= 0.0f) continue;
+		if (!host_ || b.damage <= 0 || length <= 0.0f) {
+			continue;
+		}
 		const Vector3 to{ b.from.x + b.dir.x * length, b.from.y + b.dir.y * length, b.from.z + b.dir.z * length };
 		hitsScratch_.clear();
 		host_->CollectBeamHits(b.from, to, p.radius * b.radiusScale, hitsScratch_);
@@ -171,7 +189,9 @@ void PlayerBeamPart::Update(float dt) {
 			IImGuiEditable* root = hit.damageRoot ? hit.damageRoot : hit.target;
 			auto it = b.cooldowns.find(root);
 			const bool firstHit = (it == b.cooldowns.end());
-			if (!firstHit && it->second > 0.0f) continue;
+			if (!firstHit && it->second > 0.0f) {
+				continue;
+			}
 			host_->ApplyBeamHit(hit, b.damage, p.hitEffect, firstHit);
 			b.cooldowns[root] = p.tickInterval;
 		}
@@ -180,19 +200,27 @@ void PlayerBeamPart::Update(float dt) {
 	// 撃ち終えたビームはエフェクトを細くして消し、一覧から外す
 	for (auto it = beams_.begin(); it != beams_.end();) {
 		if (!it->ending) { ++it; continue; }
-		if (it->effectHandle != 0) EffectManager::GetInstance()->Release(it->effectHandle);
+		if (it->effectHandle != 0) {
+			EffectManager::GetInstance()->Release(it->effectHandle);
+		}
 		it = beams_.erase(it);
 	}
 }
 
 bool PlayerBeamPart::LoadTuning() {
-	if (!std::filesystem::exists(kTuningPath)) return false;
+	if (!std::filesystem::exists(kTuningPath)) {
+		return false;
+	}
 	const auto result = JsonParser::ParseFile(kTuningPath);
-	if (!result.success) return false;
+	if (!result.success) {
+		return false;
+	}
 	const JsonValue& root = result.value;
 	for (size_t i = 0; i < profiles_.size(); ++i) {
 		const JsonValue& n = root[kKindKeys[i]];
-		if (!n.IsObject()) continue;
+		if (!n.IsObject()) {
+			continue;
+		}
 		PlayerBeamProfile& p = profiles_[i];
 		p.effect = n["effect"].AsString(p.effect);
 		p.hitEffect = n["hitEffect"].AsString(p.hitEffect);
@@ -239,9 +267,13 @@ void PlayerBeamPart::OnImGui() {
 		if (ImGui::TreeNode(kKindLabels[i])) {
 			char buf[kNameBufferSize];
 			std::snprintf(buf, sizeof(buf), "%s", p.effect.c_str());
-			if (ImGui::InputText("Effect", buf, sizeof(buf))) p.effect = buf;
+			if (ImGui::InputText("Effect", buf, sizeof(buf))) {
+				p.effect = buf;
+			}
 			std::snprintf(buf, sizeof(buf), "%s", p.hitEffect.c_str());
-			if (ImGui::InputText("Hit Effect", buf, sizeof(buf))) p.hitEffect = buf;
+			if (ImGui::InputText("Hit Effect", buf, sizeof(buf))) {
+				p.hitEffect = buf;
+			}
 			ImGui::DragFloat("Duration", &p.duration, 0.01f, 0.0f, 10.0f, "%.2f s");
 			ImGui::DragFloat("Length", &p.length, 1.0f, 0.0f, 2000.0f, "%.0f m");
 			ImGui::DragFloat("Radius", &p.radius, 0.02f, 0.0f, 20.0f, "%.2f m");
@@ -254,8 +286,12 @@ void PlayerBeamPart::OnImGui() {
 		}
 		ImGui::PopID();
 	}
-	if (ImGui::Button("Save##PlayerBeam")) SaveTuning();
+	if (ImGui::Button("Save##PlayerBeam")) {
+		SaveTuning();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("Load##PlayerBeam")) LoadTuning();
+	if (ImGui::Button("Load##PlayerBeam")) {
+		LoadTuning();
+	}
 #endif
 }

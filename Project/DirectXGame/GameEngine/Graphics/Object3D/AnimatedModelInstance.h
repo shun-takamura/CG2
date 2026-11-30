@@ -147,7 +147,9 @@ public:
     void SetTextureFilePath(const std::string& filePath) {
         textureFilePath_ = filePath;
         modelData_.materialData.textureFilePath = filePath;
-        if (!submeshes_.empty()) submeshes_[0].textureFilePath = filePath;
+        if (!submeshes_.empty()) {
+            submeshes_[0].textureFilePath = filePath;
+        }
     }
     /// <summary>先頭の部位のテクスチャのパスを返す</summary>
     /// <returns>テクスチャのパス</returns>
@@ -158,7 +160,9 @@ public:
     void SetNormalMapFilePath(const std::string& filePath) {
         normalMapFilePath_ = filePath;
         modelData_.materialData.normalMapFilePath = filePath;
-        if (!submeshes_.empty()) submeshes_[0].normalMapFilePath = filePath;
+        if (!submeshes_.empty()) {
+            submeshes_[0].normalMapFilePath = filePath;
+        }
     }
     /// <summary>先頭の部位の法線マップのパスを返す</summary>
     /// <returns>法線マップのパス（無ければ空）</returns>

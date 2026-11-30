@@ -77,8 +77,12 @@ void ApplyAnimationBlended(Skeleton& skeleton,
     float weight)
 {
     // weight を [0, 1] に拘束
-    if (weight < 0.0f) weight = 0.0f;
-    if (weight > 1.0f) weight = 1.0f;
+    if (weight < 0.0f) {
+        weight = 0.0f;
+    }
+    if (weight > 1.0f) {
+        weight = 1.0f;
+    }
 
     for (Joint& joint : skeleton.joints) {
         // a 側: 無ければ現在の transform をそのまま使う

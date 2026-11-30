@@ -60,7 +60,9 @@ public:
 				if (pos && ppos) {
 					Vector3 d{ ppos->x - pos->x, ppos->y - pos->y, ppos->z - pos->z };
 					const float len = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
-					if (len > kNearZeroLength) rushDir_ = { d.x / len, d.y / len, d.z / len };
+					if (len > kNearZeroLength) {
+						rushDir_ = { d.x / len, d.y / len, d.z / len };
+					}
 				}
 			}
 			chargeTimer_ += dt;
@@ -78,7 +80,9 @@ public:
 			ctx.freeVelocity      = {
 				rushDir_.x * rushSpeed_, rushDir_.y * rushSpeed_, rushDir_.z * rushSpeed_ };
 			rushTraveled_ += rushSpeed_ * dt;
-			if (rushTraveled_ >= rushMaxDistance_) phase_ = Phase::Done;
+			if (rushTraveled_ >= rushMaxDistance_) {
+				phase_ = Phase::Done;
+			}
 		}
 	}
 

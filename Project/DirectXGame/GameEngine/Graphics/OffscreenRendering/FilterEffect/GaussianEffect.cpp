@@ -49,7 +49,9 @@ void GaussianEffect::Initialize(
 
 void GaussianEffect::UpdateConstantBuffer()
 {
-	if (!constantBufferMappedPtr_) return;
+	if (!constantBufferMappedPtr_) {
+		return;
+	}
 
 	GaussianParamsCB cb;
 	cb.kernelSize = kernelSize_;
@@ -62,7 +64,9 @@ void GaussianEffect::ShowImGui()
 #ifdef USE_IMGUI
 	if (ImGui::SliderInt("Kernel Size##Gaussian", &kernelSize_, 1, 15)) {
 		// 奇数に補正
-		if (kernelSize_ % 2 == 0) kernelSize_ += 1;
+		if (kernelSize_ % 2 == 0) {
+			kernelSize_ += 1;
+		}
 	}
 	ImGui::SliderFloat("Sigma##Gaussian", &sigma_, 0.1f, 10.0f);
 #endif
@@ -76,8 +80,12 @@ void GaussianEffect::ResetParams()
 
 void GaussianEffect::SetKernelSize(int size)
 {
-	if (size % 2 == 0) size += 1;
-	if (size < 1) size = 1;
+	if (size % 2 == 0) {
+		size += 1;
+	}
+	if (size < 1) {
+		size = 1;
+	}
 	kernelSize_ = size;
 }
 

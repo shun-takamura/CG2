@@ -26,7 +26,9 @@ public:
 
 #ifdef _DEBUG
 
-        if (!isOpen_) return;
+        if (!isOpen_) {
+            return;
+        }
 
         // 初回起動時のサイズを指定
         if (initialSize_.x > 0 && initialSize_.y > 0) {
@@ -90,7 +92,9 @@ public:
 protected:
     /// <summary>受け取った関数で中身を描く</summary>
     void OnDraw() override {
-        if (draw_) draw_();
+        if (draw_) {
+            draw_();
+        }
     }
 
 private:

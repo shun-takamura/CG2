@@ -164,7 +164,9 @@ void FeatherLandTransition::OnStartCover() {
 
 bool FeatherLandTransition::UpdateCover([[maybe_unused]] float dt) {
 	// 振れの端（一瞬止まりかける）で覆い終わり、そこでロードする（大きい一枚がまだなら時間だけで）
-	if (GetPhaseTime() < settings_.minCoverTime) return false;
+	if (GetPhaseTime() < settings_.minCoverTime) {
+		return false;
+	}
 	return !hero_.active || atSwingExtreme_;
 }
 
@@ -183,12 +185,16 @@ float FeatherLandTransition::RevealSeconds() const {
 }
 
 float FeatherLandTransition::EyelidClosure() const {
-	if (GetState() != TransitionState::FadeIn) return 1.0f;
+	if (GetState() != TransitionState::FadeIn) {
+		return 1.0f;
+	}
 	return SmoothStep01((GetPhaseTime() - settings_.eyelidStart) / (std::max)(settings_.eyelidDuration, kMinPhaseSeconds));
 }
 
 float FeatherLandTransition::RainAlpha() const {
-	if (GetState() != TransitionState::FadeIn) return 0.0f;
+	if (GetState() != TransitionState::FadeIn) {
+		return 0.0f;
+	}
 	return 1.0f - SmoothStep01((GetPhaseTime() - settings_.rainFadeStart) / (std::max)(settings_.rainFadeTime, kMinPhaseSeconds));
 }
 
@@ -197,13 +203,17 @@ float FeatherLandTransition::WaterVisibility() const {
 }
 
 float FeatherLandTransition::EmergeProgress() const {
-	if (!hero_.landed) return 0.0f;
+	if (!hero_.landed) {
+		return 0.0f;
+	}
 	const float t = RevealSeconds() - hero_.landedTime - settings_.emergeDelay;
 	return SmoothStep01(t / (std::max)(settings_.emergeTime, kMinPhaseSeconds));
 }
 
 float FeatherLandTransition::DissolveProgress() const {
-	if (!hero_.landed) return 0.0f;
+	if (!hero_.landed) {
+		return 0.0f;
+	}
 	const float t = RevealSeconds() - hero_.landedTime - settings_.dissolveDelay;
 	return std::clamp(t / (std::max)(settings_.dissolveTime, kMinPhaseSeconds), 0.0f, 1.0f);
 }
@@ -217,14 +227,18 @@ Vector2 FeatherLandTransition::ProjectToScreen(const Vector3& world) const {
 	const float x = world.x * vp.m[0][0] + world.y * vp.m[1][0] + world.z * vp.m[2][0] + vp.m[3][0];
 	const float y = world.x * vp.m[0][1] + world.y * vp.m[1][1] + world.z * vp.m[2][1] + vp.m[3][1];
 	const float w = world.x * vp.m[0][3] + world.y * vp.m[1][3] + world.z * vp.m[2][3] + vp.m[3][3];
-	if (std::abs(w) < kMinClipW) return { 0.5f, 0.5f };
+	if (std::abs(w) < kMinClipW) {
+		return { 0.5f, 0.5f };
+	}
 	return { x / w * 0.5f + 0.5f, 0.5f - y / w * 0.5f };
 }
 
 // ===== 雨 =====
 
 void FeatherLandTransition::SpawnFeather() {
-	if (falling_.size() + 1 >= FeatherRenderer::kMaxFeathers) return;   // 大きい一枚の分を残す
+	if (falling_.size() + 1 >= FeatherRenderer::kMaxFeathers) { // 大きい一枚の分を残す
+		return;
+	}
 	std::uniform_real_distribution<float> unit(0.0f, 1.0f);
 	const auto range = [&](float a, float b) { return a + (b - a) * unit(random_); };
 	const Settings& s = settings_;
@@ -299,7 +313,9 @@ bool FeatherLandTransition::IsOnScreen(const FeatherRenderer::Feather& feather) 
 	const Vector3 forward = camera.GetForward();
 	const Vector3& p = feather.position;
 	const float depth = (p.x - eye.x) * forward.x + (p.y - eye.y) * forward.y + (p.z - eye.z) * forward.z;
-	if (depth <= camera.GetNearClip()) return false;
+	if (depth <= camera.GetNearClip()) {
+		return false;
+	}
 	// 羽根の大きさが画面のどれだけになるか（縦の画角から）を余白にする
 	const float margin = feather.size / (2.0f * depth * std::tan(camera.GetFovY() * 0.5f));
 	const Vector2 uv = ProjectToScreen(p);
@@ -325,7 +341,9 @@ void FeatherLandTransition::SpawnHero() {
 }
 
 void FeatherLandTransition::UpdateHero(float dt) {
-	if (!hero_.active) return;
+	if (!hero_.active) {
+		return;
+	}
 	const Settings& s = settings_;
 
 	if (!hero_.landed) {
@@ -378,7 +396,9 @@ void FeatherLandTransition::UpdateHero(float dt) {
 }
 
 void FeatherLandTransition::UpdateWaterDisturbance(float dt) {
-	if (!hero_.landed) return;
+	if (!hero_.landed) {
+		return;
+	}
 	const Settings& s = settings_;
 	const float now = RevealSeconds();
 
@@ -439,7 +459,9 @@ void FeatherLandTransition::UpdateCamera(float dt) {
 }
 
 void FeatherLandTransition::UpdateVisual() {
-	if (!IsTransitioning()) return;
+	if (!IsTransitioning()) {
+		return;
+	}
 	const float dt = GetStepDeltaTime();
 	time_ += dt;
 
@@ -501,9 +523,13 @@ FeatherLandTransition::WaterParamsForGPU FeatherLandTransition::WriteWaterParams
 }
 
 void FeatherLandTransition::Draw() {
-	if (!IsTransitioning()) return;
+	if (!IsTransitioning()) {
+		return;
+	}
 	RenderTexture* sceneTarget = Game::GetPostEffect()->GetSceneRenderTarget();
-	if (!sceneTarget) return;
+	if (!sceneTarget) {
+		return;
+	}
 
 	const WaterParamsForGPU params = WriteWaterParams();
 	auto* cmd = GetDxCore()->GetCommandList();
@@ -522,7 +548,9 @@ void FeatherLandTransition::Draw() {
 	// 2. その上に羽根（雨＋大きい一枚）
 	drawList_.clear();
 	for (const FallingFeather& f : falling_) drawList_.push_back(f.look);
-	if (hero_.active && hero_.look.dissolve < 1.0f) drawList_.push_back(hero_.look);
+	if (hero_.active && hero_.look.dissolve < 1.0f) {
+		drawList_.push_back(hero_.look);
+	}
 	renderer_.Draw(cmd, drawList_, time_);
 
 	water_.EndDraw(cmd, sceneTarget);

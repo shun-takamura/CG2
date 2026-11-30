@@ -39,25 +39,37 @@ bool StageStreaming::HasGroup(const std::string& group) const {
 void StageStreaming::Update(float stageSec) {
 	PEPPER_SCOPE("StageStreaming::Update");
 	for (Group& g : groups_) {
-		if (g.state == State::Waiting && stageSec >= g.preloadSec) g.state = State::Queued;
+		if (g.state == State::Waiting && stageSec >= g.preloadSec) {
+			g.state = State::Queued;
+		}
 	}
 	PollPreload();
 	StartQueuedPreload();
 	for (size_t i = 0; i < groups_.size(); ++i) {
 		Group& g = groups_[i];
-		if (g.state == State::Unloaded) continue;
-		if (g.state != State::Created && stageSec >= g.showSec) Create(i);
-		if (g.state == State::Created && g.unloadSec > 0.0f && stageSec >= g.unloadSec) Unload(i);
+		if (g.state == State::Unloaded) {
+			continue;
+		}
+		if (g.state != State::Created && stageSec >= g.showSec) {
+			Create(i);
+		}
+		if (g.state == State::Created && g.unloadSec > 0.0f && stageSec >= g.unloadSec) {
+			Unload(i);
+		}
 	}
 }
 
 void StageStreaming::CreateAll() {
 	for (size_t i = 0; i < groups_.size(); ++i) {
 		if (groups_[i].unloadSec > 0.0f) {
-			if (groups_[i].state == State::Created) Unload(i);
+			if (groups_[i].state == State::Created) {
+				Unload(i);
+			}
 			continue;
 		}
-		if (groups_[i].state != State::Created) Create(i);
+		if (groups_[i].state != State::Created) {
+			Create(i);
+		}
 	}
 }
 
@@ -65,21 +77,32 @@ void StageStreaming::Seek(float stageSec) {
 	for (size_t i = 0; i < groups_.size(); ++i) {
 		Group& g = groups_[i];
 		if (g.unloadSec > 0.0f && stageSec >= g.unloadSec) {
-			if (g.state == State::Created) Unload(i);
+			if (g.state == State::Created) {
+				Unload(i);
+			}
 			continue;
 		}
 		// 捨てた後に手前へ戻った：アセットはキャッシュに残っているので、作る時刻を過ぎていればすぐ作れる
-		if (g.state == State::Unloaded) g.state = State::Ready;
-		if (g.state == State::Created) continue;
+		if (g.state == State::Unloaded) {
+			g.state = State::Ready;
+		}
+		if (g.state == State::Created) {
+			continue;
+		}
 		// 作る時刻より後へ飛んだら、その場で作る（先読みを待てないため）
-		if (stageSec >= g.showSec) Create(i);
-		else if (g.state == State::Waiting && stageSec >= g.preloadSec) g.state = State::Queued;
+		if (stageSec >= g.showSec) {
+			Create(i);
+		} else if (g.state == State::Waiting && stageSec >= g.preloadSec) {
+			g.state = State::Queued;
+		}
 	}
 	StartQueuedPreload();
 }
 
 void StageStreaming::PollPreload() {
-	if (preloadingIndex_ < 0 || ScenePreloader::GetInstance()->IsBusy()) return;
+	if (preloadingIndex_ < 0 || ScenePreloader::GetInstance()->IsBusy()) {
+		return;
+	}
 	Group& g = groups_[preloadingIndex_];
 	if (g.state == State::Preloading) {
 		g.state = State::Ready;
@@ -91,10 +114,14 @@ void StageStreaming::PollPreload() {
 
 void StageStreaming::StartQueuedPreload() {
 	// 先読みは一度に 1 本。シーンの先読みなど他の物を読んでいる間も待つ
-	if (preloadingIndex_ >= 0 || ScenePreloader::GetInstance()->IsBusy()) return;
+	if (preloadingIndex_ >= 0 || ScenePreloader::GetInstance()->IsBusy()) {
+		return;
+	}
 	for (size_t i = 0; i < groups_.size(); ++i) {
 		Group& g = groups_[i];
-		if (g.state != State::Queued) continue;
+		if (g.state != State::Queued) {
+			continue;
+		}
 		g.preloadBeginMs = LoadProfiler::NowMs();
 		ScenePreloader::GetInstance()->Begin(ManifestName(g));
 		if (ScenePreloader::GetInstance()->IsBusy()) {
@@ -110,7 +137,9 @@ void StageStreaming::StartQueuedPreload() {
 
 void StageStreaming::Create(size_t index) {
 	Group& g = groups_[index];
-	if (g.state == State::Created || !host_) return;
+	if (g.state == State::Created || !host_) {
+		return;
+	}
 
 	// 先読みの途中の物を同期で触ると壊れる（16 番 §2.8）ので、何を読んでいても先に残りを済ませる。
 	// 地形の層の配列のように、別のグループと同じテクスチャを使う物もある
@@ -127,7 +156,9 @@ void StageStreaming::Create(size_t index) {
 	// 作るときに読まれた物を記録して、このグループの先読みのマニフェストにする
 	preloader->BeginRecording();
 #endif
-	if (!g.prefabs.empty()) host_->WarmPrefabModels(g.prefabs);
+	if (!g.prefabs.empty()) {
+		host_->WarmPrefabModels(g.prefabs);
+	}
 	host_->CreateStreamGroup(g.name);
 #ifdef _DEBUG
 	preloader->EndRecording(ManifestName(g));
@@ -137,7 +168,9 @@ void StageStreaming::Create(size_t index) {
 
 void StageStreaming::Unload(size_t index) {
 	Group& g = groups_[index];
-	if (g.state != State::Created || !host_) return;
+	if (g.state != State::Created || !host_) {
+		return;
+	}
 	const double start = LoadProfiler::NowMs();
 	const size_t count = host_->DestroyStreamGroup(g.name);
 	SessionLogger::GetInstance()->Write(SessionLogger::Category::Profile, SessionLogger::Level::Info,
@@ -147,12 +180,18 @@ void StageStreaming::Unload(size_t index) {
 
 void StageStreaming::LoadTuning(const JsonValue& node) {
 	const JsonValue& groups = node["groups"];
-	if (!groups.IsArray()) return;
+	if (!groups.IsArray()) {
+		return;
+	}
 	// JSON にあるグループだけ既定値を上書きする（後から足したグループ＝古い JSON に無い物は既定値のまま残す）
 	for (const JsonValue& e : groups.AsArray()) {
-		if (!e.IsObject()) continue;
+		if (!e.IsObject()) {
+			continue;
+		}
 		const std::string name = e["name"].AsString(std::string());
-		if (name.empty()) continue;
+		if (name.empty()) {
+			continue;
+		}
 		auto it = std::find_if(groups_.begin(), groups_.end(), [&](const Group& g) { return g.name == name; });
 		if (it == groups_.end()) {
 			Group added;
@@ -169,7 +208,9 @@ void StageStreaming::LoadTuning(const JsonValue& node) {
 		if (prefabs.IsArray()) {
 			g.prefabs.clear();
 			for (const JsonValue& p : prefabs.AsArray()) {
-				if (p.IsString()) g.prefabs.push_back(p.AsString());
+				if (p.IsString()) {
+					g.prefabs.push_back(p.AsString());
+				}
 			}
 		}
 	}
@@ -219,21 +260,31 @@ bool StageStreaming::OnImGui() {
 			host_ ? host_->GetPendingStreamEntityCount(g.name) : size_t{ 0 });
 		ImGui::SetNextItemWidth(kTimeFieldWidth);
 		ImGui::DragFloat("Preload (s)", &g.preloadSec, 0.5f, 0.0f, 1800.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(kTimeFieldWidth);
 		ImGui::DragFloat("Show (s)", &g.showSec, 0.5f, 0.0f, 1800.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(kTimeFieldWidth);
 		ImGui::DragFloat("Unload (s)", &g.unloadSec, 0.5f, 0.0f, 1800.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		if (!created) {
 			ImGui::SameLine();
-			if (ImGui::SmallButton("今作る")) Create(i);
+			if (ImGui::SmallButton("今作る")) {
+				Create(i);
+			}
 		} else if (g.unloadSec > 0.0f) {
 			ImGui::SameLine();
-			if (ImGui::SmallButton("今捨てる")) Unload(i);
+			if (ImGui::SmallButton("今捨てる")) {
+				Unload(i);
+			}
 		}
 		ImGui::PopID();
 	}

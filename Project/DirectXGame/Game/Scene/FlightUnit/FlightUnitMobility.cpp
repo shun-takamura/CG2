@@ -77,7 +77,9 @@ void FlightUnitMobility::UpdateModels(const Matrix4x4& backpackWorld) {
 		const Matrix4x4 groupWorld = Multiply(MakeAffineMatrix(groupMounts_[g]), backpackWorld);
 		for (int p = 0; p < kPlateCount; ++p) {
 			Transform local = LerpTransform(closedPlates_[p], openPlates_[p], k);
-			if (g == 1) local = MirroredX(local);
+			if (g == 1) {
+				local = MirroredX(local);
+			}
 			const Matrix4x4 w = Multiply(MakeAffineMatrix(local), groupWorld);
 			if (auto& m = group.plates[p]) {
 				m->SetWorldMatrixOverride(w);
@@ -91,28 +93,44 @@ void FlightUnitMobility::UpdateModels(const Matrix4x4& backpackWorld) {
 
 void FlightUnitMobility::DrawModels(DirectXCore* dxCore, bool idPass) {
 	for (const Group& g : groups_) {
-		if (!g.placed) continue;
+		if (!g.placed) {
+			continue;
+		}
 		for (const auto& m : g.plates) {
-			if (!m) continue;
-			if (idPass) m->DrawIdPass(dxCore); else m->Draw(dxCore);
+			if (!m) {
+				continue;
+			}
+			if (idPass) {
+				m->DrawIdPass(dxCore);
+			} else {
+				m->Draw(dxCore);
+			}
 		}
 	}
 }
 
 bool FlightUnitMobility::Activate() {
-	if (!host_) return false;
+	if (!host_) {
+		return false;
+	}
 	// ほかの演出が World を握っている間は出さない（ジャスト回避・必殺技・Aim オーサリング）
-	if (host_->GetTimeScale(TimeGroup::World) < kNormalTimeScale) return false;
+	if (host_->GetTimeScale(TimeGroup::World) < kNormalTimeScale) {
+		return false;
+	}
 	active_ = true;
 	timer_ = 0.0f;
 	return true;
 }
 
 void FlightUnitMobility::Cancel(bool restoreTime) {
-	if (!active_) return;
+	if (!active_) {
+		return;
+	}
 	active_ = false;
 	timer_ = 0.0f;
-	if (restoreTime && host_) host_->SetTimeScale(TimeGroup::World, 1.0f);
+	if (restoreTime && host_) {
+		host_->SetTimeScale(TimeGroup::World, 1.0f);
+	}
 }
 
 float FlightUnitMobility::GetActiveRatio() const {
@@ -123,9 +141,14 @@ float FlightUnitMobility::GetActiveRatio() const {
 void FlightUnitMobility::Update(float dt, bool canAct) {
 	(void)canAct;
 	// ウィングはスローの間だけ開く（実時間で動かす）
-	if (active_) openness_ = openTime_ > kMinSeconds ? (std::min)(1.0f, openness_ + dt / openTime_) : 1.0f;
-	else openness_ = closeTime_ > kMinSeconds ? (std::max)(0.0f, openness_ - dt / closeTime_) : 0.0f;
-	if (!active_ || !host_) return;
+	if (active_) {
+		openness_ = openTime_ > kMinSeconds ? (std::min)(1.0f, openness_ + dt / openTime_) : 1.0f;
+	} else {
+		openness_ = closeTime_ > kMinSeconds ? (std::max)(0.0f, openness_ - dt / closeTime_) : 0.0f;
+	}
+	if (!active_ || !host_) {
+		return;
+	}
 	timer_ += dt;
 	const float d = slowDuration_[LevelIndex()];
 	if (timer_ >= d) {
@@ -134,8 +157,12 @@ void FlightUnitMobility::Update(float dt, bool canAct) {
 	}
 	// 入り・抜けを短く補間する（1.0 ⇄ slowWorld_）
 	float k = 1.0f;
-	if (easeIn_ > kMinSeconds && timer_ < easeIn_) k = timer_ / easeIn_;
-	if (easeOut_ > kMinSeconds && d - timer_ < easeOut_) k = (std::min)(k, (d - timer_) / easeOut_);
+	if (easeIn_ > kMinSeconds && timer_ < easeIn_) {
+		k = timer_ / easeIn_;
+	}
+	if (easeOut_ > kMinSeconds && d - timer_ < easeOut_) {
+		k = (std::min)(k, (d - timer_) / easeOut_);
+	}
 	host_->SetTimeScale(TimeGroup::World, 1.0f + (slowWorld_ - 1.0f) * k);
 }
 
@@ -215,7 +242,9 @@ void FlightUnitMobility::OnImGui() {
 		DragTransform("WingMountL", groupMounts_[0]);
 		ImGui::SeparatorText("Right wing");
 		DragTransform("WingMountR", groupMounts_[1]);
-		if (ImGui::Button("Right = mirror of Left##MobilityWing")) groupMounts_[1] = MirroredX(groupMounts_[0]);
+		if (ImGui::Button("Right = mirror of Left##MobilityWing")) {
+			groupMounts_[1] = MirroredX(groupMounts_[0]);
+		}
 		ImGui::TreePop();
 	}
 	const char* plateNames[kPlateCount] = { "Back (body side, fixed)", "Middle", "Front (camera side)" };

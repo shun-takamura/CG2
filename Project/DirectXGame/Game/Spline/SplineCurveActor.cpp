@@ -31,8 +31,12 @@ namespace {
 	/// <param name="i">番号</param>
 	/// <returns>制御点</returns>
 	const Vector3& Clamped(const std::vector<Vector3>& pts, int i) {
-		if (i < 0) return pts.front();
-		if (i >= static_cast<int>(pts.size())) return pts.back();
+		if (i < 0) {
+			return pts.front();
+		}
+		if (i >= static_cast<int>(pts.size())) {
+			return pts.back();
+		}
 		return pts[i];
 	}
 }
@@ -56,8 +60,12 @@ Vector3* SplineCurveActor::GetEditableTranslate() {
 
 Vector3 SplineCurveActor::Sample(float t01) const {
 	const size_t n = points_.size();
-	if (n == 0) return { 0, 0, 0 };
-	if (n == 1) return points_[0];
+	if (n == 0) {
+		return { 0, 0, 0 };
+	}
+	if (n == 1) {
+		return points_[0];
+	}
 	if (n == 2) {
 		// 線形補間
 		float t = std::clamp(t01, 0.0f, 1.0f);
@@ -99,8 +107,12 @@ Vector3 SplineCurveActor::Sample(float t01) const {
 }
 
 void SplineCurveActor::DrawDebug() const {
-	if (!IsVisibleInEditor()) return;
-	if (points_.empty()) return;
+	if (!IsVisibleInEditor()) {
+		return;
+	}
+	if (points_.empty()) {
+		return;
+	}
 
 	float r, g, b, a;
 	GetTagColor(Gameplay::Of(this).GetTag(), r, g, b, a);

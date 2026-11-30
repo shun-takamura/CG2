@@ -69,7 +69,9 @@ inline std::string_view GetActionName(Action a) {
 inline Action ActionFromName(std::string_view name) {
 	for (int i = 0; i < static_cast<int>(Action::Count); ++i) {
 		Action a = static_cast<Action>(i);
-		if (GetActionName(a) == name) return a;
+		if (GetActionName(a) == name) {
+			return a;
+		}
 	}
 	return Action::Count;
 }

@@ -47,7 +47,9 @@ void InspectorWindow::OnDraw() {
                     if (ImGui::Selectable(manager_->GetEntityGroupName(i), sel)) {
                         manager_->SetEntityGroup(selected, i);
                     }
-                    if (sel) ImGui::SetItemDefaultFocus();
+                    if (sel) {
+                        ImGui::SetItemDefaultFocus();
+                    }
                 }
                 ImGui::EndCombo();
             }
@@ -112,7 +114,9 @@ void InspectorWindow::OnDraw() {
     // ゲーム固有のコンポーネント欄はここから差し込まれる。
     // CollapsingHeader は登録側が自前で出す（エンジンは包まない）。
     for (const auto& section : manager_->GetInspectorSections()) {
-        if (section.draw) section.draw(selected);
+        if (section.draw) {
+            section.draw(selected);
+        }
     }
 
 #endif // DEBUG

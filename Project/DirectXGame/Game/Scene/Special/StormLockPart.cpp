@@ -88,7 +88,9 @@ void StormLockPart::Initialize(ISpecialMoveHost* host, Camera* camera) {
 
 void StormLockPart::Finalize() {
 	if (barrierEffectHandle_ != kInvalidEffectHandle) {
-		if (auto* em = EffectManager::GetInstance()) em->Stop(barrierEffectHandle_);
+		if (auto* em = EffectManager::GetInstance()) {
+			em->Stop(barrierEffectHandle_);
+		}
 		barrierEffectHandle_ = kInvalidEffectHandle;
 	}
 	trash_.clear();
@@ -135,9 +137,13 @@ bool StormLockPart::Update(float worldDt, float realDt) {
 }
 
 void StormLockPart::ApplyCamera() {
-	if (!camera_) return;
+	if (!camera_) {
+		return;
+	}
 	// 今のカメラから forward 逆＋up へ引く（全フェーズ）。全て 0 ならカメラに触れない（FOV の浮動小数ドリフトを避ける）
-	if (camPullback_ == 0.0f && camUpAdd_ == 0.0f && camFovAdd_ == 0.0f) return;
+	if (camPullback_ == 0.0f && camUpAdd_ == 0.0f && camFovAdd_ == 0.0f) {
+		return;
+	}
 
 	const Vector3 eye = camera_->GetTranslate();
 	const Matrix4x4 rot = MakeCameraRotateMatrix(camera_->GetRotate());
@@ -162,7 +168,9 @@ void StormLockPart::Reset() {
 
 	// バリア本体エフェクトを停止
 	if (barrierEffectHandle_ != kInvalidEffectHandle) {
-		if (auto* em = EffectManager::GetInstance()) em->Stop(barrierEffectHandle_);
+		if (auto* em = EffectManager::GetInstance()) {
+			em->Stop(barrierEffectHandle_);
+		}
 		barrierEffectHandle_ = kInvalidEffectHandle;
 	}
 	// バリア・ロックオン可視化・電撃は遅延削除へ（GPU が前フレームの commandList で参照中の可能性あり）
@@ -180,10 +188,14 @@ void StormLockPart::Reset() {
 
 void StormLockPart::UpdateTrash(float realDt) {
 	// バリア可視化プリミティブの CB 更新（位置は UpdateBarrier で毎フレ反映済み）
-	if (barrierVis_) barrierVis_->Update(camera_, realDt);
+	if (barrierVis_) {
+		barrierVis_->Update(camera_, realDt);
+	}
 
 	for (auto& e : trash_) {
-		if (e.framesLeft > 0) --e.framesLeft;
+		if (e.framesLeft > 0) {
+			--e.framesLeft;
+		}
 	}
 	trash_.erase(std::remove_if(trash_.begin(), trash_.end(),
 		[](const TrashEntry& e) { return e.framesLeft <= 0; }), trash_.end());
@@ -191,27 +203,41 @@ void StormLockPart::UpdateTrash(float realDt) {
 
 void StormLockPart::Draw() {
 	// バリア可視化（半透明球）。既定では非表示（ワイヤ球のみ）
-	if (barrierFillOn_ && barrierVis_) barrierVis_->Draw();
+	if (barrierFillOn_ && barrierVis_) {
+		barrierVis_->Draw();
+	}
 	// ロックオン可視化（線・リング・キューブ）
 	for (auto& t : lockonTargets_) {
-		if (!t.visualsCreated) continue;
+		if (!t.visualsCreated) {
+			continue;
+		}
 		for (int i = 0; i < kLockonLineCount; ++i) if (t.lines[i]) t.lines[i]->Draw();
-		if (t.ring) t.ring->Draw();
-		if (t.cube) t.cube->Draw();
+		if (t.ring) {
+			t.ring->Draw();
+		}
+		if (t.cube) {
+			t.cube->Draw();
+		}
 	}
 	// チャージ電撃（複数本）
 	for (auto& b : chargeBolts_) {
-		if (b.rt && b.rt->IsActive()) b.rt->Draw();
+		if (b.rt && b.rt->IsActive()) {
+			b.rt->Draw();
+		}
 	}
 	// 発射の雷
 	for (auto& fb : fireBolts_) {
-		if (fb.rt && fb.rt->IsActive()) fb.rt->Draw();
+		if (fb.rt && fb.rt->IsActive()) {
+			fb.rt->Draw();
+		}
 	}
 	// 光の翼は GPU パーティクル群（special_wing_*）として DrawGlobalEffects が自動描画
 }
 
 void StormLockPart::CollectScreenTargets(std::vector<std::pair<IImGuiEditable*, bool>>& out) {
-	if (!camera_) return;
+	if (!camera_) {
+		return;
+	}
 	const Matrix4x4& vp = camera_->GetViewProjectionMatrix();
 	// カメラの前方にあるか（clip.w > 0）と XY が画面内かだけで判定。
 	// レールSTG では弾や敵が far plane 近くを飛ぶことが多いので、奥行きフィルタは敢えてかけない
@@ -219,12 +245,16 @@ void StormLockPart::CollectScreenTargets(std::vector<std::pair<IImGuiEditable*, 
 		const float cx = w.x * vp.m[0][0] + w.y * vp.m[1][0] + w.z * vp.m[2][0] + vp.m[3][0];
 		const float cy = w.x * vp.m[0][1] + w.y * vp.m[1][1] + w.z * vp.m[2][1] + vp.m[3][1];
 		const float cw = w.x * vp.m[0][3] + w.y * vp.m[1][3] + w.z * vp.m[2][3] + vp.m[3][3];
-		if (cw <= 0.0f) return false;
+		if (cw <= 0.0f) {
+			return false;
+		}
 		return std::abs(cx / cw) <= 1.0f && std::abs(cy / cw) <= 1.0f;
 	};
 	auto push = [&](IImGuiEditable* e, bool isBullet) {
 		const Vector3* p = e ? e->GetEditableTranslate() : nullptr;
-		if (p && isVisibleInClip(*p)) out.emplace_back(e, isBullet);
+		if (p && isVisibleInClip(*p)) {
+			out.emplace_back(e, isBullet);
+		}
 	};
 	std::vector<IImGuiEditable*> list;
 	host_->CollectEnemyBullets(list);
@@ -235,14 +265,18 @@ void StormLockPart::CollectScreenTargets(std::vector<std::pair<IImGuiEditable*, 
 }
 
 void StormLockPart::TrashRenderer(std::unique_ptr<EffectPrimitiveRenderer>& r) {
-	if (!r) return;
+	if (!r) {
+		return;
+	}
 	TrashEntry e;
 	e.renderer = std::move(r);
 	trash_.push_back(std::move(e));
 }
 
 void StormLockPart::TrashLightning(std::unique_ptr<LightningRuntime>& rt) {
-	if (!rt) return;
+	if (!rt) {
+		return;
+	}
 	TrashEntry e;
 	e.lightning = std::move(rt);
 	trash_.push_back(std::move(e));
@@ -262,7 +296,9 @@ void StormLockPart::LoadTuning(const JsonValue& sg) {
 	barrierRadius_   = static_cast<float>(sg["stormLockBarrierRadius"].AsDouble(barrierRadius_));
 	barrierDuration_ = static_cast<float>(sg["stormLockBarrierDuration"].AsDouble(barrierDuration_));
 	barrierFillOn_   = sg["stormLockBarrierFill"].AsBool(barrierFillOn_);
-	if (sg["stormLockBarrierEffect"].IsString()) barrierEffectName_ = sg["stormLockBarrierEffect"].AsString();
+	if (sg["stormLockBarrierEffect"].IsString()) {
+		barrierEffectName_ = sg["stormLockBarrierEffect"].AsString();
+	}
 	// バリアのワイヤーフレーム球
 	const JsonValue& wf = sg["stormLockBarrierWire"];
 	if (wf.IsObject()) {
@@ -562,7 +598,9 @@ void StormLockPart::UpdateBarrierPhase(float worldDt) {
 }
 
 void StormLockPart::UpdateBarrier() {
-	if (!host_->GetPlayer()) return;
+	if (!host_->GetPlayer()) {
+		return;
+	}
 
 	// バリア球の中心 = プレイヤー体の中心（足元原点 + offset）。毎フレ追従。
 	// Fire 中はレールカメラが進行してプレイヤーのワールド位置も前進するため、
@@ -617,7 +655,9 @@ void StormLockPart::UpdateBarrier() {
 
 void StormLockPart::DrawBarrierWireframe(const Vector3& center) {
 	auto* lr = LineRenderer::GetInstance();
-	if (!lr) return;
+	if (!lr) {
+		return;
+	}
 
 	const float R   = barrierRadius_;
 	const int meridians = (std::max)(1, barrierWireMeridians_);
@@ -643,7 +683,9 @@ void StormLockPart::DrawBarrierWireframe(const Vector3& center) {
 			const float t = static_cast<float>(i) / seg * 2.0f * kPi;
 			const float st = std::sin(t), ct = std::cos(t);
 			const Vector3 p = toWorld(R * (st * cphi), R * ct, R * (st * sphi));
-			if (i > 0) lr->AddLine(prev, p, barrierWireColorGold_);
+			if (i > 0) {
+				lr->AddLine(prev, p, barrierWireColorGold_);
+			}
 			prev = p;
 		}
 	}
@@ -657,16 +699,22 @@ void StormLockPart::DrawBarrierWireframe(const Vector3& center) {
 		for (int i = 0; i <= seg; ++i) {
 			const float a = static_cast<float>(i) / seg * 2.0f * kPi;
 			const Vector3 p = toWorld(R * (rxz * std::cos(a)), R * y, R * (rxz * std::sin(a)));
-			if (i > 0) lr->AddLine(prev, p, barrierWireColorPink_);
+			if (i > 0) {
+				lr->AddLine(prev, p, barrierWireColorPink_);
+			}
 			prev = p;
 		}
 	}
 }
 
 void StormLockPart::UpdateWings() {
-	if (!wingOn_) return;
+	if (!wingOn_) {
+		return;
+	}
 	auto* gpu = Game::GetGPUParticleManager();
-	if (!gpu) return;
+	if (!gpu) {
+		return;
+	}
 
 	const int arms = (std::max)(1, wingArmCount_);
 	const Vector3 center = host_->GetSpecialPlayerCenter();
@@ -717,7 +765,9 @@ void StormLockPart::EnterLockonPhase() {
 void StormLockPart::EnumerateLockonTargets() {
 	IImGuiEditable* player = host_->GetPlayer();
 	const Vector3* pp = player ? player->GetEditableTranslate() : nullptr;
-	if (!camera_ || !pp) return;
+	if (!camera_ || !pp) {
+		return;
+	}
 	const Vector3 playerPos = *pp;
 
 	struct Candidate {
@@ -753,7 +803,9 @@ void StormLockPart::EnumerateLockonTargets() {
 }
 
 void StormLockPart::SpawnLockonVisuals(LockonTarget& t) {
-	if (t.visualsCreated) return;
+	if (t.visualsCreated) {
+		return;
+	}
 
 	// 3本の線（薄い Plane、Full Billboard、Blend=Add で発光感）
 	for (int i = 0; i < kLockonLineCount; ++i) {
@@ -801,9 +853,13 @@ void StormLockPart::SpawnLockonVisuals(LockonTarget& t) {
 
 void StormLockPart::UpdateLockonTargetVisuals(LockonTarget& t, float localTime) {
 	// ターゲットのワールド位置を取得（敵 or 弾が消えていたら 0 で抜ける）
-	if (!t.entity) return;
+	if (!t.entity) {
+		return;
+	}
 	const Vector3* tp = t.entity->GetEditableTranslate();
-	if (!tp) return;
+	if (!tp) {
+		return;
+	}
 	const Vector3 enemyPos = *tp;
 	const float r = t.radius;
 
@@ -834,7 +890,9 @@ void StormLockPart::UpdateLockonTargetVisuals(LockonTarget& t, float localTime) 
 	const float midDist   = (innerDist + outerDist) * 0.5f;
 
 	for (int i = 0; i < kLockonLineCount; ++i) {
-		if (!t.lines[i]) continue;
+		if (!t.lines[i]) {
+			continue;
+		}
 		if (!lineVisible) {
 			t.lines[i]->SetScale({ 0.0f, 0.0f, 1.0f });
 			continue;
@@ -903,8 +961,12 @@ void StormLockPart::UpdateLockonTargetVisuals(LockonTarget& t, float localTime) 
 	// Update（CB書き込み）。dt=0 でも位置/scale/color は反映される
 	const float realDt = realDt_;
 	for (int i = 0; i < kLockonLineCount; ++i) if (t.lines[i]) t.lines[i]->Update(camera_, realDt);
-	if (t.ring) t.ring->Update(camera_, realDt);
-	if (t.cube) t.cube->Update(camera_, realDt);
+	if (t.ring) {
+		t.ring->Update(camera_, realDt);
+	}
+	if (t.cube) {
+		t.cube->Update(camera_, realDt);
+	}
 }
 
 void StormLockPart::UpdateLockonPhase(float realDt) {
@@ -913,11 +975,15 @@ void StormLockPart::UpdateLockonPhase(float realDt) {
 	// 各ターゲットの可視化生成・更新
 	for (auto& t : lockonTargets_) {
 		// ターゲットが消えていたらスキップ（敵が破壊済み or 弾消滅）
-		if (!t.entity) continue;
+		if (!t.entity) {
+			continue;
+		}
 		// 弾は remainingLifetime<0 で消滅予定だが Phase 2 では World=0 なので生きてる想定
 
 		const float localTime = lockonTimer_ - t.startTime;
-		if (localTime < 0.0f) continue; // まだ開始してない
+		if (localTime < 0.0f) { // まだ開始してない
+			continue;
+		}
 
 		if (!t.visualsCreated) {
 			SpawnLockonVisuals(t);
@@ -993,7 +1059,9 @@ void StormLockPart::UpdateLockonPhase(float realDt) {
 		std::uniform_real_distribution<float> distAngle(0.0f, 2.0f * kPi);
 
 		for (auto& b : chargeBolts_) {
-			if (!b.rt) continue;
+			if (!b.rt) {
+				continue;
+			}
 
 			// 再生成タイミングに到達したら角度をランダムに更新
 			if (lockonTimer_ >= b.nextRegenTime) {
@@ -1042,8 +1110,12 @@ void StormLockPart::EnterFirePhase() {
 	fireQueue_.clear();
 	fireProcessed_.clear();
 	for (auto& t : lockonTargets_) {
-		if (!t.entity) continue;
-		if (!fireProcessed_.insert(t.entity).second) continue;
+		if (!t.entity) {
+			continue;
+		}
+		if (!fireProcessed_.insert(t.entity).second) {
+			continue;
+		}
 		FireQueueItem item;
 		item.entity   = t.entity;
 		item.isBullet = t.isBullet;
@@ -1075,12 +1147,18 @@ void StormLockPart::UpdateFirePhase(float dt) {
 		for (auto& fb : fireBolts_) if (fb.entity) activeSet.insert(fb.entity);
 		for (auto& s : screen) {
 			IImGuiEditable* e = s.first;
-			if (fireProcessed_.count(e)) continue; // 既処理（発射済み）
-			if (activeSet.count(e)) continue;             // 発射中
+			if (fireProcessed_.count(e)) { // 既処理（発射済み）
+				continue;
+			}
+			if (activeSet.count(e)) { // 発射中
+				continue;
+			}
 			// queue 内の重複
 			bool inQueue = false;
 			for (auto& q : fireQueue_) { if (q.entity == e) { inQueue = true; break; } }
-			if (inQueue) continue;
+			if (inQueue) {
+				continue;
+			}
 			FireQueueItem item; item.entity = e; item.isBullet = s.second;
 			fireQueue_.push_back(item);
 		}
@@ -1094,7 +1172,9 @@ void StormLockPart::UpdateFirePhase(float dt) {
 			FireQueueItem item = fireQueue_.front();
 			fireQueue_.erase(fireQueue_.begin());
 			// 弾は primitive ポインタ、敵は entity ポインタ。いずれも動的コンテナで生存確認できる
-			if (!host_->IsEnemyAlive(item.entity)) continue; // 既に消滅 → スキップ
+			if (!host_->IsEnemyAlive(item.entity)) { // 既に消滅 → スキップ
+				continue;
+			}
 			fireProcessed_.insert(item.entity);
 
 			FireBolt fb;
@@ -1126,7 +1206,9 @@ void StormLockPart::UpdateFirePhase(float dt) {
 
 	// ----- 各 bolt の更新（追従・ダメージティック・終了判定）-----
 	for (auto& fb : fireBolts_) {
-		if (fb.done) continue;
+		if (fb.done) {
+			continue;
+		}
 		if (!fb.rt) { fb.done = true; continue; }
 
 		// ターゲット生存確認（World 再開中は sweep でポインタが無効化されうる）
@@ -1147,7 +1229,9 @@ void StormLockPart::UpdateFirePhase(float dt) {
 		float gu = (fireGrowTime_ > kMinGrowSeconds)
 			? (std::clamp)(fb.elapsed / fireGrowTime_, 0.0f, 1.0f)
 			: 1.0f;
-		if (gu < kMinGrowRatio) gu = kMinGrowRatio; // 0 長（空メッシュ）回避＆最低限の見える長さ確保
+		if (gu < kMinGrowRatio) { // 0 長（空メッシュ）回避＆最低限の見える長さ確保
+			gu = kMinGrowRatio;
+		}
 		const Vector3 renderEnd = {
 			s.x + (fb.lastTargetPos.x - s.x) * gu,
 			s.y + (fb.lastTargetPos.y - s.y) * gu,
@@ -1183,7 +1267,9 @@ void StormLockPart::UpdateFirePhase(float dt) {
 
 	// ----- 終了した bolt を trash へ回収 -----
 	for (auto& fb : fireBolts_) {
-		if (fb.done) TrashLightning(fb.rt);
+		if (fb.done) {
+			TrashLightning(fb.rt);
+		}
 	}
 	fireBolts_.erase(
 		std::remove_if(fireBolts_.begin(), fireBolts_.end(),

@@ -46,8 +46,12 @@ namespace {
     /// <param name="v">表示領域の幅か高さ [px]</param>
     /// <returns>RT の一辺 [px]</returns>
     uint32_t SnapRtSize(float v) {
-        if (v < (float)kRtMin) return kRtMin;
-        if (v > (float)kRtMax) return kRtMax;
+        if (v < (float)kRtMin) {
+            return kRtMin;
+        }
+        if (v > (float)kRtMax) {
+            return kRtMax;
+        }
         uint32_t i = static_cast<uint32_t>(v);
         return (i / kRtSizeStep) * kRtSizeStep;
     }
@@ -80,7 +84,9 @@ void EffectEditorWindow::Initialize() {
 }
 
 void EffectEditorWindow::EnsurePostEffect() {
-    if (postEffect_) return;
+    if (postEffect_) {
+        return;
+    }
     // distortion 合成パス用の RS/PSO を用意する。RunDistortionForPreview は外部 SRV と
     // dxCore 共有深度のみ使い内部 RT は使わないので、サイズはプレビュー既定で十分。
     postEffect_ = std::make_unique<PostEffect>();
@@ -102,7 +108,9 @@ void EffectEditorWindow::Finalize() {
 }
 
 void EffectEditorWindow::EnsureRenderTextureSize(uint32_t width, uint32_t height) {
-    if (width == rtWidth_ && height == rtHeight_ && renderTexture_) return;
+    if (width == rtWidth_ && height == rtHeight_ && renderTexture_) {
+        return;
+    }
 
     // 旧 RT を保持して破棄遅延（GPU で参照中の可能性があるため次フレーム冒頭で解放）
     auto swapOut = [](std::unique_ptr<RenderTexture>& live, std::unique_ptr<RenderTexture>& old) {
@@ -151,7 +159,9 @@ void EffectEditorWindow::EnsureRenderTextureSize(uint32_t width, uint32_t height
 }
 
 void EffectEditorWindow::HandleMouseInput() {
-    if (!isHovered_) return;
+    if (!isHovered_) {
+        return;
+    }
 
     ImGuiIO& io = ImGui::GetIO();
     const float orbitSpeed = 0.005f;
@@ -173,7 +183,9 @@ void EffectEditorWindow::HandleMouseInput() {
 
 void EffectEditorWindow::AddGridLines() {
     LineRenderer* lr = LineRenderer::GetInstance();
-    if (!lr) return;
+    if (!lr) {
+        return;
+    }
 
     const Vector4 colorMajor = { 0.5f, 0.5f, 0.55f, 1.0f };
     const Vector4 colorMinor = { 0.25f, 0.25f, 0.28f, 1.0f };
@@ -204,7 +216,9 @@ void EffectEditorWindow::Render() {
     if (oldPreviewBloomRT_) { oldPreviewBloomRT_->Finalize(); oldPreviewBloomRT_.reset(); }
     if (oldPreviewBloomOutputRT_) { oldPreviewBloomOutputRT_->Finalize(); oldPreviewBloomOutputRT_.reset(); }
 
-    if (!renderTexture_ || !isOpen_) return;
+    if (!renderTexture_ || !isOpen_) {
+        return;
+    }
 
     debugCamera_.Update();
     camera_.SetExternalMatrices(
@@ -261,7 +275,9 @@ void EffectEditorWindow::Render() {
     // 「Distortion」トグルが ON のときだけプレビューに歪みを適用する。
     lastFrameDistortionApplied_ = false;
     // 自前 PostEffect は初回の歪み利用時に遅延生成する（起動時は TextureManager 未準備のため）。
-    if (previewDistortion_) EnsurePostEffect();
+    if (previewDistortion_) {
+        EnsurePostEffect();
+    }
     PostEffect* postEffect = postEffect_.get();
     const bool distortionOn = previewDistortion_ && postEffect && postEffect->distortion;
 
@@ -348,30 +364,37 @@ void EffectEditorWindow::OnDraw() {
             auto inRange = [](int i, size_t n) { return i >= 0 && i < static_cast<int>(n); };
             switch (r.kind) {
             case EffectComponentEditable::Kind::Primitive:
-                if (inRange(r.index, editBuffer_.primitives.size()))
+                if (inRange(r.index, editBuffer_.primitives.size())) {
                     editBuffer_.primitives.erase(editBuffer_.primitives.begin() + r.index);
+                }
                 break;
             case EffectComponentEditable::Kind::Particle:
-                if (inRange(r.index, editBuffer_.particles.size()))
+                if (inRange(r.index, editBuffer_.particles.size())) {
                     editBuffer_.particles.erase(editBuffer_.particles.begin() + r.index);
+                }
                 break;
             case EffectComponentEditable::Kind::Light:
-                if (inRange(r.index, editBuffer_.lights.size()))
+                if (inRange(r.index, editBuffer_.lights.size())) {
                     editBuffer_.lights.erase(editBuffer_.lights.begin() + r.index);
+                }
                 break;
             case EffectComponentEditable::Kind::Sound:
-                if (inRange(r.index, editBuffer_.sounds.size()))
+                if (inRange(r.index, editBuffer_.sounds.size())) {
                     editBuffer_.sounds.erase(editBuffer_.sounds.begin() + r.index);
+                }
                 break;
             case EffectComponentEditable::Kind::Ribbon:
-                if (inRange(r.index, editBuffer_.ribbons.size()))
+                if (inRange(r.index, editBuffer_.ribbons.size())) {
                     editBuffer_.ribbons.erase(editBuffer_.ribbons.begin() + r.index);
+                }
                 break;
             }
         }
         pendingRemovals_.clear();
         editBufferDirty_ = true;
-        if (selection_) selection_->SetSelected(nullptr);
+        if (selection_) {
+            selection_->SetSelected(nullptr);
+        }
         RebuildEditables();
     }
 
@@ -381,8 +404,9 @@ void EffectEditorWindow::OnDraw() {
         for (const auto& r : pendingDuplications_) {
             switch (r.kind) {
             case EffectComponentEditable::Kind::Primitive:
-                if (inRange(r.index, editBuffer_.primitives.size()))
+                if (inRange(r.index, editBuffer_.primitives.size())) {
                     editBuffer_.primitives.push_back(editBuffer_.primitives[r.index]);
+                }
                 break;
             case EffectComponentEditable::Kind::Particle:
                 if (inRange(r.index, editBuffer_.particles.size())) {
@@ -393,7 +417,9 @@ void EffectEditorWindow::OnDraw() {
                         const std::string base = copy.gpuParticleGroupName;
                         auto used = [&](const std::string& n) {
                             for (const auto& p : editBuffer_.particles)
-                                if (p.gpuParticleGroupName == n) return true;
+                                if (p.gpuParticleGroupName == n) {
+                                    return true;
+                                }
                             return false;
                         };
                         std::string candidate = base;
@@ -406,16 +432,19 @@ void EffectEditorWindow::OnDraw() {
                 }
                 break;
             case EffectComponentEditable::Kind::Light:
-                if (inRange(r.index, editBuffer_.lights.size()))
+                if (inRange(r.index, editBuffer_.lights.size())) {
                     editBuffer_.lights.push_back(editBuffer_.lights[r.index]);
+                }
                 break;
             case EffectComponentEditable::Kind::Sound:
-                if (inRange(r.index, editBuffer_.sounds.size()))
+                if (inRange(r.index, editBuffer_.sounds.size())) {
                     editBuffer_.sounds.push_back(editBuffer_.sounds[r.index]);
+                }
                 break;
             case EffectComponentEditable::Kind::Ribbon:
-                if (inRange(r.index, editBuffer_.ribbons.size()))
+                if (inRange(r.index, editBuffer_.ribbons.size())) {
                     editBuffer_.ribbons.push_back(editBuffer_.ribbons[r.index]);
+                }
                 break;
             }
         }
@@ -458,7 +487,9 @@ void EffectEditorWindow::OnDraw() {
         ImGui::SetNextItemWidth(kComboWidth);
         if (ImGui::BeginCombo("##mergeSrc", mergeSel.c_str())) {
             for (const auto& name : defs) {
-                if (ImGui::Selectable(name.c_str(), name == mergeSel)) mergeSel = name;
+                if (ImGui::Selectable(name.c_str(), name == mergeSel)) {
+                    mergeSel = name;
+                }
             }
             ImGui::EndCombo();
         }
@@ -473,13 +504,19 @@ void EffectEditorWindow::OnDraw() {
                 editBufferDirty_ = true;
             }
         }
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("選択したエフェクトのコンポーネント一式を現在の編集に追加（マージ）");
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("選択したエフェクトのコンポーネント一式を現在の編集に追加（マージ）");
+        }
     }
 
     ImGui::InputText("Name", editNameInput_, IM_ARRAYSIZE(editNameInput_));
-    if (ImGui::Button("Save")) SaveCurrent();
+    if (ImGui::Button("Save")) {
+        SaveCurrent();
+    }
     ImGui::SameLine();
-    if (editBufferDirty_) ImGui::TextColored(kModifiedTextColor, "(modified)");
+    if (editBufferDirty_) {
+        ImGui::TextColored(kModifiedTextColor, "(modified)");
+    }
 
     ImGui::DragFloat("Total Duration", &editBuffer_.totalDuration, 0.05f, 0.0f, 60.0f);
     if (ImGui::Checkbox("Loop", &editBuffer_.loop)) {
@@ -520,7 +557,9 @@ void EffectEditorWindow::OnDraw() {
     ImGui::SameLine();
     {
         bool loopPrev = em->GetPreviewLoop();
-        if (ImGui::Checkbox("Loop preview", &loopPrev)) em->SetPreviewLoop(loopPrev);
+        if (ImGui::Checkbox("Loop preview", &loopPrev)) {
+            em->SetPreviewLoop(loopPrev);
+        }
         if (ImGui::IsItemHovered()) {
             ImGui::SetTooltip("ON: 寿命を終えても自動的に頭から再生し続ける（編集中の常時プレビュー）。\n"
                               "OFF: 1回再生して終了。");
@@ -530,7 +569,9 @@ void EffectEditorWindow::OnDraw() {
     // 再生速度
     ImGui::SetNextItemWidth(kComboWidth);
     ImGui::DragFloat("Speed", &previewSpeed_, 0.01f, 0.0f, 4.0f, "%.2fx");
-    if (previewSpeed_ < 0.0f) previewSpeed_ = 0.0f;
+    if (previewSpeed_ < 0.0f) {
+        previewSpeed_ = 0.0f;
+    }
 
     // 動かす（弾の尾・ビームの確認）
     DrawPreviewMotionUI();
@@ -570,16 +611,22 @@ void EffectEditorWindow::OnDraw() {
     // シーン内の他エフェクトのタイムラインを拾わないよう、ハンドル指定で取得する。
     {
         EffectInstance* inst = (previewHandle_ != 0) ? em->GetInstanceByHandle(previewHandle_) : nullptr;
-        if (!inst) previewHandle_ = 0; // 再生終了で無効化
+        if (!inst) { // 再生終了で無効化
+            previewHandle_ = 0;
+        }
         float elapsed = inst ? inst->GetElapsedTime() : 0.0f;
         float total   = inst ? inst->GetTotalDuration() : editBuffer_.totalDuration;
-        if (total < kMinSeekDuration) total = kMinSeekDuration;
+        if (total < kMinSeekDuration) {
+            total = kMinSeekDuration;
+        }
 
         float seekT = std::clamp(elapsed, 0.0f, total);
         char fmt[kSeekLabelBufferSize];
         std::snprintf(fmt, sizeof(fmt), "%.2f / %.2f s", seekT, total);
         if (ImGui::SliderFloat("Seek", &seekT, 0.0f, total, fmt)) {
-            if (inst) em->SeekPreview(std::clamp(seekT, 0.0f, total));
+            if (inst) {
+                em->SeekPreview(std::clamp(seekT, 0.0f, total));
+            }
         }
     }
 
@@ -713,14 +760,18 @@ void EffectEditorWindow::RemoveComponent(EffectComponentEditable::Kind kind, int
     // 次の OnDraw 冒頭で安全に処理するため pending キューへ。
     // 同フレームで重複してクリックされた場合の二重登録を弾く
     for (const auto& r : pendingRemovals_) {
-        if (r.kind == kind && r.index == index) return;
+        if (r.kind == kind && r.index == index) {
+            return;
+        }
     }
     pendingRemovals_.push_back({ kind, index });
 }
 
 void EffectEditorWindow::DuplicateComponent(EffectComponentEditable::Kind kind, int index) {
     for (const auto& r : pendingDuplications_) {
-        if (r.kind == kind && r.index == index) return;
+        if (r.kind == kind && r.index == index) {
+            return;
+        }
     }
     pendingDuplications_.push_back({ kind, index });
 }
@@ -799,7 +850,9 @@ void EffectEditorWindow::UpdatePreviewMotion(float dt) {
         if (previewMotionTravel_ >= range) {
             // 範囲まで進んだら、始めの所から撃ち直す（新しい弾として尾を作り直す）
             previewMotionTravel_ = 0.0f;
-            if (previewHandle_ != 0) EffectManager::GetInstance()->RewindPreview();
+            if (previewHandle_ != 0) {
+                EffectManager::GetInstance()->RewindPreview();
+            }
         }
         previewPos_ = { base.x + forward.x * previewMotionTravel_,
                         base.y + forward.y * previewMotionTravel_,
@@ -810,7 +863,9 @@ void EffectEditorWindow::UpdatePreviewMotion(float dt) {
     case kPreviewMotionCircle: {
         // previewMotionTravel_ は角度。速さ [m/s] ÷ 半径 で角速度
         previewMotionTravel_ += previewMotionSpeed_ / range * dt;
-        if (previewMotionTravel_ > kTwoPi) previewMotionTravel_ -= kTwoPi;
+        if (previewMotionTravel_ > kTwoPi) {
+            previewMotionTravel_ -= kTwoPi;
+        }
         const float a = previewMotionTravel_;
         previewPos_ = { base.x + std::cos(a) * range, base.y, base.z + std::sin(a) * range };
         // 進む向き（円の接線）へ向ける
@@ -826,7 +881,9 @@ void EffectEditorWindow::UpdatePreviewMotion(float dt) {
 
 void EffectEditorWindow::DrawPreviewMotionUI() {
 #ifdef _DEBUG
-    if (!ImGui::CollapsingHeader("Preview Motion / Beam")) return;
+    if (!ImGui::CollapsingHeader("Preview Motion / Beam")) {
+        return;
+    }
     ImGui::SetNextItemWidth(kComboWidth);
     if (ImGui::Combo("Motion", &previewMotion_, kPreviewMotionNames, IM_ARRAYSIZE(kPreviewMotionNames))) {
         previewMotionTravel_ = 0.0f;
@@ -847,18 +904,24 @@ void EffectEditorWindow::DrawPreviewMotionUI() {
         ImGui::DragFloat("Yaw (deg)", &previewMotionYawDeg_, 1.0f, -180.0f, 180.0f);
         ImGui::SetNextItemWidth(kComboWidth);
         ImGui::DragFloat("Pitch (deg)", &previewMotionPitchDeg_, 1.0f, -89.0f, 89.0f);
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("エフェクトの向き（直線の進む向き・ビームの向き。0/0 で +Z）");
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("エフェクトの向き（直線の進む向き・ビームの向き。0/0 で +Z）");
+        }
     }
     bool useBeamLength = previewBeamLength_ >= 0.0f;
     if (ImGui::Checkbox("Override Beam Length", &useBeamLength)) {
         previewBeamLength_ = useBeamLength ? 30.0f : -1.0f;
     }
-    if (ImGui::IsItemHovered()) ImGui::SetTooltip("ゲームから渡すビームの長さの代わり（OFF なら Ribbon の Default Length）");
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("ゲームから渡すビームの長さの代わり（OFF なら Ribbon の Default Length）");
+    }
     if (useBeamLength) {
         ImGui::SameLine();
         ImGui::SetNextItemWidth(kComboWidth);
         ImGui::DragFloat("Beam Length", &previewBeamLength_, 0.1f, 0.0f, 2000.0f, "%.1f m");
-        if (previewBeamLength_ < 0.0f) previewBeamLength_ = 0.0f;
+        if (previewBeamLength_ < 0.0f) {
+            previewBeamLength_ = 0.0f;
+        }
     }
 #endif
 }

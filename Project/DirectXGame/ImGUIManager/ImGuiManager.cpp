@@ -89,19 +89,25 @@ Framework* ImGuiManager::GetHostFramework() const {
 }
 
 int ImGuiManager::GetEntityGroupCount() const {
-    if (!hostHooks_.getEntityGroupCount) return 1;
+    if (!hostHooks_.getEntityGroupCount) {
+        return 1;
+    }
     const int n = hostHooks_.getEntityGroupCount();
     return (n > 0) ? n : 1;
 }
 
 int ImGuiManager::GetEntityGroup(IImGuiEditable* e) const {
-    if (!hostHooks_.getEntityGroup || !e) return 0;
+    if (!hostHooks_.getEntityGroup || !e) {
+        return 0;
+    }
     const int g = hostHooks_.getEntityGroup(e);
     return (g >= 0 && g < GetEntityGroupCount()) ? g : 0;
 }
 
 const char* ImGuiManager::GetEntityGroupName(int group) const {
-    if (!hostHooks_.getEntityGroupName) return "All";
+    if (!hostHooks_.getEntityGroupName) {
+        return "All";
+    }
     const char* n = hostHooks_.getEntityGroupName(group);
     return (n && *n) ? n : "(unnamed)";
 }
@@ -115,12 +121,18 @@ void ImGuiManager::GetEntityGroupColor(int group, float& r, float& g, float& b, 
 }
 
 void ImGuiManager::SetEntityGroup(IImGuiEditable* e, int group) {
-    if (hostHooks_.setEntityGroup && e) hostHooks_.setEntityGroup(e, group);
+    if (hostHooks_.setEntityGroup && e) {
+        hostHooks_.setEntityGroup(e, group);
+    }
 }
 
 Collider* ImGuiManager::GetEntityCollider(IImGuiEditable* e) const {
-    if (!e) return nullptr;
-    if (hostHooks_.getCollider) return hostHooks_.getCollider(e);
+    if (!e) {
+        return nullptr;
+    }
+    if (hostHooks_.getCollider) {
+        return hostHooks_.getCollider(e);
+    }
     return &CollisionSystem::GetInstance()->ColliderOf(e);
 }
 
@@ -128,7 +140,9 @@ void ImGuiManager::AddInspectorSection(const std::string& name,
     std::function<void(IImGuiEditable*)> draw)
 {
 #ifdef _DEBUG
-    if (draw) inspectorSections_.push_back({ name, std::move(draw) });
+    if (draw) {
+        inspectorSections_.push_back({ name, std::move(draw) });
+    }
 #else
     (void)name; (void)draw;
 #endif
@@ -137,7 +151,9 @@ void ImGuiManager::AddInspectorSection(const std::string& name,
 void ImGuiManager::AddAssetBrowserSection(const std::string& name, std::function<void()> draw)
 {
 #ifdef _DEBUG
-    if (draw) assetBrowserSections_.push_back({ name, std::move(draw) });
+    if (draw) {
+        assetBrowserSections_.push_back({ name, std::move(draw) });
+    }
 #else
     (void)name; (void)draw;
 #endif
@@ -145,7 +161,9 @@ void ImGuiManager::AddAssetBrowserSection(const std::string& name, std::function
 
 void ImGuiManager::AddWindow(std::unique_ptr<IImGuiWindow> window) {
 #ifdef _DEBUG
-    if (window) windows_.push_back(std::move(window));
+    if (window) {
+        windows_.push_back(std::move(window));
+    }
 #else
     (void)window;
 #endif
@@ -264,7 +282,9 @@ void ImGuiManager::Initialize(HWND hwnd, DirectXCore* dxCore, SRVManager* srvMan
                 ImGui::Separator();
             }
             // ===== Scene camera info =====
-            if (camera_) camera_->OnImGui();
+            if (camera_) {
+                camera_->OnImGui();
+            }
         }));
     windows_.push_back(std::make_unique<CallbackWindow>("Light",
         [this]() {
@@ -326,9 +346,11 @@ void ImGuiManager::Initialize(HWND hwnd, DirectXCore* dxCore, SRVManager* srvMan
             ImGui::Text("Highlighted (%d):",
                 static_cast<int>(scene->GetHighlights().size()));
             for (auto* e : scene->GetHighlights()) {
-                if (e) ImGui::BulletText("[%u] %s",
-                    static_cast<unsigned>(e->GetObjectId()),
-                    e->GetName().c_str());
+                if (e) {
+                    ImGui::BulletText("[%u] %s",
+                        static_cast<unsigned>(e->GetObjectId()),
+                        e->GetName().c_str());
+                }
             }
         }));
     // Effect Editor（プレビューRT付き）
@@ -404,7 +426,9 @@ void ImGuiManager::Initialize(HWND hwnd, DirectXCore* dxCore, SRVManager* srvMan
             if (ImGui::CollapsingHeader("Global TimeScale", ImGuiTreeNodeFlags_DefaultOpen)) {
                 float globalScale = dxCore_ ? dxCore_->GetTimeScale() : 1.0f;
                 if (ImGui::SliderFloat("Global TimeScale", &globalScale, 0.0f, 4.0f, "%.2f")) {
-                    if (dxCore_) dxCore_->SetTimeScale(globalScale);
+                    if (dxCore_) {
+                        dxCore_->SetTimeScale(globalScale);
+                    }
                 }
                 if (ImGui::Button("Pause##g"))  { if (dxCore_) dxCore_->SetTimeScale(0.0f); }
                 ImGui::SameLine();
@@ -479,7 +503,9 @@ void ImGuiManager::Initialize(HWND hwnd, DirectXCore* dxCore, SRVManager* srvMan
 
 void ImGuiManager::Shutdown() {
 #ifdef _DEBUG
-    if (!isInitialized_) return;
+    if (!isInitialized_) {
+        return;
+    }
 
     windows_.clear();
     editables_.clear();
@@ -501,7 +527,9 @@ void ImGuiManager::Shutdown() {
 void ImGuiManager::BeginFrame() {
 #ifdef _DEBUG
 
-    if (!isInitialized_) return;
+    if (!isInitialized_) {
+        return;
+    }
 
     ImGui_ImplDX12_NewFrame();
     ImGui_ImplWin32_NewFrame();
@@ -512,7 +540,9 @@ void ImGuiManager::BeginFrame() {
 void ImGuiManager::EndFrame() {
 #ifdef _DEBUG
 
-    if (!isInitialized_) return;
+    if (!isInitialized_) {
+        return;
+    }
 
     // DockSpaceの設定
     ImGui::DockSpaceOverViewport(0, nullptr, ImGuiDockNodeFlags_None);
@@ -553,7 +583,9 @@ void ImGuiManager::EndFrame() {
 void ImGuiManager::Register(IImGuiEditable* editable) {
 #ifdef _DEBUG
 
-    if (!editable) return;
+    if (!editable) {
+        return;
+    }
 
     // 重複チェック
     auto it = std::find(editables_.begin(), editables_.end(), editable);
@@ -566,7 +598,9 @@ void ImGuiManager::Register(IImGuiEditable* editable) {
 void ImGuiManager::Unregister(IImGuiEditable* editable) {
 #ifdef _DEBUG
 
-    if (!editable) return;
+    if (!editable) {
+        return;
+    }
 
     // 選択中のオブジェクトなら選択解除
     if (selectedObject_ == editable) {

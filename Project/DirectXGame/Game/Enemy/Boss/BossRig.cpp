@@ -101,10 +101,14 @@ namespace {
 	/// <param name="e">回転を当てる実体（nullptr なら何もしない）</param>
 	/// <param name="rot">当たり判定用のオイラー角 [ラジアン]</param>
 	void ApplyRotate(IImGuiEditable* e, const Vector3& rot) {
-		if (!e) return;
+		if (!e) {
+			return;
+		}
 		e->SetRotate(rot);
 		auto* prim = dynamic_cast<PrimitiveInstance*>(e);
-		if (!prim) return;
+		if (!prim) {
+			return;
+		}
 		const Matrix4x4 m = MakeRotateMatrix(rot);
 		const Vector3 dir{ m.m[1][0], m.m[1][1], m.m[1][2] }; // 当たり判定の +Y（手足の向き）
 		// 軸 = Y × dir、角度 = acos(dir.y)
@@ -137,14 +141,20 @@ void BossRig::Initialize(IBossRigHost* host) {
 void BossRig::Spawn(IImGuiEditable* body) {
 	Clear();
 	body_ = body;
-	if (!host_ || !body_) return;
+	if (!host_ || !body_) {
+		return;
+	}
 	const Vector3* bp = body_->GetEditableTranslate();
-	if (!bp) return;
+	if (!bp) {
+		return;
+	}
 	bodyPos_ = *bp;
 	prevBodyPos_ = *bp;
 	hasPrevBody_ = true;
 	groundY_ = bp->y - bodyHeight_;
-	if (const Vector3* r = body_->GetEditableRotate()) bodyYaw_ = r->y;
+	if (const Vector3* r = body_->GetEditableRotate()) {
+		bodyYaw_ = r->y;
+	}
 	walkPhase_ = 0.0f;
 	walkAmount_ = 0.0f;
 
@@ -153,14 +163,20 @@ void BossRig::Spawn(IImGuiEditable* body) {
 		a = Arm{};
 		a.arm = host_->SpawnRigPiece(kArmPrefab, *bp);
 		a.fist = host_->SpawnRigPiece(kFistPrefab, *bp);
-		if (a.arm) a.lastHp = Gameplay::Of(a.arm).GetHP().currentHP;
+		if (a.arm) {
+			a.lastHp = Gameplay::Of(a.arm).GetHP().currentHP;
+		}
 		Leg& l = legs_[i];
 		l = Leg{};
 		l.leg = host_->SpawnRigPiece(kLegPrefab, *bp);
-		if (l.leg) l.lastHp = Gameplay::Of(l.leg).GetHP().currentHP;
+		if (l.leg) {
+			l.lastHp = Gameplay::Of(l.leg).GetHP().currentHP;
+		}
 		// 部位のダメージは本体へ流れるので、多段ヒットの重複判定は本体単位で数える
 		for (IImGuiEditable* piece : { a.arm, a.fist, l.leg }) {
-			if (piece) Gameplay::Of(piece).SetDamageOwner(body_);
+			if (piece) {
+				Gameplay::Of(piece).SetDamageOwner(body_);
+			}
 		}
 	}
 	Update(0.0f);
@@ -169,14 +185,22 @@ void BossRig::Spawn(IImGuiEditable* body) {
 void BossRig::Clear() {
 	if (host_) {
 		for (Arm& a : arms_) {
-			if (a.arm) host_->DestroyRigPiece(a.arm);
-			if (a.fist) host_->DestroyRigPiece(a.fist);
+			if (a.arm) {
+				host_->DestroyRigPiece(a.arm);
+			}
+			if (a.fist) {
+				host_->DestroyRigPiece(a.fist);
+			}
 		}
 		for (Leg& l : legs_) {
-			if (l.leg) host_->DestroyRigPiece(l.leg);
+			if (l.leg) {
+				host_->DestroyRigPiece(l.leg);
+			}
 		}
 		for (Debris& d : debris_) {
-			if (d.entity) host_->DestroyRigPiece(d.entity);
+			if (d.entity) {
+				host_->DestroyRigPiece(d.entity);
+			}
 		}
 	}
 	for (Arm& a : arms_) a = Arm{};
@@ -234,14 +258,18 @@ bool BossRig::IsArmAlive(Side side) const {
 
 Vector3 BossRig::GetFistPos(Side side) const {
 	const Arm& a = arms_[static_cast<int>(side)];
-	if (!a.arm || a.broken) return bodyPos_;
+	if (!a.arm || a.broken) {
+		return bodyPos_;
+	}
 	const Vector3 sh = ShoulderLocal(side);
 	const Vector3 d = ArmDirLocal(side, a.raise, a.swing);
 	return ToWorldPoint({ sh.x + d.x * fistOffset_, sh.y + d.y * fistOffset_, sh.z + d.z * fistOffset_ });
 }
 
 bool BossRig::PopBrokenArm(Side& outSide, Vector3& outPos) {
-	if (brokenQueue_.empty()) return false;
+	if (brokenQueue_.empty()) {
+		return false;
+	}
 	outSide = brokenQueue_.front().side;
 	outPos = brokenQueue_.front().pos;
 	brokenQueue_.erase(brokenQueue_.begin());
@@ -253,9 +281,13 @@ int BossRig::ForwardDamage(IImGuiEditable* part, int& lastHp, bool keepAlive) {
 	const int dealt = lastHp - hp.currentHP;
 	if (dealt > 0 && body_) {
 		const int toBody = static_cast<int>(std::lround(static_cast<float>(dealt) * damageToBody_));
-		if (toBody > 0) Gameplay::Of(body_).GetHP().TakeDamage(toBody);
+		if (toBody > 0) {
+			Gameplay::Of(body_).GetHP().TakeDamage(toBody);
+		}
 	}
-	if (keepAlive) hp.currentHP = hp.maxHP;
+	if (keepAlive) {
+		hp.currentHP = hp.maxHP;
+	}
 	lastHp = hp.currentHP;
 	return hp.currentHP;
 }
@@ -263,9 +295,13 @@ int BossRig::ForwardDamage(IImGuiEditable* part, int& lastHp, bool keepAlive) {
 void BossRig::Update(float dt) {
 	time_ += dt;
 	UpdateDebris(dt);
-	if (!body_) return;
+	if (!body_) {
+		return;
+	}
 	const Vector3* bp = body_->GetEditableTranslate();
-	if (!bp) return;
+	if (!bp) {
+		return;
+	}
 
 	// ----- 胴の位置・向き・歩き -----
 	bodyPos_ = *bp;
@@ -287,15 +323,21 @@ void BossRig::Update(float dt) {
 	// ----- 部位のダメージを本体へ・腕が壊れたか -----
 	for (int i = 0; i < kSideCount; ++i) {
 		Arm& a = arms_[i];
-		if (a.arm && !a.broken && ForwardDamage(a.arm, a.lastHp, false) <= 0) BreakArm(static_cast<Side>(i));
-		if (legs_[i].leg) ForwardDamage(legs_[i].leg, legs_[i].lastHp, true);
+		if (a.arm && !a.broken && ForwardDamage(a.arm, a.lastHp, false) <= 0) {
+			BreakArm(static_cast<Side>(i));
+		}
+		if (legs_[i].leg) {
+			ForwardDamage(legs_[i].leg, legs_[i].lastHp, true);
+		}
 	}
 
 	// ----- 腕 -----
 	for (int i = 0; i < kSideCount; ++i) {
 		const Side side = static_cast<Side>(i);
 		Arm& a = arms_[i];
-		if (!a.arm) continue;
+		if (!a.arm) {
+			continue;
+		}
 		if (!a.targetSet) {
 			a.targetRaise = idleRaise_ + idleSwayAmp_ * std::sin(time_ * kIdleSwaySpeed + static_cast<float>(i) * kIdleSwaySidePhase);
 			a.targetSwing = 0.0f;
@@ -316,7 +358,9 @@ void BossRig::Update(float dt) {
 		}
 		ApplyRotate(a.arm, rot);
 		if (a.fist) {
-			if (Vector3* t = a.fist->GetEditableTranslate()) *t = GetFistPos(side);
+			if (Vector3* t = a.fist->GetEditableTranslate()) {
+				*t = GetFistPos(side);
+			}
 			ApplyRotate(a.fist, rot);
 		}
 	}
@@ -324,7 +368,9 @@ void BossRig::Update(float dt) {
 	// ----- 脚（足踏み）-----
 	for (int i = 0; i < kSideCount; ++i) {
 		Leg& l = legs_[i];
-		if (!l.leg) continue;
+		if (!l.leg) {
+			continue;
+		}
 		const float s = SideSign(static_cast<Side>(i));
 		const float w = s * walkSwingAmp_ * walkAmount_ * std::sin(walkPhase_);
 		const Vector3 dl{ 0.0f, -std::cos(w), std::sin(w) };
@@ -338,15 +384,23 @@ void BossRig::Update(float dt) {
 
 void BossRig::BreakArm(Side side) {
 	Arm& a = arms_[static_cast<int>(side)];
-	if (!a.arm || a.broken) return;
+	if (!a.arm || a.broken) {
+		return;
+	}
 	const Vector3 fist = GetFistPos(side); // broken を立てる前に取る（立てると胴の中心が返る）
 	a.broken = true;
 	Vector3 armPos = fist;
 	Vector3 armRot{};
-	if (const Vector3* t = a.arm->GetEditableTranslate()) armPos = *t;
-	if (const Vector3* r = a.arm->GetEditableRotate()) armRot = *r;
+	if (const Vector3* t = a.arm->GetEditableTranslate()) {
+		armPos = *t;
+	}
+	if (const Vector3* r = a.arm->GetEditableRotate()) {
+		armRot = *r;
+	}
 
-	if (auto* em = EffectManager::GetInstance()) em->Play(kBreakEffect, armPos);
+	if (auto* em = EffectManager::GetInstance()) {
+		em->Play(kBreakEffect, armPos);
+	}
 	SoundManager::GetInstance()->Play2DSound("se_explode");
 
 	// 外へ弾かれて落ちる破片（見た目だけ）に置き換える
@@ -357,7 +411,9 @@ void BossRig::BreakArm(Side side) {
 
 	if (host_) {
 		host_->DestroyRigPiece(a.arm);
-		if (a.fist) host_->DestroyRigPiece(a.fist);
+		if (a.fist) {
+			host_->DestroyRigPiece(a.fist);
+		}
 	}
 	a.arm = nullptr;
 	a.fist = nullptr;
@@ -372,10 +428,16 @@ void BossRig::BreakAll() {
 		Leg& l = legs_[i];
 		if (l.leg) {
 			Vector3 pos = bodyPos_, rot{};
-			if (const Vector3* t = l.leg->GetEditableTranslate()) pos = *t;
-			if (const Vector3* r = l.leg->GetEditableRotate()) rot = *r;
+			if (const Vector3* t = l.leg->GetEditableTranslate()) {
+				pos = *t;
+			}
+			if (const Vector3* r = l.leg->GetEditableRotate()) {
+				rot = *r;
+			}
 			SpawnDebris(kArmDebrisPrefab, pos, rot, { 0.0f, kLegDebrisUpSpeed, 0.0f });
-			if (host_) host_->DestroyRigPiece(l.leg);
+			if (host_) {
+				host_->DestroyRigPiece(l.leg);
+			}
 			l.leg = nullptr;
 		}
 	}
@@ -385,9 +447,13 @@ void BossRig::BreakAll() {
 }
 
 void BossRig::SpawnDebris(const std::string& prefab, const Vector3& pos, const Vector3& rotate, const Vector3& kick) {
-	if (!host_) return;
+	if (!host_) {
+		return;
+	}
 	IImGuiEditable* e = host_->SpawnRigPiece(prefab, pos);
-	if (!e) return;
+	if (!e) {
+		return;
+	}
 	ApplyRotate(e, rotate);
 	Debris d;
 	d.entity = e;
@@ -400,12 +466,18 @@ void BossRig::SpawnDebris(const std::string& prefab, const Vector3& pos, const V
 }
 
 void BossRig::UpdateDebris(float dt) {
-	if (dt <= 0.0f) return;
+	if (dt <= 0.0f) {
+		return;
+	}
 	for (Debris& d : debris_) {
-		if (!d.entity) continue;
+		if (!d.entity) {
+			continue;
+		}
 		d.life -= dt;
 		Vector3* t = d.entity->GetEditableTranslate();
-		if (!t) continue;
+		if (!t) {
+			continue;
+		}
 		d.velocity.y -= debrisGravity_ * dt;
 		t->x += d.velocity.x * dt;
 		t->y += d.velocity.y * dt;
@@ -414,7 +486,9 @@ void BossRig::UpdateDebris(float dt) {
 		const float floorY = groundY_ + kDebrisFloorOffset;
 		if (t->y < floorY) {
 			t->y = floorY;
-			if (d.velocity.y < 0.0f) d.velocity.y = -d.velocity.y * kDebrisBounceRestitution;
+			if (d.velocity.y < 0.0f) {
+				d.velocity.y = -d.velocity.y * kDebrisBounceRestitution;
+			}
 			d.velocity.x *= kDebrisBounceFriction;
 			d.velocity.z *= kDebrisBounceFriction;
 			d.spin *= kDebrisBounceSpinDamping;
@@ -426,7 +500,9 @@ void BossRig::UpdateDebris(float dt) {
 	}
 	for (Debris& d : debris_) {
 		if (d.entity && d.life <= 0.0f) {
-			if (host_) host_->DestroyRigPiece(d.entity);
+			if (host_) {
+				host_->DestroyRigPiece(d.entity);
+			}
 			d.entity = nullptr;
 		}
 	}
@@ -443,7 +519,9 @@ void BossRig::OnImGui() {
 			ImGui::Text("%s: %d / %d", name, hp.currentHP, hp.maxHP);
 			ImGui::SameLine();
 			ImGui::PushID(i);
-			if (ImGui::SmallButton("Break")) Gameplay::Of(a.arm).GetHP().currentHP = 0;
+			if (ImGui::SmallButton("Break")) {
+				Gameplay::Of(a.arm).GetHP().currentHP = 0;
+			}
 			ImGui::PopID();
 		} else {
 			ImGui::Text("%s: %s", name, a.broken ? "broken" : "-");

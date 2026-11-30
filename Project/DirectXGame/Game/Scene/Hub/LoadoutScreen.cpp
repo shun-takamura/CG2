@@ -353,7 +353,9 @@ namespace {
 	/// <returns>例：+10%</returns>
 	std::string SignedPercent(float ratio) {
 		const int p = static_cast<int>(std::lround(ratio * kPercentScale));
-		if (p == 0) return "±0%";
+		if (p == 0) {
+			return "±0%";
+		}
 		return Format("%+d%%", p);
 	}
 
@@ -368,7 +370,9 @@ namespace {
 		const float x = p.x * vp.m[0][0] + p.y * vp.m[1][0] + p.z * vp.m[2][0] + vp.m[3][0];
 		const float y = p.x * vp.m[0][1] + p.y * vp.m[1][1] + p.z * vp.m[2][1] + vp.m[3][1];
 		const float w = p.x * vp.m[0][3] + p.y * vp.m[1][3] + p.z * vp.m[2][3] + vp.m[3][3];
-		if (w <= kMinClipW) return false;
+		if (w <= kMinClipW) {
+			return false;
+		}
 		out = { (x / w * 0.5f + 0.5f) * screen.x, (0.5f - y / w * 0.5f) * screen.y };
 		return true;
 	}
@@ -377,10 +381,18 @@ namespace {
 	/// <param name="lead">文字の先頭のバイト</param>
 	/// <returns>バイト数 1〜4（不正なバイトは 1）</returns>
 	size_t CharLength(unsigned char lead) {
-		if (lead < kUtf8SingleByteLimit) return 1;
-		if ((lead >> kUtf8Lead2Shift) == kUtf8Lead2Pattern) return 2;
-		if ((lead >> kUtf8Lead3Shift) == kUtf8Lead3Pattern) return 3;
-		if ((lead >> kUtf8Lead4Shift) == kUtf8Lead4Pattern) return 4;
+		if (lead < kUtf8SingleByteLimit) {
+			return 1;
+		}
+		if ((lead >> kUtf8Lead2Shift) == kUtf8Lead2Pattern) {
+			return 2;
+		}
+		if ((lead >> kUtf8Lead3Shift) == kUtf8Lead3Pattern) {
+			return 3;
+		}
+		if ((lead >> kUtf8Lead4Shift) == kUtf8Lead4Pattern) {
+			return 4;
+		}
 		return 1;
 	}
 }
@@ -447,13 +459,19 @@ int LoadoutScreen::EquippedIndex(int tab) const {
 std::string LoadoutScreen::ItemName(int tab, int index) const {
 	switch (tab) {
 	case kTabMain:
-		if (const MainWeaponDef* d = MainWeaponCatalog::GetInstance()->GetDef(index)) return d->displayName;
+		if (const MainWeaponDef* d = MainWeaponCatalog::GetInstance()->GetDef(index)) {
+			return d->displayName;
+		}
 		break;
 	case kTabShield:
-		if (const ShieldDef* d = ShieldCatalog::GetInstance()->GetDef(index)) return d->displayName;
+		if (const ShieldDef* d = ShieldCatalog::GetInstance()->GetDef(index)) {
+			return d->displayName;
+		}
 		break;
 	case kTabUnit:
-		if (index >= 0 && index < static_cast<int>(unitTexts_.size())) return unitTexts_[index].name;
+		if (index >= 0 && index < static_cast<int>(unitTexts_.size())) {
+			return unitTexts_[index].name;
+		}
 		break;
 	default:
 		break;
@@ -487,7 +505,9 @@ std::string LoadoutScreen::ItemSummary(int tab, int index, const FlightUnitPart*
 }
 
 bool LoadoutScreen::Equip(int tab, int index) {
-	if (index == EquippedIndex(tab)) return false;
+	if (index == EquippedIndex(tab)) {
+		return false;
+	}
 	LoadoutState* loadout = gameSession_->GetLoadoutState();
 	switch (tab) {
 	case kTabMain:
@@ -516,7 +536,9 @@ bool LoadoutScreen::Equip(int tab, int index) {
 
 bool LoadoutScreen::ChangeLevel(int index, int delta) {
 	const FlightUnitKind kind = UnitKindAt(index);
-	if (kind == FlightUnitKind::Wings || index < 0 || index >= static_cast<int>(FlightUnitKind::Count)) return false;
+	if (kind == FlightUnitKind::Wings || index < 0 || index >= static_cast<int>(FlightUnitKind::Count)) {
+		return false;
+	}
 	LoadoutState* loadout = gameSession_->GetLoadoutState();
 	const int before = loadout->GetFlightUnitLevel(kind);
 	loadout->SetFlightUnitLevel(kind, before + delta);
@@ -532,15 +554,25 @@ LoadoutScreen::FrameStats LoadoutScreen::ComputeFrame(int tab, int index, const 
 	const ShieldDef* shield = loadout->GetShield();
 	FlightUnitKind kind = loadout->GetFlightUnit();
 	if (index >= 0) {
-		if (tab == kTabMain) weapon = MainWeaponCatalog::GetInstance()->GetDef(index);
-		if (tab == kTabShield) shield = ShieldCatalog::GetInstance()->GetDef(index);
-		if (tab == kTabUnit) kind = UnitKindAt(index);
+		if (tab == kTabMain) {
+			weapon = MainWeaponCatalog::GetInstance()->GetDef(index);
+		}
+		if (tab == kTabShield) {
+			shield = ShieldCatalog::GetInstance()->GetDef(index);
+		}
+		if (tab == kTabUnit) {
+			kind = UnitKindAt(index);
+		}
 	}
 	int baseAttack = kFallbackAttack;
 	int baseHp = kFallbackMaxHp;
 	if (const PrefabDef* player = PrefabManager::GetInstance()->Find("player")) {
-		if (player->hasAttackPower) baseAttack = player->attackPower;
-		if (player->hasHP) baseHp = player->maxHP;
+		if (player->hasAttackPower) {
+			baseAttack = player->attackPower;
+		}
+		if (player->hasHP) {
+			baseHp = player->maxHP;
+		}
 	}
 	const FlightUnitSkill* skill = unit ? unit->GetSkill(kind) : nullptr;
 	const float attackScale = skill ? skill->GetAttackScale() : 1.0f;
@@ -580,9 +612,15 @@ std::vector<LoadoutScreen::StatLine> LoadoutScreen::ItemStats(int tab, int index
 		lines.push_back({ "段階", Format("Lv %d / %d", gameSession_->GetLoadoutState()->GetFlightUnitLevel(kind),
 			LoadoutState::kMaxFlightUnitLevel) });
 		// 常時の補正（1 倍でない物だけ）
-		if (std::abs(skill->GetAttackScale() - 1.0f) > kScaleEpsilon) lines.push_back({ "攻撃力", SignedPercent(skill->GetAttackScale() - 1.0f) });
-		if (std::abs(skill->GetMaxHpScale() - 1.0f) > kScaleEpsilon) lines.push_back({ "HP 上限", SignedPercent(skill->GetMaxHpScale() - 1.0f) });
-		if (std::abs(skill->GetMoveSpeedScale() - 1.0f) > kScaleEpsilon) lines.push_back({ "移動速度", SignedPercent(skill->GetMoveSpeedScale() - 1.0f) });
+		if (std::abs(skill->GetAttackScale() - 1.0f) > kScaleEpsilon) {
+			lines.push_back({ "攻撃力", SignedPercent(skill->GetAttackScale() - 1.0f) });
+		}
+		if (std::abs(skill->GetMaxHpScale() - 1.0f) > kScaleEpsilon) {
+			lines.push_back({ "HP 上限", SignedPercent(skill->GetMaxHpScale() - 1.0f) });
+		}
+		if (std::abs(skill->GetMoveSpeedScale() - 1.0f) > kScaleEpsilon) {
+			lines.push_back({ "移動速度", SignedPercent(skill->GetMoveSpeedScale() - 1.0f) });
+		}
 		// ジャスト回避の受付は機動系だけ（2026-11-01 ユーザー決定）
 		if (kind == FlightUnitKind::Mobility) {
 			lines.push_back({ "ジャスト回避の受付", Format("%+.3f 秒", skill->GetJustDodgeWindowBonus()) });
@@ -600,13 +638,19 @@ std::vector<LoadoutScreen::StatLine> LoadoutScreen::ItemStats(int tab, int index
 std::string LoadoutScreen::ItemDescription(int tab, int index) const {
 	switch (tab) {
 	case kTabMain:
-		if (const MainWeaponDef* d = MainWeaponCatalog::GetInstance()->GetDef(index)) return d->description;
+		if (const MainWeaponDef* d = MainWeaponCatalog::GetInstance()->GetDef(index)) {
+			return d->description;
+		}
 		break;
 	case kTabShield:
-		if (const ShieldDef* d = ShieldCatalog::GetInstance()->GetDef(index)) return d->description;
+		if (const ShieldDef* d = ShieldCatalog::GetInstance()->GetDef(index)) {
+			return d->description;
+		}
 		break;
 	case kTabUnit:
-		if (index >= 0 && index < static_cast<int>(unitTexts_.size())) return unitTexts_[index].description;
+		if (index >= 0 && index < static_cast<int>(unitTexts_.size())) {
+			return unitTexts_[index].description;
+		}
 		break;
 	default:
 		break;
@@ -659,7 +703,9 @@ LoadoutScreen::Result LoadoutScreen::Update(InputManager* input, const UIPointer
 	bool inputEnabled) {
 	hoverArrow_ = 0;
 	hoverBack_ = false;
-	if (!inputEnabled || !input) return Result::None;
+	if (!inputEnabled || !input) {
+		return Result::None;
+	}
 	InputActionMap* actions = input->GetActionMap();
 	KeyboardInput* keyboard = input->GetKeyboard();
 	ControllerInput* pad = input->GetController();
@@ -682,10 +728,16 @@ LoadoutScreen::Result LoadoutScreen::Update(InputManager* input, const UIPointer
 			}
 		}
 		for (int i = 0; i < count; ++i) {
-			if (!ItemRect(i).Contains(pointer.position)) continue;
+			if (!ItemRect(i).Contains(pointer.position)) {
+				continue;
+			}
 			if (tab_ == kTabUnit && UnitKindAt(i) != FlightUnitKind::Wings) {
-				if (LevelArrowRect(i, -1).Contains(pointer.position)) hoverArrow_ = -1;
-				if (LevelArrowRect(i, +1).Contains(pointer.position)) hoverArrow_ = +1;
+				if (LevelArrowRect(i, -1).Contains(pointer.position)) {
+					hoverArrow_ = -1;
+				}
+				if (LevelArrowRect(i, +1).Contains(pointer.position)) {
+					hoverArrow_ = +1;
+				}
 			}
 			if (pointer.moved && cursor != i) {
 				cursor = i;
@@ -736,8 +788,12 @@ LoadoutScreen::Result LoadoutScreen::Update(InputManager* input, const UIPointer
 	// 段階：左右・A / D（飛行ユニットのタブだけ）
 	if (tab_ == kTabUnit) {
 		int delta = 0;
-		if (triggered(Action::MenuLeft) || key(DIK_A)) delta = -1;
-		if (triggered(Action::MenuRight) || key(DIK_D)) delta = +1;
+		if (triggered(Action::MenuLeft) || key(DIK_A)) {
+			delta = -1;
+		}
+		if (triggered(Action::MenuRight) || key(DIK_D)) {
+			delta = +1;
+		}
 		if (delta != 0 && ChangeLevel(cursor, delta)) {
 			sm->Play2DSound("se_ui_cursor");
 			return Result::LevelChanged;
@@ -818,14 +874,18 @@ std::vector<std::string> LoadoutScreen::Wrap(std::string_view text, float scale,
 			line = std::move(next);
 		}
 	}
-	if (!line.empty()) lines.push_back(line);
+	if (!line.empty()) {
+		lines.push_back(line);
+	}
 	return lines;
 }
 
 void LoadoutScreen::DrawBackdrop(const Vector2& screen, const Camera& camera, const Vector3& floorCenter, float radius,
 	float time) {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized()) return;
+	if (!tr->IsInitialized()) {
+		return;
+	}
 	tr->DrawRect({ 0.0f, 0.0f }, { screen.x, screen.y }, backdropColor_);
 
 	// 走査線のような横の細い線
@@ -838,7 +898,9 @@ void LoadoutScreen::DrawBackdrop(const Vector2& screen, const Camera& camera, co
 	const float ring = screen.y * kRingRadiusRatio;
 	constexpr int kDots = 144;
 	for (int i = 0; i < kDots; ++i) {
-		if (i % kRingDotsPerSegment >= kRingDotsShownPerSegment) continue;
+		if (i % kRingDotsPerSegment >= kRingDotsShownPerSegment) {
+			continue;
+		}
 		const float a = static_cast<float>(i) / kDots * 2.0f * kPi + time * kRingSpinSpeed;
 		const float size = (i % kRingMajorDotInterval == 0) ? kRingMajorDotSize : kRingMinorDotSize;
 		tr->DrawRect({ c.x + std::cos(a) * ring - size * 0.5f, c.y + std::sin(a) * ring - size * 0.5f }, { size, size }, faint);
@@ -850,7 +912,9 @@ void LoadoutScreen::DrawBackdrop(const Vector2& screen, const Camera& camera, co
 			const float a = static_cast<float>(i) / static_cast<float>(dots) * 2.0f * kPi - time * kFloorRingSpinSpeed;
 			const Vector3 p = { floorCenter.x + std::cos(a) * r, floorCenter.y, floorCenter.z + std::sin(a) * r };
 			Vector2 s;
-			if (!ProjectToScreen(camera, p, screen, s)) continue;
+			if (!ProjectToScreen(camera, p, screen, s)) {
+				continue;
+			}
 			tr->DrawRect({ s.x - size * 0.5f, s.y - size * 0.5f }, { size, size }, color);
 		}
 	};
@@ -861,7 +925,9 @@ void LoadoutScreen::DrawBackdrop(const Vector2& screen, const Camera& camera, co
 
 void LoadoutScreen::Draw(const Vector2& screen, float uiTime, float collapse, const FlightUnitPart* unit, bool glow) {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized() || uiTime < 0.0f || collapse >= 1.0f) return;
+	if (!tr->IsInitialized() || uiTime < 0.0f || collapse >= 1.0f) {
+		return;
+	}
 	glow_ = glow;
 
 	// 戻るときはコクピットの UI と同じく、ブラウン管が切れるように縦に潰れて点になる
@@ -885,9 +951,15 @@ void LoadoutScreen::Draw(const Vector2& screen, float uiTime, float collapse, co
 		// 右上の所持エーテルの枠（HubEtherBet::DrawHandPanel）に掛からないよう、その手前で止める
 		Rect4({ marginX_, kHeaderLineY, screen.x - marginX_ - headerLineRightInset_, kHeaderLineThickness }, WithAlpha(color_, kHeaderLineAlpha * leftAppear), lineGlow_);
 	}
-	if (leftAppear > 0.0f) DrawLeft(leftAppear, unit);
-	if (rightAppear > 0.0f) DrawRight(screen, rightAppear, unit);
-	if (footerAppear > 0.0f) DrawFooter(screen, footerAppear);
+	if (leftAppear > 0.0f) {
+		DrawLeft(leftAppear, unit);
+	}
+	if (rightAppear > 0.0f) {
+		DrawRight(screen, rightAppear, unit);
+	}
+	if (footerAppear > 0.0f) {
+		DrawFooter(screen, footerAppear);
+	}
 
 	tr->ResetTransform();
 }
@@ -1011,7 +1083,9 @@ void LoadoutScreen::DrawRight(const Vector2& screen, float appear, const FlightU
 	// 説明文は下の端の「作成／強化に必要」の欄にかからない所まで
 	const float costHeight = DrawCost(panel, appear, true);
 	for (const std::string& line : Wrap(ItemDescription(tab_, cursor), kSmallScale, x1 - x0)) {
-		if (y > panel.y + panel.height - kDescriptionBottomMargin - costHeight) break;
+		if (y > panel.y + panel.height - kDescriptionBottomMargin - costHeight) {
+			break;
+		}
 		Text(line, { x0, y }, kSmallScale, WithAlpha(color_, kDescriptionAlpha * appear), 0.0f);
 		y += kDescriptionLineHeight;
 	}
@@ -1023,10 +1097,14 @@ const CraftCost* LoadoutScreen::ItemCost(int tab, int index, int& level) const {
 	level = 1;
 	switch (tab) {
 	case kTabMain:
-		if (const MainWeaponDef* d = MainWeaponCatalog::GetInstance()->GetDef(index)) return crafting->FindMainWeapon(d->id);
+		if (const MainWeaponDef* d = MainWeaponCatalog::GetInstance()->GetDef(index)) {
+			return crafting->FindMainWeapon(d->id);
+		}
 		break;
 	case kTabShield:
-		if (const ShieldDef* d = ShieldCatalog::GetInstance()->GetDef(index)) return crafting->FindShield(d->id);
+		if (const ShieldDef* d = ShieldCatalog::GetInstance()->GetDef(index)) {
+			return crafting->FindShield(d->id);
+		}
 		break;
 	case kTabUnit:
 		if (index >= 0 && index < static_cast<int>(FlightUnitKind::Count)) {
@@ -1051,12 +1129,16 @@ const CraftCost* LoadoutScreen::ItemCost(int tab, int index, int& level) const {
 float LoadoutScreen::DrawCost(const Rect& panel, float appear, bool measureOnly) {
 	int level = 1;
 	const CraftCost* cost = ItemCost(tab_, cursor_[tab_], level);
-	if (!cost) return 0.0f;
+	if (!cost) {
+		return 0.0f;
+	}
 
 	constexpr float kRow = 30.0f;
 	const int rows = cost->initial ? 1 : static_cast<int>(cost->materials.size()) + 1;
 	const float height = kSectionHeight + kSectionGap + kRow * static_cast<float>(rows) + kCostBottomPadding;
-	if (measureOnly) return height;
+	if (measureOnly) {
+		return height;
+	}
 
 	TextRenderer* tr = TextRenderer::GetInstance();
 	const float x0 = panel.x + kPanelPaddingX;
@@ -1070,9 +1152,13 @@ float LoadoutScreen::DrawCost(const Rect& panel, float appear, bool measureOnly)
 
 	// 見出し：初期装備／作成に必要／Lv○ への強化に必要
 	std::string title;
-	if (cost->initial) title = "入手";
-	else if (level >= kFirstUpgradeLevel) title = Format("Lv%d への強化に必要", level);
-	else title = "作成に必要";
+	if (cost->initial) {
+		title = "入手";
+	} else if (level >= kFirstUpgradeLevel) {
+		title = Format("Lv%d への強化に必要", level);
+	} else {
+		title = "作成に必要";
+	}
 	Rect4({ panel.x, y, panel.width, kSectionHeight }, WithAlpha(color_, kSectionBarAlpha * appear), kSectionBarGlow);
 	Text(title, { x0, y + kSectionTitleOffsetY }, kSmallScale, dark, 0.0f);
 	y += kSectionHeight + kSectionGap;
@@ -1119,7 +1205,9 @@ void LoadoutScreen::DrawFooter(const Vector2& screen, float appear) {
 //==================== 調整値 ====================
 
 void LoadoutScreen::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};
@@ -1143,7 +1231,9 @@ void LoadoutScreen::LoadTuning(const JsonValue& node) {
 	if (units.IsArray()) {
 		for (size_t i = 0; i < units.Size() && i < unitTexts_.size(); ++i) {
 			const JsonValue& u = units[i];
-			if (!u.IsObject()) continue;
+			if (!u.IsObject()) {
+				continue;
+			}
 			unitTexts_[i].name = u["name"].AsString(unitTexts_[i].name);
 			unitTexts_[i].skillName = u["skillName"].AsString(unitTexts_[i].skillName);
 			unitTexts_[i].description = u["description"].AsString(unitTexts_[i].description);
@@ -1185,7 +1275,9 @@ void LoadoutScreen::SaveTuning(JsonValue& node) const {
 
 void LoadoutScreen::OnImGui() {
 #ifdef _DEBUG
-	if (ImGui::Button("Reset To Defaults##LoadoutScreen")) ResetToDefaults();
+	if (ImGui::Button("Reset To Defaults##LoadoutScreen")) {
+		ResetToDefaults();
+	}
 	ImGui::ColorEdit4("Color##LoadoutScreen", &color_.x);
 	ImGui::ColorEdit4("Dim Color##LoadoutScreen", &dimColor_.x);
 	ImGui::ColorEdit4("Up Color", &upColor_.x);

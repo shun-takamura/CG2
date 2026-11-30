@@ -57,7 +57,9 @@ namespace {
 	/// <returns>長さ 1 のベクトル。長さがほぼ 0 なら fallback</returns>
 	Vector3 Normalized(const Vector3& v, const Vector3& fallback) {
 		const float len = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-		if (len < kMinNormalizeLength) return fallback;
+		if (len < kMinNormalizeLength) {
+			return fallback;
+		}
 		return { v.x / len, v.y / len, v.z / len };
 	}
 	/// <summary>外積を求める</summary>
@@ -124,7 +126,9 @@ void FlightUnitAssault::InitializeModels(Object3DManager* object3DManager, Direc
 }
 
 bool FlightUnitAssault::Activate() {
-	if (!host_) return false;
+	if (!host_) {
+		return false;
+	}
 	// 戻る途中に出し直したら、今の離れ具合から出ていく
 	const float k = ReleaseRatio();
 	active_ = true;
@@ -132,7 +136,9 @@ bool FlightUnitAssault::Activate() {
 	timer_ = k * funnelDeploy_;
 	for (int i = 0; i < kFunnelCount; ++i) {
 		Funnel& f = funnels_[i];
-		if (k <= 0.0f) f.aimDir = (i < kLargeCount) ? f.turretDir : f.mountForward;
+		if (k <= 0.0f) {
+			f.aimDir = (i < kLargeCount) ? f.turretDir : f.mountForward;
+		}
 		// 撃つ間隔をずらして、一斉ではなく順に撃たせる
 		f.fireTimer = funnelDeploy_ + funnelFireInterval_ * static_cast<float>(i) / static_cast<float>(kFunnelCount);
 	}
@@ -156,8 +162,12 @@ float FlightUnitAssault::GetActiveRatio() const {
 }
 
 float FlightUnitAssault::ReleaseRatio() const {
-	if (active_) return funnelDeploy_ > kMinSeconds ? (std::min)(timer_ / funnelDeploy_, 1.0f) : 1.0f;
-	if (returning_) return funnelReturn_ > kMinSeconds ? std::clamp(1.0f - returnTimer_ / funnelReturn_, 0.0f, 1.0f) : 0.0f;
+	if (active_) {
+		return funnelDeploy_ > kMinSeconds ? (std::min)(timer_ / funnelDeploy_, 1.0f) : 1.0f;
+	}
+	if (returning_) {
+		return funnelReturn_ > kMinSeconds ? std::clamp(1.0f - returnTimer_ / funnelReturn_, 0.0f, 1.0f) : 0.0f;
+	}
 	return 0.0f;
 }
 
@@ -168,7 +178,9 @@ Vector3 FlightUnitAssault::MuzzlePosition(const Funnel& f) const {
 }
 
 void FlightUnitAssault::Update(float dt, bool canAct) {
-	if (!host_) return;
+	if (!host_) {
+		return;
+	}
 	UpdateFunnels(dt, canAct);
 	UpdatePassive(dt, canAct);
 }
@@ -186,7 +198,9 @@ void FlightUnitAssault::UpdatePassive(float dt, bool canAct) {
 		if (canAct && f.hasWorld) {
 			const Vector3 p = Row(f.world, 3);
 			const Vector3 d = Normalized({ aim.x - p.x, aim.y - p.y, aim.z - p.z }, f.mountForward);
-			if (DotV(d, f.mountForward) > kMountFacingDot) desired = d;
+			if (DotV(d, f.mountForward) > kMountFacingDot) {
+				desired = d;
+			}
 		}
 		f.turretDir = Normalized(Lerp(f.turretDir, desired, turn), f.mountForward);
 	}
@@ -195,7 +209,9 @@ void FlightUnitAssault::UpdatePassive(float dt, bool canAct) {
 	const bool released = ReleaseRatio() > 0.0f;
 	for (int i = 0; i < kLargeCount; ++i) {
 		Funnel& f = funnels_[i];
-		if (f.beamId == 0) continue;
+		if (f.beamId == 0) {
+			continue;
+		}
 		if (!host_->IsSupportBeamActive(f.beamId)) { f.beamId = 0; continue; }
 		const Vector3 from = f.hasWorld ? MuzzlePosition(f) : host_->GetFlightUnitAnchor();
 		const Vector3 dir = released ? f.aimDir : Normalized({ aim.x - from.x, aim.y - from.y, aim.z - from.z }, forward);
@@ -203,9 +219,13 @@ void FlightUnitAssault::UpdatePassive(float dt, bool canAct) {
 	}
 
 	// 付いている間のビームのクールタイム（離れている間は UpdateFunnels が数える）
-	if (active_) return;
+	if (active_) {
+		return;
+	}
 	for (int i = 0; i < kLargeCount; ++i) {
-		if (funnels_[i].fireTimer > 0.0f) funnels_[i].fireTimer -= dt;
+		if (funnels_[i].fireTimer > 0.0f) {
+			funnels_[i].fireTimer -= dt;
+		}
 	}
 }
 
@@ -218,13 +238,17 @@ void FlightUnitAssault::FireLargeBeam(int i, const Vector3& dir, float damageSca
 
 void FlightUnitAssault::OnPlayerShot(bool canAct) {
 	// ファンネルが離れている間（戻るまで）は撃たない
-	if (!host_ || !canAct || active_ || returning_) return;
+	if (!host_ || !canAct || active_ || returning_) {
+		return;
+	}
 	const Vector3 aim = host_->GetReticleAimPoint();
 	// クールタイムが明けているファンネル大を、左右交互に 1 基だけ撃たせる
 	for (int k = 0; k < kLargeCount; ++k) {
 		const int i = (passiveNext_ + k) % kLargeCount;
 		const Funnel& f = funnels_[i];
-		if (f.fireTimer > 0.0f || f.beamId != 0) continue;
+		if (f.fireTimer > 0.0f || f.beamId != 0) {
+			continue;
+		}
 		const Vector3 from = f.hasWorld ? MuzzlePosition(f) : host_->GetFlightUnitAnchor();
 		FireLargeBeam(i, Normalized({ aim.x - from.x, aim.y - from.y, aim.z - from.z }, f.mountForward),
 			passiveDamageScale_[LevelIndex()]);
@@ -249,8 +273,12 @@ Vector3 FlightUnitAssault::FunnelHome(int i) const {
 
 IImGuiEditable* FlightUnitAssault::PickFunnelTarget(int i) {
 	// レティクルが重なっている敵を優先
-	if (IImGuiEditable* t = host_->GetReticleTarget(); t && host_->IsEnemyAlive(t)) return t;
-	if (screenEnemies_.empty()) return nullptr;
+	if (IImGuiEditable* t = host_->GetReticleTarget(); t && host_->IsEnemyAlive(t)) {
+		return t;
+	}
+	if (screenEnemies_.empty()) {
+		return nullptr;
+	}
 	// 重なっていなければ画面上の敵へ散らす（ファンネルごとに違う敵を狙いやすく）
 	pickSeed_ = pickSeed_ * kLcgMultiplier + kLcgIncrement;
 	const size_t idx = (static_cast<size_t>(i) + (pickSeed_ >> kLcgHighBitsShift)) % screenEnemies_.size();
@@ -261,10 +289,14 @@ void FlightUnitAssault::UpdateFunnels(float dt, bool canAct) {
 	if (returning_) {
 		spinAngle_ += funnelSpin_ * dt;
 		returnTimer_ += dt;
-		if (returnTimer_ >= funnelReturn_) returning_ = false;
+		if (returnTimer_ >= funnelReturn_) {
+			returning_ = false;
+		}
 		return;
 	}
-	if (!active_) return;
+	if (!active_) {
+		return;
+	}
 	timer_ += dt;
 	if (timer_ >= funnelDuration_[LevelIndex()]) {
 		Cancel(false);
@@ -275,7 +307,9 @@ void FlightUnitAssault::UpdateFunnels(float dt, bool canAct) {
 	Vector3 right, up, forward;
 	GetCameraBasis(right, up, forward);
 	screenEnemies_.clear();
-	if (canAct) host_->CollectOnScreenEnemies(screenEnemies_);
+	if (canAct) {
+		host_->CollectOnScreenEnemies(screenEnemies_);
+	}
 
 	for (int i = 0; i < kFunnelCount; ++i) {
 		Funnel& f = funnels_[i];
@@ -296,19 +330,26 @@ void FlightUnitAssault::UpdateFunnels(float dt, bool canAct) {
 		if (f.fireTimer <= 0.0f) {
 			if (i < kLargeCount) {
 				// 大：狙う敵がいて前のビームが終わっていればビーム（長いクールタイム）。いなければ明けたまま待つ
-				if (target && f.beamId == 0) FireLargeBeam(i, desired, funnelDamageScale_[LevelIndex()]);
-				else f.fireTimer = 0.0f;
+				if (target && f.beamId == 0) {
+					FireLargeBeam(i, desired, funnelDamageScale_[LevelIndex()]);
+				} else {
+					f.fireTimer = 0.0f;
+				}
 			} else {
 				// 小：自機の通常弾と同じ単発（短い間隔）
 				f.fireTimer = funnelFireInterval_;
-				if (target) host_->FireSupportBullet(f.hasWorld ? MuzzlePosition(f) : pos, desired, target, funnelDamageScale_[LevelIndex()]);
+				if (target) {
+					host_->FireSupportBullet(f.hasWorld ? MuzzlePosition(f) : pos, desired, target, funnelDamageScale_[LevelIndex()]);
+				}
 			}
 		}
 	}
 }
 
 void FlightUnitAssault::UpdateModels(const Matrix4x4& backpackWorld) {
-	if (!host_) return;
+	if (!host_) {
+		return;
+	}
 	Vector3 right, up, forward;
 	GetCameraBasis(right, up, forward);
 	float k = ReleaseRatio();
@@ -321,7 +362,9 @@ void FlightUnitAssault::UpdateModels(const Matrix4x4& backpackWorld) {
 		const float scale = Length(mountZ);   // バックパックと付ける所の大きさを掛けたもの
 		f.mountForward = Normalized(mountZ, forward);
 		// モデルだけ見せるとき（HUB の機体設定）は狙いを追わないので、砲身は付ける所の前のまま（ImGui の角度がすぐ見える）
-		if (!f.hasWorld || modelPreview_) f.turretDir = f.mountForward;
+		if (!f.hasWorld || modelPreview_) {
+			f.turretDir = f.mountForward;
+		}
 
 		if (k <= 0.0f && i >= kLargeCount) {
 			f.world = mount;
@@ -345,8 +388,14 @@ void FlightUnitAssault::UpdateModels(const Matrix4x4& backpackWorld) {
 
 void FlightUnitAssault::DrawModels(DirectXCore* dxCore, bool idPass) {
 	for (const Funnel& f : funnels_) {
-		if (!f.model || !f.hasWorld) continue;
-		if (idPass) f.model->DrawIdPass(dxCore); else f.model->Draw(dxCore);
+		if (!f.model || !f.hasWorld) {
+			continue;
+		}
+		if (idPass) {
+			f.model->DrawIdPass(dxCore);
+		} else {
+			f.model->Draw(dxCore);
+		}
 	}
 }
 

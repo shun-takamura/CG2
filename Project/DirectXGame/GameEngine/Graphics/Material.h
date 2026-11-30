@@ -192,15 +192,21 @@ inline bool LoadMatFile(const std::string& matPath,
                         Material* out_gpu_material = nullptr)
 {
 	auto h = AssetLocator::GetInstance()->Open(matPath);
-	if (!h.IsValid()) return false;
+	if (!h.IsValid()) {
+		return false;
+	}
 
 	char magic[kMatFileMagicSize]{};
 	h.Read(magic, kMatFileMagicSize);
-	if (std::memcmp(magic, "MATL", kMatFileMagicSize) != 0) return false;
+	if (std::memcmp(magic, "MATL", kMatFileMagicSize) != 0) {
+		return false;
+	}
 
 	uint32_t version = 0;
 	h.Read(&version, kMatFileFieldSize);
-	if (version < 1 || version > kMatFileLatestVersion) return false;
+	if (version < 1 || version > kMatFileLatestVersion) {
+		return false;
+	}
 
 	char baseColorPath[kMatFilePathLength]{};
 	h.Read(baseColorPath, kMatFilePathLength);

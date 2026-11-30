@@ -116,7 +116,9 @@ namespace {
     template<typename LeafFn>
     void RenderAssetTree(const AssetTreeNode& node, const LeafFn& renderLeaf, bool forceOpen) {
         for (const auto& [folderName, child] : node.folders) {
-            if (forceOpen) ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+            if (forceOpen) {
+                ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+            }
             if (ImGui::TreeNode(folderName.c_str())) {
                 RenderAssetTree(child, renderLeaf, forceOpen);
                 ImGui::TreePop();
@@ -150,7 +152,9 @@ void SceneEditorWindow::WorkerFunc() {
         // 1. Resources/Models / Resources/Textures / Resources/Models/Animated をスキャン
         // 2. モデルは ModelManager::PreloadCPU で先読み（スプライト・アニメーションは表示のみ。実体はドロップ時にロード）
         ScanModelsAndTextures();
-        if (stopRequested_) return;
+        if (stopRequested_) {
+            return;
+        }
         scanDone_ = true;
 
         // ============================================
@@ -164,7 +168,9 @@ void SceneEditorWindow::WorkerFunc() {
             snapshot = discoveredModels_;
         }
         for (const auto& entry : snapshot) {
-            if (stopRequested_) return;
+            if (stopRequested_) {
+                return;
+            }
             try {
                 ModelManager::GetInstance()->PreloadCPU(entry.dirPath, entry.filename);
             } catch (...) {
@@ -194,7 +200,9 @@ void SceneEditorWindow::ScanModelsAndTextures() {
 
         // .mesh ヘッダーの flags bit0 = HAS_SKINNING で Models / Animated を分類
         for (const auto& p : locator->ListByExtension(".mesh", modelsRoot.generic_string())) {
-            if (stopRequested_) return;
+            if (stopRequested_) {
+                return;
+            }
             fs::path fp(p);
 
             // ヘッダー先頭 12 バイトを読み、flags を取得
@@ -229,7 +237,9 @@ void SceneEditorWindow::ScanModelsAndTextures() {
         // 旧フォーマット .gltf/.glb/.fbx も拾えるようにしておく（後方互換）
         for (const char* ext : { ".gltf", ".glb", ".fbx" }) {
             for (const auto& p : locator->ListByExtension(ext, modelsRoot.generic_string())) {
-                if (stopRequested_) return;
+                if (stopRequested_) {
+                    return;
+                }
                 fs::path fp(p);
                 AnimatedEntry e;
                 e.dirPath = fp.parent_path().generic_string();
@@ -245,7 +255,9 @@ void SceneEditorWindow::ScanModelsAndTextures() {
         const fs::path texturesRoot = fs::path("Resources") / "Textures";
         std::vector<TextureEntry> foundTextures;
         for (const auto& p : locator->ListByExtension(".dds", texturesRoot.generic_string())) {
-            if (stopRequested_) return;
+            if (stopRequested_) {
+                return;
+            }
             fs::path fp(p);
             TextureEntry e;
             e.filePath = p;
@@ -258,7 +270,9 @@ void SceneEditorWindow::ScanModelsAndTextures() {
         // ============================================
         std::vector<MaterialEntry> foundMaterials;
         for (const auto& p : locator->ListByExtension(".mat", modelsRoot.generic_string())) {
-            if (stopRequested_) return;
+            if (stopRequested_) {
+                return;
+            }
             fs::path fp(p);
             MaterialEntry e;
             e.filePath = p;
@@ -271,7 +285,9 @@ void SceneEditorWindow::ScanModelsAndTextures() {
         // ============================================
         std::vector<AnimEntry> foundAnims;
         for (const auto& p : locator->ListByExtension(".anim", modelsRoot.generic_string())) {
-            if (stopRequested_) return;
+            if (stopRequested_) {
+                return;
+            }
             fs::path fp(p);
             AnimEntry e;
             e.filePath = p;
@@ -299,13 +315,17 @@ void SceneEditorWindow::RefreshEffectsIfChanged() {
     std::error_code ec;
     if (!fs::exists(effectsDir, ec)) {
         // ディレクトリ未作成。一覧は空のまま
-        if (!discoveredEffects_.empty()) discoveredEffects_.clear();
+        if (!discoveredEffects_.empty()) {
+            discoveredEffects_.clear();
+        }
         return;
     }
 
     // ディレクトリ自体の最終書込時刻でホットリロード判定（ファイル追加/削除/書込で更新される）
     auto lwt = fs::last_write_time(effectsDir, ec);
-    if (ec) return;
+    if (ec) {
+        return;
+    }
 
     if (effectsInitialized_ && lwt == effectsLastWriteTime_) {
         return; // 変化なし
@@ -319,9 +339,15 @@ void SceneEditorWindow::RefreshEffectsIfChanged() {
     // 一覧を再構築
     discoveredEffects_.clear();
     for (const auto& entry : fs::directory_iterator(effectsDir, ec)) {
-        if (ec) break;
-        if (!entry.is_regular_file()) continue;
-        if (entry.path().extension() != ".json") continue;
+        if (ec) {
+            break;
+        }
+        if (!entry.is_regular_file()) {
+            continue;
+        }
+        if (entry.path().extension() != ".json") {
+            continue;
+        }
         EffectEntry e;
         e.displayName = entry.path().stem().string();
         e.filePath    = entry.path().generic_string();
@@ -335,16 +361,22 @@ void SceneEditorWindow::RefreshModelsIfChanged() {
     namespace fs = std::filesystem;
 
     // 初回スキャンの完了前は何もしない（ワーカーと二重にスキャンしても無駄なため）
-    if (!scanDone_) return;
+    if (!scanDone_) {
+        return;
+    }
 
     const fs::path modelsDir = fs::path("Resources") / "Models";
     const fs::path texturesDir = fs::path("Resources") / "Textures";
 
     std::error_code ec;
     auto modelsTime = fs::last_write_time(modelsDir, ec);
-    if (ec) return;
+    if (ec) {
+        return;
+    }
     auto texturesTime = fs::last_write_time(texturesDir, ec);
-    if (ec) texturesTime = {};  // Textures が無くても Models だけで監視は続ける
+    if (ec) { // Textures が無くても Models だけで監視は続ける
+        texturesTime = {};
+    }
 
     if (!modelsWatchInitialized_) {
         modelsLastWriteTime_ = modelsTime;
@@ -367,25 +399,33 @@ void SceneEditorWindow::MarkSceneFileSynced() {
     namespace fs = std::filesystem;
     std::error_code ec;
     auto t = fs::last_write_time(scenePathBuf_, ec);
-    if (ec) return;
+    if (ec) {
+        return;
+    }
     sceneLastWriteTime_ = t;
     sceneWatchInitialized_ = true;
 }
 
 void SceneEditorWindow::RefreshSceneIfChanged() {
-    if (!autoReloadScene_) return;
+    if (!autoReloadScene_) {
+        return;
+    }
 
     namespace fs = std::filesystem;
     std::error_code ec;
     auto t = fs::last_write_time(scenePathBuf_, ec);
-    if (ec) return;  // ファイルがまだ無い等
+    if (ec) { // ファイルがまだ無い等
+        return;
+    }
 
     if (!sceneWatchInitialized_) {
         sceneLastWriteTime_ = t;
         sceneWatchInitialized_ = true;
         return;
     }
-    if (t == sceneLastWriteTime_) return;
+    if (t == sceneLastWriteTime_) {
+        return;
+    }
 
     // 読み込みの成否に関わらず記録を進める。失敗時に毎フレ再試行してログを埋めないため。
     // 書き込み途中の中途半端な JSON を掴んでも、LoadSceneFromJson はパースに失敗した時点で
@@ -402,7 +442,9 @@ void SceneEditorWindow::RefreshSceneIfChanged() {
 
 void SceneEditorWindow::ResetSceneContentBaseline() {
     auto* scene = manager_->GetActiveScene();
-    if (!scene) return;
+    if (!scene) {
+        return;
+    }
     const std::string s = scene->SerializeSceneToString();
     sceneContentHash_ = std::hash<std::string>{}(s);
     sceneHashInitialized_ = true;
@@ -410,13 +452,19 @@ void SceneEditorWindow::ResetSceneContentBaseline() {
 }
 
 void SceneEditorWindow::AutoSaveSceneIfDirty(float dt) {
-    if (!autoSaveScene_) return;
+    if (!autoSaveScene_) {
+        return;
+    }
 
     auto* scene = manager_->GetActiveScene();
-    if (!scene) return;
+    if (!scene) {
+        return;
+    }
 
     const std::string s = scene->SerializeSceneToString();
-    if (s.empty()) return;   // 保存非対応シーン（Title/Hub 等）
+    if (s.empty()) { // 保存非対応シーン（Title/Hub 等）
+        return;
+    }
 
     const size_t h = std::hash<std::string>{}(s);
 
@@ -554,7 +602,9 @@ void SceneEditorWindow::OnDraw() {
     auto buildTreeFrom = [&](const auto& entries) {
         std::vector<std::pair<std::string, int>> items;
         for (int i = 0; i < static_cast<int>(entries.size()); ++i) {
-            if (!matchesSearch(entries[i].displayName)) continue;
+            if (!matchesSearch(entries[i].displayName)) {
+                continue;
+            }
             items.emplace_back(entries[i].displayName, i);
         }
         return BuildAssetTree(items);

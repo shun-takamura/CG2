@@ -66,7 +66,9 @@ void InkTransition::OnStartCover() {
 }
 
 void InkTransition::UpdateVisual() {
-	if (!IsTransitioning()) return;
+	if (!IsTransitioning()) {
+		return;
+	}
 
 	// 着水の瞬間に一度だけへこませる
 	if (GetState() == TransitionState::FadeIn && !impulseFired_ && GetPhaseTime() >= settings_.dropTime) {
@@ -157,10 +159,14 @@ InkTransition::ParamsForGPU InkTransition::WriteParams() {
 }
 
 void InkTransition::Draw() {
-	if (!IsTransitioning()) return;
+	if (!IsTransitioning()) {
+		return;
+	}
 
 	RenderTexture* sceneTarget = Game::GetPostEffect()->GetSceneRenderTarget();
-	if (!sceneTarget) return;
+	if (!sceneTarget) {
+		return;
+	}
 
 	const ParamsForGPU params = WriteParams();
 	auto* cmd = GetDxCore()->GetCommandList();

@@ -271,7 +271,9 @@ void TitleScene::Initialize() {
 void TitleScene::Finalize() {
 	Game::GetPostEffect()->ResetEffects();
 	SoundManager::GetInstance()->Stop2DSound(kTitleBgm);
-	if (demoMovie_) demoMovie_->Finalize();
+	if (demoMovie_) {
+		demoMovie_->Finalize();
+	}
 	ReleaseDoorPointLight();
 	// cloudLayer_ はこのシーンと一緒に消えるので、共有の Object3DManager から外しておく
 	GetObject3DManager()->SetCloudLayer(nullptr);
@@ -391,7 +393,9 @@ void TitleScene::UpdatePhase(float dt) {
 
 	case Phase::DoorOutline:
 		doorLineDissolve_ = SmoothStep01(Progress(phaseTime_, doorOutlineSeconds_));
-		if (phaseTime_ >= doorOutlineSeconds_) ChangePhase(Phase::DoorForm);
+		if (phaseTime_ >= doorOutlineSeconds_) {
+			ChangePhase(Phase::DoorForm);
+		}
 		break;
 
 	case Phase::DoorForm: {
@@ -402,7 +406,9 @@ void TitleScene::UpdatePhase(float dt) {
 		framingBlend_ = SmoothStep01(t);
 		// 実体化していく扉の形を、光るアウトラインで縁取る
 		doorOutlineIntensity_ = Progress(phaseTime_, doorOutlineFadeInSeconds_);
-		if (t >= 1.0f) ChangePhase(Phase::Ready);
+		if (t >= 1.0f) {
+			ChangePhase(Phase::Ready);
+		}
 		break;
 	}
 
@@ -448,7 +454,9 @@ void TitleScene::Update() {
 	UpdateMouseRipples();
 	skybox_->Update(dt);
 	// 空側のレイの原点は描画カメラ（デバッグカメラ中はそちら）
-	if (cloudLayer_) cloudLayer_->Update(dt, camera_->GetTranslate());
+	if (cloudLayer_) {
+		cloudLayer_->Update(dt, camera_->GetTranslate());
+	}
 	logo_->Update();
 	doorFrame_->Update();
 	doorLeafL_->Update();
@@ -457,7 +465,9 @@ void TitleScene::Update() {
 	doorLight_->SetTranslate(doorFrame_->GetTranslate());
 	doorLight_->SetRotate(doorFrame_->GetRotate());
 	doorLight_->Update();
-	if (water_) water_->Update(dt);
+	if (water_) {
+		water_->Update(dt);
+	}
 	// 光の粒（A-7）・後光（A-9b）など。描画カメラ（デバッグカメラ中はそちら）でビルボードを向ける
 	UpdateGlobalEffects(camera_.get(), dt);
 
@@ -472,7 +482,9 @@ void TitleScene::Update() {
 	auto* attract = AttractMode::GetInstance();
 	auto* keyboard = GetInput()->GetKeyboard();
 	// F9：全能モード（必殺技のゲージ常に満タン・クールタイム無し）の切り替え。タイトルの間だけ受け付ける
-	if (keyboard && keyboard->TriggerKey(DIK_F9)) attract->ToggleShowcase();
+	if (keyboard && keyboard->TriggerKey(DIK_F9)) {
+		attract->ToggleShowcase();
+	}
 
 	// 展示ロック中は触っても放置デモを止めない。ただし F8 を押したフレームは解除の入力として数え、映像からタイトルへ戻す
 	// （ロックの切り替えは Game::Update がシーンの更新の後で行うので、このフレームはまだロック中）
@@ -485,7 +497,9 @@ void TitleScene::Update() {
 	if (demoMovie_) {
 		const bool canIdle = !transitioning && phase_ != Phase::Enter && !attract->IsEnabled();
 		demoMovie_->Update(canIdle, locked && !unlockPressed);
-		if (demoMovie_->BlocksTitleInput()) return;
+		if (demoMovie_->BlocksTitleInput()) {
+			return;
+		}
 	}
 
 	if (transitioning) {
@@ -493,14 +507,18 @@ void TitleScene::Update() {
 	}
 
 	// 展示ロック中はタイトルを進めない（Press・扉に入る・ゲーム終了のどれも受け付けない）
-	if (locked) return;
+	if (locked) {
+		return;
+	}
 
 	UpdateInput();
 }
 
 void TitleScene::UpdateInput() {
 	auto* actionMap = GetInput()->GetActionMap();
-	if (!actionMap) return;
+	if (!actionMap) {
+		return;
+	}
 	const UIPointer pointer = UIPointer::FromInput(GetInput());
 
 	auto* attract = AttractMode::GetInstance();
@@ -510,10 +528,14 @@ void TitleScene::UpdateInput() {
 	switch (phase_) {
 	case Phase::Idle: {
 		// ロゴ登場中の入力は受け付けない（演出を飛ばして即次へ進まないように）
-		if (elapsed_ < introDuration_) return;
+		if (elapsed_ < introDuration_) {
+			return;
+		}
 		// デモモードは一定時間で押したことにする
 		const bool autoPress = attract->IsEnabled() && elapsed_ >= introDuration_ + attract->GetSettings().titleIdleWait;
-		if (pressed || autoPress) ChangePhase(Phase::LogoVanish);
+		if (pressed || autoPress) {
+			ChangePhase(Phase::LogoVanish);
+		}
 		return;
 	}
 
@@ -521,7 +543,9 @@ void TitleScene::UpdateInput() {
 	case Phase::DoorOutline:
 	case Phase::DoorForm:
 		// 扉が出てくる途中で押したら、すぐ扉が出切った所へ（2026-10-24 ユーザー）。デモモードは最後まで見せる
-		if (pressed && !attract->IsEnabled()) SkipToReady();
+		if (pressed && !attract->IsEnabled()) {
+			SkipToReady();
+		}
 		return;
 
 	case Phase::Ready: {
@@ -536,7 +560,9 @@ void TitleScene::UpdateInput() {
 		// 「ゲーム終了」（左上）以外の所をクリックしたら扉に入る。キー・パッドは決定で扉、上・左で「ゲーム終了」を選び、下・右で外す。
 		// キャンセルは無視する（ロゴは消えているので戻る先が無い）
 		const bool overQuit = pointer.valid && IsOverQuit(pointer.position);
-		if (pointer.valid && pointer.moved) quitFocused_ = overQuit;
+		if (pointer.valid && pointer.moved) {
+			quitFocused_ = overQuit;
+		}
 		if (actionMap->IsTriggered(static_cast<int>(Action::MenuUp)) || actionMap->IsTriggered(static_cast<int>(Action::MenuLeft))) {
 			quitFocused_ = true;
 		}
@@ -575,7 +601,9 @@ void TitleScene::SkipToReady() {
 		SetLogoVisible(false);
 		ChangePhase(Phase::DoorOutline);
 	}
-	if (phase_ == Phase::DoorOutline) ChangePhase(Phase::DoorForm);
+	if (phase_ == Phase::DoorOutline) {
+		ChangePhase(Phase::DoorForm);
+	}
 	orbitStopElapsed_ = doorOutlineSeconds_ + doorFormSeconds_;
 	orbitAngle_ = orbitStopEndAngle_;
 	SetDoorLinesVisible(false);
@@ -587,7 +615,9 @@ void TitleScene::SkipToReady() {
 
 bool TitleScene::IsOverQuit(const Vector2& position) const {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized()) return false;
+	if (!tr->IsInitialized()) {
+		return false;
+	}
 	const float w = tr->MeasureWidth(kQuitLabel, quitScale_);
 	const float h = kFontPixelHeight * quitScale_;
 	return position.x >= quitMargin_.x - quitHitPadding_ && position.x <= quitMargin_.x + w + quitHitPadding_
@@ -599,17 +629,23 @@ bool TitleScene::IsPressExcludedInput() const {
 	if (auto* mouse = GetInput()->GetMouse()) {
 		using B = MouseInput::Button;
 		for (B b : { B::Left, B::Right, B::Middle, B::Button4 }) {
-			if (mouse->IsButtonTriggered(b)) return true;
+			if (mouse->IsButtonTriggered(b)) {
+				return true;
+			}
 		}
 	}
-	if (auto* keyboard = GetInput()->GetKeyboard(); keyboard && (keyboard->TriggerKey(DIK_F8) || keyboard->TriggerKey(DIK_F9))) return true;
+	if (auto* keyboard = GetInput()->GetKeyboard(); keyboard && (keyboard->TriggerKey(DIK_F8) || keyboard->TriggerKey(DIK_F9))) {
+		return true;
+	}
 	return false;
 }
 
 bool TitleScene::PickWaterPoint(Vector3& out) const {
 	// マウスのゲーム画面上の位置（Debug のビューポート窓の換算は UIPointer が行う）
 	const UIPointer pointer = UIPointer::FromInput(GetInput());
-	if (!pointer.valid) return false;
+	if (!pointer.valid) {
+		return false;
+	}
 	const float clientX = pointer.position.x;
 	const float clientY = pointer.position.y;
 
@@ -620,17 +656,23 @@ bool TitleScene::PickWaterPoint(Vector3& out) const {
 	const Vector3 nearPoint = TransformCoordinate({ ndcX, ndcY, 0.0f }, inverseViewProjection);
 	const Vector3 farPoint = TransformCoordinate({ ndcX, ndcY, 1.0f }, inverseViewProjection);
 	const Vector3 dir{ farPoint.x - nearPoint.x, farPoint.y - nearPoint.y, farPoint.z - nearPoint.z };
-	if (std::abs(dir.y) < kRayParallelEpsilon) return false;
+	if (std::abs(dir.y) < kRayParallelEpsilon) {
+		return false;
+	}
 
 	const float waterHeight = water_ ? water_->GetParams().waterHeight : kWaterHeight;
 	const float t = (waterHeight - nearPoint.y) / dir.y;
-	if (t < 0.0f || t > 1.0f) return false;  // 空を指している
+	if (t < 0.0f || t > 1.0f) { // 空を指している
+		return false;
+	}
 	out = { nearPoint.x + dir.x * t, waterHeight, nearPoint.z + dir.z * t };
 	return true;
 }
 
 void TitleScene::UpdateMouseRipples() {
-	if (!water_) return;
+	if (!water_) {
+		return;
+	}
 	Vector3 point{};
 	if (!PickWaterPoint(point)) {
 		hasPrevMousePoint_ = false;
@@ -646,7 +688,9 @@ void TitleScene::UpdateMouseRipples() {
 	// 動かした距離に比例して、軌跡に沿って等間隔に波源を置く（速く動かしても途切れないように）
 	const Vector3 delta{ point.x - prevMousePoint_.x, 0.0f, point.z - prevMousePoint_.z };
 	const float distance = std::sqrt(delta.x * delta.x + delta.z * delta.z);
-	if (distance < kNearZero) return;
+	if (distance < kNearZero) {
+		return;
+	}
 	const float spacing = (std::max)(mouseRippleSpacing_, kMinMouseRippleSpacing);
 	const int count = (std::min)(static_cast<int>(std::ceil(distance / spacing)), kMaxMouseRipplesPerFrame);
 	const float strength = (std::min)(mouseRippleStrength_ * distance / static_cast<float>(count), mouseRippleMaxStrength_);
@@ -660,7 +704,9 @@ void TitleScene::UpdateMouseRipples() {
 
 void TitleScene::UpdateCameraAndLogo(float dt) {
 	const float waterHeight = water_ ? water_->GetParams().waterHeight : kWaterHeight;
-	if (waterReflection_) waterReflection_->SetWaterHeight(waterHeight);
+	if (waterReflection_) {
+		waterReflection_->SetWaterHeight(waterHeight);
+	}
 
 	// カメラ：周回中心の周りを回り、中心の aimHeight を見る。
 	// Yaw=θ のときの前方は (sinθ, 0, cosθ) なので、中心からその逆向きに radius 離れた所に置く
@@ -698,7 +744,9 @@ void TitleScene::UpdateCameraAndLogo(float dt) {
 		orbitCenter_.z - std::cos(orbitAngle_) * framing.radius });
 	camera_->Update();
 
-	if (water_) water_->SetRippleCenter(orbitCenter_);
+	if (water_) {
+		water_->SetRippleCenter(orbitCenter_);
+	}
 
 	// ロゴ：周回中心の真上に固定。板の表は -Z なので、カメラと同じ回転で常にカメラを向く
 	const float bob = std::sin(elapsed_ * logoBobSpeed_) * logoBobAmplitude_;
@@ -710,7 +758,9 @@ void TitleScene::UpdateCameraAndLogo(float dt) {
 }
 
 void TitleScene::UpdateDoor() {
-	if (!doorFrame_) return;
+	if (!doorFrame_) {
+		return;
+	}
 	const float waterHeight = water_ ? water_->GetParams().waterHeight : kWaterHeight;
 	const float depth = water_ ? water_->GetParams().depth : kWaterDepth;
 
@@ -762,9 +812,13 @@ void TitleScene::ApplyDoorMaterials(float baseHeight) {
 	// 部位ごとの .mat 名（door_*_Marble.mat / door_*_Gold.mat）で大理石と金を見分ける
 	for (Object3DInstance* part : { doorFrame_.get(), doorLeafL_.get(), doorLeafR_.get() }) {
 		ModelInstance* model = part ? part->GetModelInstance() : nullptr;
-		if (!model) continue;
+		if (!model) {
+			continue;
+		}
 		for (const RenderSubmesh& sm : model->GetSubmeshes()) {
-			if (!sm.material) continue;
+			if (!sm.material) {
+				continue;
+			}
 			ApplyDissolve(*sm.material, doorDissolve_, doorDissolveStyle_, baseHeight, baseHeight + doorDissolveHeight_);
 			if (sm.matFilePath.find("_Gold") != std::string::npos) {
 				sm.material->environmentCoefficient = doorGold_.envCoefficient;
@@ -782,12 +836,16 @@ void TitleScene::ApplyDoorMaterials(float baseHeight) {
 void TitleScene::ApplyLogoMaterial() {
 	ModelInstance* model = logo_ ? logo_->GetModelInstance() : nullptr;
 	// テクスチャの差し替えは GPU の準備後に行う（準備時に .mat のパスで上書きされるため）
-	if (!model || !model->IsGPUReady()) return;
+	if (!model || !model->IsGPUReady()) {
+		return;
+	}
 	if (model->GetTextureFilePath() != kLogoTexturePath) {
 		model->SetTextureFilePath(kLogoTexturePath);
 	}
 	for (const RenderSubmesh& sm : model->GetSubmeshes()) {
-		if (!sm.material) continue;
+		if (!sm.material) {
+			continue;
+		}
 		// 日差しの向きで明暗が出ないよう、PNG の色をそのまま出す
 		sm.material->enableLighting = 0;
 		// ノイズだけで消すので高さの範囲は使わない
@@ -798,9 +856,13 @@ void TitleScene::ApplyLogoMaterial() {
 void TitleScene::ApplyDoorLineMaterials(float baseHeight) {
 	for (auto& line : doorLines_) {
 		ModelInstance* model = line ? line->GetModelInstance() : nullptr;
-		if (!model) continue;
+		if (!model) {
+			continue;
+		}
 		for (const RenderSubmesh& sm : model->GetSubmeshes()) {
-			if (!sm.material) continue;
+			if (!sm.material) {
+				continue;
+			}
 			sm.material->enableLighting = 0;
 			sm.material->color = { doorLineColor_.x, doorLineColor_.y, doorLineColor_.z, doorLineColor_.w * doorLineAlpha_ };
 			ApplyDissolve(*sm.material, doorLineDissolve_, doorLineDissolveStyle_, baseHeight, baseHeight + doorDissolveHeight_);
@@ -810,7 +872,9 @@ void TitleScene::ApplyDoorLineMaterials(float baseHeight) {
 
 void TitleScene::ApplyDoorOutline() {
 	auto* pe = Game::GetPostEffect();
-	if (!pe || !pe->maskedOutline) return;
+	if (!pe || !pe->maskedOutline) {
+		return;
+	}
 	if (doorOutlineIntensity_ <= 0.0f) {
 		pe->maskedOutline->SetEnabled(false);
 		return;
@@ -830,11 +894,15 @@ bool TitleScene::HasExtraIdPassObjects() const {
 void TitleScene::DrawExtraIdPassObjects() {
 	if (doorVisible_ && doorOutlineIntensity_ > 0.0f) {
 		for (Object3DInstance* part : { doorFrame_.get(), doorLeafL_.get(), doorLeafR_.get() }) {
-			if (part) part->DrawIdPass(GetDxCore());
+			if (part) {
+				part->DrawIdPass(GetDxCore());
+			}
 		}
 	}
 	// 光の部屋は見えている部分だけに ID が入る（ID パスは深度テストあり＝扉板や枠に隠れた所は書かれない）
-	if (doorLightVisible_ && doorLight_) doorLight_->DrawIdPass(GetDxCore());
+	if (doorLightVisible_ && doorLight_) {
+		doorLight_->DrawIdPass(GetDxCore());
+	}
 }
 
 void TitleScene::UpdateEnter() {
@@ -897,7 +965,9 @@ void TitleScene::ApplyEnterLighting() {
 	// 光の部屋はライティング無しの白（遅延ロードなので毎フレーム）
 	if (ModelInstance* model = doorLight_ ? doorLight_->GetModelInstance() : nullptr) {
 		for (const RenderSubmesh& sm : model->GetSubmeshes()) {
-			if (!sm.material) continue;
+			if (!sm.material) {
+				continue;
+			}
 			sm.material->enableLighting = 0;
 			sm.material->color = { 1.0f, 1.0f, 1.0f, 1.0f };
 		}
@@ -905,15 +975,23 @@ void TitleScene::ApplyEnterLighting() {
 }
 
 void TitleScene::ReleaseDoorPointLight() {
-	if (doorPointLight_ == kInvalidLightSlot) return;
-	if (auto* lm = LightManager::GetInstance()) lm->ReleasePointLight(doorPointLight_);
+	if (doorPointLight_ == kInvalidLightSlot) {
+		return;
+	}
+	if (auto* lm = LightManager::GetInstance()) {
+		lm->ReleasePointLight(doorPointLight_);
+	}
 	doorPointLight_ = kInvalidLightSlot;
 }
 
 void TitleScene::SetDoorLightVisible(bool visible) {
-	if (doorLightVisible_ == visible) return;
+	if (doorLightVisible_ == visible) {
+		return;
+	}
 	doorLightVisible_ = visible;
-	if (!waterReflection_ || !doorLight_) return;
+	if (!waterReflection_ || !doorLight_) {
+		return;
+	}
 	if (visible) {
 		waterReflection_->AddTarget(doorLight_.get());
 	} else {
@@ -922,11 +1000,17 @@ void TitleScene::SetDoorLightVisible(bool visible) {
 }
 
 void TitleScene::SetDoorLinesVisible(bool visible) {
-	if (doorLinesVisible_ == visible) return;
+	if (doorLinesVisible_ == visible) {
+		return;
+	}
 	doorLinesVisible_ = visible;
-	if (!waterReflection_) return;
+	if (!waterReflection_) {
+		return;
+	}
 	for (auto& line : doorLines_) {
-		if (!line) continue;
+		if (!line) {
+			continue;
+		}
 		if (visible) {
 			waterReflection_->AddTarget(line.get());
 		} else {
@@ -945,9 +1029,13 @@ void TitleScene::SetSunYaw(float cameraStopAngle) {
 }
 
 void TitleScene::SetLogoVisible(bool visible) {
-	if (logoVisible_ == visible) return;
+	if (logoVisible_ == visible) {
+		return;
+	}
 	logoVisible_ = visible;
-	if (!waterReflection_ || !logo_) return;
+	if (!waterReflection_ || !logo_) {
+		return;
+	}
 	if (visible) {
 		waterReflection_->AddTarget(logo_.get());
 	} else {
@@ -956,11 +1044,17 @@ void TitleScene::SetLogoVisible(bool visible) {
 }
 
 void TitleScene::SetDoorVisible(bool visible) {
-	if (doorVisible_ == visible) return;
+	if (doorVisible_ == visible) {
+		return;
+	}
 	doorVisible_ = visible;
-	if (!waterReflection_) return;
+	if (!waterReflection_) {
+		return;
+	}
 	for (Object3DInstance* part : { doorFrame_.get(), doorLeafL_.get(), doorLeafR_.get() }) {
-		if (!part) continue;
+		if (!part) {
+			continue;
+		}
 		if (visible) {
 			waterReflection_->AddTarget(part);
 		} else {
@@ -973,13 +1067,17 @@ float TitleScene::GetPostEffectFade() const {
 	// トランジションの白い板はシーンと一緒に描かれ、その後でポストエフェクトが掛かる。
 	// 真っ白になってもヴィネットで縁が暗く、ライトシャフトも乗ったままになり、HUB へ切り替わった瞬間に
 	// それらが一気に消えて見えるので、白フェードに合わせて弱めて真っ白で 0 にする
-	if (phase_ != Phase::Enter || !enterTransitionStarted_) return 1.0f;
+	if (phase_ != Phase::Enter || !enterTransitionStarted_) {
+		return 1.0f;
+	}
 	return 1.0f - SmoothStep01(Progress(phaseTime_ - enterTransitionDelay_, whiteFadeSeconds_));
 }
 
 void TitleScene::UpdatePostEffect() {
 	auto* pe = Game::GetPostEffect();
-	if (!pe) return;
+	if (!pe) {
+		return;
+	}
 	if (pe->vignette) {
 		const float intensity = vignetteIntensity_ * GetPostEffectFade();
 		pe->vignette->SetEnabled(intensity > 0.0f);
@@ -1017,7 +1115,9 @@ void TitleScene::Draw() {
 	commandList->OMSetRenderTargets(1, &rtvHandle, false, &readOnlyDsv);
 
 	GetSkyboxManager()->DrawSetting();
-	if (skybox_) skybox_->Draw(GetDxCore());
+	if (skybox_) {
+		skybox_->Draw(GetDxCore());
+	}
 
 	auto normalDsv = GetDxCore()->GetDsvHandle();
 	commandList->OMSetRenderTargets(1, &rtvHandle, false, &normalDsv);
@@ -1025,20 +1125,32 @@ void TitleScene::Draw() {
 	GetObject3DManager()->DrawSetting();
 	LightManager::GetInstance()->BindLights(commandList);
 	if (doorVisible_) {
-		if (doorFrame_) doorFrame_->Draw(GetDxCore());
-		if (doorLeafL_) doorLeafL_->Draw(GetDxCore());
-		if (doorLeafR_) doorLeafR_->Draw(GetDxCore());
+		if (doorFrame_) {
+			doorFrame_->Draw(GetDxCore());
+		}
+		if (doorLeafL_) {
+			doorLeafL_->Draw(GetDxCore());
+		}
+		if (doorLeafR_) {
+			doorLeafR_->Draw(GetDxCore());
+		}
 	}
-	if (doorLightVisible_ && doorLight_) doorLight_->Draw(GetDxCore());
+	if (doorLightVisible_ && doorLight_) {
+		doorLight_->Draw(GetDxCore());
+	}
 
 	// 水面は不透明物の後（扉が水中からせり上がる間は、水面より下が隠れる）
-	if (water_) water_->Draw(*camera_, kTitleSkyboxPath, waterReflection_.get());
+	if (water_) {
+		water_->Draw(*camera_, kTitleSkyboxPath, waterReflection_.get());
+	}
 
 	// ロゴは縁が、線画は消えるときに半透明になるので水面の後に重ねる。水面がルートシグネチャを替えるので貼り直す
 	if ((logo_ && logoVisible_) || doorLinesVisible_) {
 		GetObject3DManager()->DrawSetting();
 		LightManager::GetInstance()->BindLights(commandList);
-		if (logo_ && logoVisible_) logo_->Draw(GetDxCore());
+		if (logo_ && logoVisible_) {
+			logo_->Draw(GetDxCore());
+		}
 		if (doorLinesVisible_) {
 			for (auto& line : doorLines_) line->Draw(GetDxCore());
 		}
@@ -1093,7 +1205,9 @@ void TitleScene::OnImGuiTuning() {
 	if (ImGui::Begin("Title Tuning")) {
 		static const char* kPhaseNames[] = { "1 Idle", "2 LogoVanish", "3 DoorOutline", "4 DoorForm", "5 Ready", "6 Enter" };
 		ImGui::Text("Phase: %s  (%.2f s)", kPhaseNames[static_cast<int>(phase_)], phaseTime_);
-		if (ImGui::Button("Restart Sequence")) ResetSequence();
+		if (ImGui::Button("Restart Sequence")) {
+			ResetSequence();
+		}
 		ImGui::SameLine();
 		if (ImGui::Button("Skip to Ready")) {
 			// 演出を飛ばして ⑤ の状態にする（カメラは今の角度で止め、扉をそこへ向ける）
@@ -1133,7 +1247,9 @@ void TitleScene::OnImGuiTuning() {
 			dissolveUi("Logo Dissolve", logoDissolve_, logoDissolveStyle_);
 			dissolveUi("Door Line Dissolve", doorLineDissolve_, doorLineDissolveStyle_);
 			bool linesVisible = doorLinesVisible_;
-			if (ImGui::Checkbox("Door Lines Visible", &linesVisible)) SetDoorLinesVisible(linesVisible);
+			if (ImGui::Checkbox("Door Lines Visible", &linesVisible)) {
+				SetDoorLinesVisible(linesVisible);
+			}
 			ImGui::ColorEdit4("Door Line Color", &doorLineColor_.x);
 			ImGui::ColorEdit4("Door Outline Color", &doorOutlineColor_.x);
 			ImGui::SliderFloat("Door Outline Intensity", &doorOutlineIntensity_, 0.0f, 1.0f);
@@ -1150,10 +1266,14 @@ void TitleScene::OnImGuiTuning() {
 			ImGui::DragFloat("Ripple Spacing [m]", &mouseRippleSpacing_, 0.01f, 0.01f, 2.0f);
 			ImGui::Separator();
 			// 放置デモ（TitleDemo.json）。ボタンで始めるとクリックで即戻るので、待ち時間を短くして試す
-			if (demoMovie_) ImGui::DragFloat("Demo Movie Idle (s)", &demoMovie_->idleSeconds, 0.5f, 1.0f, 300.0f);
+			if (demoMovie_) {
+				ImGui::DragFloat("Demo Movie Idle (s)", &demoMovie_->idleSeconds, 0.5f, 1.0f, 300.0f);
+			}
 			auto* attract = AttractMode::GetInstance();
 			bool attractOn = attract->IsEnabled();
-			if (ImGui::Checkbox("Attract Mode", &attractOn)) attract->SetEnabled(attractOn);
+			if (ImGui::Checkbox("Attract Mode", &attractOn)) {
+				attract->SetEnabled(attractOn);
+			}
 			// 設定はコピーに書いて最後に戻す
 			AttractMode::Settings settings = attract->GetSettings();
 			ImGui::DragFloat("Title Idle Wait (s)", &settings.titleIdleWait, 0.1f, 0.0f, 30.0f);
@@ -1164,7 +1284,9 @@ void TitleScene::OnImGuiTuning() {
 			ImGui::DragFloat("Stage Action Time (s)", &settings.stageActionTime, 0.1f, 0.0f, 60.0f);
 			attract->SetSettings(settings);
 			bool thirdPersonLap = attract->IsThirdPersonLap();
-			if (ImGui::Checkbox("Third Person Lap", &thirdPersonLap)) attract->SetThirdPersonLap(thirdPersonLap);
+			if (ImGui::Checkbox("Third Person Lap", &thirdPersonLap)) {
+				attract->SetThirdPersonLap(thirdPersonLap);
+			}
 		}
 		if (ImGui::CollapsingHeader("Enter (6)")) {
 			ImGui::DragFloat("Open (s)", &enterOpenSeconds_, 0.05f, 0.0f, 10.0f);
@@ -1190,8 +1312,12 @@ void TitleScene::OnImGuiTuning() {
 			ImGui::PopID();
 			// 遷移せずに開く／光るところだけ確認する（White Fade Start を大きくしておく）
 			bool lightVisible = doorLightVisible_;
-			if (ImGui::Checkbox("Door Light Visible", &lightVisible)) SetDoorLightVisible(lightVisible);
-			if (auto* pe = Game::GetPostEffect(); pe && pe->lightShaft) pe->lightShaft->ShowImGui();
+			if (ImGui::Checkbox("Door Light Visible", &lightVisible)) {
+				SetDoorLightVisible(lightVisible);
+			}
+			if (auto* pe = Game::GetPostEffect(); pe && pe->lightShaft) {
+				pe->lightShaft->ShowImGui();
+			}
 		}
 		ImGui::Separator();
 		ImGui::DragFloat3("Orbit Center", &orbitCenter_.x, 0.1f);
@@ -1227,13 +1353,19 @@ void TitleScene::OnImGuiTuning() {
 		ImGui::DragFloat("Quit Hit Padding [px]", &quitHitPadding_, 0.5f, 0.0f, 100.0f);
 		if (ImGui::CollapsingHeader("Door", ImGuiTreeNodeFlags_DefaultOpen)) {
 			bool logoVisible = logoVisible_;
-			if (ImGui::Checkbox("Logo Visible", &logoVisible)) SetLogoVisible(logoVisible);
+			if (ImGui::Checkbox("Logo Visible", &logoVisible)) {
+				SetLogoVisible(logoVisible);
+			}
 			bool doorVisible = doorVisible_;
-			if (ImGui::Checkbox("Door Visible", &doorVisible)) SetDoorVisible(doorVisible);
+			if (ImGui::Checkbox("Door Visible", &doorVisible)) {
+				SetDoorVisible(doorVisible);
+			}
 			ImGui::SliderAngle("Door Yaw", &doorYaw_, -180.0f, 180.0f);
 			ImGui::SliderFloat("Door Open (deg)", &doorOpenDegrees_, 0.0f, 90.0f);
 			if (ImGui::SliderFloat("Sun Intensity", &sunIntensity_, 0.0f, 8.0f)) {
-				if (auto* lm = LightManager::GetInstance()) lm->SetDirectionalLightIntensity(sunIntensity_);
+				if (auto* lm = LightManager::GetInstance()) {
+					lm->SetDirectionalLightIntensity(sunIntensity_);
+				}
 			}
 			// マテリアルは UpdateDoor で毎フレーム反映される
 			ImGui::SliderFloat("Marble Env (IBL)", &doorMarbleEnvCoefficient_, 0.0f, 1.5f);
@@ -1251,11 +1383,17 @@ void TitleScene::OnImGuiTuning() {
 					reflectFromDebugCamera_ = (source == 1);
 				}
 			}
-			if (water_) water_->OnImGui();
-			if (waterReflection_) waterReflection_->OnImGui();
+			if (water_) {
+				water_->OnImGui();
+			}
+			if (waterReflection_) {
+				waterReflection_->OnImGui();
+			}
 		}
 		if (ImGui::CollapsingHeader("Cloud")) {
-			if (cloudLayer_) cloudLayer_->OnImGui();
+			if (cloudLayer_) {
+				cloudLayer_->OnImGui();
+			}
 		}
 	}
 	ImGui::End();
@@ -1271,8 +1409,14 @@ void TitleScene::DrawShadowCasters() {
 	// ロゴは板ポリで、シャドウパスは透明部分を捨てられない（四角い影になる）ので影を落とさない。
 	// 扉も同じ理由でディゾルブ中は影を出さず、実体化しきってから落とす
 	if (doorVisible_ && doorDissolve_ >= 1.0f) {
-		if (doorFrame_) doorFrame_->DrawShadowPass(GetDxCore());
-		if (doorLeafL_) doorLeafL_->DrawShadowPass(GetDxCore());
-		if (doorLeafR_) doorLeafR_->DrawShadowPass(GetDxCore());
+		if (doorFrame_) {
+			doorFrame_->DrawShadowPass(GetDxCore());
+		}
+		if (doorLeafL_) {
+			doorLeafL_->DrawShadowPass(GetDxCore());
+		}
+		if (doorLeafR_) {
+			doorLeafR_->DrawShadowPass(GetDxCore());
+		}
 	}
 }

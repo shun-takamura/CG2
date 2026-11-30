@@ -47,15 +47,25 @@ namespace {
 	/// <returns>使うなら true</returns>
 	bool ShouldUseGravityOrb(BossStateContext& ctx) {
 		BossGravityOrb* orb = ctx.scene ? ctx.scene->GetBossGravityOrb() : nullptr;
-		if (!orb || orb->IsRunning()) return false;
-		if (orb->ConsumeDebugTrigger()) return true;
-		if (!ctx.boss) return false;
+		if (!orb || orb->IsRunning()) {
+			return false;
+		}
+		if (orb->ConsumeDebugTrigger()) {
+			return true;
+		}
+		if (!ctx.boss) {
+			return false;
+		}
 		const HP& hp = Gameplay::Of(ctx.boss).GetHP();
-		if (!hp.enabled || hp.maxHP <= 0) return false;
+		if (!hp.enabled || hp.maxHP <= 0) {
+			return false;
+		}
 		BossBrain& brain = *ctx.brain;
 		constexpr int kThresholdCount = static_cast<int>(sizeof(BossBrain::gravityOrbHpRatios) / sizeof(float));
 		const float ratio = static_cast<float>(hp.currentHP) / static_cast<float>(hp.maxHP);
-		if (brain.gravityOrbUses >= kThresholdCount || ratio > brain.gravityOrbHpRatios[brain.gravityOrbUses]) return false;
+		if (brain.gravityOrbUses >= kThresholdCount || ratio > brain.gravityOrbHpRatios[brain.gravityOrbUses]) {
+			return false;
+		}
 		while (brain.gravityOrbUses < kThresholdCount && ratio <= brain.gravityOrbHpRatios[brain.gravityOrbUses]) {
 			++brain.gravityOrbUses;
 		}
@@ -66,7 +76,9 @@ namespace {
 std::unique_ptr<IBossState> BossIdleState::Update(float dt, BossStateContext& ctx) {
 	(void)dt;
 	BossBrain& brain = *ctx.brain;
-	if (brain.standDown) return nullptr;
+	if (brain.standDown) {
+		return nullptr;
+	}
 
 	std::uniform_real_distribution<float> dist(0.0f, 1.0f);
 	const bool rage = IsRage(ctx);
@@ -131,17 +143,25 @@ std::unique_ptr<IBossState> BossIdleState::SelectAttack(BossStateContext& ctx, b
 }
 
 bool BossIdleState::IsRage(const BossStateContext& ctx) {
-	if (!ctx.boss) return false;
+	if (!ctx.boss) {
+		return false;
+	}
 	const HP& hp = Gameplay::Of(ctx.boss).GetHP();
-	if (!hp.enabled || hp.maxHP <= 0) return false;
+	if (!hp.enabled || hp.maxHP <= 0) {
+		return false;
+	}
 	return static_cast<float>(hp.currentHP) <= static_cast<float>(hp.maxHP) * ctx.brain->rageHpRatio;
 }
 
 bool BossIdleState::IsPlayerInMeleeRange(const BossStateContext& ctx) {
-	if (!ctx.boss || !ctx.player) return false;
+	if (!ctx.boss || !ctx.player) {
+		return false;
+	}
 	const Vector3* bp = ctx.boss->GetEditableTranslate();
 	const Vector3* pp = ctx.player->GetEditableTranslate();
-	if (!bp || !pp) return false;
+	if (!bp || !pp) {
+		return false;
+	}
 	const float dx = pp->x - bp->x;
 	const float dz = pp->z - bp->z;
 	const float range = ctx.brain->meleeRange;

@@ -21,7 +21,9 @@ namespace {
 	/// <param name="node">読み込み元の配列</param>
 	/// <param name="value">読み込み先</param>
 	void ReadFloatPair(const JsonValue& node, float (&value)[2]) {
-		if (!node.IsArray() || node.Size() < kVector2ComponentCount) return;
+		if (!node.IsArray() || node.Size() < kVector2ComponentCount) {
+			return;
+		}
 		value[0] = static_cast<float>(node[0].AsDouble(value[0]));
 		value[1] = static_cast<float>(node[1].AsDouble(value[1]));
 	}
@@ -30,9 +32,13 @@ namespace {
 }
 
 bool StageStartGeometry::Load(const std::string& path) {
-	if (!std::filesystem::exists(path)) return false;
+	if (!std::filesystem::exists(path)) {
+		return false;
+	}
 	const auto result = JsonParser::ParseFile(path);
-	if (!result.success) return false;
+	if (!result.success) {
+		return false;
+	}
 	const JsonValue& root = result.value;
 
 	const JsonValue& octagon = root["octagon"];
@@ -96,7 +102,9 @@ void StageStartHandoff::Store(const StageStartHandoff& handoff) {
 }
 
 bool StageStartHandoff::Take(StageStartHandoff& out) {
-	if (!gPendingHandoff) return false;
+	if (!gPendingHandoff) {
+		return false;
+	}
 	out = *gPendingHandoff;
 	gPendingHandoff.reset();
 	return true;

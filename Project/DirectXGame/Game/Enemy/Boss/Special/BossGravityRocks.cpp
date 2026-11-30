@@ -101,7 +101,9 @@ void BossGravityRocks::Initialize(DirectXCore* dxCore, SRVManager* srvManager, O
 
 void BossGravityRocks::Finalize() {
 	rocks_.clear();
-	if (rendererReady_) renderer_.Finalize();
+	if (rendererReady_) {
+		renderer_.Finalize();
+	}
 	rendererReady_ = false;
 }
 
@@ -146,7 +148,9 @@ void BossGravityRocks::Place(const Vector3& center, float groundY, float maxRadi
 	gravityOn_ = false;
 	shieldLanded_ = false;
 	rng_.seed(rng());
-	if (fragments_.empty()) return;
+	if (fragments_.empty()) {
+		return;
+	}
 
 	std::uniform_real_distribution<float> unit(0.0f, 1.0f);
 	const int count = std::clamp(tuning_.rockCount, kMinRocks, kMaxRocks);
@@ -155,7 +159,9 @@ void BossGravityRocks::Place(const Vector3& center, float groundY, float maxRadi
 
 	// アリーナに収まる半径へ縮める（岩どうしが重ならない最小の半径は下回らない）
 	float radius = tuning_.ringRadius;
-	if (maxRadius > 0.0f) radius = (std::min)(radius, maxRadius - rockRadius - kArenaEdgeMargin);
+	if (maxRadius > 0.0f) {
+		radius = (std::min)(radius, maxRadius - rockRadius - kArenaEdgeMargin);
+	}
 	const float step = kTwoPi / static_cast<float>(count);
 	const float chord = 2.0f * rockRadius + tuning_.rockGap;
 	const float minRadius = chord / (2.0f * std::sin(step * 0.5f));
@@ -188,7 +194,9 @@ void BossGravityRocks::Place(const Vector3& center, float groundY, float maxRadi
 void BossGravityRocks::BeginRise(float duration) {
 	riseDuration_ = (std::max)(duration, kMinRiseTime);
 	for (Rock& rock : rocks_) {
-		if (rock.state != RockState::Buried) continue;
+		if (rock.state != RockState::Buried) {
+			continue;
+		}
 		rock.state = RockState::Rising;
 		rock.riseTimer = 0.0f;
 	}
@@ -216,7 +224,9 @@ void BossGravityRocks::BreakRock(Rock& rock, float speed, float spin) {
 
 void BossGravityRocks::Crumble() {
 	for (Rock& rock : rocks_) {
-		if (rock.isShield || rock.broken) continue;
+		if (rock.isShield || rock.broken) {
+			continue;
+		}
 		BreakRock(rock, tuning_.crumbleSpeed, tuning_.crumbleSpin);
 	}
 }
@@ -224,7 +234,9 @@ void BossGravityRocks::Crumble() {
 void BossGravityRocks::Drop() {
 	gravityOn_ = true;
 	for (Rock& rock : rocks_) {
-		if (rock.broken) continue;
+		if (rock.broken) {
+			continue;
+		}
 		if (rock.state == RockState::Rising || rock.state == RockState::Hovering || rock.state == RockState::Buried) {
 			rock.state = RockState::Falling;
 			rock.fallSpeed = 0.0f;
@@ -235,8 +247,12 @@ void BossGravityRocks::Drop() {
 void BossGravityRocks::Sweep(const Vector3& origin) {
 	std::uniform_real_distribution<float> unit(0.0f, 1.0f);
 	for (Rock& rock : rocks_) {
-		if (rock.isShield) continue;
-		if (!rock.broken) BreakRock(rock, 0.0f, tuning_.crumbleSpin);
+		if (rock.isShield) {
+			continue;
+		}
+		if (!rock.broken) {
+			BreakRock(rock, 0.0f, tuning_.crumbleSpin);
+		}
 		for (FragmentState& fs : rock.fragments) {
 			Vector3 away{ fs.position.x - origin.x, 0.0f, fs.position.z - origin.z };
 			const float len = Length(away);
@@ -254,7 +270,9 @@ void BossGravityRocks::Sweep(const Vector3& origin) {
 void BossGravityRocks::CrumbleShield() {
 	std::uniform_real_distribution<float> unit(0.0f, 1.0f);
 	for (Rock& rock : rocks_) {
-		if (!rock.isShield || rock.broken) continue;
+		if (!rock.isShield || rock.broken) {
+			continue;
+		}
 		BreakRock(rock, tuning_.shieldCrumbleSpeed, tuning_.crumbleSpin);
 		for (FragmentState& fs : rock.fragments) {
 			fs.fadeDelay = tuning_.shieldFadeDelay * (kShieldFadeJitterMin + (kShieldFadeJitterMax - kShieldFadeJitterMin) * unit(rng_));
@@ -281,7 +299,9 @@ void BossGravityRocks::UpdateRock(Rock& rock, float dt) {
 		const float e = EaseOutCubic(t);
 		rock.position.y = rock.buriedY + (rock.hoverY - rock.buriedY) * e;
 		rock.yaw += rock.spinSpeed * dt * e;
-		if (t >= 1.0f) rock.state = RockState::Hovering;
+		if (t >= 1.0f) {
+			rock.state = RockState::Hovering;
+		}
 		break;
 	}
 	case RockState::Hovering:
@@ -295,7 +315,9 @@ void BossGravityRocks::UpdateRock(Rock& rock, float dt) {
 		if (rock.position.y <= rock.restY) {
 			rock.position.y = rock.restY;
 			rock.state = RockState::Grounded;
-			if (rock.isShield) shieldLanded_ = true;
+			if (rock.isShield) {
+				shieldLanded_ = true;
+			}
 		}
 		break;
 	}
@@ -313,7 +335,9 @@ void BossGravityRocks::UpdateFragments(Rock& rock, float dt) {
 				pose.visibility = (std::max)(pose.visibility - fs.fadeSpeed * dt, 0.0f);
 			}
 		}
-		if (fs.resting) continue;
+		if (fs.resting) {
+			continue;
+		}
 
 		if (gravityOn_) {
 			fs.velocity.y -= tuning_.gravity * dt;
@@ -325,11 +349,15 @@ void BossGravityRocks::UpdateFragments(Rock& rock, float dt) {
 		fs.position = Add(fs.position, Mul(fs.velocity, dt));
 		fs.angle += fs.spinSpeed * dt;
 
-		if (!gravityOn_) continue;
+		if (!gravityOn_) {
+			continue;
+		}
 		const float bottom = fs.position.y - fragments_[f].radius * s * kFragmentBottomRatio;
 		if (bottom < groundY_) {
 			fs.position.y += groundY_ - bottom;
-			if (fs.velocity.y < 0.0f) fs.velocity.y = -fs.velocity.y * tuning_.bounce;
+			if (fs.velocity.y < 0.0f) {
+				fs.velocity.y = -fs.velocity.y * tuning_.bounce;
+			}
 			fs.velocity.x *= tuning_.friction;
 			fs.velocity.z *= tuning_.friction;
 			fs.spinSpeed *= kGroundSpinKeep;
@@ -363,17 +391,23 @@ void BossGravityRocks::Update(float dt) {
 	}
 	// 全部の破片が消えた岩は捨てる
 	rocks_.erase(std::remove_if(rocks_.begin(), rocks_.end(), [](const Rock& rock) {
-		if (!rock.broken) return false;
+		if (!rock.broken) {
+			return false;
+		}
 		return std::all_of(rock.poses.begin(), rock.poses.end(),
 			[](const FracturedMeshRenderer::FragmentPose& p) { return p.visibility <= 0.0f; });
 	}), rocks_.end());
 }
 
 void BossGravityRocks::Draw(const Camera& camera) {
-	if (!rendererReady_ || rocks_.empty()) return;
+	if (!rendererReady_ || rocks_.empty()) {
+		return;
+	}
 	drawList_.clear();
 	for (const Rock& rock : rocks_) {
-		if (rock.state == RockState::Buried && !rock.broken) continue;
+		if (rock.state == RockState::Buried && !rock.broken) {
+			continue;
+		}
 		FracturedMeshRenderer::RockDraw draw;
 		draw.world = rock.broken ? rock.brokenWorld : RockWorld(rock);
 		draw.textureScale = tuning_.rockScale;
@@ -403,15 +437,21 @@ bool BossGravityRocks::GetShieldPosition(Vector3& out) const {
 bool BossGravityRocks::IsShielded(const Vector3& blastOrigin, const Vector3& playerPos) const {
 	const Rock* shield = nullptr;
 	for (const Rock& rock : rocks_) {
-		if (rock.isShield && !rock.broken) shield = &rock;
+		if (rock.isShield && !rock.broken) {
+			shield = &rock;
+		}
 	}
-	if (!shield) return false;
+	if (!shield) {
+		return false;
+	}
 
 	// XZ 平面で、着弾地点から盾へ向かう方向を軸にした扇形（盾の影）にプレイヤーの体が全部入っているか
 	const float toShieldX = shield->position.x - blastOrigin.x;
 	const float toShieldZ = shield->position.z - blastOrigin.z;
 	const float shieldDistance = std::sqrt(toShieldX * toShieldX + toShieldZ * toShieldZ);
-	if (shieldDistance < kNearZero) return false;
+	if (shieldDistance < kNearZero) {
+		return false;
+	}
 	const float dirX = toShieldX / shieldDistance;
 	const float dirZ = toShieldZ / shieldDistance;
 
@@ -419,10 +459,14 @@ bool BossGravityRocks::IsShielded(const Vector3& blastOrigin, const Vector3& pla
 	const float toPlayerZ = playerPos.z - blastOrigin.z;
 	const float playerDistance = std::sqrt(toPlayerX * toPlayerX + toPlayerZ * toPlayerZ);
 	// 盾より手前（着弾地点の側）にいたら守られない
-	if (toPlayerX * dirX + toPlayerZ * dirZ < shieldDistance) return false;
+	if (toPlayerX * dirX + toPlayerZ * dirZ < shieldDistance) {
+		return false;
+	}
 
 	const float shieldRadius = meshHorizontal_ * tuning_.rockScale * tuning_.judgeRadiusScale;
-	if (shieldRadius >= shieldDistance) return true;  // 着弾地点が盾に埋まっている
+	if (shieldRadius >= shieldDistance) { // 着弾地点が盾に埋まっている
+		return true;
+	}
 	const float shieldHalfAngle = std::asin(shieldRadius / shieldDistance);
 	const float cosAngle = std::clamp((toPlayerX * dirX + toPlayerZ * dirZ) / (std::max)(playerDistance, kNearZero), -1.0f, 1.0f);
 	const float playerAngle = std::acos(cosAngle);
@@ -434,17 +478,23 @@ bool BossGravityRocks::ResolvePlayerCollision(Vector3& playerPos) const {
 	const float s = tuning_.rockScale;
 	bool pushed = false;
 	for (const Rock& rock : rocks_) {
-		if (rock.broken || rock.state == RockState::Buried) continue;
+		if (rock.broken || rock.state == RockState::Buried) {
+			continue;
+		}
 		// 縦に重なっていなければ押さない（浮いている岩の下はくぐれる）
 		const float bottom = rock.position.y + meshMinY_ * s;
 		const float top = rock.position.y + meshMaxY_ * s;
-		if (playerPos.y + tuning_.playerHeight < bottom || playerPos.y > top) continue;
+		if (playerPos.y + tuning_.playerHeight < bottom || playerPos.y > top) {
+			continue;
+		}
 
 		const float dx = playerPos.x - rock.position.x;
 		const float dz = playerPos.z - rock.position.z;
 		const float distance = std::sqrt(dx * dx + dz * dz);
 		const float minDistance = meshHorizontal_ * s * tuning_.collideRadiusScale + tuning_.playerRadius;
-		if (distance >= minDistance) continue;
+		if (distance >= minDistance) {
+			continue;
+		}
 		const float nx = distance > kNearZero ? dx / distance : 1.0f;
 		const float nz = distance > kNearZero ? dz / distance : 0.0f;
 		playerPos.x = rock.position.x + nx * minDistance;
@@ -455,7 +505,9 @@ bool BossGravityRocks::ResolvePlayerCollision(Vector3& playerPos) const {
 }
 
 void BossGravityRocks::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	tuning_.modelPath = node["modelPath"].AsString(tuning_.modelPath);
 	tuning_.fragmentSeeds = static_cast<int>(node["fragmentSeeds"].AsInt(tuning_.fragmentSeeds));
 	tuning_.rockCount = static_cast<int>(node["rockCount"].AsInt(tuning_.rockCount));
@@ -478,7 +530,9 @@ void BossGravityRocks::OnImGui(bool& changed) {
 	bool rebuild = false;
 	int modelIndex = 0;
 	for (int i = 0; i < static_cast<int>(std::size(kModelPaths)); ++i) {
-		if (tuning_.modelPath == kModelPaths[i]) modelIndex = i;
+		if (tuning_.modelPath == kModelPaths[i]) {
+			modelIndex = i;
+		}
 	}
 	if (ImGui::Combo("岩のモデル", &modelIndex, "BossRock_A\0BossRock_B\0BossRock_C\0")) {
 		tuning_.modelPath = kModelPaths[modelIndex];

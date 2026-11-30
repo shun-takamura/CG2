@@ -90,7 +90,9 @@ namespace {
 	/// <param name="we">Wave のエントリ（角度が全部 0 なら何もしない）</param>
 	void ApplyWaveRotation(IImGuiEditable* entity, const WaveEntry& we) {
 		const Vector3& d = we.rotateDeg;
-		if (d.x == 0.0f && d.y == 0.0f && d.z == 0.0f) return;
+		if (d.x == 0.0f && d.y == 0.0f && d.z == 0.0f) {
+			return;
+		}
 		entity->SetRotate({ DegToRad(d.x), DegToRad(d.y), DegToRad(d.z) });
 	}
 }
@@ -142,11 +144,15 @@ void RailStagePart::Initialize(IRailStageHost* host, Camera* camera) {
 }
 
 void RailStagePart::RebindCameraPath() {
-	if (!host_) return;
+	if (!host_) {
+		return;
+	}
 	// シーンのロードで dynamicSplines_ は作り直されるため、以前のポインタは解放済み。
 	// ここで取り直す（無ければ既定値を種にシーン側が作る）。
 	cameraPath_ = host_->EnsureCameraPathSpline(defaultCameraPoints_);
-	if (railCamera_) railCamera_->SetCameraPath(cameraPath_);
+	if (railCamera_) {
+		railCamera_->SetCameraPath(cameraPath_);
+	}
 }
 
 // Wave JSON の監視は Blender からの Export をその場で確認するための開発用機能。
@@ -155,7 +161,9 @@ void RailStagePart::MarkWaveFileSynced() {
 #ifdef _DEBUG
 	std::error_code ec;
 	auto t = std::filesystem::last_write_time(wavePath_, ec);
-	if (ec) return;
+	if (ec) {
+		return;
+	}
 	waveLastWriteTime_ = t;
 	waveWatchInitialized_ = true;
 #endif
@@ -163,18 +171,24 @@ void RailStagePart::MarkWaveFileSynced() {
 
 void RailStagePart::RefreshWaveIfChanged() {
 #ifdef _DEBUG
-	if (!autoReloadWave_) return;
+	if (!autoReloadWave_) {
+		return;
+	}
 
 	std::error_code ec;
 	auto t = std::filesystem::last_write_time(wavePath_, ec);
-	if (ec) return;  // ファイルがまだ無い等
+	if (ec) { // ファイルがまだ無い等
+		return;
+	}
 
 	if (!waveWatchInitialized_) {
 		waveLastWriteTime_ = t;
 		waveWatchInitialized_ = true;
 		return;
 	}
-	if (t == waveLastWriteTime_) return;
+	if (t == waveLastWriteTime_) {
+		return;
+	}
 
 	// 読み込みの成否に関わらず記録を進める（失敗時に毎フレ再試行しない）。
 	// 書き込み途中の JSON を掴んだ場合は false が返るだけで currentWave_ は壊れない。
@@ -186,7 +200,9 @@ void RailStagePart::RefreshWaveIfChanged() {
 
 void RailStagePart::ReloadWaveNow() {
 	WaveDef loaded;
-	if (!WaveDefIO::LoadFromFile(wavePath_, loaded)) return;
+	if (!WaveDefIO::LoadFromFile(wavePath_, loaded)) {
+		return;
+	}
 	currentWave_ = std::move(loaded);
 
 	// 配置を確認したいので撃破済みの記録は捨てて全部出し直す。
@@ -204,7 +220,9 @@ void RailStagePart::ReloadWaveNow() {
 bool RailStagePart::UpdateCamera(class InputActionMap* actions, float scaledDt, float seekMaxSec) {
 	PEPPER_SCOPE("RailStagePart::UpdateCamera");
 	(void)actions;
-	if (!host_) return false;
+	if (!host_) {
+		return false;
+	}
 
 	// レールカメラ向きキーは t 昇順を常に保つ（Inspector の t 編集もここで反映）
 	if (cameraRotKeys_.size() > 1) {
@@ -256,8 +274,11 @@ bool RailStagePart::UpdateCamera(class InputActionMap* actions, float scaledDt, 
 			if (vp && vp->IsHovered()) {
 				ImGuiIO& io = ImGui::GetIO();
 				if (ImGui::IsMouseDragging(ImGuiMouseButton_Left, 0.0f)) {
-					if (io.KeyAlt) railAim_->AddRoll(io.MouseDelta.x);
-					else           railAim_->AddYawPitch(io.MouseDelta.x, io.MouseDelta.y);
+					if (io.KeyAlt) {
+						railAim_->AddRoll(io.MouseDelta.x);
+					} else {
+						railAim_->AddYawPitch(io.MouseDelta.x, io.MouseDelta.y);
+					}
 				}
 			}
 #endif
@@ -273,7 +294,9 @@ bool RailStagePart::UpdateCamera(class InputActionMap* actions, float scaledDt, 
 
 void RailStagePart::UpdateWaveAndEnemies(float worldDt) {
 	PEPPER_SCOPE("RailStagePart::UpdateWaveAndEnemies");
-	if (!host_) return;
+	if (!host_) {
+		return;
+	}
 
 	// Blender から敵配置を Export したらその場で反映する（変化時だけ走るので軽い）
 	RefreshWaveIfChanged();
@@ -284,9 +307,15 @@ void RailStagePart::UpdateWaveAndEnemies(float worldDt) {
 		// SweepDeadEntities の前に、HP がゼロになった敵のスポーンエントリに kill t を記録
 		const float currentT = railCamera_ ? railCamera_->GetProgress() : 0.0f;
 		host_->ForEachMovingEnemy([&](IImGuiEditable* entity, int waveEntryIndex) {
-			if (waveEntryIndex < 0) return;
-			if (static_cast<size_t>(waveEntryIndex) >= killAtT_.size()) return;
-			if (killAtT_[waveEntryIndex] >= 0.0f) return; // 既記録
+			if (waveEntryIndex < 0) {
+				return;
+			}
+			if (static_cast<size_t>(waveEntryIndex) >= killAtT_.size()) {
+				return;
+			}
+			if (killAtT_[waveEntryIndex] >= 0.0f) { // 既記録
+				return;
+			}
 			if (Gameplay::Of(entity).GetHP().IsDead()) {
 				killAtT_[waveEntryIndex] = currentT;
 				// 撃破で加点（プレハブ側で設定された scoreValue を使う）
@@ -296,7 +325,9 @@ void RailStagePart::UpdateWaveAndEnemies(float worldDt) {
 				const WaveEntry& we = currentWave_.entries[waveEntryIndex];
 				// アイテムとエーテルを落とす（表に無い敵・障害物は落とさない）
 				if (we.enemyType != "Obstacle") {
-					if (const Vector3* pos = entity->GetEditableTranslate()) lootDrops_.DropFrom(we.prefab, *pos);
+					if (const Vector3* pos = entity->GetEditableTranslate()) {
+						lootDrops_.DropFrom(we.prefab, *pos);
+					}
 				}
 				if (we.enemyType == "Obstacle") {
 					const Vector3* pos = entity->GetEditableTranslate();
@@ -398,7 +429,9 @@ void RailStagePart::UpdateWaveAndEnemies(float worldDt) {
 					// 後ろに残った物を描き続けないため（14 番 §4.6）。撃破ではないので崩さず・加点しない
 					std::vector<IImGuiEditable*> passed;
 					host_->ForEachMovingEnemy([&](IImGuiEditable* entity, int waveEntryIndex) {
-						if (waveEntryIndex == static_cast<int>(i) && entity) passed.push_back(entity);
+						if (waveEntryIndex == static_cast<int>(i) && entity) {
+							passed.push_back(entity);
+						}
 					});
 					for (IImGuiEditable* e : passed) host_->DestroyEntity(e);
 				} else {
@@ -431,10 +464,14 @@ void RailStagePart::Seek(float seconds) {
 		// Seek 結果を即カメラに反映（dt=0 で Update）
 		ApplyWaterClampToCamera();
 		railCamera_->Update(0.0f);
-		if (camera_) camera_->Update();
+		if (camera_) {
+			camera_->Update();
+		}
 	}
 
-	if (!host_) return;
+	if (!host_) {
+		return;
+	}
 
 	// ----- ゲーム状態を Seek 先に合わせてリセット -----
 	// 現在生きている敵・弾・スプライン追従敵・敵コントローラをすべて掃除
@@ -448,16 +485,21 @@ void RailStagePart::Seek(float seconds) {
 	// スポーン/退避フラグ / kill t を Seek 先に合わせて再構築
 	const float seekT = railCamera_ ? railCamera_->GetProgress() : 0.0f;
 
-	if (spawnFired_.size() != currentWave_.entries.size())
+	if (spawnFired_.size() != currentWave_.entries.size()) {
 		spawnFired_.assign(currentWave_.entries.size(), false);
-	if (retreatFired_.size() != currentWave_.entries.size())
+	}
+	if (retreatFired_.size() != currentWave_.entries.size()) {
 		retreatFired_.assign(currentWave_.entries.size(), false);
-	if (killAtT_.size() != currentWave_.entries.size())
+	}
+	if (killAtT_.size() != currentWave_.entries.size()) {
 		killAtT_.assign(currentWave_.entries.size(), -1.0f);
+	}
 
 	// seek 先より後の kill は未発生扱いに戻す
 	for (size_t i = 0; i < killAtT_.size(); ++i) {
-		if (killAtT_[i] > seekT) killAtT_[i] = -1.0f;
+		if (killAtT_[i] > seekT) {
+			killAtT_[i] = -1.0f;
+		}
 	}
 
 	// スコアは Seek では再構築しない（開発時のみ Seek を使う想定。
@@ -477,9 +519,15 @@ void RailStagePart::Seek(float seconds) {
 	// 生存中の敵を正しい位置で復元（スプライン上 / カメラ相対）
 	for (size_t i = 0; i < currentWave_.entries.size(); ++i) {
 		const WaveEntry& we = currentWave_.entries[i];
-		if (!spawnFired_[i]) continue;
-		if (retreatFired_[i]) continue;
-		if (killAtT_[i] >= 0.0f) continue;
+		if (!spawnFired_[i]) {
+			continue;
+		}
+		if (retreatFired_[i]) {
+			continue;
+		}
+		if (killAtT_[i] >= 0.0f) {
+			continue;
+		}
 
 		const PrefabDef* pdef = PrefabManager::GetInstance()->Find(we.prefab);
 		const bool cameraRelative = we.useCameraOffset ||
@@ -505,14 +553,22 @@ void RailStagePart::Seek(float seconds) {
 				spawnedList.push_back(s);
 			}
 		} else {
-			if (we.splineId.empty()) continue;
+			if (we.splineId.empty()) {
+				continue;
+			}
 			// 経過秒 / 踏破秒 = スプライン上の進捗 t
-			if (we.traverseSec < kTinyEpsilon) continue;
+			if (we.traverseSec < kTinyEpsilon) {
+				continue;
+			}
 			const float tOnSpline = std::clamp((seekSec - we.triggerSec) / we.traverseSec, 0.0f, 1.0f);
-			if (tOnSpline >= 1.0f) continue;
+			if (tOnSpline >= 1.0f) {
+				continue;
+			}
 
 			SplineCurveActor* sp = host_->FindDynamicSplineByName(we.splineId);
-			if (!sp) continue;
+			if (!sp) {
+				continue;
+			}
 			const bool removeAtEnd = (we.enemyType != "Rusher");
 			const float enemySpeed = 1.0f / we.traverseSec;
 			if (IImGuiEditable* s = host_->SpawnEnemyOnSpline(
@@ -538,7 +594,9 @@ float RailStagePart::GetCameraProgressT() const {
 std::vector<std::string> RailStagePart::CollectWavePrefabs() const {
 	std::vector<std::string> out;
 	auto add = [&out](const std::string& name) {
-		if (!name.empty() && std::find(out.begin(), out.end(), name) == out.end()) out.push_back(name);
+		if (!name.empty() && std::find(out.begin(), out.end(), name) == out.end()) {
+			out.push_back(name);
+		}
 	};
 	for (const WaveEntry& e : currentWave_.entries) {
 		add(e.prefab);
@@ -548,18 +606,24 @@ std::vector<std::string> RailStagePart::CollectWavePrefabs() const {
 }
 
 Vector3 RailStagePart::SampleCameraPathAtSec(float sec) const {
-	if (!cameraPath_) return { 0.0f, 0.0f, 0.0f };
+	if (!cameraPath_) {
+		return { 0.0f, 0.0f, 0.0f };
+	}
 	return cameraPath_->Sample(std::clamp(sec * railCameraSpeed_, 0.0f, 1.0f));
 }
 
 float RailStagePart::GetStageSeconds() const {
 	const float t = GetCameraProgressT();
-	if (t < 0.0f) return 0.0f;
+	if (t < 0.0f) {
+		return 0.0f;
+	}
 	return (railCameraSpeed_ > kRailSpeedEpsilon) ? (t / railCameraSpeed_) : 0.0f;
 }
 
 void RailStagePart::ApplyWaterClampToCamera() {
-	if (!railCamera_) return;
+	if (!railCamera_) {
+		return;
+	}
 	const WaterClamp& w = waterClamp_;
 	railCamera_->SetMinYWindow(w.enabled, w.cameraMinY,
 		w.startSec * railCameraSpeed_, w.endSec * railCameraSpeed_, w.cameraSoftness);
@@ -571,9 +635,13 @@ void RailStagePart::ApplyWaterClampToCamera() {
 
 float RailStagePart::GetPlayerFloorY() const {
 	const WaterClamp& w = waterClamp_;
-	if (!w.enabled) return -FLT_MAX;
+	if (!w.enabled) {
+		return -FLT_MAX;
+	}
 	const float sec = GetStageSeconds();
-	if (sec < w.startSec || sec > w.endSec) return -FLT_MAX;
+	if (sec < w.startSec || sec > w.endSec) {
+		return -FLT_MAX;
+	}
 	return w.surfaceY + w.playerMargin;
 }
 
@@ -651,7 +719,9 @@ void RailStagePart::SaveToJson(JsonValue& root) const {
 		// レールカメラ向きキー（t / オイラー角 / 緩急カーブ）
 		JsonValue keysArr = JsonValue::MakeArray();
 		for (const auto& k : cameraRotKeys_) {
-			if (!k) continue;
+			if (!k) {
+				continue;
+			}
 			JsonValue keyObj = JsonValue::MakeObject();
 			keyObj["t"] = static_cast<double>(k->t);
 
@@ -703,7 +773,9 @@ void RailStagePart::SaveToJson(JsonValue& root) const {
 
 bool RailStagePart::OnViewportPrefabDrop(const std::string& prefabName, float relX, float relY) {
 #ifdef _DEBUG
-	if (!waveEditMode_ || !camera_) return false;
+	if (!waveEditMode_ || !camera_) {
+		return false;
+	}
 
 	// 画面相対座標→カメラを通るレイを作り、カメラ前方 waveDropDepth_ の点を採用
 	const float ndcX = relX * 2.0f - 1.0f;
@@ -713,7 +785,9 @@ bool RailStagePart::OnViewportPrefabDrop(const std::string& prefabName, float re
 	const Vector3 farP  = TransformCoordinate({ ndcX, ndcY, 1.0f }, invVP);
 	Vector3 dir{ farP.x - nearP.x, farP.y - nearP.y, farP.z - nearP.z };
 	const float len = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-	if (len < kRayDirEpsilon) return false;
+	if (len < kRayDirEpsilon) {
+		return false;
+	}
 	dir = { dir.x / len, dir.y / len, dir.z / len };
 	const Vector3 camPos = camera_->GetTranslate();
 	const Vector3 worldPos{
@@ -746,7 +820,9 @@ bool RailStagePart::OnViewportPrefabDrop(const std::string& prefabName, float re
 }
 
 Vector3 RailStagePart::CameraOffsetToWorld(const Vector3& off) const {
-	if (!camera_) return off;
+	if (!camera_) {
+		return off;
+	}
 	const Matrix4x4& w = camera_->GetWorldMatrix();
 	const Vector3 c = camera_->GetTranslate();
 	return {
@@ -757,7 +833,9 @@ Vector3 RailStagePart::CameraOffsetToWorld(const Vector3& off) const {
 }
 
 Vector3 RailStagePart::WorldToCameraOffset(const Vector3& world) const {
-	if (!camera_) return world;
+	if (!camera_) {
+		return world;
+	}
 	const Matrix4x4& w = camera_->GetWorldMatrix();
 	const Vector3 c = camera_->GetTranslate();
 	const Vector3 d{ world.x - c.x, world.y - c.y, world.z - c.z };
@@ -775,40 +853,65 @@ void RailStagePart::OnImGuiTuning(bool& changed) {
 		ImGui::DragFloat("Speed (t/sec)", &railCameraSpeed_, 0.005f, 0.0f, 5.0f, "%.3f");
 		if (ImGui::IsItemDeactivatedAfterEdit()) {
 			changed = true;
-			if (railCamera_) railCamera_->SetSpeed(railCameraSpeed_);
+			if (railCamera_) {
+				railCamera_->SetSpeed(railCameraSpeed_);
+			}
 		}
 
 		ImGui::SeparatorText("Water Clamp（水面より下に入れない）");
 		{
 			WaterClamp& w = waterClamp_;
 			ImGui::Checkbox("Enabled##wc", &w.enabled);
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 			ImGui::DragFloatRange2("Window (s)##wc", &w.startSec, &w.endSec, 0.5f, 0.0f, 300.0f, "%.1f", "%.1f");
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 			ImGui::DragFloat("Surface Y##wc", &w.surfaceY, 0.05f);
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 			ImGui::DragFloat("Camera Min Y##wc", &w.cameraMinY, 0.05f);
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 			ImGui::DragFloat("Camera Softness##wc", &w.cameraSoftness, 0.01f, 0.01f, 10.0f);
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 			ImGui::DragFloat("Player Margin##wc", &w.playerMargin, 0.01f, 0.0f, 10.0f);
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 			const float floorY = GetPlayerFloorY();
-			if (floorY > -FLT_MAX) ImGui::Text("Player floor Y: %.2f（窓の中）", floorY);
-			else                   ImGui::TextDisabled("Player floor: なし（窓の外）");
+			if (floorY > -FLT_MAX) {
+				ImGui::Text("Player floor Y: %.2f（窓の中）", floorY);
+			} else {
+				ImGui::TextDisabled("Player floor: なし（窓の外）");
+			}
 		}
 
 		ImGui::SeparatorText("Low Pitch（低空で見下ろす。rotKeys が空の時だけ）");
 		{
 			LowPitch& lp = lowPitch_;
 			ImGui::Checkbox("Enabled##lp", &lp.enabled);
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 			ImGui::DragFloat("Pitch Down (deg)##lp", &lp.deg, 0.1f, -10.0f, 15.0f, "%.1f");
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 			ImGui::DragFloatRange2("Window (s)##lp", &lp.startSec, &lp.endSec, 0.5f, 0.0f, 300.0f, "%.1f", "%.1f");
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 			ImGui::DragFloat("Fade (s)##lp", &lp.fadeSec, 0.1f, 0.0f, 20.0f, "%.1f");
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 		}
 
 		ImGui::SeparatorText("Authoring（向きキー作成）");
@@ -849,7 +952,9 @@ void RailStagePart::OnImGuiTuning(bool& changed) {
 					railCamera_->SetProgress(k->t);
 				}
 				ImGui::SameLine();
-				if (ImGui::SmallButton("x")) deleteIdx = i;
+				if (ImGui::SmallButton("x")) {
+					deleteIdx = i;
+				}
 				ImGui::PopID();
 			}
 			if (deleteIdx >= 0) {
@@ -891,7 +996,9 @@ void RailStagePart::RebuildWaveRuntimeState() {
 }
 
 void RailStagePart::DrawWaveEditorUI(bool& changed) {
-	if (!ImGui::CollapsingHeader("Wave Editor")) return;
+	if (!ImGui::CollapsingHeader("Wave Editor")) {
+		return;
+	}
 
 	ImGui::Checkbox("Wave Edit Mode", &waveEditMode_);
 	ImGui::TextDisabled("ON中: ビューポートへプレハブをドロップ＝現在tでエントリ追加");
@@ -969,7 +1076,9 @@ void RailStagePart::DrawWaveEditorUI(bool& changed) {
 
 		char prefabBuf[128];
 		std::snprintf(prefabBuf, sizeof(prefabBuf), "%s", we.prefab.c_str());
-		if (ImGui::InputText("Prefab", prefabBuf, sizeof(prefabBuf))) we.prefab = prefabBuf;
+		if (ImGui::InputText("Prefab", prefabBuf, sizeof(prefabBuf))) {
+			we.prefab = prefabBuf;
+		}
 
 		const char* kEnemyTypes[] = { "Drone", "Carrier", "Rusher" };
 		int etIdx = (we.enemyType == "Carrier") ? 1 : (we.enemyType == "Rusher") ? 2 : 0;
@@ -978,9 +1087,13 @@ void RailStagePart::DrawWaveEditorUI(bool& changed) {
 		}
 
 		// 出現タイミング（秒）
-		if (ImGui::DragFloat("出現 (s)", &we.triggerSec, 0.05f, 0.0f, totalSec, "%.2f s")) changed = true;
+		if (ImGui::DragFloat("出現 (s)", &we.triggerSec, 0.05f, 0.0f, totalSec, "%.2f s")) {
+			changed = true;
+		}
 		ImGui::SameLine();
-		if (ImGui::SmallButton("now##trig")) we.triggerSec = nowSec;
+		if (ImGui::SmallButton("now##trig")) {
+			we.triggerSec = nowSec;
+		}
 
 		// 退避（秒）。チェックOFFで「退避なし」(-1)
 		bool hasRetreat = (we.retreatSec >= 0.0f);
@@ -989,9 +1102,13 @@ void RailStagePart::DrawWaveEditorUI(bool& changed) {
 			changed = true;
 		}
 		if (hasRetreat) {
-			if (ImGui::DragFloat("退避 (s)", &we.retreatSec, 0.05f, 0.0f, totalSec, "%.2f s")) changed = true;
+			if (ImGui::DragFloat("退避 (s)", &we.retreatSec, 0.05f, 0.0f, totalSec, "%.2f s")) {
+				changed = true;
+			}
 			ImGui::SameLine();
-			if (ImGui::SmallButton("now##ret")) we.retreatSec = nowSec;
+			if (ImGui::SmallButton("now##ret")) {
+				we.retreatSec = nowSec;
+			}
 		}
 
 		ImGui::DragInt("count", &we.count, 0.1f, 1, 20);
@@ -1008,15 +1125,21 @@ void RailStagePart::DrawWaveEditorUI(bool& changed) {
 			const char* curr = we.splineId.empty() ? "(none)" : we.splineId.c_str();
 			if (ImGui::BeginCombo("spline_id", curr)) {
 				for (const auto& sp : host_->GetDynamicSplines()) {
-					if (!sp) continue;
+					if (!sp) {
+						continue;
+					}
 					const std::string nm = sp->GetName();
-					if (ImGui::Selectable(nm.c_str(), nm == we.splineId)) we.splineId = nm;
+					if (ImGui::Selectable(nm.c_str(), nm == we.splineId)) {
+						we.splineId = nm;
+					}
 				}
 				ImGui::EndCombo();
 			}
 			// スプライン踏破にかける時間（秒）
 			if (ImGui::DragFloat("踏破時間 (s)", &we.traverseSec, 0.1f, 0.1f, totalSec, "%.2f s")) {
-				if (we.traverseSec < kMinTraverseSec) we.traverseSec = kMinTraverseSec;
+				if (we.traverseSec < kMinTraverseSec) {
+					we.traverseSec = kMinTraverseSec;
+				}
 			}
 		}
 		// ワールド座標に置く物（谷の障害物など）の向き
@@ -1034,18 +1157,25 @@ void RailStagePart::DrawWaveEditorUI(bool& changed) {
 	bool structureChanged = false;
 	if (deleteIdx >= 0) {
 		currentWave_.entries.erase(currentWave_.entries.begin() + deleteIdx);
-		if (waveSelectedEntry_ == deleteIdx) waveSelectedEntry_ = -1;
-		else if (waveSelectedEntry_ > deleteIdx) --waveSelectedEntry_;
+		if (waveSelectedEntry_ == deleteIdx) {
+			waveSelectedEntry_ = -1;
+		} else if (waveSelectedEntry_ > deleteIdx) {
+			--waveSelectedEntry_;
+		}
 		structureChanged = true;
 	}
 	if (moveUpIdx > 0) {
 		std::swap(currentWave_.entries[moveUpIdx], currentWave_.entries[moveUpIdx - 1]);
-		if (waveSelectedEntry_ == moveUpIdx) --waveSelectedEntry_;
+		if (waveSelectedEntry_ == moveUpIdx) {
+			--waveSelectedEntry_;
+		}
 		structureChanged = true;
 	}
 	if (moveDownIdx >= 0 && moveDownIdx + 1 < static_cast<int>(currentWave_.entries.size())) {
 		std::swap(currentWave_.entries[moveDownIdx], currentWave_.entries[moveDownIdx + 1]);
-		if (waveSelectedEntry_ == moveDownIdx) ++waveSelectedEntry_;
+		if (waveSelectedEntry_ == moveDownIdx) {
+			++waveSelectedEntry_;
+		}
 		structureChanged = true;
 	}
 	if (structureChanged) {
@@ -1064,7 +1194,9 @@ IImGuiEditable* RailStagePart::SpawnDebrisPiece(const std::string& prefab, const
 }
 
 void RailStagePart::DestroyDebrisPiece(IImGuiEditable* entity) {
-	if (host_) host_->DestroyEntity(entity);
+	if (host_) {
+		host_->DestroyEntity(entity);
+	}
 }
 
 bool RailStagePart::IsLootDrop(const IImGuiEditable* entity) const {
@@ -1080,13 +1212,17 @@ IImGuiEditable* RailStagePart::SpawnLootPiece(const std::string& prefab, const V
 }
 
 void RailStagePart::DestroyLootPiece(IImGuiEditable* entity) {
-	if (host_) host_->DestroyEntity(entity);
+	if (host_) {
+		host_->DestroyEntity(entity);
+	}
 }
 
 bool RailStagePart::GetLootCollectPoint(Vector3& out) const {
 	IImGuiEditable* player = host_ ? host_->GetPlayer() : nullptr;
 	const Vector3* t = player ? player->GetEditableTranslate() : nullptr;
-	if (!t) return false;
+	if (!t) {
+		return false;
+	}
 	out = *t;
 	return true;
 }

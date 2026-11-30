@@ -52,9 +52,13 @@ StageStartSkip::StageStartSkip() {
 }
 
 void StageStartSkip::Load() {
-	if (!std::filesystem::exists(kPath)) return;
+	if (!std::filesystem::exists(kPath)) {
+		return;
+	}
 	const auto result = JsonParser::ParseFile(kPath);
-	if (!result.success) return;
+	if (!result.success) {
+		return;
+	}
 	const JsonValue& node = result.value;
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
@@ -95,7 +99,9 @@ void StageStartSkip::Save() const {
 
 bool StageStartSkip::Update(float deltaTime, bool held) {
 	pressed_ = held && !done_;
-	if (done_) return false;
+	if (done_) {
+		return false;
+	}
 	// 押している間だけためる。離したら最初から
 	held_ = held ? held_ + deltaTime : 0.0f;
 	if (held_ >= holdSeconds_) {
@@ -111,7 +117,9 @@ float StageStartSkip::GetProgress() const {
 
 void StageStartSkip::Draw(float screenWidth, float alpha) const {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized() || alpha <= 0.0f) return;
+	if (!tr->IsInitialized() || alpha <= 0.0f) {
+		return;
+	}
 	const Vector4 color = WithAlpha(color_, alpha);
 	const Vector4 outline = WithAlpha(outlineColor_, alpha);
 	const float textH = kGlyphHeight * textScale_;
@@ -173,7 +181,9 @@ void StageStartSkip::OnImGui() {
 	ImGui::DragFloat("Ring Dot (px)##skip", &ringDot_, 0.1f, 1.0f, 20.0f);
 	ImGui::ColorEdit4("Color##skip", &color_.x);
 	ImGui::ColorEdit4("Outline Color##skip", &outlineColor_.x);
-	if (ImGui::Button("Save##skip")) Save();
+	if (ImGui::Button("Save##skip")) {
+		Save();
+	}
 	ImGui::SameLine();
 	ImGui::TextDisabled("%s", kPath);
 #endif // _DEBUG

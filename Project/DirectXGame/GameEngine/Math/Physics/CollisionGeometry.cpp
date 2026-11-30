@@ -37,7 +37,9 @@ namespace CollisionGeometry {
 
 bool TryGetWorldData(IImGuiEditable* e, const Collider& c, WorldData& out) {
 	Vector3* t = e->GetEditableTranslate();
-	if (!t) return false;
+	if (!t) {
+		return false;
+	}
 	out.center = { t->x + c.offset.x, t->y + c.offset.y, t->z + c.offset.z };
 
 	if (const Vector3* r = e->GetEditableRotate()) {
@@ -70,7 +72,9 @@ Vector3 ClosestPointOnOBB(const Vector3& p, const Vector3& obbCenter,
 Vector3 ClosestPointOnSegment(const Vector3& a, const Vector3& b, const Vector3& p) {
 	Vector3 ab = SubV(b, a);
 	float denom = Dot3(ab, ab);
-	if (denom < kDegenerateSegmentLengthSq) return a;
+	if (denom < kDegenerateSegmentLengthSq) {
+		return a;
+	}
 	float t = std::clamp(Dot3(SubV(p, a), ab) / denom, 0.0f, 1.0f);
 	return AddV(a, MulS(ab, t));
 }
@@ -182,35 +186,66 @@ bool TestOBBOBB(const Vector3& cA, const Vector3 axA[3], const Vector3& heA,
 	for (int i = 0; i < 3; ++i) {
 		float ra = aE[i];
 		float rb = bE[0] * AbsR[i][0] + bE[1] * AbsR[i][1] + bE[2] * AbsR[i][2];
-		if (std::fabs(t[i]) > ra + rb) return false;
+		if (std::fabs(t[i]) > ra + rb) {
+			return false;
+		}
 	}
 	// L = B axes
 	for (int j = 0; j < 3; ++j) {
 		float ra = aE[0] * AbsR[0][j] + aE[1] * AbsR[1][j] + aE[2] * AbsR[2][j];
 		float rb = bE[j];
-		if (std::fabs(t[0] * R[0][j] + t[1] * R[1][j] + t[2] * R[2][j]) > ra + rb) return false;
+		if (std::fabs(t[0] * R[0][j] + t[1] * R[1][j] + t[2] * R[2][j]) > ra + rb) {
+			return false;
+		}
 	}
 	// L = A0 x B0..B2
 	{ float ra = aE[1]*AbsR[2][0] + aE[2]*AbsR[1][0]; float rb = bE[1]*AbsR[0][2] + bE[2]*AbsR[0][1];
-	  if (std::fabs(t[2]*R[1][0] - t[1]*R[2][0]) > ra+rb) return false; }
+	  if (std::fabs(t[2]*R[1][0] - t[1]*R[2][0]) > ra+rb) {
+		return false;
+	  }
+	}
 	{ float ra = aE[1]*AbsR[2][1] + aE[2]*AbsR[1][1]; float rb = bE[0]*AbsR[0][2] + bE[2]*AbsR[0][0];
-	  if (std::fabs(t[2]*R[1][1] - t[1]*R[2][1]) > ra+rb) return false; }
+	  if (std::fabs(t[2]*R[1][1] - t[1]*R[2][1]) > ra+rb) {
+		return false;
+	  }
+	}
 	{ float ra = aE[1]*AbsR[2][2] + aE[2]*AbsR[1][2]; float rb = bE[0]*AbsR[0][1] + bE[1]*AbsR[0][0];
-	  if (std::fabs(t[2]*R[1][2] - t[1]*R[2][2]) > ra+rb) return false; }
+	  if (std::fabs(t[2]*R[1][2] - t[1]*R[2][2]) > ra+rb) {
+		return false;
+	  }
+	}
 	// L = A1 x B0..B2
 	{ float ra = aE[0]*AbsR[2][0] + aE[2]*AbsR[0][0]; float rb = bE[1]*AbsR[1][2] + bE[2]*AbsR[1][1];
-	  if (std::fabs(t[0]*R[2][0] - t[2]*R[0][0]) > ra+rb) return false; }
+	  if (std::fabs(t[0]*R[2][0] - t[2]*R[0][0]) > ra+rb) {
+		return false;
+	  }
+	}
 	{ float ra = aE[0]*AbsR[2][1] + aE[2]*AbsR[0][1]; float rb = bE[0]*AbsR[1][2] + bE[2]*AbsR[1][0];
-	  if (std::fabs(t[0]*R[2][1] - t[2]*R[0][1]) > ra+rb) return false; }
+	  if (std::fabs(t[0]*R[2][1] - t[2]*R[0][1]) > ra+rb) {
+		return false;
+	  }
+	}
 	{ float ra = aE[0]*AbsR[2][2] + aE[2]*AbsR[0][2]; float rb = bE[0]*AbsR[1][1] + bE[1]*AbsR[1][0];
-	  if (std::fabs(t[0]*R[2][2] - t[2]*R[0][2]) > ra+rb) return false; }
+	  if (std::fabs(t[0]*R[2][2] - t[2]*R[0][2]) > ra+rb) {
+		return false;
+	  }
+	}
 	// L = A2 x B0..B2
 	{ float ra = aE[0]*AbsR[1][0] + aE[1]*AbsR[0][0]; float rb = bE[1]*AbsR[2][2] + bE[2]*AbsR[2][1];
-	  if (std::fabs(t[1]*R[0][0] - t[0]*R[1][0]) > ra+rb) return false; }
+	  if (std::fabs(t[1]*R[0][0] - t[0]*R[1][0]) > ra+rb) {
+		return false;
+	  }
+	}
 	{ float ra = aE[0]*AbsR[1][1] + aE[1]*AbsR[0][1]; float rb = bE[0]*AbsR[2][2] + bE[2]*AbsR[2][0];
-	  if (std::fabs(t[1]*R[0][1] - t[0]*R[1][1]) > ra+rb) return false; }
+	  if (std::fabs(t[1]*R[0][1] - t[0]*R[1][1]) > ra+rb) {
+		return false;
+	  }
+	}
 	{ float ra = aE[0]*AbsR[1][2] + aE[1]*AbsR[0][2]; float rb = bE[0]*AbsR[2][1] + bE[1]*AbsR[2][0];
-	  if (std::fabs(t[1]*R[0][2] - t[0]*R[1][2]) > ra+rb) return false; }
+	  if (std::fabs(t[1]*R[0][2] - t[0]*R[1][2]) > ra+rb) {
+		return false;
+	  }
+	}
 	return true;
 }
 
@@ -225,7 +260,9 @@ bool TestOBBCapsule(
 	for (int i = 0; i <= N; ++i) {
 		float t = static_cast<float>(i) / static_cast<float>(N);
 		Vector3 p = AddV(a, MulS(SubV(b, a), t));
-		if (TestSphereOBB(p, cr, oc, oax, he)) return true;
+		if (TestSphereOBB(p, cr, oc, oax, he)) {
+			return true;
+		}
 	}
 	return false;
 }

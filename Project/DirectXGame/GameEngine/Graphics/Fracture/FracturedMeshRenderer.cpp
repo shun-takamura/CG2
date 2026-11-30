@@ -101,7 +101,9 @@ void FracturedMeshRenderer::Finalize() {
 	}
 	// 終了時は GPU の完了を待ってから呼ばれる前提なので、預かり物もここで返す
 	for (RetiredResource& r : retired_) {
-		if (srvManager_ && r.srvIndex != UINT32_MAX) srvManager_->Free(r.srvIndex);
+		if (srvManager_ && r.srvIndex != UINT32_MAX) {
+			srvManager_->Free(r.srvIndex);
+		}
 	}
 	retired_.clear();
 	instanceCapacity_ = 0;
@@ -174,7 +176,9 @@ void FracturedMeshRenderer::CreateRootSignature() {
 	Microsoft::WRL::ComPtr<ID3DBlob> sigBlob, errBlob;
 	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
 	if (FAILED(hr)) {
-		if (errBlob) OutputDebugStringA(static_cast<char*>(errBlob->GetBufferPointer()));
+		if (errBlob) {
+			OutputDebugStringA(static_cast<char*>(errBlob->GetBufferPointer()));
+		}
 		assert(false);
 		return;
 	}
@@ -187,7 +191,9 @@ void FracturedMeshRenderer::CreatePipelineState() {
 	IDxcBlob* vs = dxCore_->LoadShaderBlob(L"Resources/Shaders/Fracture/FracturedMesh.VS.hlsl", L"vs_6_0");
 	IDxcBlob* ps = dxCore_->LoadShaderBlob(L"Resources/Shaders/Fracture/FracturedMesh.PS.hlsl", L"ps_6_0");
 	assert(vs && ps);
-	if (!vs || !ps) return;
+	if (!vs || !ps) {
+		return;
+	}
 
 	D3D12_INPUT_ELEMENT_DESC elems[4] = {};
 	elems[0] = { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT,
@@ -238,24 +244,32 @@ void FracturedMeshRenderer::CreatePipelineState() {
 }
 
 void FracturedMeshRenderer::Retire(Microsoft::WRL::ComPtr<ID3D12Resource>& resource, uint32_t srvIndex) {
-	if (!resource && srvIndex == UINT32_MAX) return;
+	if (!resource && srvIndex == UINT32_MAX) {
+		return;
+	}
 	retired_.push_back({ std::move(resource), srvIndex, dxCore_->GetNextFenceValue() });
 	resource.Reset();
 }
 
 void FracturedMeshRenderer::ReleaseRetired() {
-	if (retired_.empty()) return;
+	if (retired_.empty()) {
+		return;
+	}
 	const uint64_t completed = dxCore_->GetCompletedFenceValue();
 	auto done = [&](const RetiredResource& r) { return r.fenceValue <= completed; };
 	for (const RetiredResource& r : retired_) {
-		if (done(r) && r.srvIndex != UINT32_MAX) srvManager_->Free(r.srvIndex);
+		if (done(r) && r.srvIndex != UINT32_MAX) {
+			srvManager_->Free(r.srvIndex);
+		}
 	}
 	retired_.erase(std::remove_if(retired_.begin(), retired_.end(), done), retired_.end());
 }
 
 void FracturedMeshRenderer::EnsureInstanceCapacity(uint32_t count) {
 	count = (std::max)(count, 1u);
-	if (count <= instanceCapacity_ && instanceBuffer_) return;
+	if (count <= instanceCapacity_ && instanceBuffer_) {
+		return;
+	}
 
 	if (instanceBuffer_ && instanceMapped_) {
 		instanceBuffer_->Unmap(0, nullptr);
@@ -279,7 +293,9 @@ void FracturedMeshRenderer::SetMesh(const VoronoiFracture::Result& result) {
 	ReleaseRetired();
 	Retire(vertexBuffer_);
 	Retire(indexBuffer_);
-	if (!result.IsValid()) return;
+	if (!result.IsValid()) {
+		return;
+	}
 
 	const size_t vbSize = result.vertices.size() * sizeof(VoronoiFracture::Vertex);
 	vertexBuffer_ = dxCore_->CreateBufferResource(vbSize);
@@ -321,9 +337,13 @@ Matrix4x4 FracturedMeshRenderer::MakeFragmentMatrix(const VoronoiFracture::Fragm
 
 void FracturedMeshRenderer::Draw(const Camera& camera, const std::vector<RockDraw>& rocks) {
 	ReleaseRetired();
-	if (!pipelineState_ || !frameMapped_ || !instanceMapped_ || intactIndexCount_ == 0 || rocks.empty()) return;
+	if (!pipelineState_ || !frameMapped_ || !instanceMapped_ || intactIndexCount_ == 0 || rocks.empty()) {
+		return;
+	}
 	const D3D12_GPU_VIRTUAL_ADDRESS lightAddress = LightManager::GetInstance()->GetDirectionalLightGpuAddress();
-	if (lightAddress == 0) return;
+	if (lightAddress == 0) {
+		return;
+	}
 	PEPPER_SCOPE("FracturedMeshRenderer::Draw");
 
 	const uint32_t fragmentCount = static_cast<uint32_t>(fragments_.size());
@@ -335,10 +355,16 @@ void FracturedMeshRenderer::Draw(const Camera& camera, const std::vector<RockDra
 	};
 	// ディゾルブ中（穴が開いて裏面が見える）の岩か
 	auto isDissolving = [&](const RockDraw& rock) {
-		if (rock.visibility < kFullyVisible) return true;
-		if (!rock.broken) return false;
+		if (rock.visibility < kFullyVisible) {
+			return true;
+		}
+		if (!rock.broken) {
+			return false;
+		}
 		for (uint32_t f = 0; f < fragmentCount; ++f) {
-			if (poseOf(rock, f).visibility < kFullyVisible) return true;
+			if (poseOf(rock, f).visibility < kFullyVisible) {
+				return true;
+			}
 		}
 		return false;
 	};
@@ -354,7 +380,9 @@ void FracturedMeshRenderer::Draw(const Camera& camera, const std::vector<RockDra
 		groupStart[g] = static_cast<uint32_t>(instanceScratch_.size());
 		for (size_t i = 0; i < rockCount; ++i) {
 			const RockDraw& rock = rocks[i];
-			if (rock.broken != broken || rock.visibility <= 0.0f || isDissolving(rock) != dissolving) continue;
+			if (rock.broken != broken || rock.visibility <= 0.0f || isDissolving(rock) != dissolving) {
+				continue;
+			}
 			if (!broken) {
 				instanceScratch_.push_back({ rock.world, { rock.visibility, rock.textureScale, 0.0f, 0.0f } });
 			} else {
@@ -367,7 +395,9 @@ void FracturedMeshRenderer::Draw(const Camera& camera, const std::vector<RockDra
 			++groupRocks[g];
 		}
 	}
-	if (instanceScratch_.empty() || instanceScratch_.size() > instanceCapacity_) return;
+	if (instanceScratch_.empty() || instanceScratch_.size() > instanceCapacity_) {
+		return;
+	}
 	std::memcpy(instanceMapped_, instanceScratch_.data(), instanceScratch_.size() * sizeof(InstanceGPU));
 
 	FrameCB& cb = *frameMapped_;
@@ -405,12 +435,18 @@ void FracturedMeshRenderer::Draw(const Camera& camera, const std::vector<RockDra
 
 	ID3D12PipelineState* currentPso = nullptr;
 	for (uint32_t g = 0; g < kGroupCount; ++g) {
-		if (groupRocks[g] == 0) continue;
+		if (groupRocks[g] == 0) {
+			continue;
+		}
 		const bool broken = (g >= kGroupBrokenSolid);
-		if (broken && fragmentCount == 0) continue;
+		if (broken && fragmentCount == 0) {
+			continue;
+		}
 		const bool dissolving = (g == kGroupIntactDissolve || g == kGroupBrokenDissolve);
 		ID3D12PipelineState* pso = dissolving ? pipelineStateNoCull_.Get() : pipelineState_.Get();
-		if (!pso) continue;
+		if (!pso) {
+			continue;
+		}
 		if (pso != currentPso) {
 			cmd->SetPipelineState(pso);
 			currentPso = pso;

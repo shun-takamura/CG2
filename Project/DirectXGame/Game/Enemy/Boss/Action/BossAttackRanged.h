@@ -45,7 +45,9 @@ public:
 			phase_ = Phase::Recover;
 			timer_ = 0.0f;
 		} else if (phase_ == Phase::Recover) {
-			if (timer_ >= recoverTime_) phase_ = Phase::Done;
+			if (timer_ >= recoverTime_) {
+				phase_ = Phase::Done;
+			}
 		}
 	}
 
@@ -64,13 +66,19 @@ private:
 	/// <summary>ボスの位置から自機へ向けて追尾つきの弾を 1 発撃つ</summary>
 	/// <param name="ctx">ボス・自機・シーンと共有データ</param>
 	void FireAtPlayer(BossStateContext& ctx) {
-		if (!ctx.boss || !ctx.player || !ctx.scene) return;
+		if (!ctx.boss || !ctx.player || !ctx.scene) {
+			return;
+		}
 		const Vector3* bp = ctx.boss->GetEditableTranslate();
 		const Vector3* pp = ctx.player->GetEditableTranslate();
-		if (!bp || !pp) return;
+		if (!bp || !pp) {
+			return;
+		}
 		Vector3 d{ pp->x - bp->x, pp->y - bp->y, pp->z - bp->z };
 		const float len = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
-		if (len < kNearZeroLength) return;
+		if (len < kNearZeroLength) {
+			return;
+		}
 		d = { d.x / len, d.y / len, d.z / len };
 		// 弾速/寿命/ホーミングは EnemyBullet プレハブの bullet セクションから（負数＝プレハブ既定）。
 		ctx.scene->SpawnEnemyBullet(*bp, d, -1.0f, -1.0f, "EnemyBullet", ctx.player);

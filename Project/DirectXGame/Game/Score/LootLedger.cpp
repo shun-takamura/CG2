@@ -45,19 +45,25 @@ namespace {
 	/// <returns>個数。無ければ 0</returns>
 	int FindEntry(const std::vector<LootLedger::Entry>& list, const std::string& itemId) {
 		for (const LootLedger::Entry& e : list) {
-			if (e.itemId == itemId) return e.count;
+			if (e.itemId == itemId) {
+				return e.count;
+			}
 		}
 		return 0;
 	}
 }
 
 void LootLedger::Add(const std::string& itemId, int count, LootSource source) {
-	if (count <= 0 || itemId.empty()) return;
+	if (count <= 0 || itemId.empty()) {
+		return;
+	}
 	if (itemId == kEtherId) {
 		ether_ += count;
 	} else {
 		AddEntry(items_, itemId, count);
-		if (source == LootSource::PartBreak) AddEntry(partBreakItems_, itemId, count);
+		if (source == LootSource::PartBreak) {
+			AddEntry(partBreakItems_, itemId, count);
+		}
 	}
 	pickups_.push_back({ itemId, count });
 	while (pickups_.size() > kMaxPendingPickups) pickups_.pop_front();
@@ -70,12 +76,16 @@ void LootLedger::AddBossReward() {
 	}
 	for (const LootRoll& roll : boss.rolls) {
 		// ボスは確率 1 の想定。1 未満の行もふる（報酬はゲームの結果なので、ゲーム用の乱数で引く）
-		if (roll.chance >= 1.0f || RandomGenerator::GetInstance()->NextFloat01() < roll.chance) Add(roll.itemId, roll.count);
+		if (roll.chance >= 1.0f || RandomGenerator::GetInstance()->NextFloat01() < roll.chance) {
+			Add(roll.itemId, roll.count);
+		}
 	}
 }
 
 int LootLedger::GetItemCount(const std::string& itemId) const {
-	if (itemId == kEtherId) return ether_;
+	if (itemId == kEtherId) {
+		return ether_;
+	}
 	return FindEntry(items_, itemId);
 }
 
@@ -84,12 +94,16 @@ int LootLedger::GetStageItemCount(const std::string& itemId) const {
 }
 
 int LootLedger::GetPartBreakItemCount(const std::string& itemId) const {
-	if (itemId == kEtherId) return 0;
+	if (itemId == kEtherId) {
+		return 0;
+	}
 	return FindEntry(partBreakItems_, itemId);
 }
 
 bool LootLedger::PopPickup(LootPickup& out) {
-	if (pickups_.empty()) return false;
+	if (pickups_.empty()) {
+		return false;
+	}
 	out = pickups_.front();
 	pickups_.pop_front();
 	return true;
@@ -103,13 +117,21 @@ void LootLedger::OnImGui() {
 		ImGui::Text("%s : %d", item->displayName.c_str(), GetItemCount(item->id));
 		ImGui::SameLine();
 		ImGui::PushID(i);
-		if (ImGui::SmallButton("+1")) Add(item->id, 1);
+		if (ImGui::SmallButton("+1")) {
+			Add(item->id, 1);
+		}
 		ImGui::PopID();
 	}
 	ImGui::Text("%s : %d", catalog->GetEther().displayName.c_str(), ether_);
 	ImGui::SameLine();
-	if (ImGui::SmallButton("+50")) Add(kEtherId, kDebugEtherAdd);
-	if (ImGui::Button("Reset Loot")) Reset();
-	if (ImGui::Button("Reload Loot.json")) LootCatalog::GetInstance()->Load();
+	if (ImGui::SmallButton("+50")) {
+		Add(kEtherId, kDebugEtherAdd);
+	}
+	if (ImGui::Button("Reset Loot")) {
+		Reset();
+	}
+	if (ImGui::Button("Reload Loot.json")) {
+		LootCatalog::GetInstance()->Load();
+	}
 #endif
 }

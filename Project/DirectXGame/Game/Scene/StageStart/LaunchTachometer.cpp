@@ -244,7 +244,9 @@ void LaunchTachometer::SetState(float thrust, float rpm, float maxRpm, float red
 void LaunchTachometer::Update(float deltaTime, const Vector3& mechOrigin, const Vector3& thirdPersonEye,
 	const Vector3& thirdPersonTarget, float fovY, float aspect) {
 	time_ += deltaTime;
-	if (!board_ || !panel_) return;
+	if (!board_ || !panel_) {
+		return;
+	}
 	// 板ポリは 2 × 1。中身は正方形なので高さ＝幅
 	const Vector3 eye = CockpitModel::GetSeatedEye();
 	board_->SetTranslate({ mechOrigin.x + eye.x + offsetFromEye_.x, mechOrigin.y + eye.y + offsetFromEye_.y,
@@ -261,10 +263,14 @@ void LaunchTachometer::Update(float deltaTime, const Vector3& mechOrigin, const 
 
 void LaunchTachometer::ApplyMaterial() {
 	ModelInstance* model = board_ ? board_->GetModelInstance() : nullptr;
-	if (!model || !model->IsGPUReady()) return;
+	if (!model || !model->IsGPUReady()) {
+		return;
+	}
 	// 確認パネルと同じ設定（共有のモデル）。テクスチャは描く直前に貼る
 	for (const RenderSubmesh& sm : model->GetSubmeshes()) {
-		if (!sm.material) continue;
+		if (!sm.material) {
+			continue;
+		}
 		sm.material->enableLighting = 0;
 		sm.material->color = { 1.0f, 1.0f, 1.0f, 1.0f };
 		sm.material->dissolveEnable = kDissolveOff;
@@ -273,12 +279,16 @@ void LaunchTachometer::ApplyMaterial() {
 }
 
 void LaunchTachometer::BindTexture(Object3DInstance& target) {
-	if (ModelInstance* model = target.GetModelInstance(); model && model->IsGPUReady()) model->SetTextureFilePath(kTextureName);
+	if (ModelInstance* model = target.GetModelInstance(); model && model->IsGPUReady()) {
+		model->SetTextureFilePath(kTextureName);
+	}
 }
 
 void LaunchTachometer::RenderMeterTexture(ID3D12GraphicsCommandList* commandList) {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!texture_ || !tr->IsInitialized() || !IsShown()) return;
+	if (!texture_ || !tr->IsInitialized() || !IsShown()) {
+		return;
+	}
 	texture_->BeginRender(commandList);
 	tr->BeginOffscreen(kSize, kSize);
 	DrawContents();
@@ -288,14 +298,18 @@ void LaunchTachometer::RenderMeterTexture(ID3D12GraphicsCommandList* commandList
 
 void LaunchTachometer::Draw(DirectXCore* dxCore, bool firstPerson) {
 	Object3DInstance* target = firstPerson ? board_.get() : panel_.get();
-	if (!target || !IsShown()) return;
+	if (!target || !IsShown()) {
+		return;
+	}
 	BindTexture(*target);
 	target->Draw(dxCore);
 }
 
 void LaunchTachometer::DrawBloom(DirectXCore* dxCore, bool firstPerson) {
 	Object3DInstance* target = firstPerson ? board_.get() : panel_.get();
-	if (!target || !IsShown()) return;
+	if (!target || !IsShown()) {
+		return;
+	}
 	BindTexture(*target);
 	target->DrawBloomPass(dxCore, bloomScale_);
 }
@@ -324,7 +338,9 @@ void LaunchTachometer::Frame(float x, float y, float w, float h, float thickness
 
 void LaunchTachometer::DrawContents() {
 	alpha_ = CockpitReveal::Flicker(appearTime_, appearSeconds_);
-	if (alpha_ <= 0.0f) return;
+	if (alpha_ <= 0.0f) {
+		return;
+	}
 	const float right = kSize - kPad;
 
 	// 地・枠・四隅の鉤（表示板と同じ）
@@ -351,8 +367,12 @@ void LaunchTachometer::DrawContents() {
 		return Vector2{ kCenterX + std::cos(a) * radius, kCenterY - std::sin(a) * radius };
 	};
 	auto zoneColor = [&](float v) -> const Vector4& {
-		if (v >= redZone_) return red_;
-		if (v >= yellowFrom_) return yellow_;
+		if (v >= redZone_) {
+			return red_;
+		}
+		if (v >= yellowFrom_) {
+			return yellow_;
+		}
 		return green_;
 	};
 
@@ -433,7 +453,9 @@ void LaunchTachometer::DrawContents() {
 // ---------------------------------------------------------------- 調整値
 
 void LaunchTachometer::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};
@@ -489,7 +511,9 @@ void LaunchTachometer::SaveTuning(JsonValue& node) const {
 
 void LaunchTachometer::OnImGui() {
 #ifdef _DEBUG
-	if (ImGui::Button("Reset To Defaults##tacho")) ResetToDefaults();
+	if (ImGui::Button("Reset To Defaults##tacho")) {
+		ResetToDefaults();
+	}
 	ImGui::TextDisabled("1st person (floating board, right of the check panel)");
 	ImGui::DragFloat3("Offset From Eye##tacho", &offsetFromEye_.x, 0.005f);
 	ImGui::DragFloat3("Rotation (deg)##tacho", &rotationDegrees_.x, 0.5f);

@@ -44,7 +44,9 @@ void CatapultLaunch::Reset() {
 }
 
 void CatapultLaunch::BeginCharge() {
-	if (phase_ != Phase::Idle) return;
+	if (phase_ != Phase::Idle) {
+		return;
+	}
 	phase_ = Phase::Charging;
 	phaseTime_ = 0.0f;
 }
@@ -88,21 +90,29 @@ float CatapultLaunch::GetRpm() const {
 	// 上の方で伸びが鈍る（回転数らしい）。回っている間は少し揺らす
 	const float eased = 1.0f - std::pow(1.0f - std::clamp(thrust_, 0.0f, 1.0f), (std::max)(thrustRiseCurve_, kMinThrustRiseCurve));
 	float rpm = idleRpm_ + (maxRpm_ - idleRpm_) * eased;
-	if (thrust_ > 0.0f) rpm += rpmJitter_ * (std::sin(time_ * kRpmJitterFrequencyA) * kRpmJitterWeightA + std::sin(time_ * kRpmJitterFrequencyB) * kRpmJitterWeightB) * thrust_;
+	if (thrust_ > 0.0f) {
+		rpm += rpmJitter_ * (std::sin(time_ * kRpmJitterFrequencyA) * kRpmJitterWeightA + std::sin(time_ * kRpmJitterFrequencyB) * kRpmJitterWeightB) * thrust_;
+	}
 	return (std::max)(rpm, 0.0f);
 }
 
 float CatapultLaunch::GetTravel() const {
-	if (phase_ != Phase::Launching) return 0.0f;
+	if (phase_ != Phase::Launching) {
+		return 0.0f;
+	}
 	const float T = (std::max)(launchSeconds_, kMinSeconds);
 	const float p = (std::max)(launchExponent_, 1.0f);
-	if (phaseTime_ <= T) return exitTravel_ * std::pow(phaseTime_ / T, p);
+	if (phaseTime_ <= T) {
+		return exitTravel_ * std::pow(phaseTime_ / T, p);
+	}
 	// 射出口を過ぎたら最後の速さのまま
 	return exitTravel_ + GetSpeed() * (phaseTime_ - T);
 }
 
 float CatapultLaunch::GetSpeed() const {
-	if (phase_ != Phase::Launching) return 0.0f;
+	if (phase_ != Phase::Launching) {
+		return 0.0f;
+	}
 	const float T = (std::max)(launchSeconds_, kMinSeconds);
 	const float p = (std::max)(launchExponent_, 1.0f);
 	const float t = (std::min)(phaseTime_, T);
@@ -115,7 +125,9 @@ float CatapultLaunch::GetMaxSpeed() const {
 }
 
 void CatapultLaunch::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	auto read = [&node](const char* key, float& value) {
 		value = static_cast<float>(node[key].AsDouble(value));
 	};

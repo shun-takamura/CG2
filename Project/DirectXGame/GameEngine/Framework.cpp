@@ -203,12 +203,19 @@ void Framework::Initialize() {
 		LPWSTR* argv = ::CommandLineToArgvW(::GetCommandLineW(), &argc);
 		if (argv) {
 			for (int i = 1; i < argc; ++i) {
-				if (std::wcscmp(argv[i], L"--use-pack") == 0) usePack = true;
-				else if (std::wcscmp(argv[i], L"--use-fs") == 0) usePack = false;
-				else if (std::wcscmp(argv[i], L"--no-dstorage") == 0) noDStorage_ = true;
-				else if (std::wcscmp(argv[i], L"--bench-textures") == 0) benchTextures_ = true;
-				else if (std::wcscmp(argv[i], L"--exit-after-bench") == 0) exitAfterBench_ = true;
-				else if (std::wcscmp(argv[i], L"--exit-after") == 0 && i + 1 < argc) exitAfterSeconds_ = std::wcstod(argv[++i], nullptr);
+				if (std::wcscmp(argv[i], L"--use-pack") == 0) {
+					usePack = true;
+				} else if (std::wcscmp(argv[i], L"--use-fs") == 0) {
+					usePack = false;
+				} else if (std::wcscmp(argv[i], L"--no-dstorage") == 0) {
+					noDStorage_ = true;
+				} else if (std::wcscmp(argv[i], L"--bench-textures") == 0) {
+					benchTextures_ = true;
+				} else if (std::wcscmp(argv[i], L"--exit-after-bench") == 0) {
+					exitAfterBench_ = true;
+				} else if (std::wcscmp(argv[i], L"--exit-after") == 0 && i + 1 < argc) {
+					exitAfterSeconds_ = std::wcstod(argv[++i], nullptr);
+				}
 			}
 			::LocalFree(argv);
 		}
@@ -216,8 +223,11 @@ void Framework::Initialize() {
 		if (size_t needed = 0; _wgetenv_s(&needed, nullptr, 0, L"USE_PACK_ASSETS") == 0 && needed > 0) {
 			std::wstring buf(needed, L'\0');
 			if (_wgetenv_s(&needed, buf.data(), buf.size(), L"USE_PACK_ASSETS") == 0) {
-				if (!buf.empty() && buf.front() == L'1') usePack = true;
-				else if (!buf.empty() && buf.front() == L'0') usePack = false;
+				if (!buf.empty() && buf.front() == L'1') {
+					usePack = true;
+				} else if (!buf.empty() && buf.front() == L'0') {
+					usePack = false;
+				}
 			}
 		}
 
@@ -604,7 +614,9 @@ void Framework::Update() {
 	}
 
 	// シーンランナー（ゲームの SceneManager）の更新
-	if (auto* runner = GetSceneRunner()) runner->Update();
+	if (auto* runner = GetSceneRunner()) {
+		runner->Update();
+	}
 
 	// サウンド：リスナーを現在のカメラへ追従させ、再生の終わったボイスを回収する。
 	// シーン側に置くとポーズ等で Update を早期 return した間にボイスが溜まるので、ここで毎フレーム必ず回す。
@@ -632,10 +644,14 @@ void Framework::Finalize() {
 	// 生成と逆順に行う
 
 	// シーンランナー（ゲームの SceneManager）の終了処理
-	if (auto* runner = GetSceneRunner()) runner->Finalize();
+	if (auto* runner = GetSceneRunner()) {
+		runner->Finalize();
+	}
 
 	// 入力を解放
-	if (input_) input_->Finalize();
+	if (input_) {
+		input_->Finalize();
+	}
 
 	// 終了時（SoundManagerのFinalize前に呼ぶ）
 	CameraCapture::GetInstance()->Finalize();
@@ -667,7 +683,9 @@ void Framework::Finalize() {
 	// ImGui終了処理
 	ImGuiManager::GetInstance()->Shutdown();
 
-	if (dxCore_) dxCore_->Finalize();
+	if (dxCore_) {
+		dxCore_->Finalize();
+	}
 
 	if (winApp_) {
 		CloseWindow(winApp_->GetHwnd());

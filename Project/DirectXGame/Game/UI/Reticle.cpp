@@ -56,7 +56,9 @@ void Reticle::ResetToCenter() {
 void Reticle::Update(bool mouseHovered, const Vector2& mouseClient, bool mouseMoved,
 	ControllerInput* pad, float deltaTime)
 {
-	if (!sprite_) return;
+	if (!sprite_) {
+		return;
+	}
 
 	// マウスが Viewport の上にあり、かつこのフレームに動いた → そこへワープ
 	if (mouseHovered && mouseMoved) {
@@ -137,12 +139,16 @@ void Reticle::Update(bool mouseHovered, const Vector2& mouseClient, bool mouseMo
 }
 
 void Reticle::Draw() {
-	if (sprite_) sprite_->Draw();
+	if (sprite_) {
+		sprite_->Draw();
+	}
 
 	// チャージ中なら外側パーツも描画
 	if (chargeLevel_ >= 0.0f) {
 		for (int i = 0; i < kOuterPartCount; ++i) {
-			if (outerParticles_[i]) outerParticles_[i]->Draw();
+			if (outerParticles_[i]) {
+				outerParticles_[i]->Draw();
+			}
 		}
 	}
 }
@@ -155,7 +161,9 @@ void Reticle::SetLockOn(bool on) {
 }
 
 void Reticle::SetMeleeInRange(bool inRange) {
-	if (inRange == meleeInRange_) return; // 変化時のみ差し替え
+	if (inRange == meleeInRange_) { // 変化時のみ差し替え
+		return;
+	}
 	meleeInRange_ = inRange;
 	if (sprite_) {
 		sprite_->SetTexture(inRange ? meleeTexturePath_ : normalTexturePath_);
@@ -188,7 +196,9 @@ void Reticle::StartChargeAnimation(float startRadius, float endRadius, float dur
 	// サイズ = min→max 補間
 	const float outerSize = outerSizeMinPx_ + t * (outerSizeMaxPx_ - outerSizeMinPx_);
 	for (int i = 0; i < kOuterPartCount; ++i) {
-		if (!outerParticles_[i]) continue;
+		if (!outerParticles_[i]) {
+			continue;
+		}
 		Vector2 partPos{ position_.x + anchorOffsets[i].x, position_.y + anchorOffsets[i].y };
 		outerParticles_[i]->SetPosition(partPos);
 		outerParticles_[i]->SetSize({ outerSize, outerSize });

@@ -37,8 +37,12 @@ bool CollisionManager::GetWorldData(IImGuiEditable* e, const Collider& c, WorldD
 }
 
 void CollisionManager::Register(IImGuiEditable* e) {
-	if (!e) return;
-	if (std::find(entities_.begin(), entities_.end(), e) != entities_.end()) return;
+	if (!e) {
+		return;
+	}
+	if (std::find(entities_.begin(), entities_.end(), e) != entities_.end()) {
+		return;
+	}
 	entities_.push_back(e);
 }
 
@@ -51,32 +55,50 @@ void CollisionManager::Unregister(IImGuiEditable* e) {
 
 void CollisionManager::Update() {
 	for (IImGuiEditable* e : entities_) {
-		if (e) Gameplay::Of(e).GetCollider().isCollidingThisFrame = false;
+		if (e) {
+			Gameplay::Of(e).GetCollider().isCollidingThisFrame = false;
+		}
 	}
 
 	const size_t n = entities_.size();
 	for (size_t i = 0; i < n; ++i) {
 		IImGuiEditable* a = entities_[i];
-		if (!a) continue;
+		if (!a) {
+			continue;
+		}
 		Collider& ca = Gameplay::Of(a).GetCollider();
-		if (!ca.enabled) continue;
+		if (!ca.enabled) {
+			continue;
+		}
 		EntityTag ta = Gameplay::Of(a).GetTag();
-		if (!CollisionMatrix::IsCollidableTag(ta)) continue;
+		if (!CollisionMatrix::IsCollidableTag(ta)) {
+			continue;
+		}
 
 		WorldData wA;
-		if (!GetWorldData(a, ca, wA)) continue;
+		if (!GetWorldData(a, ca, wA)) {
+			continue;
+		}
 
 		for (size_t j = i + 1; j < n; ++j) {
 			IImGuiEditable* b = entities_[j];
-			if (!b) continue;
+			if (!b) {
+				continue;
+			}
 			Collider& cb = Gameplay::Of(b).GetCollider();
-			if (!cb.enabled) continue;
+			if (!cb.enabled) {
+				continue;
+			}
 			EntityTag tb = Gameplay::Of(b).GetTag();
 
-			if (!CollisionMatrix::ShouldCollide(ta, tb)) continue;
+			if (!CollisionMatrix::ShouldCollide(ta, tb)) {
+				continue;
+			}
 
 			WorldData wB;
-			if (!GetWorldData(b, cb, wB)) continue;
+			if (!GetWorldData(b, cb, wB)) {
+				continue;
+			}
 
 			if (CollisionGeometry::TestPair(ca, wA, cb, wB)) {
 				ca.isCollidingThisFrame = true;
@@ -92,15 +114,23 @@ void CollisionManager::Update() {
 				{
 					DamageDealer& dda = Gameplay::Of(a).GetDamageDealer();
 					HP&           hpb = Gameplay::Of(b).GetHP();
-					if (dda.enabled && hpb.enabled && tb != EntityTag::Player) hpb.TakeDamage(dda.damage);
+					if (dda.enabled && hpb.enabled && tb != EntityTag::Player) {
+						hpb.TakeDamage(dda.damage);
+					}
 
 					DamageDealer& ddb = Gameplay::Of(b).GetDamageDealer();
 					HP&           hpa = Gameplay::Of(a).GetHP();
-					if (ddb.enabled && hpa.enabled && ta != EntityTag::Player) hpa.TakeDamage(ddb.damage);
+					if (ddb.enabled && hpa.enabled && ta != EntityTag::Player) {
+						hpa.TakeDamage(ddb.damage);
+					}
 				}
 
-				if (ca.onCollision) ca.onCollision(b);
-				if (cb.onCollision) cb.onCollision(a);
+				if (ca.onCollision) {
+					ca.onCollision(b);
+				}
+				if (cb.onCollision) {
+					cb.onCollision(a);
+				}
 			}
 		}
 	}
@@ -111,14 +141,22 @@ void CollisionManager::Update() {
 }
 
 void CollisionManager::DrawDebug() {
-	if (!drawDebugEnabled_) return;
+	if (!drawDebugEnabled_) {
+		return;
+	}
 
 	for (IImGuiEditable* e : entities_) {
-		if (!e) continue;
+		if (!e) {
+			continue;
+		}
 		const Collider& c = Gameplay::Of(e).GetCollider();
-		if (!c.enabled || !c.showDebug) continue;
+		if (!c.enabled || !c.showDebug) {
+			continue;
+		}
 		WorldData w;
-		if (!GetWorldData(e, c, w)) continue;
+		if (!GetWorldData(e, c, w)) {
+			continue;
+		}
 
 		Vector4 color;
 		if (c.isCollidingThisFrame) {

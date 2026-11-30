@@ -156,7 +156,9 @@ void MonochromeEffect::InitializeDepth(
 
 void MonochromeEffect::UpdateConstantBuffer()
 {
-	if (!constantBufferMappedPtr_) return;
+	if (!constantBufferMappedPtr_) {
+		return;
+	}
 
 	ParamsCB cb{};
 	cb.params = params_;
@@ -188,14 +190,20 @@ void MonochromeEffect::SetProjectionMatrix(const Matrix4x4& projection)
 void MonochromeEffect::Update(float deltaTime)
 {
 	deltaTime = (std::max)(deltaTime, 0.0f);
-	if (!enabled_ && !playing_) return;
+	if (!enabled_ && !playing_) {
+		return;
+	}
 
 	time_ += deltaTime;
-	if (!playing_) return;
+	if (!playing_) {
+		return;
+	}
 
 	playTime_ += deltaTime;
 	EvaluateSequence();
-	if (playTime_ < GetDuration(playKeys_)) return;
+	if (playTime_ < GetDuration(playKeys_)) {
+		return;
+	}
 
 	// 最後の見た目で止める。通常の色に戻って終わり、再生で有効にしていたなら無効へ戻す
 	playing_ = false;
@@ -230,7 +238,9 @@ void MonochromeEffect::EvaluateSequence()
 
 void MonochromeEffect::Play(const std::vector<MonochromeKey>& keys)
 {
-	if (keys.empty()) return;
+	if (keys.empty()) {
+		return;
+	}
 	playKeys_ = keys;
 	playStart_ = params_;
 	playTime_ = 0.0f;
@@ -245,7 +255,9 @@ void MonochromeEffect::Play(const std::vector<MonochromeKey>& keys)
 bool MonochromeEffect::Play(const std::string& sequenceName)
 {
 	const MonochromeSequence* sequence = FindSequence(sequenceName);
-	if (!sequence || sequence->keys.empty()) return false;
+	if (!sequence || sequence->keys.empty()) {
+		return false;
+	}
 	Play(sequence->keys);
 	return true;
 }
@@ -317,13 +329,17 @@ void MonochromeEffect::LoadSequences(const std::string& path)
 		if (result.success && list.IsArray()) {
 			for (size_t i = 0; i < list.Size(); ++i) {
 				const JsonValue& item = list[i];
-				if (!item.IsObject()) continue;
+				if (!item.IsObject()) {
+					continue;
+				}
 				MonochromeSequence sequence;
 				sequence.name = item[kNameKey].AsString(std::string());
 				const JsonValue& keys = item[kKeysKey];
 				if (keys.IsArray()) {
 					for (size_t k = 0; k < keys.Size(); ++k) {
-						if (keys[k].IsObject()) sequence.keys.push_back(KeyFromJson(keys[k]));
+						if (keys[k].IsObject()) {
+							sequence.keys.push_back(KeyFromJson(keys[k]));
+						}
 					}
 				}
 				sequences_.push_back(std::move(sequence));
@@ -338,7 +354,9 @@ void MonochromeEffect::LoadSequences(const std::string& path)
 
 void MonochromeEffect::SaveSequences() const
 {
-	if (sequencesPath_.empty()) return;
+	if (sequencesPath_.empty()) {
+		return;
+	}
 	JsonValue list = JsonValue::MakeArray();
 	for (const MonochromeSequence& sequence : sequences_) {
 		JsonValue item = JsonValue::MakeObject();
@@ -358,7 +376,9 @@ void MonochromeEffect::SaveSequences() const
 const MonochromeSequence* MonochromeEffect::FindSequence(const std::string& sequenceName) const
 {
 	for (const MonochromeSequence& sequence : sequences_) {
-		if (sequence.name == sequenceName) return &sequence;
+		if (sequence.name == sequenceName) {
+			return &sequence;
+		}
 	}
 	return nullptr;
 }
@@ -377,7 +397,9 @@ void MonochromeEffect::ShowImGui()
 	// 段階のボタン：押すと再生を止めてその見た目にする
 	ImGui::TextUnformatted("段階");
 	for (int s = 0; s < static_cast<int>(MonochromeStage::Count); ++s) {
-		if (s > 0) ImGui::SameLine();
+		if (s > 0) {
+			ImGui::SameLine();
+		}
 		if (ImGui::Button(kStageNames[s])) {
 			playing_ = false;
 			params_ = GetStagePreset(static_cast<MonochromeStage>(s));
@@ -418,7 +440,9 @@ void MonochromeEffect::ShowSequenceEditor()
 	if (ImGui::BeginCombo("並び", sequences_[editSequence_].name.c_str())) {
 		for (int i = 0; i < static_cast<int>(sequences_.size()); ++i) {
 			ImGui::PushID(i);
-			if (ImGui::Selectable(sequences_[i].name.c_str(), i == editSequence_)) editSequence_ = i;
+			if (ImGui::Selectable(sequences_[i].name.c_str(), i == editSequence_)) {
+				editSequence_ = i;
+			}
 			ImGui::PopID();
 		}
 		ImGui::EndCombo();
@@ -445,9 +469,13 @@ void MonochromeEffect::ShowSequenceEditor()
 	}
 
 	// 再生
-	if (ImGui::Button("再生")) Play(sequence.keys);
+	if (ImGui::Button("再生")) {
+		Play(sequence.keys);
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("停止(色に戻す)")) ResetParams();
+	if (ImGui::Button("停止(色に戻す)")) {
+		ResetParams();
+	}
 	ImGui::SameLine();
 	ImGui::Text("長さ %.2f s", GetDuration(sequence.keys));
 
@@ -465,17 +493,25 @@ void MonochromeEffect::ShowSequenceEditor()
 		ImGui::SameLine();
 		if (ImGui::SmallButton("下") && i + 1 < static_cast<int>(sequence.keys.size())) { swapA = i; swapB = i + 1; }
 		ImGui::SameLine();
-		if (ImGui::SmallButton("消す")) removeIndex = i;
+		if (ImGui::SmallButton("消す")) {
+			removeIndex = i;
+		}
 
 		ImGui::DragFloat("移る時間[s]", &key.blendTime, 0.01f, 0.0f, 10.0f);
 		ImGui::DragFloat("とどまる時間[s]", &key.holdTime, 0.01f, 0.0f, 10.0f);
 
 		// 段階の初期値を入れる・今の見た目を入れる・このコマを見る
 		for (int s = 0; s < static_cast<int>(MonochromeStage::Count); ++s) {
-			if (s > 0) ImGui::SameLine();
-			if (ImGui::SmallButton(kStageNames[s])) key.params = GetStagePreset(static_cast<MonochromeStage>(s));
+			if (s > 0) {
+				ImGui::SameLine();
+			}
+			if (ImGui::SmallButton(kStageNames[s])) {
+				key.params = GetStagePreset(static_cast<MonochromeStage>(s));
+			}
 		}
-		if (ImGui::SmallButton("今の見た目を入れる")) key.params = params_;
+		if (ImGui::SmallButton("今の見た目を入れる")) {
+			key.params = params_;
+		}
 		ImGui::SameLine();
 		if (ImGui::SmallButton("このコマを見る")) {
 			playing_ = false;
@@ -487,17 +523,25 @@ void MonochromeEffect::ShowSequenceEditor()
 		}
 		ImGui::PopID();
 	}
-	if (swapA >= 0) std::swap(sequence.keys[swapA], sequence.keys[swapB]);
-	if (removeIndex >= 0) sequence.keys.erase(sequence.keys.begin() + removeIndex);
+	if (swapA >= 0) {
+		std::swap(sequence.keys[swapA], sequence.keys[swapB]);
+	}
+	if (removeIndex >= 0) {
+		sequence.keys.erase(sequence.keys.begin() + removeIndex);
+	}
 	if (ImGui::Button("コマを足す")) {
 		sequence.keys.push_back(MakeKey(MonochromeStage::Color, 0.0f, kNewKeyHold));
 	}
 
 	// 保存
 	ImGui::Separator();
-	if (ImGui::Button("保存")) SaveSequences();
+	if (ImGui::Button("保存")) {
+		SaveSequences();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button("読み直す")) LoadSequences(sequencesPath_);
+	if (ImGui::Button("読み直す")) {
+		LoadSequences(sequencesPath_);
+	}
 	ImGui::SameLine();
 	ImGui::TextDisabled("%s", sequencesPath_.c_str());
 }

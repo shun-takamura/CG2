@@ -45,7 +45,9 @@ void GlitchEffect::InitializeMasked(
 
 void GlitchEffect::UpdateConstantBuffer()
 {
-	if (!constantBufferMappedPtr_) return;
+	if (!constantBufferMappedPtr_) {
+		return;
+	}
 	ParamsCB cb{};
 	cb.intensity = std::clamp(intensity_, 0.0f, 1.0f);
 	const float interval = (std::max)(params_.jitterInterval, kMinJitterInterval);
@@ -72,11 +74,15 @@ void GlitchEffect::ShowImGui()
 	ImGui::SliderFloat("Intensity##Glitch", &intensity_, 0.0f, 1.0f);
 	int mode = static_cast<int>(maskMode_);
 	const char* modes[] = { "Screen", "Inside mask", "Outside mask" };
-	if (ImGui::Combo("Mask##Glitch", &mode, modes, IM_ARRAYSIZE(modes))) maskMode_ = static_cast<MaskMode>(mode);
+	if (ImGui::Combo("Mask##Glitch", &mode, modes, IM_ARRAYSIZE(modes))) {
+		maskMode_ = static_cast<MaskMode>(mode);
+	}
 	// 呼ぶ側が時間を進めていないとき（ImGui で試すとき）も動いて見えるように
 	static bool autoTime = true;
 	ImGui::Checkbox("Auto Time##Glitch", &autoTime);
-	if (autoTime) time_ += ImGui::GetIO().DeltaTime;
+	if (autoTime) {
+		time_ += ImGui::GetIO().DeltaTime;
+	}
 	ImGui::SliderFloat("Band Slope##Glitch", &params_.bandSlope, -3.0f, 3.0f);
 	ImGui::SliderFloat("Band Count##Glitch", &params_.bandCount, 1.0f, 80.0f);
 	ImGui::SliderFloat("Band Chance##Glitch", &params_.bandChance, 0.0f, 1.0f);

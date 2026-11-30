@@ -26,7 +26,9 @@ namespace Gameplay {
 	/// <param name="e">エンティティ</param>
 	/// <returns>ダメージの持ち主。e が nullptr なら nullptr</returns>
 	inline IImGuiEditable* DamageRootOf(IImGuiEditable* e) {
-		if (!e) return nullptr;
+		if (!e) {
+			return nullptr;
+		}
 		IImGuiEditable* owner = Of(e).GetDamageOwner();
 		return owner ? owner : e;
 	}

@@ -65,7 +65,9 @@ inline std::string_view GetTagName(EntityTag t) {
 inline EntityTag TagFromName(std::string_view name) {
 	for (int i = 0; i < static_cast<int>(EntityTag::Count); ++i) {
 		auto t = static_cast<EntityTag>(i);
-		if (GetTagName(t) == name) return t;
+		if (GetTagName(t) == name) {
+			return t;
+		}
 	}
 	return EntityTag::None;
 }

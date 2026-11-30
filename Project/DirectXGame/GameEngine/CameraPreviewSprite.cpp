@@ -51,7 +51,9 @@ void CameraPreviewSprite::Update()
 void CameraPreviewSprite::Draw()
 {
 	auto* cam = CameraCapture::GetInstance();
-	if (!cam->IsOpened()) return;
+	if (!cam->IsOpened()) {
+		return;
+	}
 
 	cam->UpdateTexture();
 

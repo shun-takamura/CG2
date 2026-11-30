@@ -293,7 +293,9 @@ namespace {
 		std::wstring value;
 		int argc = 0;
 		LPWSTR* argv = ::CommandLineToArgvW(::GetCommandLineW(), &argc);
-		if (!argv) return value;
+		if (!argv) {
+			return value;
+		}
 		for (int i = 1; i + 1 < argc; ++i) {
 			if (std::wcscmp(argv[i], key) == 0) {
 				value = argv[i + 1];
@@ -340,7 +342,9 @@ namespace {
 			const float wx = c.x * vp.m[0][0] + c.y * vp.m[1][0] + c.z * vp.m[2][0] + vp.m[3][0];
 			const float wy = c.x * vp.m[0][1] + c.y * vp.m[1][1] + c.z * vp.m[2][1] + vp.m[3][1];
 			const float ww = c.x * vp.m[0][3] + c.y * vp.m[1][3] + c.z * vp.m[2][3] + vp.m[3][3];
-			if (ww <= kTinyEpsilon) return false;
+			if (ww <= kTinyEpsilon) {
+				return false;
+			}
 			outMaxX = (std::max)(outMaxX, std::fabs(wx / ww));
 			outMaxY = (std::max)(outMaxY, std::fabs(wy / ww));
 		}
@@ -352,9 +356,13 @@ StagePlayScene::StagePlayScene() = default;
 StagePlayScene::~StagePlayScene() = default;
 
 void StagePlayScene::LoadTuningFromJson() {
-	if (!std::filesystem::exists(kStagePlayTuningPath)) return;
+	if (!std::filesystem::exists(kStagePlayTuningPath)) {
+		return;
+	}
 	auto result = JsonParser::ParseFile(kStagePlayTuningPath);
-	if (!result.success) return;
+	if (!result.success) {
+		return;
+	}
 	const JsonValue& root = result.value;
 
 	const JsonValue& off = root["player"]["localOffset"];
@@ -366,9 +374,13 @@ void StagePlayScene::LoadTuningFromJson() {
 		};
 	}
 	// レールカメラのチューニング（speed/rotKeys）は RailStagePart 側で読む（キー名は不変）。
-	if (railStage_) railStage_->LoadFromJson(root);
+	if (railStage_) {
+		railStage_->LoadFromJson(root);
+	}
 	// 環境セクション（root["sections"]）は StageEnvironment 側で読む。
-	if (stageEnv_) stageEnv_->LoadFromJson(root);
+	if (stageEnv_) {
+		stageEnv_->LoadFromJson(root);
+	}
 	// クリップ面（RailStagePart と同じ root["camera"] に相乗り。キーは別なので競合しない）
 	cameraNearClip_ = static_cast<float>(root["camera"]["nearClip"].AsDouble(cameraNearClip_));
 	cameraFarClip_  = static_cast<float>(root["camera"]["farClip"].AsDouble(cameraFarClip_));
@@ -415,8 +427,12 @@ void StagePlayScene::LoadTuningFromJson() {
 		specialSkyboxFadeIn_     = static_cast<float>(sky["specialFadeIn"].AsDouble(specialSkyboxFadeIn_));
 		specialSkyboxFadeOut_    = static_cast<float>(sky["specialFadeOut"].AsDouble(specialSkyboxFadeOut_));
 		bossSkyboxBlendDuration_ = static_cast<float>(sky["bossBlendDuration"].AsDouble(bossSkyboxBlendDuration_));
-		if (sky["defaultPath"].IsString()) defaultSkyboxPath_ = sky["defaultPath"].AsString();
-		if (sky["bossPath"].IsString())    bossSkyboxPath_    = sky["bossPath"].AsString();
+		if (sky["defaultPath"].IsString()) {
+			defaultSkyboxPath_ = sky["defaultPath"].AsString();
+		}
+		if (sky["bossPath"].IsString()) {
+			bossSkyboxPath_    = sky["bossPath"].AsString();
+		}
 	}
 
 	const JsonValue& spd = root["player"]["moveSpeed"];
@@ -469,7 +485,9 @@ void StagePlayScene::LoadTuningFromJson() {
 		damageBlinkFrequency_         = static_cast<float>(dmg["blinkFrequency"].AsDouble(damageBlinkFrequency_));
 		damageBlinkAlpha_             = static_cast<float>(dmg["blinkAlpha"].AsDouble(damageBlinkAlpha_));
 		auto readGlow = [](const JsonValue& a, Vector3& v) {
-			if (!a.IsArray() || a.Size() < kVec3ComponentCount) return;
+			if (!a.IsArray() || a.Size() < kVec3ComponentCount) {
+				return;
+			}
 			v = { static_cast<float>(a[0].AsDouble(v.x)), static_cast<float>(a[1].AsDouble(v.y)), static_cast<float>(a[2].AsDouble(v.z)) };
 		};
 		readGlow(dmg["blinkEmissive"], damageBlinkEmissive_);
@@ -690,12 +708,20 @@ void StagePlayScene::LoadTuningFromJson() {
 	}
 
 	// スタート演出（16_StageStart.md）
-	if (stageStart_) stageStart_->LoadTuning(root["stageStart"]);
-	if (cloudTopIntro_) cloudTopIntro_->LoadTuning(root["cloudTopIntro"]);
-	if (playerWings_) playerWings_->LoadTuning(root["playerWings"]);
+	if (stageStart_) {
+		stageStart_->LoadTuning(root["stageStart"]);
+	}
+	if (cloudTopIntro_) {
+		cloudTopIntro_->LoadTuning(root["cloudTopIntro"]);
+	}
+	if (playerWings_) {
+		playerWings_->LoadTuning(root["playerWings"]);
+	}
 	playerThrusters_.LoadTuning(root["playerThrusters"]);
 	// 死亡演出（19_GameOverAndDifficulty.md §1）
-	if (playerDeath_) playerDeath_->LoadTuning(root["playerDeath"]);
+	if (playerDeath_) {
+		playerDeath_->LoadTuning(root["playerDeath"]);
+	}
 
 	// ----- phase（ステージ進行ステートマシン）-----
 	const JsonValue& ph = root["phase"];
@@ -705,7 +731,9 @@ void StagePlayScene::LoadTuningFromJson() {
 	}
 
 	// ----- streaming（区間ごとのストリーミング。11 番 L9）-----
-	if (streaming_) streaming_->LoadTuning(root["streaming"]);
+	if (streaming_) {
+		streaming_->LoadTuning(root["streaming"]);
+	}
 }
 
 void StagePlayScene::SaveTuningToJson() const {
@@ -744,11 +772,15 @@ void StagePlayScene::SaveTuningToJson() const {
 	root["enemyShot"] = std::move(enemyShotObj);
 
 	// レールカメラのチューニング（speed/rotKeys）は RailStagePart 側で書く（キー名は不変）。
-	if (railStage_) railStage_->SaveToJson(root);
+	if (railStage_) {
+		railStage_->SaveToJson(root);
+	}
 	// RailStagePart::SaveToJson は root["camera"] を丸ごと差し替えるので、必ずその後に書く。
 	root["camera"]["nearClip"] = static_cast<double>(cameraNearClip_);
 	root["camera"]["farClip"]  = static_cast<double>(cameraFarClip_);
-	if (stageEnv_) stageEnv_->SaveToJson(root);
+	if (stageEnv_) {
+		stageEnv_->SaveToJson(root);
+	}
 
 	JsonValue skyObj = JsonValue::MakeObject();
 	{
@@ -989,13 +1021,23 @@ void StagePlayScene::SaveTuningToJson() const {
 	root["phase"] = std::move(phObj);
 
 	// ----- streaming（区間ごとのストリーミング。11 番 L9）-----
-	if (streaming_) streaming_->SaveTuning(root["streaming"]);
+	if (streaming_) {
+		streaming_->SaveTuning(root["streaming"]);
+	}
 
-	if (stageStart_) stageStart_->SaveTuning(root["stageStart"]);
-	if (cloudTopIntro_) cloudTopIntro_->SaveTuning(root["cloudTopIntro"]);
-	if (playerWings_) playerWings_->SaveTuning(root["playerWings"]);
+	if (stageStart_) {
+		stageStart_->SaveTuning(root["stageStart"]);
+	}
+	if (cloudTopIntro_) {
+		cloudTopIntro_->SaveTuning(root["cloudTopIntro"]);
+	}
+	if (playerWings_) {
+		playerWings_->SaveTuning(root["playerWings"]);
+	}
 	playerThrusters_.SaveTuning(root["playerThrusters"]);
-	if (playerDeath_) playerDeath_->SaveTuning(root["playerDeath"]);
+	if (playerDeath_) {
+		playerDeath_->SaveTuning(root["playerDeath"]);
+	}
 
 	std::filesystem::path p(kStagePlayTuningPath);
 	if (p.has_parent_path()) {
@@ -1015,8 +1057,12 @@ void StagePlayScene::PlayJustDodgeEffect(IImGuiEditable* targetEnemy, float dura
 
 	// プレイヤー + 対象敵をハイライト登録
 	ClearHighlights();
-	if (player_) AddHighlight(player_);
-	if (targetEnemy) AddHighlight(targetEnemy);
+	if (player_) {
+		AddHighlight(player_);
+	}
+	if (targetEnemy) {
+		AddHighlight(targetEnemy);
+	}
 
 	// PostEffect の MaskedGrayscale を有効化（intensity は Update で制御）
 	if (auto* pe = Game::GetPostEffect(); pe && pe->maskedGrayscale) {
@@ -1037,7 +1083,9 @@ void StagePlayScene::TriggerJustDodge(IImGuiEditable* attacker)
 	// スコア加点
 	GetGameSession()->GetScoreManager()->AddScore(justDodgeScore_);
 	// 機動系の飛行ユニット：ジャスト回避で必殺技ゲージを足す（20 番 §3.3）
-	if (flightUnit_) specialGauge_ = (std::min)(specialGaugeMax_, specialGauge_ + flightUnit_->GetJustDodgeGaugeBonus());
+	if (flightUnit_) {
+		specialGauge_ = (std::min)(specialGaugeMax_, specialGauge_ + flightUnit_->GetJustDodgeGaugeBonus());
+	}
 
 	// 分身カウンター：4方向に分身プレビューを出し、方向入力での確定待ちに入る。
 	// （上=近接強 / 右=近接弱 / 下=追加回避 / 左=回復。各アクションは Phase2 で実装）
@@ -1057,9 +1105,13 @@ void StagePlayScene::TriggerJustDodge(IImGuiEditable* attacker)
 void StagePlayScene::ApplyJustDodgeCamera(const Vector3& playerWorldPos)
 {
 	(void)playerWorldPos; // Phase3 の端寄せ構図補正で使用予定
-	if (!camera_) return;
+	if (!camera_) {
+		return;
+	}
 	const float b = jdEffectIntensity_;
-	if (b <= kVisibleEpsilon) return;
+	if (b <= kVisibleEpsilon) {
+		return;
+	}
 
 	// 精密カメラ適用後の現在 eye を基準に、forward 逆方向へ引く（後退＝視野が広がる）。
 	// clip 判定は引き前の通常カメラで済んでいるので、本体の可動範囲は変わらない（端固まり防止）。
@@ -1096,21 +1148,29 @@ Vector3 StagePlayScene::FromSphericalAroundPivot(const Vector3& pivot, float yaw
 
 void StagePlayScene::ApplyJustDodgeMeleeCamera(const Vector3& playerWorldPos)
 {
-	if (!camera_ || !jdMeleeCameraActive_) return;
+	if (!camera_ || !jdMeleeCameraActive_) {
+		return;
+	}
 	// ボス戦：ワープ前（詰め寄り待機中）はまだ通常の自由/ロックオンカメラに任せる。
 	// ワープした瞬間から jdBossMeleeCamActive_ が true になり、以降はこの関数が乗っ取る。
-	if (phase_ == Phase::Boss && !jdBossMeleeCamActive_) return;
+	if (phase_ == Phase::Boss && !jdBossMeleeCamActive_) {
+		return;
+	}
 
 	// プレイヤー→対象敵を forward に取って、その基底（right/up/forward）で
 	// jdMeleeCameraOffset_ ぶんプレイヤーから離れた位置にカメラを置く。
 	// 注視点は (player+target)/2 + jdMeleeCameraLookOffset_。
 	Vector3 target = playerWorldPos;
 	if (IImGuiEditable* focus = CounterFocusEntity()) {
-		if (Vector3* tp = focus->GetEditableTranslate()) target = *tp;
+		if (Vector3* tp = focus->GetEditableTranslate()) {
+			target = *tp;
+		}
 	}
 	// ボス戦は自機が地面から攻撃するので、高さをそろえて水平の基底で斜め上から撮る
 	// （ボスの中心の高さへ向けると見上げる基底になり、ほぼ地面しか映らなかった）
-	if (phase_ == Phase::Boss) target.y = playerWorldPos.y;
+	if (phase_ == Phase::Boss) {
+		target.y = playerWorldPos.y;
+	}
 
 	Vector3 fwd{ target.x - playerWorldPos.x, target.y - playerWorldPos.y, target.z - playerWorldPos.z };
 	float flen = std::sqrt(fwd.x * fwd.x + fwd.y * fwd.y + fwd.z * fwd.z);
@@ -1175,7 +1235,9 @@ void StagePlayScene::ApplyJustDodgeMeleeCamera(const Vector3& playerWorldPos)
 	// look ←→ eye から yaw/pitch を逆算
 	Vector3 dir{ look.x - eye.x, look.y - eye.y, look.z - eye.z };
 	float dlen = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-	if (dlen < kTinyEpsilon) return;
+	if (dlen < kTinyEpsilon) {
+		return;
+	}
 	dir.x /= dlen; dir.y /= dlen; dir.z /= dlen;
 	float yaw   = std::atan2(dir.x, dir.z);
 	float pitch = -std::asin(dir.y);
@@ -1188,7 +1250,9 @@ void StagePlayScene::ApplyJustDodgeMeleeCamera(const Vector3& playerWorldPos)
 void StagePlayScene::SpawnJustDodgeClones()
 {
 	ClearJustDodgeClones();
-	if (!player_ || !camera_) return;
+	if (!player_ || !camera_) {
+		return;
+	}
 
 	// 分身は Object3D（.mesh）。各方向ごとにモデルパスを持ち、あとで派生モーション初期ポーズの
 	// .mesh に差し替えやすくしてある。位置は UpdateJustDodgeClones が毎フレーム本体へ追従させる。
@@ -1205,7 +1269,9 @@ void StagePlayScene::SpawnJustDodgeClones()
 
 		// 分身は自機と同じ新モデル（スキニング）。2026-10-19：自機を新モデルにしたのに分身が古い人型（walk.mesh）のままだった
 		AnimatedObject3DInstance* clone = AddDynamicAnimated(dir, file, ppos);
-		if (!clone) continue; // 生成失敗時は視覚なしで継続
+		if (!clone) { // 生成失敗時は視覚なしで継続
+			continue;
+		}
 		Gameplay::Of(clone).GetCollider().enabled = false; // 当たり判定なし
 		// 自機と同じ姿勢・向き（クリップが複数あるモデルは既定のアニメが付かないので差す）
 		clone->PlayAnimation(kJdClonePoseClip, 0.0f);
@@ -1228,28 +1294,41 @@ void StagePlayScene::SpawnJustDodgeClones()
 void StagePlayScene::ClearJustDodgeClones()
 {
 	for (auto* c : jdClones_) {
-		if (!c) continue;
+		if (!c) {
+			continue;
+		}
 		RemoveHighlight(c);     // ハイライト一覧から外す（破棄前に）
 		DestroyDynamicEntity(c);
 	}
 	jdClones_.clear();
 	// 中心プレイヤーの描画を戻す
-	if (player_) player_->SetVisible(true);
+	if (player_) {
+		player_->SetVisible(true);
+	}
 }
 
 bool StagePlayScene::TrySelectCloneByAction(InputActionMap* actions, const Vector2& moveDelta)
 {
-	if (!actions) return false;
+	if (!actions) {
+		return false;
+	}
 
 	// アクションボタン→分身方向：通常移動入力(WASD/スティック)とは別系統。
 	// WASD は移動・追加回避の方向指定に温存する設計。
 	CounterDir dir = CounterDir::None;
-	if      (actions->IsTriggered(static_cast<int>(Action::MeleeStrong))) dir = CounterDir::Up;
-	else if (actions->IsTriggered(static_cast<int>(Action::MeleeWeak)))   dir = CounterDir::Right;
-	else if (actions->IsTriggered(static_cast<int>(Action::Dodge)))       dir = CounterDir::Down;
-	else if (actions->IsTriggered(static_cast<int>(Action::Heal)))        dir = CounterDir::Left;
+	if      (actions->IsTriggered(static_cast<int>(Action::MeleeStrong))) {
+		dir = CounterDir::Up;
+	} else if (actions->IsTriggered(static_cast<int>(Action::MeleeWeak))) {
+		dir = CounterDir::Right;
+	} else if (actions->IsTriggered(static_cast<int>(Action::Dodge))) {
+		dir = CounterDir::Down;
+	} else if (actions->IsTriggered(static_cast<int>(Action::Heal))) {
+		dir = CounterDir::Left;
+	}
 
-	if (dir == CounterDir::None) return false;
+	if (dir == CounterDir::None) {
+		return false;
+	}
 
 	TriggerCloneCounterAction(dir, moveDelta);
 	return true;
@@ -1257,11 +1336,15 @@ bool StagePlayScene::TrySelectCloneByAction(InputActionMap* actions, const Vecto
 
 void StagePlayScene::TriggerCloneCounterAction(CounterDir dir, const Vector2& moveDelta)
 {
-	if (dir == CounterDir::None) return;
+	if (dir == CounterDir::None) {
+		return;
+	}
 
 	// 全分身を破棄（選択された分身も含む）。以降は実プレイヤーモデル（AnimatedObject3D）を表示する。
 	for (auto* c : jdClones_) {
-		if (!c) continue;
+		if (!c) {
+			continue;
+		}
 		RemoveHighlight(c);
 		DestroyDynamicEntity(c);
 	}
@@ -1287,7 +1370,9 @@ void StagePlayScene::TriggerCloneCounterAction(CounterDir dir, const Vector2& mo
 		switch (dir) {
 			case CounterDir::Left: {
 				// 回復（小回復・無制限）。HP 操作は座標系に依存しないので STG と同一。即終了。
-				if (player_) Gameplay::Of(player_).GetHP().Heal(healSmallAmount_);
+				if (player_) {
+					Gameplay::Of(player_).GetHP().Heal(healSmallAmount_);
+				}
 				playerAnim_.Trigger(PlayerAnimState::Heal);
 				LogBuffer::GetInstance()->Add("JustDodge derive (Boss): Left(回復)", LogBuffer::Level::Info);
 				justDodgeCounterActive_ = false;
@@ -1301,7 +1386,9 @@ void StagePlayScene::TriggerCloneCounterAction(CounterDir dir, const Vector2& mo
 				dodgeTimer_           = 0.0f;
 				dodgeCooldownTimer_   = dodgeCooldown_;
 				dodgeActionLockTimer_ = dodgeActionLock_;
-				if (bossStage_) bossStage_->ApplyDashImpulse(moveDelta);
+				if (bossStage_) {
+					bossStage_->ApplyDashImpulse(moveDelta);
+				}
 				TriggerDodgeAnim(moveDelta);   // 新しい回避として最初から
 				shootLockoutTimer_ = (std::max)(shootLockoutTimer_, dodgeIFrameDuration_);
 				specialGauge_ = (std::min)(specialGaugeMax_, specialGauge_ + dodgeSpecialGaugeGain_);
@@ -1347,7 +1434,9 @@ void StagePlayScene::TriggerCloneCounterAction(CounterDir dir, const Vector2& mo
 				jdActionPhase_       = JdActionPhase::Approach;
 				jdActionPhaseTimer_  = 0.0f;
 				jdMeleeCameraActive_ = true;
-				if (bossStage_) bossStage_->StopGroundVelocity(); // 残留速度が派生後に持ち越されないように
+				if (bossStage_) { // 残留速度が派生後に持ち越されないように
+					bossStage_->StopGroundVelocity();
+				}
 				SetTimeScale(TimeGroup::World, 0.0f);
 				justDodgeCounterActive_ = true; // UpdateJustDodgeCounterAction に進行を委ねる
 				LogBuffer::GetInstance()->Add(
@@ -1495,9 +1584,13 @@ void StagePlayScene::EndJustDodgeCounterAction()
 void StagePlayScene::UpdateJustDodgeCounterAction(float dt)
 {
 	PEPPER_SCOPE("StagePlayScene::UpdateJustDodgeCounterAction");
-	if (!justDodgeCounterActive_) return;
+	if (!justDodgeCounterActive_) {
+		return;
+	}
 	jdActionPhaseTimer_ += dt;
-	if (phase_ == Phase::Boss && jdBossMeleeCamActive_) jdBossCamSwingTimer_ += dt;
+	if (phase_ == Phase::Boss && jdBossMeleeCamActive_) {
+		jdBossCamSwingTimer_ += dt;
+	}
 
 	switch (jdChosen_) {
 		case CounterDir::Up:
@@ -1516,7 +1609,9 @@ void StagePlayScene::UpdateJustDodgeCounterAction(float dt)
 						// カメラを寄せる中心は ApplyJustDodgeMeleeCamera と同じ（ボスの本体・自機の高さ）
 						Vector3 targetPos{ 0.0f, 0.0f, 0.0f };
 						if (IImGuiEditable* focus = CounterFocusEntity()) {
-							if (Vector3* tp = focus->GetEditableTranslate()) targetPos = *tp;
+							if (Vector3* tp = focus->GetEditableTranslate()) {
+								targetPos = *tp;
+							}
 						}
 						targetPos.y = jdApproachWorldGoal_.y;
 						if (camera_) {
@@ -1540,7 +1635,9 @@ void StagePlayScene::UpdateJustDodgeCounterAction(float dt)
 						// 通常カメラ（BossStagePart::UpdateCamera）へ制御を戻す前に、乗っ取っていた
 						// 近接カメラの最終角度を camYaw_/camPitch_ へ同期しておく（古い角度への瞬間戻り防止）。
 						meleeCombo_.ResetCombo();
-						if (bossStage_) bossStage_->SyncYawPitchFromCamera();
+						if (bossStage_) {
+							bossStage_->SyncYawPitchFromCamera();
+						}
 						EndJustDodgeCounterAction();
 					} else {
 						jdActionPhase_      = JdActionPhase::Return;
@@ -1583,20 +1680,28 @@ void StagePlayScene::UpdateJustDodgeCounterAction(float dt)
 void StagePlayScene::UpdateJustDodgeClones(InputActionMap* actions, const Vector2& moveDelta, float dt)
 {
 	PEPPER_SCOPE("StagePlayScene::UpdateJustDodgeClones");
-	if (!jdSelecting_ && !jdMerging_) return;
-	if (!player_ || !camera_) return;
+	if (!jdSelecting_ && !jdMerging_) {
+		return;
+	}
+	if (!player_ || !camera_) {
+		return;
+	}
 
 	// spread: 0=中心, 1=各方向に最大展開。分裂は ease-out で広がり、集合は中心へ戻る。
 	float spread;
 	if (jdMerging_) {
 		jdMergeTimer_ += dt;
 		float mt = (jdMergeDuration_ > kTinyEpsilon) ? (jdMergeTimer_ / jdMergeDuration_) : 1.0f;
-		if (mt > 1.0f) mt = 1.0f;
+		if (mt > 1.0f) {
+			mt = 1.0f;
+		}
 		spread = 1.0f - mt * mt * mt; // 1→0（中心へ吸い込まれる）
 	} else {
 		jdSpreadTimer_ += dt;
 		float st = (jdSpreadDuration_ > kTinyEpsilon) ? (jdSpreadTimer_ / jdSpreadDuration_) : 1.0f;
-		if (st > 1.0f) st = 1.0f;
+		if (st > 1.0f) {
+			st = 1.0f;
+		}
 		spread = 1.0f - (1.0f - st) * (1.0f - st) * (1.0f - st); // EaseOutCubic 0→1
 	}
 
@@ -1625,7 +1730,9 @@ void StagePlayScene::UpdateJustDodgeClones(InputActionMap* actions, const Vector
 		{ -axisV.x * o, -axisV.y * o, -axisV.z * o }, // Left （左）
 	};
 	for (int i = 0; i < static_cast<int>(jdClones_.size()) && i < kJdCloneCount; ++i) {
-		if (!jdClones_[i]) continue;
+		if (!jdClones_[i]) {
+			continue;
+		}
 		if (Vector3* t = jdClones_[i]->GetEditableTranslate()) {
 			t->x = ppos.x + dirOff[i].x;
 			t->y = ppos.y + dirOff[i].y;
@@ -1643,15 +1750,21 @@ void StagePlayScene::UpdateJustDodgeClones(InputActionMap* actions, const Vector
 	}
 
 	// 選択中のみアクションボタンで方向確定（MeleeStrong=Up / MeleeWeak=Right / Dodge=Down / Heal=Left）
-	if (jdSelecting_) TrySelectCloneByAction(actions, moveDelta);
+	if (jdSelecting_) {
+		TrySelectCloneByAction(actions, moveDelta);
+	}
 }
 
 void StagePlayScene::UpdateDodge(InputActionMap* actions, const Vector2& moveDelta, float dt)
 {
 	PEPPER_SCOPE("StagePlayScene::UpdateDodge");
 	// クールダウン・行動ロックを実時間で減衰
-	if (dodgeCooldownTimer_ > 0.0f)   dodgeCooldownTimer_   -= dt;
-	if (dodgeActionLockTimer_ > 0.0f) dodgeActionLockTimer_ -= dt;
+	if (dodgeCooldownTimer_ > 0.0f) {
+		dodgeCooldownTimer_   -= dt;
+	}
+	if (dodgeActionLockTimer_ > 0.0f) {
+		dodgeActionLockTimer_ -= dt;
+	}
 
 	// 回避無敵の経過。dodgeIFrameDuration_ を超えたら無敵終了。
 	if (dodgeActive_) {
@@ -1732,16 +1845,24 @@ void StagePlayScene::ResetDodgeState()
 void StagePlayScene::UpdateHeal(InputActionMap* actions)
 {
 	PEPPER_SCOPE("StagePlayScene::UpdateHeal");
-	if (!actions || !player_) return;
+	if (!actions || !player_) {
+		return;
+	}
 	// ジャスト回避演出中は通常Healを発動しない（左派生で消費される＝同フレ二重消費を防ぐ）
-	if (justDodgeActive_) return;
-	if (!actions->IsTriggered(static_cast<int>(Action::Heal))) return;
+	if (justDodgeActive_) {
+		return;
+	}
+	if (!actions->IsTriggered(static_cast<int>(Action::Heal))) {
+		return;
+	}
 
 	// デフォルトHeal = 大回復・固定回数制（STG/ボスで別カウント）。ストック制は廃止。
 	const bool isBoss = (phase_ == Phase::Boss);
 	int&      used = isBoss ? healUsedBoss_ : healUsedStg_;
 	const int cap  = isBoss ? healMaxBoss_  : healMaxStg_;
-	if (used >= cap) return;
+	if (used >= cap) {
+		return;
+	}
 
 	Gameplay::Of(player_).GetHP().Heal(healAmount_);
 	++used;
@@ -1757,7 +1878,9 @@ void StagePlayScene::ComputeAimBasis(Vector3& right, Vector3& up, Vector3& forwa
 		const Vector3 ppos = player_->GetTranslate();
 		Vector3 tgt = firingTarget_;
 		if (jdMeleeCameraActive_ && jdCounterTarget_) {
-			if (Vector3* tp = jdCounterTarget_->GetEditableTranslate()) tgt = *tp;
+			if (Vector3* tp = jdCounterTarget_->GetEditableTranslate()) {
+				tgt = *tp;
+			}
 		}
 		fwd = { tgt.x - ppos.x, tgt.y - ppos.y, tgt.z - ppos.z };
 	}
@@ -1788,7 +1911,9 @@ void StagePlayScene::ComputeAimBasis(Vector3& right, Vector3& up, Vector3& forwa
 
 void StagePlayScene::SpawnComboMelee(const std::string& prefab, float damageScale, float rehitInterval)
 {
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 	SoundManager::GetInstance()->Play2DSound("se_melee");
 	// 向きは技が始まった時に決めた物（OnComboAttackStarted）。2 回目以降の判定も同じ向きに出る
 	const Vector3& right = meleeBasisRight_;
@@ -1821,7 +1946,9 @@ void StagePlayScene::OnComboAttackStarted()
 	if (turn) {
 		bossFacingYaw_ = yaw;
 		bossFacingInit_ = true;
-		if (player_) player_->SetRotate({ 0.0f, bossFacingYaw_, 0.0f });
+		if (player_) {
+			player_->SetRotate({ 0.0f, bossFacingYaw_, 0.0f });
+		}
 	}
 	const float s = std::sin(bossFacingYaw_);
 	const float c = std::cos(bossFacingYaw_);
@@ -1908,7 +2035,9 @@ void StagePlayScene::UpdateJustDodgeEffect(float dt)
 void StagePlayScene::UpdatePrecisionAim(InputActionMap* actions, float dt)
 {
 	PEPPER_SCOPE("StagePlayScene::UpdatePrecisionAim");
-	if (!actions) return;
+	if (!actions) {
+		return;
+	}
 
 	// LT / 右クリックのホールドでモード ON（トグルは将来追加）
 	bool held = actions->IsPressed(static_cast<int>(Action::PrecisionAim));
@@ -1932,8 +2061,11 @@ void StagePlayScene::UpdatePrecisionAim(InputActionMap* actions, float dt)
 		precisionBlend_ = target;
 	} else {
 		const float step = precisionFadeSpeed_ * dt;
-		if (precisionBlend_ < target) precisionBlend_ = (std::min)(target, precisionBlend_ + step);
-		else                          precisionBlend_ = (std::max)(target, precisionBlend_ - step);
+		if (precisionBlend_ < target) {
+			precisionBlend_ = (std::min)(target, precisionBlend_ + step);
+		} else {
+			precisionBlend_ = (std::max)(target, precisionBlend_ - step);
+		}
 	}
 
 	// FOV ズームとカメラ寄せは ApplyPrecisionCamera（プレイヤー配置後）でまとめて行う
@@ -1961,7 +2093,9 @@ void StagePlayScene::UpdatePrecisionAim(InputActionMap* actions, float dt)
 
 void StagePlayScene::ApplyPrecisionCamera(const Vector3& playerWorldPos)
 {
-	if (!camera_) return;
+	if (!camera_) {
+		return;
+	}
 
 	// 基準（レール）カメラの状態。ここに来る時点で camera_ はレール位置・通常 FovY
 	const Vector3 baseEye = camera_->GetTranslate();
@@ -1997,34 +2131,60 @@ void StagePlayScene::OnImGuiTuning() {
 
 	if (ImGui::CollapsingHeader("Player")) {
 		ImGui::DragFloat3("Local Offset", &playerLocalOffset_.x, 0.05f);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat2("Move Speed (X/Y)", &playerMoveSpeed_.x, 0.05f, 0.0f, 50.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat2("Clip Margin (X/Y)", &playerClipMargin_.x, 0.01f, -1.0f, 2.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Smooth Time (s)", &playerSmoothTime_, 0.005f, 0.0f, 1.0f, "%.3f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Attack Move Scale", &attackMoveSpeedScale_, 0.01f, 0.0f, 1.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Move State Delay (s)", &moveStateDelay_, 0.05f, 0.0f, 5.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Glide Hit Lean (deg)", &moveStateLeanDeg_, 0.5f, 0.0f, 90.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::Text("Move State: %s", (timeSinceAttack_ >= moveStateDelay_) ? "Move" : "Attack");
 		ImGui::SeparatorText("Look (material)");
 		ImGui::SliderFloat("Environment (IBL) Coefficient##look", &playerLook_.environmentCoefficient, 0.0f, 2.0f);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::Checkbox("Override Metallic / Roughness##look", &playerLook_.overrideMaterial);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::TextDisabled("切ると .mat の値（体は金属度 0.976・粗さ 0.4）。切り替えは再起動で戻る");
 		ImGui::SliderFloat("Metallic##look", &playerLook_.metallic, 0.0f, 1.0f);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::SliderFloat("Roughness##look", &playerLook_.roughness, 0.0f, 1.0f);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::SliderFloat("Base Glow (fill)##look", &playerLook_.baseGlow, 0.0f, 0.5f);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		{ float lead = GetEnemyShotLeadRate(); if (ImGui::DragFloat("Enemy Shot Lead Rate", &lead, 0.01f, 0.0f, 1.0f, "%.2f")) SetEnemyShotLeadRate(lead); }
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::Text("InputOffset: (%.2f, %.2f)  Vel: (%.2f, %.2f)",
 			playerInputOffset_.x, playerInputOffset_.y,
 			playerVelocity_.x, playerVelocity_.y);
@@ -2045,10 +2205,14 @@ void StagePlayScene::OnImGuiTuning() {
 	if (ImGui::CollapsingHeader("Melee")) {
 		// 近接判定をプレイヤー足元原点から world-up に持ち上げる高さ（地上戦のめり込み対策）。
 		ImGui::DragFloat("Origin Height (up)", &meleeOriginHeight_, 0.02f, 0.0f, 5.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		// ボス戦での判定＋見た目サイズ倍率（STG=1.0固定。ボスは当てやすすぎるので縮小）。
 		ImGui::DragFloat("Boss Size Scale", &meleeBossSizeScale_, 0.01f, 0.05f, 2.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::TextDisabled("STG=1.0 固定 / Boss=この倍率（判定と見た目の両方）");
 		// 技の表・溜め攻撃（Resources/Json/Tuning/MeleeCombo.json。Save は Part 側のボタン）
 		if (ImGui::TreeNode("Combo")) {
@@ -2070,23 +2234,37 @@ void StagePlayScene::OnImGuiTuning() {
 			ImGui::Text("Boss: %s", (bossStage_ && bossStage_->IsBossAlive()) ? "alive" : "down");
 		}
 		if (ImGui::DragFloat("Seek Max (s)", &seekMaxSec_, 1.0f, 5.0f, 1800.0f, "%.0f")) {}
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		if (ImGui::DragFloat("Landing Duration (s)", &landingDuration_, 0.5f, 0.0f, 120.0f, "%.1f")) {}
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 
 		ImGui::SeparatorText("ストリーミング（11 番 L9）");
-		if (streaming_ && streaming_->OnImGui()) changed = true;
+		if (streaming_ && streaming_->OnImGui()) {
+			changed = true;
+		}
 
 		ImGui::SeparatorText("クリップ面");
 		ImGui::TextDisabled("Camera の既定は near=0.1 / far=100（=100m先が描画されない）。");
 		if (ImGui::DragFloat("Near Clip", &cameraNearClip_, 0.05f, 0.01f, 10.0f, "%.2f")) {
-			if (camera_) camera_->SetNearClip(cameraNearClip_);
+			if (camera_) {
+				camera_->SetNearClip(cameraNearClip_);
+			}
 		}
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		if (ImGui::DragFloat("Far Clip", &cameraFarClip_, 25.0f, 10.0f, 50000.0f, "%.0f")) {
-			if (camera_) camera_->SetFarClip(cameraFarClip_);
+			if (camera_) {
+				camera_->SetFarClip(cameraFarClip_);
+			}
 		}
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 	}
 	if (stageEnv_) {
 		// "Jump" は Rail タイムラインのシーク。Seek() 側で環境も即時適用される。
@@ -2094,11 +2272,21 @@ void StagePlayScene::OnImGuiTuning() {
 		stageEnv_->OnImGuiClouds();
 		stageEnv_->OnImGuiRaymarchClouds();
 	}
-	if (railStage_) railStage_->OnImGuiTuning(changed); // 既存の Rail Camera / Wave Editor セクション
-	if (bossStage_) bossStage_->OnImGuiTuning(changed); // ボス戦（アリーナ/移動/カメラ）調整
-	if (ImGui::CollapsingHeader("Stage Clear (23 B)")) clearSeq_.OnImGui();   // 撃破の段取り・STAGE CLEAR
-	if (bossWater_ && ImGui::CollapsingHeader("Boss Water")) bossWater_->OnImGui();
-	if (gravityOrb_ && ImGui::CollapsingHeader("Boss GravityOrb（必殺技）")) gravityOrb_->OnImGui();
+	if (railStage_) { // 既存の Rail Camera / Wave Editor セクション
+		railStage_->OnImGuiTuning(changed);
+	}
+	if (bossStage_) { // ボス戦（アリーナ/移動/カメラ）調整
+		bossStage_->OnImGuiTuning(changed);
+	}
+	if (ImGui::CollapsingHeader("Stage Clear (23 B)")) { // 撃破の段取り・STAGE CLEAR
+		clearSeq_.OnImGui();
+	}
+	if (bossWater_ && ImGui::CollapsingHeader("Boss Water")) {
+		bossWater_->OnImGui();
+	}
+	if (gravityOrb_ && ImGui::CollapsingHeader("Boss GravityOrb（必殺技）")) {
+		gravityOrb_->OnImGui();
+	}
 
 	if (ImGui::CollapsingHeader("Skybox")) {
 		// 候補 Cubemap（手持ちの3枚）。新しい dds を足したらここに追記する。
@@ -2112,20 +2300,28 @@ void StagePlayScene::OnImGuiTuning() {
 
 		// --- 常時の着色（即反映）---
 		if (ImGui::ColorEdit4("Tint (常時着色)", &skyboxTint_.x)) {
-			if (skybox_) skybox_->SetColor(skyboxTint_);
+			if (skybox_) {
+				skybox_->SetColor(skyboxTint_);
+			}
 		}
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 
 		// --- Cubemap 切替（即 / クロスフェード）---
 		ImGui::SeparatorText("Cubemap 切替（テスト）");
 		static int sel = 0;
 		ImGui::Combo("Cubemap", &sel, kCubemaps, IM_ARRAYSIZE(kCubemaps));
 		if (ImGui::Button("Apply (即差替)")) {
-			if (skybox_) skybox_->SetCubemap(kCubemaps[sel]);
+			if (skybox_) {
+				skybox_->SetCubemap(kCubemaps[sel]);
+			}
 		}
 		ImGui::SameLine();
 		if (ImGui::Button("Blend (クロスフェード)")) {
-			if (skybox_) skybox_->BlendTo(kCubemaps[sel], bossSkyboxBlendDuration_);
+			if (skybox_) {
+				skybox_->BlendTo(kCubemaps[sel], bossSkyboxBlendDuration_);
+			}
 		}
 		if (skybox_) {
 			ImGui::Text("Now: %s%s", skybox_->GetCubemapFilePath().c_str(),
@@ -2135,11 +2331,17 @@ void StagePlayScene::OnImGuiTuning() {
 		// --- 必殺技中の暗転 ---
 		ImGui::SeparatorText("必殺技中の暗転");
 		ImGui::ColorEdit4("Dark Color", &specialSkyboxDarkColor_.x);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Fade In (s)", &specialSkyboxFadeIn_, 0.01f, 0.0f, 5.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Fade Out (s)", &specialSkyboxFadeOut_, 0.01f, 0.0f, 5.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 
 		// --- ボス戦（フラグ未実装のためテスト用チェックで疑似トリガー）---
 		ImGui::SeparatorText("ボス戦（テスト）");
@@ -2149,20 +2351,30 @@ void StagePlayScene::OnImGuiTuning() {
 			changed = true;
 		}
 		ImGui::DragFloat("Blend Duration (s)", &bossSkyboxBlendDuration_, 0.05f, 0.0f, 10.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		// チェックの立ち上がり/下がりを Update 側が拾って BlendTo する
 		ImGui::Checkbox("Boss Battle Active (test)", &bossBattleActive_);
 		ImGui::TextDisabled("  ON で boss空へ / OFF で平常時の空へクロスフェード");
 	}
 
 	if (ImGui::CollapsingHeader("Camera Idle Sway")) {
-		if (ImGui::Checkbox("Enabled##idleSway", &idleSwayEnabled_)) changed = true;
+		if (ImGui::Checkbox("Enabled##idleSway", &idleSwayEnabled_)) {
+			changed = true;
+		}
 		ImGui::DragFloat3("Rot Amp (rad)", &idleSwayRotAmp_.x, 0.0005f, 0.0f, 0.1f, "%.4f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Pos Amp (m)", &idleSwayPosAmp_, 0.01f, 0.0f, 2.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Speed", &idleSwaySpeed_, 0.05f, 0.0f, 5.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 	}
 
 	if (ImGui::CollapsingHeader("Shooting")) {
@@ -2175,29 +2387,49 @@ void StagePlayScene::OnImGuiTuning() {
 		ImGui::Text("Blend: %.2f  (BaseFovY: %.3f)", precisionBlend_, baseFovY_);
 		ImGui::SeparatorText("カメラ / 操作");
 		ImGui::DragFloat3("Camera Offset (R/U/F)", &precisionCamOffset_.x, 0.05f);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Zoom FovY (rad)", &precisionFovY_, 0.005f, 0.05f, 1.5f, "%.3f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Fade Speed (/s)", &precisionFadeSpeed_, 0.1f, 0.0f, 30.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Stick Sensitivity x", &precisionStickScale_, 0.01f, 0.05f, 1.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::SeparatorText("演出（周辺ぼかし＋減光）");
 		ImGui::DragFloat("Vignette", &precisionVignette_, 0.01f, 0.0f, 1.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Blur Intensity", &precisionBlurIntensity_, 0.01f, 0.0f, 1.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Blur Inner Radius", &precisionBlurInnerRadius_, 0.01f, 0.0f, 1.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Blur Falloff", &precisionBlurFalloff_, 0.01f, 0.01f, 1.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Blur Max (px)", &precisionBlurMaxPx_, 0.1f, 0.0f, 32.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 	}
 
 	if (ImGui::CollapsingHeader("Aim / Lock-on")) {
 		ImGui::DragFloat("Aim Plane Distance (m)", &aimPlaneDistance_, 1.0f, 5.0f, 500.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::SameLine();
 		ImGui::TextDisabled("(?)");
 		if (ImGui::IsItemHovered()) {
@@ -2206,26 +2438,40 @@ void StagePlayScene::OnImGuiTuning() {
 			                  "非ロックオン時、レティクルが指すこの面上の点へ弾が向かう。");
 		}
 		ImGui::DragFloat("Smooth Time (s)", &aimSmoothTime_, 0.005f, 0.0f, 1.0f, "%.3f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Assist Pixel Scale", &aimAssistPixelScale_, 0.05f, 0.5f, 5.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Reticle Overlap Rate", &aimReticleOverlapRate_, 0.05f, 0.0f, 2.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Aim Converge Px", &aimConvergePx_, 1.0f, 0.0f, 800.0f, "%.0f px");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 
 		ImGui::DragFloat("Boss Facing Turn Smooth (s)", &bossFacingTurnSmoothTime_, 0.005f, 0.0f, 1.0f, "%.3f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		if (ImGui::IsItemHovered()) {
 			ImGui::SetTooltip("ボス戦のプレイヤー旋回の指数減衰時定数（秒）。\n小さいほど機敏に移動方向/ボス方向を向く。");
 		}
 		ImGui::DragFloat("Boss Melee Warp Delay (s)", &jdBossWarpDelay_, 0.005f, 0.0f, 1.0f, "%.3f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		if (ImGui::IsItemHovered()) {
 			ImGui::SetTooltip("ボス戦の近接派生（Up/Right）：トリガーからボス背後へワープするまでの待機秒数。");
 		}
 		ImGui::DragFloat("Boss Melee Cam Swing (s)", &jdBossCamSwingDuration_, 0.01f, 0.0f, 2.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		if (ImGui::IsItemHovered()) {
 			ImGui::SetTooltip("ワープ直後、カメラが最短ヨーでボス周りを回り込んで最終フレーミングへ寄りきるまでの秒数。");
 		}
@@ -2235,27 +2481,39 @@ void StagePlayScene::OnImGuiTuning() {
 		if (reticle_) {
 			// Reticle のメンバを直接編集（中間変数を経由しない）
 			ImGui::DragFloat("Outer Min Offset (px)", reticle_->GetLockOnMinPxOutsidePtr(), 1.0f, 0.0f, 512.0f, "%.0f");
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 			ImGui::DragFloat("Outer Max Offset (px)", reticle_->GetLockOnMaxPxOutsidePtr(), 1.0f, 0.0f, 1024.0f, "%.0f");
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 			if (ImGui::IsItemHovered()) {
 				ImGui::SetTooltip("外側パーツの中心からの配置オフセット（内側レティクル半径連動）の最小/最大 (pixel)");
 			}
 			ImGui::DragFloat("Outer Min Size (px)", reticle_->GetOuterSizeMinPtr(), 1.0f, 0.0f, 512.0f, "%.0f");
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 			ImGui::DragFloat("Outer Max Size (px)", reticle_->GetOuterSizeMaxPtr(), 1.0f, 0.0f, 1024.0f, "%.0f");
-			if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+			if (ImGui::IsItemDeactivatedAfterEdit()) {
+				changed = true;
+			}
 			if (ImGui::IsItemHovered()) {
 				ImGui::SetTooltip("外側パーツのスプライトサイズの最小/最大 (pixel)");
 			}
 		}
 		ImGui::DragFloat("Charge Initial Offset (px)", &outerChargeStartRadius_, 1.0f, 0.0f, 1024.0f, "%.0f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		if (ImGui::IsItemHovered()) {
 			ImGui::SetTooltip("チャージ完了の瞬間、外側パーツが寄ってくる前の初期追加オフセット (pixel)。\nここから 0 へ減衰して内側へ収束する。");
 		}
 		ImGui::DragFloat("Outer Easing Duration (s)", &outerChargeEasingDuration_, 0.01f, 0.0f, 5.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		if (ImGui::IsItemHovered()) {
 			ImGui::SetTooltip("チャージ完了時に外側パーツの追加広がりが最大→0へ収束する時間 (秒)");
 		}
@@ -2276,24 +2534,32 @@ void StagePlayScene::OnImGuiTuning() {
 		ImGui::DragFloat("Gauge Max (Shatterline)", &specialGaugeMaxShatterline_, 1.0f, 1.0f, 1000.0f, "%.1f");
 		if (ImGui::IsItemDeactivatedAfterEdit()) { SetEquippedSpecial(equippedSpecial_); changed = true; }
 		ImGui::DragFloat("Cooldown",            &specialCooldown_,      0.5f, 0.0f, 120.0f, "%.1f sec");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		if (specialCooldownTimer_ > 0.0f) {
 			ImGui::TextColored(ImVec4(1.0f, kCooldownTextG, kCooldownTextB, 1.0f), "Cooldown: %.1f sec 残り（発動不可）", specialCooldownTimer_);
 		} else {
 			ImGui::TextColored(ImVec4(kReadyTextR, 1.0f, kReadyTextB, 1.0f), "Cooldown: Ready");
 		}
 		ImGui::DragFloat("Dodge Gauge Gain",    &dodgeSpecialGaugeGain_,0.1f, 0.0f, 100.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::TextDisabled("近接の 1 ヒットのゲージ量は技ごと（Melee > Combo の Gauge Gain）");
 		ImGui::DragFloat("Melee Late Rate",     &meleeLateGaugeRate_,   0.05f, 0.0f, 1.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::ProgressBar(specialGauge_ / (std::max)(1.0f, specialGaugeMax_), ImVec2(-1.0f, 0.0f));
 
 		// ----- Shatterline -----
 		shatterline_.OnImGui(changed);
 
 		// デバッグボタン
-		if (ImGui::Button("Fill Gauge"))   specialGauge_ = specialGaugeMax_;
+		if (ImGui::Button("Fill Gauge")) {
+			specialGauge_ = specialGaugeMax_;
+		}
 		ImGui::SameLine();
 		if (ImGui::Button("Trigger Now") && !specialActive_) {
 			specialGauge_ = specialGaugeMax_;
@@ -2304,36 +2570,60 @@ void StagePlayScene::OnImGuiTuning() {
 			EndSpecialMove();
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Clear Cooldown")) specialCooldownTimer_ = 0.0f;
+		if (ImGui::Button("Clear Cooldown")) {
+			specialCooldownTimer_ = 0.0f;
+		}
 
 		// ゲージ UI 位置・サイズ
 		ImGui::Separator();
 		ImGui::TextUnformatted("Gauge Bar UI");
 		ImGui::DragFloat("Bar Width",  &gaugeBarMaxWidth_, 1.0f, 0.0f, 2000.0f, "%.0f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Bar Height", &gaugeBarHeight_,   0.5f, 0.0f, 200.0f, "%.0f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Bar Pos X",  &gaugeBarPosX_,     1.0f, 0.0f, 2000.0f, "%.0f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Bar Pos Y",  &gaugeBarPosY_,     1.0f, 0.0f, 2000.0f, "%.0f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::ColorEdit4("Bar BG Color",   &gaugeBarBgColor_.x);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::ColorEdit4("Bar FG Color",   &gaugeBarFgColor_.x);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::ColorEdit4("Bar Full Color", &gaugeBarFullColor_.x);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 
 		ImGui::Separator();
 		ImGui::TextUnformatted("回復（デフォルト Heal = 大・固定回数 / 左派生 = 小・無制限）");
 		ImGui::DragInt("Heal Amount (大・R/X)",   &healAmount_,      1.0f, 0, 999);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragInt("Heal Small (小・左派生)", &healSmallAmount_, 1.0f, 0, 999);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragInt("Max Heals (STG)",  &healMaxStg_,  1.0f, 0, 99);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragInt("Max Heals (Boss)", &healMaxBoss_, 1.0f, 0, 99);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::Text("usedSTG=%d/%d  usedBoss=%d/%d  gauge=%.1f/%.1f",
 			healUsedStg_, healMaxStg_, healUsedBoss_, healMaxBoss_,
 			specialGauge_, specialGaugeMax_);
@@ -2341,21 +2631,37 @@ void StagePlayScene::OnImGuiTuning() {
 
 	if (ImGui::CollapsingHeader("Damage / Invincibility")) {
 		ImGui::DragFloat("Invincibility (s)", &playerInvincibilityDuration_, 0.05f, 0.0f, 5.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Shoot Lockout (s)", &shootLockoutDuration_, 0.05f, 0.0f, 5.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Blink Frequency (Hz)", &damageBlinkFrequency_, 0.5f, 0.0f, 40.0f, "%.1f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Blink Alpha", &damageBlinkAlpha_, 0.02f, 0.0f, 1.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::ColorEdit3("Damage Blink Glow", &damageBlinkEmissive_.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::ColorEdit3("Dodge Blink Glow", &dodgeBlinkEmissive_.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Shake Intensity", &damageCameraShakeIntensity_, 0.02f, 0.0f, 5.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Shake Duration (s)", &damageCameraShakeDuration_, 0.02f, 0.0f, 2.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		if (ImGui::Button("Test: Take 10 Damage") && player_) {
 			OnPlayerTakeDamage(kTestDamage);
 		}
@@ -2368,27 +2674,53 @@ void StagePlayScene::OnImGuiTuning() {
 
 	if (ImGui::CollapsingHeader("HP Bar UI")) {
 		if (ImGui::DragFloat("Bar Max Width", &hpBarMaxWidth_, 2.0f, 50.0f, 1000.0f, "%.0f")) {
-			if (hpBarBackground_) hpBarBackground_->SetSize({ hpBarMaxWidth_ * hpBarTargetRatio_, hpBarHeight_ });
-			if (hpBarForeground_) hpBarForeground_->SetSize({ hpBarMaxWidth_ * hpBarCurrentRatio_, hpBarHeight_ });
+			if (hpBarBackground_) {
+				hpBarBackground_->SetSize({ hpBarMaxWidth_ * hpBarTargetRatio_, hpBarHeight_ });
+			}
+			if (hpBarForeground_) {
+				hpBarForeground_->SetSize({ hpBarMaxWidth_ * hpBarCurrentRatio_, hpBarHeight_ });
+			}
 		}
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		if (ImGui::DragFloat("Bar Height", &hpBarHeight_, 1.0f, 4.0f, 80.0f, "%.0f")) {
-			if (hpBarBackground_) hpBarBackground_->SetSize({ hpBarMaxWidth_ * hpBarTargetRatio_, hpBarHeight_ });
-			if (hpBarForeground_) hpBarForeground_->SetSize({ hpBarMaxWidth_ * hpBarCurrentRatio_, hpBarHeight_ });
+			if (hpBarBackground_) {
+				hpBarBackground_->SetSize({ hpBarMaxWidth_ * hpBarTargetRatio_, hpBarHeight_ });
+			}
+			if (hpBarForeground_) {
+				hpBarForeground_->SetSize({ hpBarMaxWidth_ * hpBarCurrentRatio_, hpBarHeight_ });
+			}
 		}
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Red Bar Lerp Speed", &hpBarLerpSpeed_, 0.02f, 0.0f, 5.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		if (ImGui::DragFloat("Bar Pos X", &hpBarPosX_, 1.0f, 0.0f, 2000.0f, "%.0f")) {
-			if (hpBarBackground_) hpBarBackground_->SetPosition({ hpBarPosX_, hpBarPosY_ });
-			if (hpBarForeground_) hpBarForeground_->SetPosition({ hpBarPosX_, hpBarPosY_ });
+			if (hpBarBackground_) {
+				hpBarBackground_->SetPosition({ hpBarPosX_, hpBarPosY_ });
+			}
+			if (hpBarForeground_) {
+				hpBarForeground_->SetPosition({ hpBarPosX_, hpBarPosY_ });
+			}
 		}
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		if (ImGui::DragFloat("Bar Pos Y", &hpBarPosY_, 1.0f, 0.0f, 2000.0f, "%.0f")) {
-			if (hpBarBackground_) hpBarBackground_->SetPosition({ hpBarPosX_, hpBarPosY_ });
-			if (hpBarForeground_) hpBarForeground_->SetPosition({ hpBarPosX_, hpBarPosY_ });
+			if (hpBarBackground_) {
+				hpBarBackground_->SetPosition({ hpBarPosX_, hpBarPosY_ });
+			}
+			if (hpBarForeground_) {
+				hpBarForeground_->SetPosition({ hpBarPosX_, hpBarPosY_ });
+			}
 		}
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 	}
 
 	if (ImGui::CollapsingHeader("Loot (22)")) {
@@ -2401,42 +2733,70 @@ void StagePlayScene::OnImGuiTuning() {
 
 	if (ImGui::CollapsingHeader("Score UI")) {
 		ImGui::Text("Score: %d", GetGameSession()->GetScoreManager()->GetScore());
-		if (ImGui::Button("Reset Score")) GetGameSession()->GetScoreManager()->Reset();
+		if (ImGui::Button("Reset Score")) {
+			GetGameSession()->GetScoreManager()->Reset();
+		}
 		ImGui::SameLine();
-		if (ImGui::Button("+1000")) GetGameSession()->GetScoreManager()->AddScore(kTestScoreAdd);
+		if (ImGui::Button("+1000")) {
+			GetGameSession()->GetScoreManager()->AddScore(kTestScoreAdd);
+		}
 
 		ImGui::TextDisabled("位置は画面右端基準の (X, Y) オフセット");
 
 		ImGui::TextUnformatted("Label (\"SCORE\")");
 		ImGui::PushID("scoreLabel");
 		ImGui::DragFloat("Scale",    &scoreLabelScale_,   0.02f, 0.1f, 10.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Offset X", &scoreLabelOffsetX_, 1.0f, 0.0f, 2000.0f, "%.0f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Offset Y", &scoreLabelOffsetY_, 1.0f, 0.0f, 2000.0f, "%.0f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::ColorEdit4("Color",   &scoreLabelColor_.x);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Outline Thickness", &scoreLabelOutlineThickness_, 0.1f, 0.0f, 10.0f, "%.1f px");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::ColorEdit4("Outline Color", &scoreLabelOutlineColor_.x);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::PopID();
 
 		ImGui::TextUnformatted("Number");
 		ImGui::PushID("scoreNumber");
 		ImGui::DragFloat("Scale",    &scoreNumberScale_,   0.02f, 0.1f, 10.0f, "%.2f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Offset X", &scoreNumberOffsetX_, 1.0f, 0.0f, 2000.0f, "%.0f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Offset Y", &scoreNumberOffsetY_, 1.0f, 0.0f, 2000.0f, "%.0f");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::ColorEdit4("Color",   &scoreNumberColor_.x);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::DragFloat("Outline Thickness", &scoreNumberOutlineThickness_, 0.1f, 0.0f, 10.0f, "%.1f px");
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::ColorEdit4("Outline Color", &scoreNumberOutlineColor_.x);
-		if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
 		ImGui::PopID();
 	}
 
@@ -2469,7 +2829,9 @@ void StagePlayScene::OnImGuiTuning() {
 		}
 		ImGui::SameLine();
 		if (ImGui::Button("Stop")) {
-			if (lightningTest_) lightningTest_->Stop();
+			if (lightningTest_) {
+				lightningTest_->Stop();
+			}
 		}
 		ImGui::TextDisabled("※ 始終点はSpawn時のカメラに固定。動的追従の正式版はStorm Lock実装時に。");
 	}
@@ -2482,7 +2844,9 @@ void StagePlayScene::OnImGuiTuning() {
 			phase_ = prevPhase_ = Phase::StageStart;
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Save Stage Start")) changed = true;
+		if (ImGui::Button("Save Stage Start")) {
+			changed = true;
+		}
 		ImGui::TextDisabled("コクピットの灯りは Hub.json（HUB の Hub Tuning で保存）");
 	}
 	if (cloudTopIntro_ && ImGui::CollapsingHeader("Cloud Top Intro (16 F6)")) {
@@ -2495,7 +2859,9 @@ void StagePlayScene::OnImGuiTuning() {
 			}
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Save Cloud Top")) changed = true;
+		if (ImGui::Button("Save Cloud Top")) {
+			changed = true;
+		}
 		cloudTopIntro_->OnImGui();
 		if (playerWings_ && ImGui::TreeNode("Player Wings")) {
 			playerWings_->OnImGui();
@@ -2504,21 +2870,37 @@ void StagePlayScene::OnImGuiTuning() {
 	}
 	if (playerDeath_ && ImGui::CollapsingHeader("Player Death (19 G1)")) {
 		// 調整用：HP は減らさず、終わってもゲームオーバーへ行かない（自機を元に戻す）。種類はいまのフェーズで決まる
-		if (ImGui::Button("Preview Death")) BeginPlayerDeath(true);
+		if (ImGui::Button("Preview Death")) {
+			BeginPlayerDeath(true);
+		}
 		ImGui::SameLine();
-		if (ImGui::Button("Cancel")) playerDeath_->Cancel();
+		if (ImGui::Button("Cancel")) {
+			playerDeath_->Cancel();
+		}
 		ImGui::SameLine();
-		if (ImGui::Button("Save Player Death")) changed = true;
+		if (ImGui::Button("Save Player Death")) {
+			changed = true;
+		}
 		playerDeath_->OnImGui();
 	}
 	// 賭ける画面（19 番 §4.7）ができるまで、ここで賭け分と難易度を決めて始める（§4.8）
-	if (ImGui::CollapsingHeader("Ether State (19 G6)")) GetGameSession()->GetEtherState()->OnImGui();
-	if (ImGui::CollapsingHeader("Difficulty Profile (19 5)")) GetGameSession()->GetDifficultyProfile()->OnImGui();
-	if (ImGui::CollapsingHeader("Flight Unit (20 3)") && flightUnit_) flightUnit_->OnImGui();
-	if (ImGui::CollapsingHeader("Player Beam") && playerBeam_) playerBeam_->OnImGui();
+	if (ImGui::CollapsingHeader("Ether State (19 G6)")) {
+		GetGameSession()->GetEtherState()->OnImGui();
+	}
+	if (ImGui::CollapsingHeader("Difficulty Profile (19 5)")) {
+		GetGameSession()->GetDifficultyProfile()->OnImGui();
+	}
+	if (ImGui::CollapsingHeader("Flight Unit (20 3)") && flightUnit_) {
+		flightUnit_->OnImGui();
+	}
+	if (ImGui::CollapsingHeader("Player Beam") && playerBeam_) {
+		playerBeam_->OnImGui();
+	}
 	if (ImGui::CollapsingHeader("Main Weapon (20 1)")) {
 		ImGui::Checkbox("Preview Blade (show without melee)##MainWeapon", &weaponBladePreview_);
-		if (GetGameSession()->GetLoadoutState()->OnImGuiMainWeapon()) RebuildMainWeaponModel();
+		if (GetGameSession()->GetLoadoutState()->OnImGuiMainWeapon()) {
+			RebuildMainWeaponModel();
+		}
 	}
 	if (ImGui::CollapsingHeader("Shield (20 2)") && GetGameSession()->GetLoadoutState()->OnImGuiShield()) {
 		RebuildShieldModel();
@@ -2528,7 +2910,9 @@ void StagePlayScene::OnImGuiTuning() {
 		playerAnim_.OnImGui();
 	}
 
-	if (changed) SaveTuningToJson();
+	if (changed) {
+		SaveTuningToJson();
+	}
 #endif
 }
 
@@ -2616,7 +3000,9 @@ void StagePlayScene::Initialize() {
 
 	// 道中の環境セクション。Cubemap が切り替わったら環境マップも追従させる。
 	stageEnv_->Initialize(skybox_.get(), GetObject3DManager(), [this](const std::string& path) {
-		if (GetObject3DManager()) GetObject3DManager()->SetEnvironmentTexture(path);
+		if (GetObject3DManager()) {
+			GetObject3DManager()->SetEnvironmentTexture(path);
+		}
 	});
 	stageEnv_->InitializeClouds(GetDxCore());
 	stageEnv_->Reset(0.0f);   // ステージ先頭のセクションを即時適用（セクション0件なら無効果）
@@ -2655,7 +3041,9 @@ void StagePlayScene::Initialize() {
 		constexpr const char* kHubTuningPath = "Resources/Json/Tuning/Hub.json";
 		if (std::filesystem::exists(kHubTuningPath)) {
 			const auto hub = JsonParser::ParseFile(kHubTuningPath);
-			if (hub.success) stageStart_->LoadCockpitTuning(hub.value["cockpitLighting"]);
+			if (hub.success) {
+				stageStart_->LoadCockpitTuning(hub.value["cockpitLighting"]);
+			}
 		}
 	}
 
@@ -2760,10 +3148,14 @@ void StagePlayScene::Initialize() {
 	} });
 	deferredInit_.push_back({ "StagePlay/SceneJsonPlayer", [this]() {
 		// 配置を読んだときは OnAfterSceneLoad と同じ（自機を貼り直す）。読めなかったときは既定の自機のプレハブ
-		if (deferredSceneLoaded_) RelinkPlayerAfterSceneLoad();
+		if (deferredSceneLoaded_) {
+			RelinkPlayerAfterSceneLoad();
+		}
 		if (!player_) {
 			player_ = dynamic_cast<AnimatedObject3DInstance*>(InstantiatePrefab("player", { 0.0f, 0.0f, 0.0f }));
-			if (player_) player_->SetName("Player");
+			if (player_) {
+				player_->SetName("Player");
+			}
 		}
 
 		// 武器（ボーンソケット追従）：構成は player の WeaponParams コンポーネント（プレハブ由来）から読む。
@@ -2788,7 +3180,9 @@ void StagePlayScene::Initialize() {
 		return true;
 	} });
 	deferredInit_.push_back({ "StagePlay/SceneJsonRail", [this]() {
-		if (deferredSceneLoaded_) RebindRailAfterSceneLoad();
+		if (deferredSceneLoaded_) {
+			RebindRailAfterSceneLoad();
+		}
 		return true;
 	} });
 	deferredInit_.push_back({ "StagePlay/SceneJsonUI", [this]() {
@@ -2800,10 +3194,14 @@ void StagePlayScene::Initialize() {
 	// （11 秒の最初の敵で 46ms＝14 番 §4.7）。1 フレームに 1 プレハブずつ
 	deferredInit_.push_back({ "StagePlay/WavePrefabs", [this, names = std::vector<std::string>{}, next = size_t{ 0 }, collected = false]() mutable {
 		if (!collected) {
-			if (railStage_) names = railStage_->CollectWavePrefabs();
+			if (railStage_) {
+				names = railStage_->CollectWavePrefabs();
+			}
 			collected = true;
 		}
-		if (next < names.size()) PreloadPrefabModels({ names[next++] });
+		if (next < names.size()) {
+			PreloadPrefabModels({ names[next++] });
+		}
 		return next >= names.size();
 	} });
 	// 「ボス戦からリトライ」：Rail/Landing を飛ばしてボス戦開始時点のHP・必殺技ゲージへ復元する。
@@ -2811,7 +3209,9 @@ void StagePlayScene::Initialize() {
 	// bossStage_->Enter() が自動的に走る。（後回しにするのは HUB から来たときだけなのでここは必ず Initialize の中）
 	if (bossRetryRequested && haveBossCheckpoint) {
 		deferredInit_.push_back({ "StagePlay/BossRetry", [this, ckPlayerHP, ckSpecialGauge]() {
-			if (!player_) return true;
+			if (!player_) {
+				return true;
+			}
 			phase_ = Phase::Boss;
 			HP& hp = Gameplay::Of(player_).GetHP();
 			hp.currentHP = std::clamp(ckPlayerHP, 0, hp.maxHP);
@@ -2819,14 +3219,18 @@ void StagePlayScene::Initialize() {
 			return true;
 		} });
 	}
-	if (!deferRest) CompleteDeferredInit();
+	if (!deferRest) {
+		CompleteDeferredInit();
+	}
 
 	// スタート演出。HUB から来たら③IN の降下から、HUB を通らずに来たら（リトライ・デバッグの直接開始）雲の上から
 	// （2026-10-18 ユーザー決定）。ボス戦からのリトライはスタート演出なし
 	{
 		LOAD_PHASE("StagePlay/StageStartBegin");
 		// 射出口の向こうに見せる雲の上＝レールの t=0 のカメラ位置（雲の上の場面 S4 と同じ景色）
-		if (railStage_) stageStart_->SetSkyAnchor(railStage_->SampleCameraPathAtSec(0.0f));
+		if (railStage_) {
+			stageStart_->SetSkyAnchor(railStage_->SampleCameraPathAtSec(0.0f));
+		}
 		if (phase_ != Phase::Boss) {
 			if (fromHub && handoff.skipToCloudTop) {
 				// HUB の降下中にスキップした：雲の上から（白フェードが開く）
@@ -2855,7 +3259,9 @@ void StagePlayScene::Initialize() {
 	if (deferRest) {
 		// 配置（SceneJson）がレールを本物に差し替えるので、射出口の向こうの雲の上の位置も取り直す
 		deferredInit_.push_back({ "StagePlay/PlayerPose", [this]() {
-			if (railStage_ && stageStart_) stageStart_->SetSkyAnchor(railStage_->SampleCameraPathAtSec(0.0f));
+			if (railStage_ && stageStart_) {
+				stageStart_->SetSkyAnchor(railStage_->SampleCameraPathAtSec(0.0f));
+			}
 			ApplyPlayerPose();
 			return true;
 		} });
@@ -2879,16 +3285,22 @@ void StagePlayScene::RunDeferredInitStep() {
 	const size_t phaseBegin = LoadProfiler::GetInstance()->GetPhases().size();
 #ifdef _DEBUG
 	// 降下中のフレームで読んだ物も先読みのマニフェストに足す（Initialize の外なので SceneManager の記録に入らない）
-	if (deferredInitActive_) ScenePreloader::GetInstance()->BeginRecording();
+	if (deferredInitActive_) {
+		ScenePreloader::GetInstance()->BeginRecording();
+	}
 #endif
 	bool stepDone = true;
 	{
 		LOAD_PHASE(step.name);
 		stepDone = step.run();
 	}
-	if (stepDone) ++deferredInitNext_;
+	if (stepDone) {
+		++deferredInitNext_;
+	}
 #ifdef _DEBUG
-	if (deferredInitActive_) ScenePreloader::GetInstance()->EndRecording("STAGEPLAY");
+	if (deferredInitActive_) {
+		ScenePreloader::GetInstance()->EndRecording("STAGEPLAY");
+	}
 #endif
 	const double ms = LoadProfiler::NowMs() - start;
 	if (deferredInitActive_) {
@@ -2898,7 +3310,9 @@ void StagePlayScene::RunDeferredInitStep() {
 		// 段の中で閉じた区間（SceneJson/* など。段そのものの区間は上の行と同じなので除く）
 		const auto& phases = LoadProfiler::GetInstance()->GetPhases();
 		for (size_t i = phaseBegin; i < phases.size(); ++i) {
-			if (phases[i].name == step.name) continue;
+			if (phases[i].name == step.name) {
+				continue;
+			}
 			SessionLogger::GetInstance()->Write(SessionLogger::Category::Profile, SessionLogger::Level::Info,
 				std::format("LOAD kind=deferred_phase scene=STAGEPLAY step={} name={} wall_ms={:.2f}", step.name, phases[i].name, phases[i].wallMs));
 		}
@@ -2920,7 +3334,9 @@ void StagePlayScene::UpdateDeferredInit(double budgetMs) {
 }
 
 void StagePlayScene::CompleteDeferredInit() {
-	if (!HasDeferredInit()) return;
+	if (!HasDeferredInit()) {
+		return;
+	}
 	while (HasDeferredInit()) RunDeferredInitStep();
 	if (deferredInitActive_) {
 		SessionLogger::GetInstance()->Write(SessionLogger::Category::Profile, SessionLogger::Level::Info,
@@ -2932,7 +3348,9 @@ void StagePlayScene::CompleteDeferredInit() {
 void StagePlayScene::Finalize() {
 	StopAllPlayerBeams();
 	// 画面の水滴は PostEffect（シーンをまたいで残る）にあるので消しておく
-	if (auto* pe = Game::GetPostEffect(); pe && pe->screenDroplet) pe->screenDroplet->Clear();
+	if (auto* pe = Game::GetPostEffect(); pe && pe->screenDroplet) {
+		pe->screenDroplet->Clear();
+	}
 	// 必殺技関連の GPU リソースを破棄する前に GPU 完了を待つ。
 	// （ウィンドウ閉じ等でシーンが落ちる際、command list がまだ参照中の resource を
 	//   解放すると D3D12 OBJECT_DELETED_WHILE_STILL_IN_USE になる）
@@ -2940,16 +3358,26 @@ void StagePlayScene::Finalize() {
 		GetDxCore()->WaitForGpu();
 	}
 	// スタート演出のポイントライト・共有のマテリアル（コクピット・液晶）を返す
-	if (stageStart_) stageStart_->Finalize();
+	if (stageStart_) {
+		stageStart_->Finalize();
+	}
 	// Object3DManager はシーンをまたいで生きているので、フォグを必ず切って返す
 	// （切らないと DemoScene 等に StagePlay の霧が残る）。
-	if (GetObject3DManager()) GetObject3DManager()->DisableFog();
+	if (GetObject3DManager()) {
+		GetObject3DManager()->DisableFog();
+	}
 	// 雲も同じ理由で外す（CloudLayer は stageEnv_ と一緒に消える）
-	if (stageEnv_) stageEnv_->Finalize();
-	if (playerDeath_) playerDeath_->Finalize();
+	if (stageEnv_) {
+		stageEnv_->Finalize();
+	}
+	if (playerDeath_) {
+		playerDeath_->Finalize();
+	}
 	// EffectManager は全シーン共通で、Update するのはステージ等の一部のシーンだけ。残すと次のシーン
 	// （ゲームオーバー等）で止まったまま描かれ、ボスの攻撃の歪み（Distortion）が画面に掛かり続ける
-	if (auto* em = EffectManager::GetInstance()) em->StopAll();
+	if (auto* em = EffectManager::GetInstance()) {
+		em->StopAll();
+	}
 	SoundManager::GetInstance()->Stop2DSound("bgm_stage");
 	SoundManager::GetInstance()->Stop2DSound("bgm_boss");
 	stormLock_.Finalize();
@@ -2969,7 +3397,9 @@ bool StagePlayScene::IsPlayerAttacking(InputActionMap* actions) const {
 
 void StagePlayScene::ApplyCameraIdleSway(float dt) {
 	// World 停止中（ポーズ / Aim オーサリング等）は揺らさない。オーサリング値に揺れが混ざるのを防ぐ
-	if (!camera_ || !idleSwayEnabled_ || dt <= 0.0f) return;
+	if (!camera_ || !idleSwayEnabled_ || dt <= 0.0f) {
+		return;
+	}
 	idleSwayTime_ += dt * idleSwaySpeed_;
 	const float t = idleSwayTime_;
 
@@ -2997,7 +3427,9 @@ namespace {
 }
 
 void StagePlayScene::CreateBossHpBarUI() {
-	if (!GetSpriteManager()) return;
+	if (!GetSpriteManager()) {
+		return;
+	}
 	auto make = [&](const char* name, const Vector4& color) {
 		auto s = std::make_unique<SpriteInstance>();
 		s->Initialize(GetSpriteManager(), "Resources/Textures/white1x1.dds", name);
@@ -3012,17 +3444,26 @@ void StagePlayScene::CreateBossHpBarUI() {
 
 void StagePlayScene::UpdateBossHpBarUI(float dt) {
 	bossHpBarVisible_ = false;
-	if (phase_ != Phase::Boss || !bossStage_ || !bossHpBarFill_) return;
+	if (phase_ != Phase::Boss || !bossStage_ || !bossHpBarFill_) {
+		return;
+	}
 	IImGuiEditable* boss = bossStage_->GetBossEntity();
-	if (!boss) return;
+	if (!boss) {
+		return;
+	}
 	const HP& hp = Gameplay::Of(boss).GetHP();
-	if (!hp.enabled || hp.maxHP <= 0) return;
+	if (!hp.enabled || hp.maxHP <= 0) {
+		return;
+	}
 	bossHpBarVisible_ = true;
 
 	bossHpRatio_ = (std::clamp)(static_cast<float>(hp.currentHP) / static_cast<float>(hp.maxHP), 0.0f, 1.0f);
 	// 遅延ゲージは減った分だけ遅れて追う（回復方向は即時）
-	if (bossHpDelayRatio_ < bossHpRatio_) bossHpDelayRatio_ = bossHpRatio_;
-	else bossHpDelayRatio_ = (std::max)(bossHpRatio_, bossHpDelayRatio_ - bossHpDelaySpeed_ * dt);
+	if (bossHpDelayRatio_ < bossHpRatio_) {
+		bossHpDelayRatio_ = bossHpRatio_;
+	} else {
+		bossHpDelayRatio_ = (std::max)(bossHpRatio_, bossHpDelayRatio_ - bossHpDelaySpeed_ * dt);
+	}
 
 	const float w = bossHpBarWidth_;
 	const float h = bossHpBarHeight_;
@@ -3052,16 +3493,22 @@ void StagePlayScene::UpdateStageClearCapture() {
 	// 撃破のフレームに頼んだ 1 枚（PostEffect::RequestStillCapture）は、その Draw で撮れている。
 	// RT は PostEffect が持ち、シーンをまたいで残る。名前を付けて登録し直して、リザルトへ「有る」と渡す
 	auto* pe = Game::GetPostEffect();
-	if (!pe || !pe->ConsumeStillCaptureDone()) return;
+	if (!pe || !pe->ConsumeStillCaptureDone()) {
+		return;
+	}
 	RenderTexture* rt = pe->GetStillCaptureRT();
-	if (!rt) return;
+	if (!rt) {
+		return;
+	}
 	constexpr const char* kCaptureName = "StageClearCapture";
 	TextureManager::GetInstance()->RegisterExternalTexture(kCaptureName, rt->GetResource(), rt->GetSRVIndex());
 	GetGameSession()->GetStageClearRecord()->SetCapture(kCaptureName, rt->GetSRVIndex(), rt->GetWidth(), rt->GetHeight());
 }
 
 void StagePlayScene::DrawBossHpBarUI() {
-	if (!bossHpBarVisible_ || phase_ != Phase::Boss) return;
+	if (!bossHpBarVisible_ || phase_ != Phase::Boss) {
+		return;
+	}
 	bossHpBarBack_->Draw();
 	bossHpBarDelay_->Draw();
 	bossHpBarFill_->Draw();
@@ -3069,7 +3516,9 @@ void StagePlayScene::DrawBossHpBarUI() {
 
 	// ラベルは下のスコア表示と同じ Flush でまとめて描く
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized()) return;
+	if (!tr->IsInitialized()) {
+		return;
+	}
 	const float left = (static_cast<float>(WindowsApplication::kUIWidth) - bossHpBarWidth_) * 0.5f;
 	tr->DrawText("BOSS", { left, bossHpBarPosY_ - kBossLabelOffsetY }, kBossLabelScale, { 1.0f, 1.0f, 1.0f, 1.0f }, kTextOutline, { 0.0f, 0.0f, 0.0f, 1.0f });
 }
@@ -3078,7 +3527,9 @@ void StagePlayScene::OpenPauseMenu() {
 	CompleteDeferredInit();   // ポーズメニューの暗幕・レティクルなどを使う
 	paused_ = true;
 	SetPauseView(PauseView::Main);
-	if (pauseDimSprite_) pauseDimSprite_->Update();
+	if (pauseDimSprite_) {
+		pauseDimSprite_->Update();
+	}
 }
 
 void StagePlayScene::ClosePauseMenu() {
@@ -3114,7 +3565,9 @@ void StagePlayScene::UpdatePauseMenu(InputActionMap* actions) {
 			ClosePauseMenu();
 			return;
 		}
-		if (result != VerticalMenu::Result::Confirmed) return;
+		if (result != VerticalMenu::Result::Confirmed) {
+			return;
+		}
 		switch (index) {
 		case 0: // 再開
 			ClosePauseMenu();
@@ -3154,16 +3607,24 @@ bool StagePlayScene::UpdateAttract() {
 		attractPausing_ = false;
 		return false;
 	}
-	if (SceneManager::GetInstance()->IsTransitioning() || gameOverTriggered_) return false;
+	if (SceneManager::GetInstance()->IsTransitioning() || gameOverTriggered_) {
+		return false;
+	}
 
 	const float dt = GetDxCore()->GetDeltaTime();
 	if (!attractActed_) {
-		if (paused_) return false;   // 人が開いたポーズの間は数えない
+		if (paused_) { // 人が開いたポーズの間は数えない
+			return false;
+		}
 		// スタート演出の間は数えない（機体確認は StageStartPart が自動で進める。数えるとカタパルトの上で HP 0・ポーズになる）
 		// 雲の上の回り込み（操作を受け付ける前）も数えない
-		if (phase_ == Phase::StageStart || IsCloudTopIntroActive()) return false;
+		if (phase_ == Phase::StageStart || IsCloudTopIntroActive()) {
+			return false;
+		}
 		attractTime_ += dt;
-		if (attractTime_ < attract->GetSettings().stageActionTime) return false;
+		if (attractTime_ < attract->GetSettings().stageActionTime) {
+			return false;
+		}
 		attractActed_ = true;
 		if (attract->GetSettings().dieInStage && player_) {
 			// 少し遊んだら死ぬ（残りの HP 分を被弾と同じ処理で受ける）→ 死亡演出 → ゲームオーバー（19 番 §4.7 のデモ。2026-10-27 ユーザー）
@@ -3178,7 +3639,9 @@ bool StagePlayScene::UpdateAttract() {
 	}
 
 	// デモモードが開いたポーズ：「ステージセレクトに戻る」→「はい」をカーソルが動くのを見せながら選ぶ
-	if (!attractPausing_ || !paused_) return false;
+	if (!attractPausing_ || !paused_) {
+		return false;
+	}
 	const bool confirmView = (pauseView_ == PauseView::ConfirmStageSelect);
 	const int target = confirmView ? 1 : kPauseItemStageSelect;   // 確認は「はい」、メインは「ステージセレクトに戻る」
 	switch (attractMenu_.Advance(dt, attract->GetSettings().menuWait, attract->GetSettings().menuConfirmDelay)) {
@@ -3207,10 +3670,14 @@ bool StagePlayScene::UpdateAttract() {
 }
 
 void StagePlayScene::DrawPauseMenu() {
-	if (pauseDimSprite_) pauseDimSprite_->Draw();
+	if (pauseDimSprite_) {
+		pauseDimSprite_->Draw();
+	}
 
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!tr->IsInitialized()) return;
+	if (!tr->IsInitialized()) {
+		return;
+	}
 
 	const float screenW = static_cast<float>(GetDxCore()->GetUIWidth());
 	const float screenH = static_cast<float>(GetDxCore()->GetUIHeight());
@@ -3223,8 +3690,12 @@ void StagePlayScene::DrawPauseMenu() {
 	const Vector4 black{ 0.0f, 0.0f, 0.0f, 1.0f };
 
 	const char* heading = "PAUSE";
-	if (pauseView_ == PauseView::ConfirmStageSelect) heading = "ステージセレクトに戻りますか？";
-	if (pauseView_ == PauseView::ConfirmTitle) heading = "タイトルに戻りますか？";
+	if (pauseView_ == PauseView::ConfirmStageSelect) {
+		heading = "ステージセレクトに戻りますか？";
+	}
+	if (pauseView_ == PauseView::ConfirmTitle) {
+		heading = "タイトルに戻りますか？";
+	}
 	const float headingScale = (pauseView_ == PauseView::Main) ? kPauseHeadingScale : kConfirmHeadingScale;
 	const float headingW = tr->MeasureWidth(heading, headingScale);
 	tr->DrawText(heading, { (screenW - headingW) * 0.5f, screenH * kPauseHeadingHeightRatio }, headingScale, white, kPauseHeadingOutline, black);
@@ -3251,16 +3722,24 @@ void StagePlayScene::Update() {
 	firstUpdateDone_ = true;
 
 	auto* actions = GetInput()->GetActionMap();
-	if (!actions) return;
+	if (!actions) {
+		return;
+	}
 
 	// デモモード（展示用の自動進行）
-	if (UpdateAttract()) return;
+	if (UpdateAttract()) {
+		return;
+	}
 
 	// ポーズ（開閉したフレームとポーズ中はゲームを進めない）
-	if (HandlePauseInput(actions)) return;
+	if (HandlePauseInput(actions)) {
+		return;
+	}
 
 #ifdef _DEBUG
-	if (HandleDebugShortcuts()) return;
+	if (HandleDebugShortcuts()) {
+		return;
+	}
 #endif
 
 	// 後回しにした初期化：③IN の降下の間だけ少しずつ進め、それ以外の段階へ進んだら残りを全部済ませる
@@ -3269,7 +3748,9 @@ void StagePlayScene::Update() {
 	// ----- スタート演出（③IN〜雲の上）。演出中はレール・自機の操作・HUD を動かさない -----
 	// 終わったフレームはそのまま下のレールへ進む（1 フレームでもカタパルトのカメラのまま描かないように）
 	// スキップの白フェードは演出が終わった後（レール）まで続くので、段階に関係なく進める
-	if (stageStart_) stageStart_->UpdateOverlay((std::min)(GetScaledDeltaTime(TimeGroup::UI), 1.0f / kMinDeltaTimeFps));
+	if (stageStart_) {
+		stageStart_->UpdateOverlay((std::min)(GetScaledDeltaTime(TimeGroup::UI), 1.0f / kMinDeltaTimeFps));
+	}
 	if (phase_ == Phase::StageStart && UpdateStageStart()) {
 		return;
 	}
@@ -3280,12 +3761,16 @@ void StagePlayScene::Update() {
 	static InputActionMap kNoInput;
 	// 着陸（谷の出口 → 闘技場）と、撃破 → STAGE CLEAR の間も同じ
 	if (IsCloudTopIntroActive() || IsPlayerDying() || phase_ == Phase::Landing
-		|| (phase_ == Phase::Boss && clearSeq_.IsActive())) actions = &kNoInput;
+		|| (phase_ == Phase::Boss && clearSeq_.IsActive())) {
+		actions = &kNoInput;
+	}
 
 	UpdateStagePhase(actions);
 
 	// フェーズ遷移エッジ検出（自動遷移・F4 手動の両方をここで一元処理）
-	if (phase_ != prevPhase_) OnStagePhaseChanged();
+	if (phase_ != prevPhase_) {
+		OnStagePhaseChanged();
+	}
 
 	UpdateBossBattle();
 
@@ -3356,9 +3841,13 @@ void StagePlayScene::Update() {
 	// Wave発火・敵コントローラ/移動更新・キル記録（STG専用。Landing/Boss突入後は発火しない）。
 	if (phase_ == Phase::Rail && railStage_) {
 		// 雲の上の回り込みの間も、敵の出現位置はレールのカメラで決める
-		if (cloudTopIntro_) cloudTopIntro_->UseRailPose(camera_.get());
+		if (cloudTopIntro_) {
+			cloudTopIntro_->UseRailPose(camera_.get());
+		}
 		railStage_->UpdateWaveAndEnemies(worldDt);
-		if (cloudTopIntro_) cloudTopIntro_->UseIntroPose(camera_.get());
+		if (cloudTopIntro_) {
+			cloudTopIntro_->UseIntroPose(camera_.get());
+		}
 	}
 
 	// LightningRuntime テスト：Active なら毎フレ Update。始終点はテストパネル側で更新済み
@@ -3379,8 +3868,11 @@ bool StagePlayScene::HandlePauseInput(InputActionMap* actions) {
 			controlGuide_.Close();
 			SoundManager::GetInstance()->Play2DSound("se_ui_cancel");
 		}
-		else if (paused_) ClosePauseMenu();
-		else         OpenPauseMenu();
+		else if (paused_) {
+			ClosePauseMenu();
+		} else {
+			OpenPauseMenu();
+		}
 		return true;
 	}
 	if (paused_) {
@@ -3392,7 +3884,9 @@ bool StagePlayScene::HandlePauseInput(InputActionMap* actions) {
 
 // 後回しにした初期化：③IN の降下の間だけ 1 フレーム数 ms ずつ進め、それ以外の段階へ進んだら残りを全部済ませる
 void StagePlayScene::AdvanceDeferredInit() {
-	if (!HasDeferredInit()) return;
+	if (!HasDeferredInit()) {
+		return;
+	}
 	constexpr double kDeferredInitBudgetMs = 4.0;
 	if (deferredInitSkipFrame_) {
 		// 差し替えのフレームは Initialize の分だけで重いので、段は次のフレームから
@@ -3423,7 +3917,9 @@ bool StagePlayScene::HandleDebugShortcuts() {
 		case Phase::Landing: phase_ = Phase::Boss;    break;
 		case Phase::Boss:    phase_ = Phase::Rail;    break;
 		case Phase::StageStart:
-			if (stageStart_) stageStart_->Skip();
+			if (stageStart_) {
+				stageStart_->Skip();
+			}
 			phase_ = Phase::Rail;
 			prevPhase_ = Phase::Rail;
 			break;
@@ -3454,14 +3950,20 @@ void StagePlayScene::UpdateStagePhase(InputActionMap* actions) {
 		landingTimer_ += GetScaledDeltaTime();
 		bool landed = landingTimer_ >= landingDuration_;
 		if (bossStage_) {
-			if (!bossStage_->IsLandingActive() && !bossStage_->HasLandingTouchedDown()) bossStage_->BeginLanding();
+			if (!bossStage_->IsLandingActive() && !bossStage_->HasLandingTouchedDown()) {
+				bossStage_->BeginLanding();
+			}
 			landed = bossStage_->UpdateLanding(GetScaledDeltaTime());
 			if (bossStage_->ConsumeLandingTouchdown()) {
 				// 足場に着いた：羽根をしまって立つ・足元の水に波
-				if (playerWings_) playerWings_->Stow();
+				if (playerWings_) {
+					playerWings_->Stow();
+				}
 				ApplyPlayerPose();
 				playerAnim_.Trigger(PlayerAnimState::LandingTouchdown);
-				if (bossWater_) bossWater_->EmitSplash(bossStage_->GetPlayerStartPos());
+				if (bossWater_) {
+					bossWater_->EmitSplash(bossStage_->GetPlayerStartPos());
+				}
 			}
 		}
 		if (bossPreloadReady_ && landed) {
@@ -3475,10 +3977,14 @@ void StagePlayScene::UpdateStagePhase(InputActionMap* actions) {
 // 段階が変わったフレームに 1 回：前の段階の片付けと、次の段階に入る処理
 void StagePlayScene::OnStagePhaseChanged() {
 	// 飛行ユニットの技はフェーズをまたがない（スローは戻し、ファンネル・バリアは消す。クールタイムも 0）
-	if (flightUnit_) flightUnit_->Reset();
+	if (flightUnit_) {
+		flightUnit_->Reset();
+	}
 	StopAllPlayerBeams();
 	// レールを抜けたら、まだ飛んでいる落とし物は拾ったことにする（以降は動かさないため）
-	if (prevPhase_ == Phase::Rail && railStage_) railStage_->CollectAllLoot();
+	if (prevPhase_ == Phase::Rail && railStage_) {
+		railStage_->CollectAllLoot();
+	}
 	// 着陸の始まり：谷に残った敵を片付ける（降りている間に撃たれない・敵の参照を残さない。Boss 突入と同じ）
 	if (phase_ == Phase::Landing) {
 		ClearBossRuntimeState();
@@ -3500,11 +4006,17 @@ void StagePlayScene::OnStagePhaseChanged() {
 		nearestEnemy_    = nullptr;
 		lockedEnemy_     = nullptr;
 		jdCounterTarget_ = nullptr;
-		if (gravityOrb_) gravityOrb_->Abort(); // リトライで入り直したとき、前の必殺技の岩・暗さを残さない
-		if (bossStage_) bossStage_->Enter(); // 地面・ボス・AI をスポーン（1回）
+		if (gravityOrb_) { // リトライで入り直したとき、前の必殺技の岩・暗さを残さない
+			gravityOrb_->Abort();
+		}
+		if (bossStage_) { // 地面・ボス・AI をスポーン（1回）
+			bossStage_->Enter();
+		}
 		// 地上のボス戦は直立・羽根は収納（先から消える）
 		ApplyPlayerPose();
-		if (playerWings_) playerWings_->Stow();
+		if (playerWings_) {
+			playerWings_->Stow();
+		}
 		SoundManager::GetInstance()->Stop2DSound("bgm_stage");
 		SoundManager::GetInstance()->Play2DSoundLooped("bgm_boss", kBgmVolume);
 		bossHpRatio_ = 1.0f;
@@ -3517,9 +4029,15 @@ void StagePlayScene::OnStagePhaseChanged() {
 		}
 	} else if (prevPhase_ == Phase::Boss) {
 		bossBattleActive_ = false;           // 空を平常時へ戻す
-		if (gravityOrb_) gravityOrb_->Abort(); // 必殺技の岩・暗さ・閃光を消す（ボスと一緒にステートも消える）
-		if (bossStage_) bossStage_->Reset(); // ボス・地面・コントローラを破棄
-		if (clearSeq_.IsActive()) SetTimeScale(TimeGroup::World, 1.0f);
+		if (gravityOrb_) { // 必殺技の岩・暗さ・閃光を消す（ボスと一緒にステートも消える）
+			gravityOrb_->Abort();
+		}
+		if (bossStage_) { // ボス・地面・コントローラを破棄
+			bossStage_->Reset();
+		}
+		if (clearSeq_.IsActive()) {
+			SetTimeScale(TimeGroup::World, 1.0f);
+		}
 		clearSeq_.Reset();
 		ApplyPlayerPose();
 	}
@@ -3529,23 +4047,31 @@ void StagePlayScene::OnStagePhaseChanged() {
 // ボス戦の毎フレーム（ボス AI・HP バー・撃破 → STAGE CLEAR の段取り）
 void StagePlayScene::UpdateBossBattle() {
 	// ボス戦 tick（ボスAI更新＋撃破掃除）。Enter 済みのこのフレームから駆動される。
-	if (phase_ != Phase::Boss || !bossStage_) return;
+	if (phase_ != Phase::Boss || !bossStage_) {
+		return;
+	}
 	// 自機の死亡演出の間、ボスは今の攻撃を終えたら次の行動を選ばない（19 番 G3。プレビューが終われば戻る）
 	bossStage_->SetBossStandDown(IsPlayerDying());
 	bossStage_->Update(GetScaledDeltaTime(TimeGroup::World));
 	// 必殺技 GravityOrb（段取りはボスの攻撃ステートが始める。終わった後も消えていく破片と閃光のために回す）
-	if (gravityOrb_) gravityOrb_->Update(GetScaledDeltaTime(TimeGroup::World));
+	if (gravityOrb_) {
+		gravityOrb_->Update(GetScaledDeltaTime(TimeGroup::World));
+	}
 	UpdateBossHpBarUI(GetScaledDeltaTime(TimeGroup::UI));
 
 	// 撃破の後の段取り（23 番 §4 B）。時間は実時間。撃破のフレームの Begin より前に進める（撮るフレームは時刻 0 のまま）
 	UpdateStageClearCapture();
 	if (clearSeq_.IsActive()) {
 		clearSeq_.Update(GetScaledDeltaTime(TimeGroup::UI));
-		if (clearSeq_.ConsumeCollapse()) bossStage_->CollapseDefeatedBoss();   // 手足が落ち、本体の大きな爆発
+		if (clearSeq_.ConsumeCollapse()) { // 手足が落ち、本体の大きな爆発
+			bossStage_->CollapseDefeatedBoss();
+		}
 		Vector3 burstPos;
 		std::string burstFx;
 		while (clearSeq_.PopBurst(burstPos, burstFx)) {
-			if (auto* em = EffectManager::GetInstance()) em->Play(burstFx, burstPos);
+			if (auto* em = EffectManager::GetInstance()) {
+				em->Play(burstFx, burstPos);
+			}
 			SoundManager::GetInstance()->Play2DSound("se_explode", kExplodeSeVolume);
 		}
 		SetTimeScale(TimeGroup::World, clearSeq_.GetWorldTimeScale());
@@ -3564,9 +4090,13 @@ void StagePlayScene::UpdateBossBattle() {
 		GetGameSession()->GetLootLedger()->AddBossReward();   // ボスの報酬（右下に出て、リザルトの合計に入る）
 		KillAllEnemyBullets();
 		// 飛行ユニットのスロー・揺れは持ち越さない（世界の時間はこの段取りが持つ）
-		if (flightUnit_) flightUnit_->Reset();
+		if (flightUnit_) {
+			flightUnit_->Reset();
+		}
 		StopAllPlayerBeams();
-		if (camera_) camera_->StopShake();
+		if (camera_) {
+			camera_->StopShake();
+		}
 		Vector3 bossCenter = bossStage_->GetBossStartPos();
 		bossStage_->GetDefeatedBossCenter(bossCenter);
 		clearSeq_.Begin(bossCenter, bossStage_->GetGroundY(), *camera_, GetGameSession()->GetStageClearRecord()->GetClearTime());
@@ -3574,7 +4104,9 @@ void StagePlayScene::UpdateBossBattle() {
 		SetTimeScale(TimeGroup::World, clearSeq_.GetWorldTimeScale());   // ヒットストップ
 		// このフレームは HUD を描かないので、ポストエフェクトの後の絵をそのまま撮る（リザルトの背景）
 		if (clearSeq_.ConsumeCaptureRequest()) {
-			if (auto* pe = Game::GetPostEffect()) pe->RequestStillCapture();
+			if (auto* pe = Game::GetPostEffect()) {
+				pe->RequestStillCapture();
+			}
 		}
 	}
 }
@@ -3594,7 +4126,9 @@ void StagePlayScene::UpdateBaseCamera(InputActionMap* actions) {
 
 // 自機の移動（ボス戦は地上、それ以外はカメラ空間のオフセット）と、自機を置いた後で上書きするカメラ
 void StagePlayScene::UpdatePlayerMovement(InputActionMap* actions) {
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 	// プレイヤーの移動・入力は Player グループ（既定 1.0）で動かす＝ジャスト回避のワールドスロー中も等倍。
 	const float dt = GetScaledDeltaTime(TimeGroup::Player);
 
@@ -3620,10 +4154,18 @@ void StagePlayScene::UpdatePlayerMovement(InputActionMap* actions) {
 Vector2 StagePlayScene::ReadMoveInput() const {
 	Vector2 moveDelta{ 0.0f, 0.0f };
 	auto* kb = GetInput()->GetKeyboard();
-	if (kb->PushKey(DIK_A)) moveDelta.x -= 1.0f;
-	if (kb->PushKey(DIK_D)) moveDelta.x += 1.0f;
-	if (kb->PushKey(DIK_W)) moveDelta.y += 1.0f;
-	if (kb->PushKey(DIK_S)) moveDelta.y -= 1.0f;
+	if (kb->PushKey(DIK_A)) {
+		moveDelta.x -= 1.0f;
+	}
+	if (kb->PushKey(DIK_D)) {
+		moveDelta.x += 1.0f;
+	}
+	if (kb->PushKey(DIK_W)) {
+		moveDelta.y += 1.0f;
+	}
+	if (kb->PushKey(DIK_S)) {
+		moveDelta.y -= 1.0f;
+	}
 	if (auto* pad = GetInput()->GetController(); pad && pad->IsConnected()) {
 		const auto& ls = pad->GetLeftStick();
 		moveDelta.x += ls.x * ls.magnitude;
@@ -3684,7 +4226,9 @@ void StagePlayScene::UpdateBossPlayerMovement(InputActionMap* actions, const Vec
 		player_->SetTranslate(pushed);
 	}
 	// 大技のスーパーアーマー中は吹き飛ばないので、ボスの体にめり込まないよう水平に押し出す
-	if (meleeCombo_.HasSuperArmor()) PushPlayerOutOfBoss();
+	if (meleeCombo_.HasSuperArmor()) {
+		PushPlayerOutOfBoss();
+	}
 	const Vector3 bWorldPos = player_->GetTranslate();
 
 	// 近接の技の間は始まった時の向きのまま（自動で進む・下がる間も、スティックで向きが回ると進む向きがずれる）。
@@ -3739,10 +4283,14 @@ void StagePlayScene::UpdateBossPlayerFacing(const Vector2& moveDelta, const Vect
 }
 
 void StagePlayScene::PushPlayerOutOfBoss() {
-	if (!player_ || !bossStage_) return;
+	if (!player_ || !bossStage_) {
+		return;
+	}
 	IImGuiEditable* boss = bossStage_->GetBossEntity();
 	const Vector3* bp = boss ? boss->GetEditableTranslate() : nullptr;
-	if (!bp) return;
+	if (!bp) {
+		return;
+	}
 	// ボスの体（球の判定）と自機の判定の半径を足した円の外へ、水平だけで押し出す
 	const Collider& bc = Gameplay::Of(boss).GetCollider();
 	const float minDist = bc.radius + Gameplay::Of(player_).GetCollider().radius;
@@ -3750,7 +4298,9 @@ void StagePlayScene::PushPlayerOutOfBoss() {
 	const float dx = pos.x - (bp->x + bc.offset.x);
 	const float dz = pos.z - (bp->z + bc.offset.z);
 	const float d2 = dx * dx + dz * dz;
-	if (d2 >= minDist * minDist) return;
+	if (d2 >= minDist * minDist) {
+		return;
+	}
 	float nx = 0.0f, nz = 0.0f;
 	if (d2 > kSquaredEpsilon) {
 		const float d = std::sqrt(d2);
@@ -3768,32 +4318,46 @@ void StagePlayScene::PushPlayerOutOfBoss() {
 
 IImGuiEditable* StagePlayScene::CounterFocusEntity() const {
 	// ボス戦はボスの本体（回避した攻撃の持ち主は腕・拳・突進の判定などで、本体と位置がずれる）
-	if (phase_ == Phase::Boss && bossStage_ && bossStage_->GetBossEntity()) return bossStage_->GetBossEntity();
+	if (phase_ == Phase::Boss && bossStage_ && bossStage_->GetBossEntity()) {
+		return bossStage_->GetBossEntity();
+	}
 	return jdCounterTarget_;
 }
 
 bool StagePlayScene::CounterTargetYaw(float& outYaw) const {
-	if (!player_) return false;
+	if (!player_) {
+		return false;
+	}
 	IImGuiEditable* target = CounterFocusEntity();
 	const Vector3* tp = target ? target->GetEditableTranslate() : nullptr;
-	if (!tp) return false;
+	if (!tp) {
+		return false;
+	}
 	const Vector3 pp = player_->GetTranslate();
 	const float dx = tp->x - pp.x;
 	const float dz = tp->z - pp.z;
-	if (dx * dx + dz * dz <= kSquaredEpsilon) return false;
+	if (dx * dx + dz * dz <= kSquaredEpsilon) {
+		return false;
+	}
 	outYaw = std::atan2(dx, dz);
 	return true;
 }
 
 bool StagePlayScene::MoveInputToBossYaw(const Vector2& moveDelta, float& outYaw) const {
-	if (!bossStage_) return false;
+	if (!bossStage_) {
+		return false;
+	}
 	const float mlen = std::sqrt(moveDelta.x * moveDelta.x + moveDelta.y * moveDelta.y);
-	if (mlen <= kNearZero) return false;
+	if (mlen <= kNearZero) {
+		return false;
+	}
 	Vector3 gfwd, gright;
 	bossStage_->ComputeGroundBasis(gfwd, gright);
 	const float wx = gright.x * moveDelta.x + gfwd.x * moveDelta.y;
 	const float wz = gright.z * moveDelta.x + gfwd.z * moveDelta.y;
-	if (wx * wx + wz * wz <= kSquaredEpsilon) return false;
+	if (wx * wx + wz * wz <= kSquaredEpsilon) {
+		return false;
+	}
 	outYaw = std::atan2(wx, wz);
 	return true;
 }
@@ -3810,7 +4374,9 @@ void StagePlayScene::UpdateBossCamera(InputActionMap* actions, const Vector3& pl
 	float camMouseDx = 0.0f, camMouseDy = 0.0f;
 	bool  mouseActive = false;
 #ifdef _DEBUG
-	if (auto* vp = ImGuiManager::GetInstance()->GetViewportWindow(); vp && vp->IsHovered()) mouseActive = true;
+	if (auto* vp = ImGuiManager::GetInstance()->GetViewportWindow(); vp && vp->IsHovered()) {
+		mouseActive = true;
+	}
 #else
 	mouseActive = true; // Release はスワップチェーン直描画＝常にゲーム画面
 #endif
@@ -3823,7 +4389,9 @@ void StagePlayScene::UpdateBossCamera(InputActionMap* actions, const Vector3& pl
 
 	// --- L1 / マウス中ボタン：短押し=ターゲットスナップ / 長押し=Free⇔LockOn トグル ---
 	bool camBtn = actions->IsPressed(static_cast<int>(Action::LockCamButton));
-	if (auto* m = GetInput()->GetMouse(); m && m->IsButtonPressed(MouseInput::Button::Middle)) camBtn = true;
+	if (auto* m = GetInput()->GetMouse(); m && m->IsButtonPressed(MouseInput::Button::Middle)) {
+		camBtn = true;
+	}
 	// 死亡演出の間はカメラを動かさない（右スティック・マウス・ボタンは actions を通らないのでここで切る。19 番 G3）
 	if (IsPlayerDying() || clearSeq_.IsActive()) {
 		camStickX = camStickY = camMouseDx = camMouseDy = 0.0f;
@@ -3857,7 +4425,9 @@ void StagePlayScene::UpdateBossCamera(InputActionMap* actions, const Vector3& pl
 			camera_->Update();
 		}
 		// 撃破の段取り：その場 → ボスの斜め前へ寄る → 崩壊で少し引く（いちばん最後に上書きする）
-		if (clearSeq_.IsActive()) clearSeq_.ApplyCamera(*camera_);
+		if (clearSeq_.IsActive()) {
+			clearSeq_.ApplyCamera(*camera_);
+		}
 	}
 }
 
@@ -3972,7 +4542,9 @@ void StagePlayScene::MoveRailPlayerInsideScreen(float dt) {
 		const Vector3 p = placeAt(ox, oy);
 		const Vector3 center{ p.x + col.offset.x, p.y + col.offset.y, p.z + col.offset.z };
 		float maxX = 0.0f, maxY = 0.0f;
-		if (!ColliderMaxAbsNdc(center, axes, he, vp, maxX, maxY)) return false;
+		if (!ColliderMaxAbsNdc(center, axes, he, vp, maxX, maxY)) {
+			return false;
+		}
 		return maxX <= 1.0f + effMargin.x && maxY <= 1.0f + effMargin.y;
 	};
 
@@ -4013,7 +4585,9 @@ void StagePlayScene::MoveRailPlayerInsideScreen(float dt) {
 		const float upY = camRot.m[1][1];
 		if (deficit > 0.0f && upY > kMinCameraUpY) {
 			playerInputOffset_.y += deficit / upY;
-			if (playerVelocity_.y < 0.0f) playerVelocity_.y = 0.0f;
+			if (playerVelocity_.y < 0.0f) {
+				playerVelocity_.y = 0.0f;
+			}
 		}
 	}
 
@@ -4033,7 +4607,9 @@ void StagePlayScene::MoveRailPlayerInsideScreen(float dt) {
 // 追加回避の戻り：コライダー 8 角の最大 NDC で軸ごとに判定し、通常マージンを超えている軸だけ内側へ押し戻す
 // （ダッシュで取った別軸位置は維持）。全体が枠内に戻ったら派生を終える
 void StagePlayScene::PushRailPlayerBackAfterDodge(float dt) {
-	if (!jdDodgeMarginActive_ || !jdDodgeReturning_) return;
+	if (!jdDodgeMarginActive_ || !jdDodgeReturning_) {
+		return;
+	}
 	const Matrix4x4& vp = camera_->GetViewProjectionMatrix();
 	const Vector3 worldPos = TransformCoordinate(
 		{ playerLocalOffset_.x + playerInputOffset_.x,
@@ -4047,7 +4623,9 @@ void StagePlayScene::PushRailPlayerBackAfterDodge(float dt) {
 	const Collider& col = Gameplay::Of(player_).GetCollider();
 	const Vector3 center{ worldPos.x + col.offset.x, worldPos.y + col.offset.y, worldPos.z + col.offset.z };
 	float maxAbsX = 0.0f, maxAbsY = 0.0f;
-	if (!ColliderMaxAbsNdc(center, axes, ColliderHalfExtents(col), vp, maxAbsX, maxAbsY)) return;
+	if (!ColliderMaxAbsNdc(center, axes, ColliderHalfExtents(col), vp, maxAbsX, maxAbsY)) {
+		return;
+	}
 
 	// 通常マージンより内側のセーフティ位置まで押し戻す（境界ピッタリで次フレ固定回避）
 	const float xTgt = 1.0f + playerClipMargin_.x - kClipMarginSlack;
@@ -4056,8 +4634,12 @@ void StagePlayScene::PushRailPlayerBackAfterDodge(float dt) {
 	const bool outY = maxAbsY > yTgt;
 	if (outX || outY) {
 		const float pushSpeed = 30.0f;
-		if (outX) playerInputOffset_.x += ((playerInputOffset_.x > 0.0f) ? -1.0f : 1.0f) * pushSpeed * dt;
-		if (outY) playerInputOffset_.y += ((playerInputOffset_.y > 0.0f) ? -1.0f : 1.0f) * pushSpeed * dt;
+		if (outX) {
+			playerInputOffset_.x += ((playerInputOffset_.x > 0.0f) ? -1.0f : 1.0f) * pushSpeed * dt;
+		}
+		if (outY) {
+			playerInputOffset_.y += ((playerInputOffset_.y > 0.0f) ? -1.0f : 1.0f) * pushSpeed * dt;
+		}
 		playerVelocity_ = { 0.0f, 0.0f };
 	} else {
 		// コライダー全体がセーフティ枠内 → 派生終了（次フレの通常クリップでも確実に内側）
@@ -4083,8 +4665,12 @@ Vector3 StagePlayScene::ComputeRailPlayerWorldPos() {
 	// ワールド空間で敵手前まで詰め寄って攻撃→元位置へ戻す。
 	if (jdMeleeCameraActive_) {
 		auto easeOutCubic = [](float t) {
-			if (t < 0.0f) t = 0.0f;
-			if (t > 1.0f) t = 1.0f;
+			if (t < 0.0f) {
+				t = 0.0f;
+			}
+			if (t > 1.0f) {
+				t = 1.0f;
+			}
 			return 1.0f - (1.0f - t) * (1.0f - t) * (1.0f - t);
 		};
 		if (jdActionPhase_ == JdActionPhase::Approach) {
@@ -4187,7 +4773,9 @@ void StagePlayScene::UpdateStageEnvironment() {
 // Skybox の演出（必殺技の暗転・ボス戦の空）と更新。カメラが確定した後に呼ぶ
 void StagePlayScene::UpdateSkyboxAfterCamera() {
 	// カメラが確定した後に Skybox を更新する（VP 焼き込みのため、回り込みを背景にも反映）。
-	if (!skybox_) return;
+	if (!skybox_) {
+		return;
+	}
 	// --- Skybox 演出トリガー（フラグの立ち上がり/立ち下がりを見て呼ぶ）---
 	// 必殺技中は空を暗転、終了で常時の着色へ戻す。
 	if (specialActive_ && !prevSpecialActive_) {
@@ -4209,7 +4797,9 @@ void StagePlayScene::UpdateSkyboxAfterCamera() {
 	prevBossBattleActive_ = bossBattleActive_;
 
 	// クロスフェード/着色補間はヒットストップの影響を受けない実時間で進める
-	if (stageEnv_) stageEnv_->UpdateClouds(GetScaledDeltaTime(TimeGroup::UI), camera_->GetTranslate());
+	if (stageEnv_) {
+		stageEnv_->UpdateClouds(GetScaledDeltaTime(TimeGroup::UI), camera_->GetTranslate());
+	}
 	skybox_->Update(GetScaledDeltaTime(TimeGroup::UI));
 }
 
@@ -4284,7 +4874,9 @@ void StagePlayScene::UpdatePlayerAttachments() {
 		}
 	}
 	// 飛行ユニットのバックパック（Spine2）と、それに付ける物（攻撃系のファンネル。20 番 §3.1）
-	if (flightUnit_ && flightUnit_->IsInitialized() && player_) flightUnit_->UpdateModels(player_);
+	if (flightUnit_ && flightUnit_->IsInitialized() && player_) {
+		flightUnit_->UpdateModels(player_);
+	}
 
 	// 自機の照らし方（IBL を切って平行光源で）と点滅の発光
 	ApplyPlayerLook();
@@ -4293,7 +4885,9 @@ void StagePlayScene::UpdatePlayerAttachments() {
 	// （死亡演出で隠した羽根は出し直さない）
 	// バックパックを背負う飛行ユニット（攻撃系など）を付けている間は羽根を出さない（展開・焼け落ちも含めて隠したまま）
 	if (playerWings_ && flightUnit_ && flightUnit_->UsesBackpack()) {
-		if (playerWings_->GetState() != PlayerWingUnit::State::Hidden) playerWings_->Hide();
+		if (playerWings_->GetState() != PlayerWingUnit::State::Hidden) {
+			playerWings_->Hide();
+		}
 	} else if (playerWings_) {
 		if (phase_ == Phase::Rail && !IsCloudTopIntroActive() && !IsPlayerDying()
 			&& playerWings_->GetState() == PlayerWingUnit::State::Hidden) {
@@ -4318,7 +4912,9 @@ void StagePlayScene::UpdatePlayerAttachments() {
 
 	// 死亡演出（スケルトンが更新された後。関節の位置からほどける高さと糸の根元を決める）。
 	// ジャスト回避のワールドスローに引きずられないよう Player グループで進める
-	if (playerDeath_) playerDeath_->Update(GetScaledDeltaTime(TimeGroup::Player));
+	if (playerDeath_) {
+		playerDeath_->Update(GetScaledDeltaTime(TimeGroup::Player));
+	}
 }
 
 // レティクルの位置（ボス戦・雲の上は中央固定、それ以外はマウス/スティック）
@@ -4370,7 +4966,9 @@ void StagePlayScene::UpdateReticle() {
 // 照準（狙う敵・発射先・自機の向き・ロックオン表示）
 void StagePlayScene::UpdateAimTarget() {
 	// ----- 照準ターゲット計算（プレイヤー回転 + 発射方向の元） -----
-	if (!player_ || !reticle_ || !camera_) return;
+	if (!player_ || !reticle_ || !camera_) {
+		return;
+	}
 	const Vector2 rp = reticle_->GetPosition();
 	const float ndcX = (rp.x / float(WindowsApplication::kUIWidth)) * 2.0f - 1.0f;
 	const float ndcY = 1.0f - (rp.y / float(WindowsApplication::kUIHeight)) * 2.0f;
@@ -4406,7 +5004,9 @@ void StagePlayScene::UpdateAimTarget() {
 		const float wx = w.x * vp.m[0][0] + w.y * vp.m[1][0] + w.z * vp.m[2][0] + vp.m[3][0];
 		const float wy = w.x * vp.m[0][1] + w.y * vp.m[1][1] + w.z * vp.m[2][1] + vp.m[3][1];
 		const float ww = w.x * vp.m[0][3] + w.y * vp.m[1][3] + w.z * vp.m[2][3] + vp.m[3][3];
-		if (ww <= kTinyEpsilon) return false; // カメラ後方
+		if (ww <= kTinyEpsilon) { // カメラ後方
+			return false;
+		}
 		const float ndcX = wx / ww;
 		const float ndcY = wy / ww;
 		outPx.x = (ndcX * 0.5f + 0.5f) * static_cast<float>(WindowsApplication::kUIWidth);
@@ -4420,26 +5020,36 @@ void StagePlayScene::UpdateAimTarget() {
 	const float clientH = static_cast<float>(WindowsApplication::kUIHeight);
 
 	auto checkEnemy = [&](IImGuiEditable* e, const Vector3& pos) {
-		if (!e) return;
+		if (!e) {
+			return;
+		}
 		const EntityTag etag = Gameplay::Of(e).GetTag();
 		const bool isEnemy = (etag == EntityTag::Enemy);
 		const bool isBoss  = (etag == EntityTag::Boss);
 		// ボスはレティクルの視覚フィードバック（色/サイズ/近接レンジ）だけ対象にする。
 		// 照準吸着(desiredTarget)やホーミング(locked/nearest)は付けない＝手動狙いのまま。
-		if (!isEnemy && !isBoss) return;
+		if (!isEnemy && !isBoss) {
+			return;
+		}
 		const auto& col = Gameplay::Of(e).GetCollider();
-		if (!col.enabled || col.shape != ColliderShape::Sphere) return;
+		if (!col.enabled || col.shape != ColliderShape::Sphere) {
+			return;
+		}
 		const Vector3 center{ pos.x + col.offset.x, pos.y + col.offset.y, pos.z + col.offset.z };
 
 		// 敵中心をスクリーン投影
 		Vector2 enemyPx{};
 		float clipW = 0.0f;
-		if (!projectToPixel(center, enemyPx, clipW)) return;
+		if (!projectToPixel(center, enemyPx, clipW)) {
+			return;
+		}
 
 		// カメラから敵中心までの距離
 		const Vector3 toEnemy{ center.x - camPos.x, center.y - camPos.y, center.z - camPos.z };
 		const float dist = std::sqrt(toEnemy.x * toEnemy.x + toEnemy.y * toEnemy.y + toEnemy.z * toEnemy.z);
-		if (dist < kTinyEpsilon) return;
+		if (dist < kTinyEpsilon) {
+			return;
+		}
 
 		// 敵の見かけ半径(px)
 		const float pixelRadius = col.radius * clientH * invTanHalfFovY * 0.5f / dist;
@@ -4478,13 +5088,19 @@ void StagePlayScene::UpdateAimTarget() {
 	};
 
 	for (auto& p : GetDynamicPrimitives()) {
-		if (p) checkEnemy(p.get(), *p->GetEditableTranslate());
+		if (p) {
+			checkEnemy(p.get(), *p->GetEditableTranslate());
+		}
 	}
 	for (auto& a : GetDynamicAnimated()) {
-		if (a) checkEnemy(a.get(), a->GetTranslate());
+		if (a) {
+			checkEnemy(a.get(), a->GetTranslate());
+		}
 	}
 	for (auto& o : GetDynamicObjects()) {
-		if (o) checkEnemy(o.get(), *o->GetEditableTranslate());
+		if (o) {
+			checkEnemy(o.get(), *o->GetEditableTranslate());
+		}
 	}
 
 	// 弾発射用は Lerp 前の即時 target（ロックオン直後でも遅れずに敵へ向かう）
@@ -4539,7 +5155,9 @@ void StagePlayScene::UpdatePlayerFacing(const Vector3& desiredTarget) {
 		? Gameplay::Of(player_).GetColliderPoseCenter() : GameScene::GetShotAimPoint(player_);
 	Vector3 aimTgt = aimTarget_;
 	if (jdMeleeCameraActive_ && jdCounterTarget_) {
-		if (Vector3* tp = jdCounterTarget_->GetEditableTranslate()) aimTgt = *tp;
+		if (Vector3* tp = jdCounterTarget_->GetEditableTranslate()) {
+			aimTgt = *tp;
+		}
 	}
 	const Vector3 toAim{ aimTgt.x - bodyPos.x, aimTgt.y - bodyPos.y, aimTgt.z - bodyPos.z };
 	const float horiz = std::sqrt(toAim.x * toAim.x + toAim.z * toAim.z);
@@ -4599,7 +5217,9 @@ void StagePlayScene::UpdateReticleLockDisplay(bool hitEnemy, float distToEnemy, 
 		Vector3 meleeOff{ 0.0f, 0.0f, 0.0f };
 		if (const PrefabDef* md = PrefabManager::GetInstance()->Find(mprefab)) {
 			meleeRadius = md->colliderRadius;        // Sphere collider 前提
-			if (md->hasMelee) meleeOff = md->meleeOffset;
+			if (md->hasMelee) {
+				meleeOff = md->meleeOffset;
+			}
 		}
 		if (meleeRadius > 0.0f) {
 			// aim 基底（前/右/上）= SpawnPlayerMelee と共通
@@ -4631,10 +5251,14 @@ void StagePlayScene::UpdateShooting(InputActionMap* actions, bool gameFrozen) {
 	// 必殺技発動中は射撃・チャージを完全に止める（Shatterline のチャージ中は World がスロー＝
 	// gameFrozen にならないため、specialActive_ を明示的に除外しないと点の決定 Fire で弾が出てしまう）。
 	// 死亡演出の間も止める（入力なしでもチャージは「押していない時間」で進んでしまうため）
-	if (gameFrozen || specialActive_ || IsPlayerDying()) return;
+	if (gameFrozen || specialActive_ || IsPlayerDying()) {
+		return;
+	}
 	const float dtP = GetScaledDeltaTime(TimeGroup::Player);
 	fireTimer_ -= dtP;
-	if (fireTimer_ < 0.0f) fireTimer_ = 0.0f;
+	if (fireTimer_ < 0.0f) {
+		fireTimer_ = 0.0f;
+	}
 	timeSinceAttack_ += dtP;
 	timeSinceShot_ += dtP;
 
@@ -4658,7 +5282,9 @@ void StagePlayScene::UpdateShooting(InputActionMap* actions, bool gameFrozen) {
 	bool firePressed = actions->IsPressed(static_cast<int>(Action::Fire));
 
 	// Fire を押していない時間でチャージ進行
-	if (!firePressed && player_) UpdateChargeLevel(dtP);
+	if (!firePressed && player_) {
+		UpdateChargeLevel(dtP);
+	}
 #ifdef _DEBUG
 	// Debug ビルドでは、マウスが Viewport 上に無く、かつ別の ImGui ウィンドウ
 	// （Save ボタン等）がマウスをキャプチャ中の時は Fire を抑制する。
@@ -4689,7 +5315,9 @@ void StagePlayScene::UpdateShooting(InputActionMap* actions, bool gameFrozen) {
 		fireChordTimer_ = meleeCombo_.GetChordWindow();
 		firePressed = false;
 	}
-	if (fireAfterWait) fireChordTimer_ = 0.0f;
+	if (fireAfterWait) {
+		fireChordTimer_ = 0.0f;
+	}
 
 	// Fire 押下で発射（チャージ状態でも即発射、または連射）
 	if (firePressed && fireTimer_ <= 0.0f && shootLockoutTimer_ <= 0.0f
@@ -4708,7 +5336,9 @@ void StagePlayScene::UpdateChargeLevel(float dtP) {
 		chargeStage2Triggered_ = false;
 	}
 	chargeTimer_ += dtP;
-	if (chargeTimer_ > chargeStage2Time_) chargeTimer_ = chargeStage2Time_;
+	if (chargeTimer_ > chargeStage2Time_) {
+		chargeTimer_ = chargeStage2Time_;
+	}
 
 	// 1段階目発動（3秒経過）→ 外側レティクル登場 + charge_start エフェクト
 	if (!chargeStage1Triggered_ && chargeTimer_ >= chargeStage1Time_) {
@@ -4723,8 +5353,12 @@ void StagePlayScene::UpdateChargeLevel(float dtP) {
 		if (effectMgr) {
 			const std::string startEff = Gameplay::Of(player_).FindEffect("charge_start");
 			const std::string holdEff  = Gameplay::Of(player_).FindEffect("charge_hold");
-			if (!startEff.empty()) chargeStartEffectHandle_ = effectMgr->Play(startEff, player_->GetTranslate());
-			if (!holdEff.empty())  chargeHoldEffectHandle_  = effectMgr->Play(holdEff, player_->GetTranslate());
+			if (!startEff.empty()) {
+				chargeStartEffectHandle_ = effectMgr->Play(startEff, player_->GetTranslate());
+			}
+			if (!holdEff.empty()) {
+				chargeHoldEffectHandle_  = effectMgr->Play(holdEff, player_->GetTranslate());
+			}
 		}
 	}
 
@@ -4736,13 +5370,17 @@ void StagePlayScene::UpdateChargeLevel(float dtP) {
 		if (effectMgr) {
 			const std::string startEff2 = Gameplay::Of(player_).FindEffect("charge_start2");
 			const std::string holdEff2  = Gameplay::Of(player_).FindEffect("charge_hold2");
-			if (!startEff2.empty()) effectMgr->Play(startEff2, player_->GetTranslate());
+			if (!startEff2.empty()) {
+				effectMgr->Play(startEff2, player_->GetTranslate());
+			}
 			// charge_hold を charge_hold2 に差し替え
 			if (chargeHoldEffectHandle_ != kInvalidEffectHandle) {
 				effectMgr->Stop(chargeHoldEffectHandle_);
 				chargeHoldEffectHandle_ = kInvalidEffectHandle;
 			}
-			if (!holdEff2.empty()) chargeHoldEffectHandle_ = effectMgr->Play(holdEff2, player_->GetTranslate());
+			if (!holdEff2.empty()) {
+				chargeHoldEffectHandle_ = effectMgr->Play(holdEff2, player_->GetTranslate());
+			}
 		}
 	}
 }
@@ -4760,10 +5398,16 @@ void StagePlayScene::FirePlayerShot() {
 
 		// チャージレベルで弾プレハブを選択（normal / charge1 / charge2）
 		std::string bulletPrefab;
-		if (playerChargeLevel_ >= kChargeLevel2)      bulletPrefab = Gameplay::Of(player_).FindBulletPrefab("charge2");
-		else if (playerChargeLevel_ >= 1.0f) bulletPrefab = Gameplay::Of(player_).FindBulletPrefab("charge1");
-		else                                  bulletPrefab = Gameplay::Of(player_).FindBulletPrefab("normal");
-		if (bulletPrefab.empty()) bulletPrefab = "TemporaryPlayerBullet"; // フォールバック
+		if (playerChargeLevel_ >= kChargeLevel2) {
+			bulletPrefab = Gameplay::Of(player_).FindBulletPrefab("charge2");
+		} else if (playerChargeLevel_ >= 1.0f) {
+			bulletPrefab = Gameplay::Of(player_).FindBulletPrefab("charge1");
+		} else {
+			bulletPrefab = Gameplay::Of(player_).FindBulletPrefab("normal");
+		}
+		if (bulletPrefab.empty()) { // フォールバック
+			bulletPrefab = "TemporaryPlayerBullet";
+		}
 
 		// ロック中（レティクルが敵に重なっている）なら強ホーミング、最近敵のみなら軽ホーミング
 		const bool isLocked = (lockedEnemy_ != nullptr);
@@ -4794,7 +5438,9 @@ void StagePlayScene::FirePlayerShot() {
 			const PrecisionParams& pp = Gameplay::Of(player_).GetPrecisionParams();
 			if (pp.enabled && precisionBlend_ > 0.0f) {
 				speed += pp.speedAdd * precisionBlend_;
-				if (isLocked) homing += pp.homingAdd * precisionBlend_;
+				if (isLocked) {
+					homing += pp.homingAdd * precisionBlend_;
+				}
 			}
 		}
 
@@ -4805,7 +5451,9 @@ void StagePlayScene::FirePlayerShot() {
 			// 判定の太さはメイン武器の弾の大きさに合わせる（見た目の太さはエフェクト側）
 			const PlayerBeamPart::Kind kind = (playerChargeLevel_ >= kChargeLevel2)
 				? PlayerBeamPart::Kind::Charge2 : PlayerBeamPart::Kind::Charge1;
-			if (chargeBeamId_ != PlayerBeamPart::kInvalidBeam) playerBeam_->Stop(chargeBeamId_);
+			if (chargeBeamId_ != PlayerBeamPart::kInvalidBeam) {
+				playerBeam_->Stop(chargeBeamId_);
+			}
 			chargeBeamId_ = playerBeam_->Fire(kind, origin, dir, atk, sizeScale);
 		} else {
 			// 弾は aim plane に到達した時点で消滅させ、面より奥への乱射を防ぐ
@@ -4816,7 +5464,9 @@ void StagePlayScene::FirePlayerShot() {
 		SoundManager::GetInstance()->Play2DSound(playerChargeLevel_ >= 1.0f ? "se_charge_shot" : "se_shot");
 		playerAnim_.Trigger(playerChargeLevel_ >= 1.0f ? PlayerAnimState::ChargeRelease : PlayerAnimState::Shoot);
 		// 攻撃系の飛行ユニットは、展開していない間は自機の射撃に合わせて支援射撃する
-		if (flightUnit_) flightUnit_->NotifyPlayerShot(true);
+		if (flightUnit_) {
+			flightUnit_->NotifyPlayerShot(true);
+		}
 
 		// 連射間隔はメイン武器 → 無ければプレイヤープレハブの ChargeParams.fireRate
 		const float fr = mainWeapon ? mainWeapon->fireRate : Gameplay::Of(player_).GetChargeParams().fireRate;
@@ -4830,7 +5480,9 @@ void StagePlayScene::FirePlayerShot() {
 }
 
 void StagePlayScene::ResetGunCharge() {
-	if (playerChargeLevel_ < 0.0f) return;
+	if (playerChargeLevel_ < 0.0f) {
+		return;
+	}
 	playerChargeLevel_ = -1.0f;
 	chargeTimer_ = 0.0f;
 	chargeStage1Triggered_ = false;
@@ -4917,7 +5569,9 @@ void StagePlayScene::UpdateCombatAndSpecial(InputActionMap* actions, float world
 void StagePlayScene::WriteFrameStateLog() {
 	// state.log: SUNDAY のハング検知（更新が止まる）・スタック判定（座標が動かない）の基準。
 	// フレーム末尾でプレイヤーの最終位置・HP・シーンを毎フレーム記録する。
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 	const Vector3 p = player_->GetTranslate();
 	const HP& hp = Gameplay::Of(player_).GetHP();
 	SessionLogger::GetInstance()->Write(SessionLogger::Category::State, SessionLogger::Level::Trace,
@@ -4935,7 +5589,9 @@ void StagePlayScene::Draw() {
 	}
 	const bool drawBossWater = (bossWater_ && IsBossArenaVisible());
 	// 波のシミュレーション（コンピュート）はシーン RT をバインドする前に回す
-	if (drawBossWater) bossWater_->DispatchSimulation();
+	if (drawBossWater) {
+		bossWater_->DispatchSimulation();
+	}
 	// 大河の水面の反射 RT（映す物を鏡像で描く）。シーン RT を貼る前に描き、下で貼り直す
 	if (riverWater_ && phase_ == Phase::Rail && camera_) {
 		riverWater_->DispatchSimulation(); // 航跡の波（コンピュート）
@@ -4971,13 +5627,19 @@ void StagePlayScene::Draw() {
 		weapon_->Draw(GetDxCore());
 	}
 	if (shield_ && player_ && player_->GetVisible()) {
-		if (const ShieldDef* sd = GetGameSession()->GetLoadoutState()->GetShield(); sd && !sd->modelFile.empty()) shield_->Draw(GetDxCore());
+		if (const ShieldDef* sd = GetGameSession()->GetLoadoutState()->GetShield(); sd && !sd->modelFile.empty()) {
+			shield_->Draw(GetDxCore());
+		}
 	}
 	// 飛行ユニットのバックパックとファンネル（不透明）
-	if (flightUnit_ && flightUnit_->IsInitialized() && player_ && player_->GetVisible()) flightUnit_->DrawModels(GetDxCore());
+	if (flightUnit_ && flightUnit_->IsInitialized() && player_ && player_->GetVisible()) {
+		flightUnit_->DrawModels(GetDxCore());
+	}
 	DrawDynamicAnimated();
 	// 自機の羽根（Spine2 に付けたスキニングのモデル）
-	if (playerWings_) playerWings_->Draw(GetDxCore());
+	if (playerWings_) {
+		playerWings_->Draw(GetDxCore());
+	}
 
 	// ボス戦の床（石畳＋水面）。不透明物の後・Primitive（半透明の弾など）の前。
 	// 水面は深度を書くので、後から描く物は水面の上に出る。Primitive は自前でルートシグネチャを貼り直す
@@ -5001,10 +5663,14 @@ void StagePlayScene::Draw() {
 	DrawDynamicPrimitives();
 
 	// 死亡演出の昇る糸（加算・半透明。PrimitivePipeline に切り替える）
-	if (playerDeath_ && camera_) playerDeath_->Draw(camera_.get());
+	if (playerDeath_ && camera_) {
+		playerDeath_->Draw(camera_.get());
+	}
 
 	// 飛行ユニットのファンネル・バリア（加算・半透明）
-	if (flightUnit_ && flightUnit_->IsInitialized()) flightUnit_->Draw3D();
+	if (flightUnit_ && flightUnit_->IsInitialized()) {
+		flightUnit_->Draw3D();
+	}
 
 	// LightningRuntime テスト描画
 	if (lightningTest_ && lightningTest_->IsActive()) {
@@ -5020,9 +5686,13 @@ void StagePlayScene::Draw() {
 
 
 	// 盾のビーム（乗算済み α の半透明。20 番 §2。ルートシグネチャを替えるので、前の物の描画状態を壊さないようここで）
-	if (IsShieldBeamVisible() && camera_) beamShield_->Draw(*camera_);
+	if (IsShieldBeamVisible() && camera_) {
+		beamShield_->Draw(*camera_);
+	}
 	// メイン武器のビームの刃（同じく乗算済み α の半透明）
-	if (IsWeaponBladeVisible() && camera_) weaponBlade_->Draw(*camera_);
+	if (IsWeaponBladeVisible() && camera_) {
+		weaponBlade_->Draw(*camera_);
+	}
 	// 全シーン共通の GPUParticle + Effect Editor 描画
 	DrawGlobalEffects();
 
@@ -5036,8 +5706,12 @@ void StagePlayScene::Draw() {
 	if (!hideHud) {
 		DrawDynamicSprites();
 		// 飛行ユニットのクールタイムのバー（必殺技ゲージの下）
-		if (flightUnit_ && flightUnit_->IsInitialized() && !IsCloudTopIntroActive()) flightUnit_->DrawUI();
-		if (reticle_ && !IsCloudTopIntroActive() && phase_ != Phase::Landing) reticle_->Draw();
+		if (flightUnit_ && flightUnit_->IsInitialized() && !IsCloudTopIntroActive()) {
+			flightUnit_->DrawUI();
+		}
+		if (reticle_ && !IsCloudTopIntroActive() && phase_ != Phase::Landing) {
+			reticle_->Draw();
+		}
 
 		DrawBossHpBarUI();
 	}
@@ -5052,7 +5726,9 @@ void StagePlayScene::Draw() {
 	}
 
 	// ポーズメニュー（文字は下のスコア表示と同じ Flush でまとめて描く）
-	if (paused_) DrawPauseMenu();
+	if (paused_) {
+		DrawPauseMenu();
+	}
 
 	// スコア表示（右上、控えめサイズ）。拾った物の表示（右下）も同じ Flush で描く
 	{
@@ -5065,8 +5741,12 @@ void StagePlayScene::Draw() {
 			// 上段「SCORE」ラベル + 下段に数値。ラベルと数値は独立に位置・サイズ・色を設定可。
 			// 位置は画面右上 (screenW, 0) から (offsetX, offsetY) のオフセット（右端基準）。
 			int rawScore = GetGameSession()->GetScoreManager()->GetScore();
-			if (rawScore < 0) rawScore = 0;
-			if (rawScore > kMaxDisplayScore) rawScore = kMaxDisplayScore; // 5 桁で頭打ち
+			if (rawScore < 0) {
+				rawScore = 0;
+			}
+			if (rawScore > kMaxDisplayScore) { // 5 桁で頭打ち
+				rawScore = kMaxDisplayScore;
+			}
 			char numBuf[16];
 			std::snprintf(numBuf, sizeof(numBuf), "%d", rawScore);
 
@@ -5122,7 +5802,9 @@ bool StagePlayScene::UpdateStageStart() {
 	stageStart_->LateUpdate(dt, { static_cast<float>(GetDxCore()->GetRenderWidth()), static_cast<float>(GetDxCore()->GetRenderHeight()) });
 	// スラスターの噴射（EffectManager）。演出の間もエフェクトを進める
 	UpdateGlobalEffects(camera_.get(), GetDxCore()->GetDeltaTime());
-	if (skybox_) skybox_->Update(dt);
+	if (skybox_) {
+		skybox_->Update(dt);
+	}
 	// 射出口の向こうの雲（流れ・遠景の雲の視差）は雲の上の仮の目の位置で進める
 	if (stageEnv_ && stageStart_->DrawsCloudsThroughExit()) {
 		const Vector3 e = camera_->GetTranslate();
@@ -5151,7 +5833,9 @@ void StagePlayScene::DrawStageStart() {
 	auto readOnlyDsv = GetDxCore()->GetReadOnlyDsvHandle();
 	commandList->OMSetRenderTargets(1, &rtvHandle, false, &readOnlyDsv);
 	GetSkyboxManager()->DrawSetting();
-	if (skybox_) skybox_->Draw(GetDxCore());
+	if (skybox_) {
+		skybox_->Draw(GetDxCore());
+	}
 
 	auto normalDsv = GetDxCore()->GetDsvHandle();
 	commandList->OMSetRenderTargets(1, &rtvHandle, false, &normalDsv);
@@ -5178,8 +5862,12 @@ void StagePlayScene::DrawStageStart() {
 		stageStart_->DrawScreenOverlay(static_cast<float>(GetDxCore()->GetUIWidth()), static_cast<float>(GetDxCore()->GetUIHeight()));
 		tr->Flush();
 	}
-	if (paused_) DrawPauseMenu();
-	if (TextRenderer* tr = TextRenderer::GetInstance(); tr->IsInitialized()) tr->Flush();
+	if (paused_) {
+		DrawPauseMenu();
+	}
+	if (TextRenderer* tr = TextRenderer::GetInstance(); tr->IsInitialized()) {
+		tr->Flush();
+	}
 
 	LineRenderer::GetInstance()->SetCamera(camera_.get());
 	LineRenderer::GetInstance()->Draw();
@@ -5192,19 +5880,31 @@ bool StagePlayScene::HasBloomSources() const {
 }
 
 void StagePlayScene::DrawBloomSources() {
-	if (stageStart_) stageStart_->DrawBloom(GetDxCore());
+	if (stageStart_) {
+		stageStart_->DrawBloom(GetDxCore());
+	}
 	// 羽根のディゾルブの縁（雲の上の展開・ボス戦の収納）
-	if (playerWings_) playerWings_->DrawBloom(GetDxCore());
+	if (playerWings_) {
+		playerWings_->DrawBloom(GetDxCore());
+	}
 	// 死亡演出：自機がほどける縁・昇る糸
-	if (playerDeath_) playerDeath_->DrawBloom(GetDxCore());
+	if (playerDeath_) {
+		playerDeath_->DrawBloom(GetDxCore());
+	}
 	// 盾のビーム
-	if (IsShieldBeamVisible() && camera_) beamShield_->DrawBloomPass(*camera_);
+	if (IsShieldBeamVisible() && camera_) {
+		beamShield_->DrawBloomPass(*camera_);
+	}
 	// メイン武器のビームの刃
-	if (IsWeaponBladeVisible() && camera_) weaponBlade_->DrawBloomPass(*camera_);
+	if (IsWeaponBladeVisible() && camera_) {
+		weaponBlade_->DrawBloomPass(*camera_);
+	}
 }
 
 void StagePlayScene::BurnPlayerWings(float seconds) {
-	if (playerWings_) playerWings_->Burn(seconds);
+	if (playerWings_) {
+		playerWings_->Burn(seconds);
+	}
 }
 
 void StagePlayScene::CollectWingBurnPoints(std::vector<Vector3>& out) {
@@ -5225,7 +5925,9 @@ void StagePlayScene::RestorePlayerPose() {
 }
 
 void StagePlayScene::BeginPlayerDeath(bool preview) {
-	if (!player_ || !playerDeath_) return;
+	if (!player_ || !playerDeath_) {
+		return;
+	}
 	StopAllPlayerBeams();
 	// 被弾・回避の点滅を止めて素の見た目から光らせる
 	playerInvincibilityTimer_ = 0.0f;
@@ -5234,13 +5936,18 @@ void StagePlayScene::BeginPlayerDeath(bool preview) {
 	// 羽根があるのはレールの間だけ（着地の遷移で収納する）
 	const PlayerDeathPart::Kind kind = phase_ == Phase::Rail ? PlayerDeathPart::Kind::Rail : PlayerDeathPart::Kind::Boss;
 	// 死亡演出の間は自機のアニメを PlayerDeathPart に任せる（ボス戦は Kneel を向こうが鳴らす。STG は railDeath を鳴らしてから）
-	if (kind == PlayerDeathPart::Kind::Rail) playerAnim_.PlayAndSuspend(PlayerAnimState::RailDeath);
-	else playerAnim_.SetSuspended(true);
+	if (kind == PlayerDeathPart::Kind::Rail) {
+		playerAnim_.PlayAndSuspend(PlayerAnimState::RailDeath);
+	} else {
+		playerAnim_.SetSuspended(true);
+	}
 	playerDeath_->Begin(kind, player_, preview);
 }
 
 void StagePlayScene::SetPlayerHidden(bool hidden) {
-	if (player_) player_->SetVisible(!hidden);
+	if (player_) {
+		player_->SetVisible(!hidden);
+	}
 }
 
 void StagePlayScene::RestoreStageEnvironment() {
@@ -5252,8 +5959,12 @@ void StagePlayScene::RestoreStageEnvironment() {
 		camera_->SetFovY(baseFovY_);
 	}
 	// IBL は空の cubemap に、フォグ・平行光源・空は今のステージの時刻のセクションへ
-	if (skybox_ && GetObject3DManager()) GetObject3DManager()->SetEnvironmentTexture(skybox_->GetCubemapFilePath());
-	if (stageEnv_) stageEnv_->Reset(railStage_ ? railStage_->GetStageSeconds() : 0.0f);
+	if (skybox_ && GetObject3DManager()) {
+		GetObject3DManager()->SetEnvironmentTexture(skybox_->GetCubemapFilePath());
+	}
+	if (stageEnv_) {
+		stageEnv_->Reset(railStage_ ? railStage_->GetStageSeconds() : 0.0f);
+	}
 }
 
 void StagePlayScene::BeginCloudTop() {
@@ -5263,17 +5974,25 @@ void StagePlayScene::BeginCloudTop() {
 	ApplyPlayerPose();
 	if (cloudTopIntro_) {
 		cloudTopIntro_->Begin();
-		if (playerWings_) playerWings_->Deploy(cloudTopIntro_->GetWingDeployDelay());
+		if (playerWings_) {
+			playerWings_->Deploy(cloudTopIntro_->GetWingDeployDelay());
+		}
 	}
 	aimInitialized_ = false;
-	if (reticle_) reticle_->ResetToCenter();
+	if (reticle_) {
+		reticle_->ResetToCenter();
+	}
 }
 
 void StagePlayScene::ApplyPlayerLook() {
 	PEPPER_SCOPE("StagePlayScene::ApplyPlayerLook");
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 	player_->SetEnvironmentCoefficient(playerLook_.environmentCoefficient);
-	if (playerLook_.overrideMaterial) player_->SetMetallicRoughness(playerLook_.metallic, playerLook_.roughness);
+	if (playerLook_.overrideMaterial) {
+		player_->SetMetallicRoughness(playerLook_.metallic, playerLook_.roughness);
+	}
 	const float g = playerLook_.baseGlow;
 	// 死亡演出のエーテルの光も下地に足す
 	const Vector3 death = playerDeath_ ? playerDeath_->GetBodyGlow() : Vector3{ 0.0f, 0.0f, 0.0f };
@@ -5287,12 +6006,16 @@ bool StagePlayScene::IsCloudTopIntroActive() const {
 bool StagePlayScene::IsBossArenaVisible() const {
 	// 谷の出口（168 秒〜）で海が見え始める。闘技場のモデル（streamGroup "BossArena"）は 160 秒に作る
 	constexpr float kShowSec = 150.0f;
-	if (phase_ == Phase::Landing || phase_ == Phase::Boss) return true;
+	if (phase_ == Phase::Landing || phase_ == Phase::Boss) {
+		return true;
+	}
 	return phase_ == Phase::Rail && railStage_ && railStage_->GetStageSeconds() >= kShowSec;
 }
 
 void StagePlayScene::ApplyPlayerPose() {
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 	// どのクリップを鳴らすかは PlayerAnimPart（Resources/Json/Tuning/PlayerAnim/*.json、25 番）。
 	// STG は railStand（Launch の最後のコマで止める＝スタート演出の機体と同じ姿勢のまま渡す）、
 	// ボス戦と着陸で足場に着いた後は bossIdle。フェーズが替わったので 1 回きり・押している間はやめる
@@ -5311,7 +6034,9 @@ PlayerAnimMode StagePlayScene::CurrentPlayerAnimMode() const {
 }
 
 void StagePlayScene::SyncPlayerAnim(float dt) {
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 	const PlayerAnimMode mode = CurrentPlayerAnimMode();
 	playerAnim_.SetMode(mode);
 	// チャージ 1 段目が溜まった後：STG は滑空（8 番 §2.2.1）。地上のチャージの構え（chargeHold）は鳴らさない
@@ -5331,7 +6056,9 @@ void StagePlayScene::SyncPlayerAnim(float dt) {
 }
 
 Vector2 StagePlayScene::GroundMoveToPlayerLocal(const Vector2& moveDelta) const {
-	if (!bossStage_) return { 0.0f, 0.0f };
+	if (!bossStage_) {
+		return { 0.0f, 0.0f };
+	}
 	Vector3 gfwd, gright;
 	bossStage_->ComputeGroundBasis(gfwd, gright);
 	const float wx = gright.x * moveDelta.x + gfwd.x * moveDelta.y;
@@ -5348,11 +6075,17 @@ void StagePlayScene::TriggerDodgeAnim(const Vector2& moveDelta) {
 	PlayerAnimState state = ground ? PlayerAnimState::GroundDodgeNeutral : PlayerAnimState::RailDodgeNeutral;
 	if (std::sqrt(dir.x * dir.x + dir.y * dir.y) > kNearZero) {
 		if (std::fabs(dir.x) >= std::fabs(dir.y)) {
-			if (ground) state = dir.x < 0.0f ? PlayerAnimState::GroundDodgeLeft : PlayerAnimState::GroundDodgeRight;
-			else        state = dir.x < 0.0f ? PlayerAnimState::RailDodgeLeft : PlayerAnimState::RailDodgeRight;
+			if (ground) {
+				state = dir.x < 0.0f ? PlayerAnimState::GroundDodgeLeft : PlayerAnimState::GroundDodgeRight;
+			} else {
+				state = dir.x < 0.0f ? PlayerAnimState::RailDodgeLeft : PlayerAnimState::RailDodgeRight;
+			}
 		} else {
-			if (ground) state = dir.y < 0.0f ? PlayerAnimState::GroundDodgeBack : PlayerAnimState::GroundDodgeForward;
-			else        state = dir.y < 0.0f ? PlayerAnimState::RailDodgeDown : PlayerAnimState::RailDodgeUp;
+			if (ground) {
+				state = dir.y < 0.0f ? PlayerAnimState::GroundDodgeBack : PlayerAnimState::GroundDodgeForward;
+			} else {
+				state = dir.y < 0.0f ? PlayerAnimState::RailDodgeDown : PlayerAnimState::RailDodgeUp;
+			}
 		}
 	}
 	playerAnim_.Trigger(state);
@@ -5367,25 +6100,41 @@ void StagePlayScene::StopDodgeAnim() {
 
 void StagePlayScene::Seek(float seconds) {
 	CompleteDeferredInit();
-	if (cloudTopIntro_) cloudTopIntro_->Cancel();
-	if (playerDeath_) playerDeath_->Cancel();
+	if (cloudTopIntro_) {
+		cloudTopIntro_->Cancel();
+	}
+	if (playerDeath_) {
+		playerDeath_->Cancel();
+	}
 	// Boss/Landing 中に Rail タイムラインを Seek したら Rail へ戻す（ボス・地面・コントローラを掃除）。
 	if (phase_ != Phase::Rail) {
-		if (stageStart_) stageStart_->Skip();
-		if (bossStage_) bossStage_->Reset();
+		if (stageStart_) {
+			stageStart_->Skip();
+		}
+		if (bossStage_) {
+			bossStage_->Reset();
+		}
 		bossBattleActive_ = false;
 		phase_       = Phase::Rail;
 		prevPhase_   = Phase::Rail;
 		landingTimer_ = 0.0f;
 	}
 	Scene::Seek(seconds);
-	if (railStage_) railStage_->Seek(seconds);
+	if (railStage_) {
+		railStage_->Seek(seconds);
+	}
 	// 環境セクションはクロスフェードを挟まず即時適用する（巻き戻しで色を確認するため）。
-	if (stageEnv_) stageEnv_->Reset(seconds);
+	if (stageEnv_) {
+		stageEnv_->Reset(seconds);
+	}
 	// 大河の水面のロード窓より後へ飛んだら、その場で読み終える
-	if (riverWater_) riverWater_->Seek(seconds);
+	if (riverWater_) {
+		riverWater_->Seek(seconds);
+	}
 	// ストリーミング：作る時刻より後へ飛んだらその場で作る（前へ戻っても捨てない。破棄は L9 の後半）
-	if (streaming_) streaming_->Seek(seconds);
+	if (streaming_) {
+		streaming_->Seek(seconds);
+	}
 }
 
 // IRailStageHost::GetPlayer() の実装。AnimatedObject3DInstance の完全型が必要なため .cpp で定義。
@@ -5400,7 +6149,9 @@ void StagePlayScene::RegisterEnemyController(std::unique_ptr<EnemyController> ct
 }
 
 void StagePlayScene::RebuildCloudShaft() {
-	if (!railStage_ || !stageEnv_ || !stageEnv_->GetCloudRaymarcher()) return;
+	if (!railStage_ || !stageEnv_ || !stageEnv_->GetCloudRaymarcher()) {
+		return;
+	}
 	// レールの降下区間を 16 点で拾う（レールを直せば穴も付いてくる）
 	std::vector<Vector3> shaftPath;
 	for (int i = 0; i < kCloudShaftSampleCount; ++i) {
@@ -5463,7 +6214,9 @@ void StagePlayScene::ClearBossRuntimeState() {
 
 // IRailStageHost::TriggerRetreatForWaveEntry() の実装。EnemyController の完全型が必要なため .cpp で定義。
 void StagePlayScene::TriggerRetreatForWaveEntry(int waveEntryIndex) {
-	if (EnemyController* ctrl = FindEnemyControllerByWave(waveEntryIndex)) ctrl->TriggerRetreat();
+	if (EnemyController* ctrl = FindEnemyControllerByWave(waveEntryIndex)) {
+		ctrl->TriggerRetreat();
+	}
 }
 
 Camera* StagePlayScene::GetCamera() {
@@ -5495,26 +6248,42 @@ std::string StagePlayScene::GetSceneJsonName() const {
 
 bool StagePlayScene::ShouldSkipOnSave(const IImGuiEditable* entity, EntityTag tag) const {
 	// プレイヤーは常にプレハブから復元する（collider 等のプレハブ属性を確実に反映するため）
-	if (tag == EntityTag::Player) return true;
+	if (tag == EntityTag::Player) {
+		return true;
+	}
 	// 弾・攻撃判定は一時オブジェクト
-	if (tag == EntityTag::PlayerBullet || tag == EntityTag::EnemyAttack) return true;
+	if (tag == EntityTag::PlayerBullet || tag == EntityTag::EnemyAttack) {
+		return true;
+	}
 	// 敵・ボスは Wave JSON からスポーンするランタイム実体。**シーン JSON には絶対に保存しない**
 	// （プレイ中に自動保存が走ると、湧いた敵がマップオブジェクトとして焼き込まれてしまうため）。
-	if (tag == EntityTag::Enemy || tag == EntityTag::Boss) return true;
+	if (tag == EntityTag::Enemy || tag == EntityTag::Boss) {
+		return true;
+	}
 	// 谷の障害物が崩れた部品も同じくランタイム実体
-	if (railStage_ && railStage_->IsObstacleDebris(entity)) return true;
+	if (railStage_ && railStage_->IsObstacleDebris(entity)) {
+		return true;
+	}
 	// 敵が落とした物も
-	if (railStage_ && railStage_->IsLootDrop(entity)) return true;
+	if (railStage_ && railStage_->IsLootDrop(entity)) {
+		return true;
+	}
 	// ランタイム UI（HP バー / 必殺ゲージ）は毎回建て直すので保存しない
 	if (entity == hpBarBackground_ || entity == hpBarForeground_ ||
-		entity == gaugeBarBackground_ || entity == gaugeBarForeground_) return true;
+		entity == gaugeBarBackground_ || entity == gaugeBarForeground_) {
+		return true;
+	}
 	return false;
 }
 
 bool StagePlayScene::ShouldSkipOnLoad(const SceneEntityDesc& desc) const {
 	// 過去の汚れた save 対策：一時オブジェクト・ランタイム敵が混ざっていても復元しない
-	if (desc.tag == EntityTag::PlayerBullet || desc.tag == EntityTag::EnemyAttack) return true;
-	if (desc.tag == EntityTag::Enemy || desc.tag == EntityTag::Boss) return true;
+	if (desc.tag == EntityTag::PlayerBullet || desc.tag == EntityTag::EnemyAttack) {
+		return true;
+	}
+	if (desc.tag == EntityTag::Enemy || desc.tag == EntityTag::Boss) {
+		return true;
+	}
 	if (desc.kind == SceneEntityDesc::Kind::Sprite &&
 		(desc.name == "HPBarBackground" || desc.name == "HPBarForeground" ||
 		 desc.name == "SpecialGaugeBackground" || desc.name == "SpecialGaugeForeground")) {
@@ -5554,7 +6323,9 @@ void StagePlayScene::RelinkPlayerAfterSceneLoad() {
 	// Player はセーブに含めないため、存在しなければプレハブから再生成する
 	if (!player_) {
 		player_ = dynamic_cast<AnimatedObject3DInstance*>(InstantiatePrefab("player", { 0.0f, 0.0f, 0.0f }));
-		if (player_) player_->SetName("Player");
+		if (player_) {
+			player_->SetName("Player");
+		}
 	}
 	// 新モデルはクリップが複数あり既定のアニメが付かない（T ポーズになる）ので姿勢を差す
 	ApplyPlayerPose();
@@ -5563,7 +6334,9 @@ void StagePlayScene::RelinkPlayerAfterSceneLoad() {
 void StagePlayScene::RebindRailAfterSceneLoad() {
 	// dynamicSplines_ を作り直したので、レールカメラの走行スプラインを取り直す。
 	// これを忘れると解放済みのスプラインを指したまま走る（Auto Reload で毎回踏む）。
-	if (railStage_) railStage_->RebindCameraPath();
+	if (railStage_) {
+		railStage_->RebindCameraPath();
+	}
 	// 雲海の縦穴もレールから拾い直す（ここより前はレールが既定の仮の形で、穴が降下ルートとずれる）
 	RebuildCloudShaft();
 }
@@ -5581,7 +6354,9 @@ void StagePlayScene::InitializeHPBarUI() {
 	hpBarBackground_ = nullptr;
 	hpBarForeground_ = nullptr;
 
-	if (!GetSpriteManager()) return;
+	if (!GetSpriteManager()) {
+		return;
+	}
 
 	const Vector2 hpBarPos{ hpBarPosX_, hpBarPosY_ };
 
@@ -5612,7 +6387,9 @@ void StagePlayScene::InitializeHPBarUI() {
 
 void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 	PEPPER_SCOPE("StagePlayScene::UpdatePlayerDamageAndUI");
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 
 	// シェイクオフセットの計算を進める
 	if (camera_) {
@@ -5620,8 +6397,12 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 	}
 
 	// ----- 無敵状態の集約（無敵の発生源で点滅色を出し分ける）-----
-	if (playerInvincibilityTimer_ > 0.0f) playerInvincibilityTimer_ -= deltaTime;
-	if (shootLockoutTimer_ > 0.0f)        shootLockoutTimer_ -= deltaTime;
+	if (playerInvincibilityTimer_ > 0.0f) {
+		playerInvincibilityTimer_ -= deltaTime;
+	}
+	if (shootLockoutTimer_ > 0.0f) {
+		shootLockoutTimer_ -= deltaTime;
+	}
 
 	const bool justInv    = justDodgeActive_;                                    // ジャスト回避中：無敵・点滅なし
 	const bool dodgeInv   = dodgeActive_ && dodgeTimer_ <= dodgeIFrameDuration_; // 回避無敵：水色点滅
@@ -5665,7 +6446,9 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 		const Vector3 playerPos = player_->GetTranslate();
 
 		// 敵弾の当たり判定はプレハブのカプセル。中心・軸は UpdatePlayerColliderPose が決めたもの（デバッグ描画と同じ）
-		if (!Gameplay::Of(player_).HasColliderPose()) UpdatePlayerColliderPose();
+		if (!Gameplay::Of(player_).HasColliderPose()) {
+			UpdatePlayerColliderPose();
+		}
 		const Collider& playerCol = Gameplay::Of(player_).GetCollider();
 		const Vector3 bodyCenter = Gameplay::Of(player_).GetColliderPoseCenter();
 		const Vector3* capsuleAxes = Gameplay::Of(player_).GetColliderPoseAxes();
@@ -5679,14 +6462,20 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 
 		// 敵弾（最初に当たった 1 発だけを見る）
 		ForEachEnemyBullet([&](PrimitiveInstance* bullet) {
-			if (hitFound) return;
+			if (hitFound) {
+				return;
+			}
 			const Vector3* bp = bullet->GetEditableTranslate();
-			if (!bp) return;
+			if (!bp) {
+				return;
+			}
 			const float bulletR = Gameplay::Of(bullet).GetCollider().radius;
 			if (CollisionGeometry::TestSphereCapsule(*bp, bulletR, bodyCenter, capsuleAxes,
 				playerCol.capsuleHeight, playerCol.capsuleRadius)) {
 				incomingDamage = Gameplay::Of(bullet).GetDamageDealer().damage;
-				if (incomingDamage <= 0) incomingDamage = kDefaultContactDamage;
+				if (incomingDamage <= 0) {
+					incomingDamage = kDefaultContactDamage;
+				}
 				hitBullet = bullet;
 				// 弾の発射元は不明なので画面上最近の敵を演出対象にする。ただしボスは Enemy タグ
 				// ではないため nearestEnemy_ が更新されず、STG時代の破棄済みポインタが残ったまま
@@ -5704,17 +6493,27 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 			CollisionGeometry::WorldData pw;
 			const bool playerShape = pc.enabled && CollisionManager::GetWorldData(player_, pc, pw);
 			ForEachEnemyController([&](const EnemyController& ctrl) {
-				if (!playerShape || hitFound) return;
-				if (!ctrl.IsContactDamageActive() || !ctrl.GetEntity()) return;
+				if (!playerShape || hitFound) {
+					return;
+				}
+				if (!ctrl.IsContactDamageActive() || !ctrl.GetEntity()) {
+					return;
+				}
 				IImGuiEditable* e = ctrl.GetEntity();
 				const Vector3* ep = e->GetEditableTranslate();
-				if (!ep) return;
+				if (!ep) {
+					return;
+				}
 				const Collider& ec = Gameplay::Of(e).GetCollider();
 				CollisionGeometry::WorldData ew;
-				if (!CollisionGeometry::TryGetWorldData(e, ec, ew)) return;
+				if (!CollisionGeometry::TryGetWorldData(e, ec, ew)) {
+					return;
+				}
 				if (CollisionGeometry::TestPair(pc, pw, ec, ew)) {
 					incomingDamage = Gameplay::Of(e).GetDamageDealer().damage;
-					if (incomingDamage <= 0) incomingDamage = kDefaultContactDamage;
+					if (incomingDamage <= 0) {
+						incomingDamage = kDefaultContactDamage;
+					}
 					attacker = e;
 					hitSourcePos = *ep;
 					hitFound = true;
@@ -5729,21 +6528,35 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 			CollisionGeometry::WorldData pw;
 			if (pc.enabled && CollisionManager::GetWorldData(player_, pc, pw)) {
 				for (auto& p : GetDynamicPrimitives()) {
-					if (!p || Gameplay::Of(p.get()).GetTag() != EntityTag::EnemyAttack) continue;
-					if (IsBullet(p.get())) continue;
+					if (!p || Gameplay::Of(p.get()).GetTag() != EntityTag::EnemyAttack) {
+						continue;
+					}
+					if (IsBullet(p.get())) {
+						continue;
+					}
 					const Collider& vc = Gameplay::Of(p.get()).GetCollider();
-					if (!vc.enabled) continue;
+					if (!vc.enabled) {
+						continue;
+					}
 					CollisionGeometry::WorldData vw;
-					if (!CollisionGeometry::TryGetWorldData(p.get(), vc, vw)) continue;
-					if (!CollisionGeometry::TestPair(pc, pw, vc, vw)) continue;
+					if (!CollisionGeometry::TryGetWorldData(p.get(), vc, vw)) {
+						continue;
+					}
+					if (!CollisionGeometry::TestPair(pc, pw, vc, vw)) {
+						continue;
+					}
 
 					incomingDamage = Gameplay::Of(p.get()).GetDamageDealer().damage;
-					if (incomingDamage <= 0) incomingDamage = kDefaultContactDamage;
+					if (incomingDamage <= 0) {
+						incomingDamage = kDefaultContactDamage;
+					}
 					// 判定ボリュームは攻撃後すぐ破棄されるので、演出対象・押し出し元はボス本体にする
 					IImGuiEditable* boss = (phase_ == Phase::Boss && bossStage_) ? bossStage_->GetBossEntity() : nullptr;
 					attacker = boss;
 					const Vector3* src = boss ? boss->GetEditableTranslate() : p->GetEditableTranslate();
-					if (src) hitSourcePos = *src;
+					if (src) {
+						hitSourcePos = *src;
+					}
 					heavyHit = true;
 					hitFound = true;
 					break;
@@ -5755,7 +6568,9 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 		// 回避中でも先にバリアが受ける（バリアの間はジャスト回避が起きない）。被弾無敵・必殺技の無敵の間は減らさない
 		if (hitFound && !dmgInv && !specialInv && flightUnit_ &&
 			flightUnit_->TryAbsorbHit(DifficultyProfile::ScaleInt(incomingDamage, GetGameSession()->GetDifficultyProfile()->GetDamageScale()))) {
-			if (hitBullet) KillBullet(hitBullet);
+			if (hitBullet) {
+				KillBullet(hitBullet);
+			}
 			hitFound = false;
 		}
 
@@ -5771,7 +6586,9 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 			}
 			Vector3 toSource{ hitSourcePos.x - playerPos.x, hitSourcePos.y - playerPos.y, hitSourcePos.z - playerPos.z };
 			// ボス戦は水平だけで見る（地上の攻撃は高さがまちまち）
-			if (phase_ == Phase::Boss) toSource.y = 0.0f;
+			if (phase_ == Phase::Boss) {
+				toSource.y = 0.0f;
+			}
 			const float srcLen = std::sqrt(toSource.x * toSource.x + toSource.y * toSource.y + toSource.z * toSource.z);
 			const float frontLen = std::sqrt(front.x * front.x + front.y * front.y + front.z * front.z);
 			// 攻撃元が自機と重なっている（向きが出ない）時は正面から来たものとして守る
@@ -5779,8 +6596,12 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 				|| ((toSource.x * front.x + toSource.y * front.y + toSource.z * front.z) / (srcLen * frontLen)
 					>= std::cos(DegToRad(guardAngleDeg)));
 			if (inFront) {
-				if (hitBullet) KillBullet(hitBullet);
-				if (IsShieldBeamVisible()) beamShield_->Flash(1.0f);
+				if (hitBullet) {
+					KillBullet(hitBullet);
+				}
+				if (IsShieldBeamVisible()) {
+					beamShield_->Flash(1.0f);
+				}
 				hitFound = false;
 			}
 		}
@@ -5792,16 +6613,24 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 				// ジャスト回避成立（スロー＋演出＋回復ストック＋スコア）
 				TriggerJustDodge(attacker);
 				dodgeActive_ = false; // 回避無敵を消費し、以降はジャスト無敵へ移行
-				if (hitBullet) KillBullet(hitBullet);
+				if (hitBullet) {
+					KillBullet(hitBullet);
+				}
 			} else if (dodgeInv || dmgInv || specialInv) {
 				// 無敵中：ダメージ無効（弾はそのまま通過＝既存の被弾無敵と同様）
 			} else {
 				// 通常被弾（敵の攻撃のダメージに純度の倍率。19 番 §5）。防御系の常時の軽減もここで掛ける
 				int damage = DifficultyProfile::ScaleInt(incomingDamage, GetGameSession()->GetDifficultyProfile()->GetDamageScale());
-				if (flightUnit_) damage = flightUnit_->ModifyIncomingDamage(damage);
-				if (const ShieldDef* shield = GetGameSession()->GetLoadoutState()->GetShield()) damage = shield->ReduceDamage(damage);
+				if (flightUnit_) {
+					damage = flightUnit_->ModifyIncomingDamage(damage);
+				}
+				if (const ShieldDef* shield = GetGameSession()->GetLoadoutState()->GetShield()) {
+					damage = shield->ReduceDamage(damage);
+				}
 				// ビームシールドは受けた瞬間だけ強く光る
-				if (IsShieldBeamVisible()) beamShield_->Flash(1.0f);
+				if (IsShieldBeamVisible()) {
+					beamShield_->Flash(1.0f);
+				}
 				OnPlayerTakeDamage(damage);
 				// ボス戦：攻撃元から離れる向きへノックバック（弾=小 / 近接=大）。大技のスーパーアーマー中は吹き飛ばない
 				if (phase_ == Phase::Boss && bossStage_ && !meleeCombo_.HasSuperArmor()) {
@@ -5812,7 +6641,9 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 					? static_cast<IImGuiEditable*>(hitBullet)
 					: attacker;
 				PlayHitEffects(atkPrefab, player_, player_->GetTranslate());
-				if (hitBullet) KillBullet(hitBullet);
+				if (hitBullet) {
+					KillBullet(hitBullet);
+				}
 			}
 		}
 	}
@@ -5834,7 +6665,9 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 }
 
 void StagePlayScene::OnPlayerTakeDamage(int damageAmount) {
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 
 	Gameplay::Of(player_).GetHP().TakeDamage(damageAmount);
 	SoundManager::GetInstance()->Play2DSound("se_player_damage");
@@ -5867,21 +6700,31 @@ float StagePlayScene::GetGravityOrbGroundY() const {
 
 void StagePlayScene::OnGravityOrbPlayerHit(float damageRatio) {
 	// 死亡演出の間は追い打ちしない。回避の無敵では避けられない（盾の岩に隠れる技なので）
-	if (!player_ || IsPlayerDying()) return;
+	if (!player_ || IsPlayerDying()) {
+		return;
+	}
 	const HP& hp = Gameplay::Of(player_).GetHP();
-	if (!hp.enabled || hp.maxHP <= 0) return;
+	if (!hp.enabled || hp.maxHP <= 0) {
+		return;
+	}
 	const int damage = (std::max)(1, static_cast<int>(std::ceil(static_cast<float>(hp.maxHP) * damageRatio)));
 	OnPlayerTakeDamage(damage);
 }
 
 void StagePlayScene::ShakeGravityOrbCamera(float intensity, float duration) {
-	if (camera_) camera_->Shake(intensity, duration);
+	if (camera_) {
+		camera_->Shake(intensity, duration);
+	}
 }
 
 void StagePlayScene::SetGravityOrbSkyDark(bool dark) {
-	if (dark == gravityOrbSkyDark_) return;
+	if (dark == gravityOrbSkyDark_) {
+		return;
+	}
 	gravityOrbSkyDark_ = dark;
-	if (!skybox_) return;
+	if (!skybox_) {
+		return;
+	}
 	if (dark) {
 		skybox_->FadeColor(specialSkyboxDarkColor_, specialSkyboxFadeIn_);
 	} else {
@@ -5891,15 +6734,23 @@ void StagePlayScene::SetGravityOrbSkyDark(bool dark) {
 }
 
 void StagePlayScene::UpdateHPBarUI() {
-	if (!player_ || !hpBarForeground_ || !hpBarBackground_) return;
+	if (!player_ || !hpBarForeground_ || !hpBarBackground_) {
+		return;
+	}
 
 	const HP& hp = Gameplay::Of(player_).GetHP();
-	if (hp.maxHP <= 0) return;
+	if (hp.maxHP <= 0) {
+		return;
+	}
 
 	// 現在 HP の比率（緑ゲージはこれに即時追従、赤ゲージは追従目標）
 	float currentRatio = static_cast<float>(hp.currentHP) / static_cast<float>(hp.maxHP);
-	if (currentRatio < 0.0f) currentRatio = 0.0f;
-	if (currentRatio > 1.0f) currentRatio = 1.0f;
+	if (currentRatio < 0.0f) {
+		currentRatio = 0.0f;
+	}
+	if (currentRatio > 1.0f) {
+		currentRatio = 1.0f;
+	}
 	hpBarCurrentRatio_ = currentRatio;
 	hpBarTargetRatio_ = currentRatio;
 	hpBarForeground_->SetSize({ hpBarMaxWidth_ * currentRatio, hpBarHeight_ });
@@ -5917,15 +6768,21 @@ void StagePlayScene::UpdateHPBarUI() {
 	} else {
 		currentRedRatio += step;
 	}
-	if (currentRedRatio < 0.0f) currentRedRatio = 0.0f;
-	if (currentRedRatio > 1.0f) currentRedRatio = 1.0f;
+	if (currentRedRatio < 0.0f) {
+		currentRedRatio = 0.0f;
+	}
+	if (currentRedRatio > 1.0f) {
+		currentRedRatio = 1.0f;
+	}
 	hpBarBackground_->SetSize({ hpBarMaxWidth_ * currentRedRatio, hpBarHeight_ });
 }
 
 void StagePlayScene::InitializeSpecialGaugeUI() {
 	gaugeBarBackground_ = nullptr;
 	gaugeBarForeground_ = nullptr;
-	if (!GetSpriteManager()) return;
+	if (!GetSpriteManager()) {
+		return;
+	}
 
 	const Vector2 pos{ gaugeBarPosX_, gaugeBarPosY_ };
 
@@ -5947,16 +6804,22 @@ void StagePlayScene::InitializeSpecialGaugeUI() {
 }
 
 void StagePlayScene::OnPlayerMeleeHit([[maybe_unused]] IImGuiEditable* target, const std::string& prefabName, bool clean) {
-	if (!player_ || specialActive_) return;
+	if (!player_ || specialActive_) {
+		return;
+	}
 	(void)prefabName;
 	float gain = meleeCombo_.GetCurrentGaugeGain();
-	if (!clean) gain *= meleeLateGaugeRate_;
+	if (!clean) {
+		gain *= meleeLateGaugeRate_;
+	}
 	specialGauge_ = (std::min)(specialGaugeMax_, specialGauge_ + gain);
 }
 
 void StagePlayScene::UpdateSpecialGaugeUI() {
 	PEPPER_SCOPE("StagePlayScene::UpdateSpecialGaugeUI");
-	if (!gaugeBarBackground_ || !gaugeBarForeground_) return;
+	if (!gaugeBarBackground_ || !gaugeBarForeground_) {
+		return;
+	}
 
 	// 位置（ImGuiでチューニングされた値を毎フレ反映）
 	gaugeBarBackground_->SetPosition({ gaugeBarPosX_, gaugeBarPosY_ });
@@ -5966,8 +6829,12 @@ void StagePlayScene::UpdateSpecialGaugeUI() {
 
 	// 比率
 	float ratio = (specialGaugeMax_ > kGaugeMaxEpsilon) ? specialGauge_ / specialGaugeMax_ : 0.0f;
-	if (ratio < 0.0f) ratio = 0.0f;
-	if (ratio > 1.0f) ratio = 1.0f;
+	if (ratio < 0.0f) {
+		ratio = 0.0f;
+	}
+	if (ratio > 1.0f) {
+		ratio = 1.0f;
+	}
 	gaugeBarForeground_->SetSize({ gaugeBarMaxWidth_ * ratio, gaugeBarHeight_ });
 
 	// MAX のとき色を切替（発動可能サイン）。発動中は前景非表示（消費済み演出）
@@ -5982,7 +6849,9 @@ void StagePlayScene::UpdateSpecialGaugeUI() {
 
 void StagePlayScene::UpdateSpecialMove(InputActionMap* actions, float dt) {
 	PEPPER_SCOPE("StagePlayScene::UpdateSpecialMove");
-	if (!actions) return;
+	if (!actions) {
+		return;
+	}
 
 	if (specialActive_) {
 		// 発動中：総タイマーを進め、装備中の必殺技の段取りを進める（終わったら EndSpecialMove でクールタイムへ）
@@ -5991,12 +6860,16 @@ void StagePlayScene::UpdateSpecialMove(InputActionMap* actions, float dt) {
 		// Shatterline は World がスロー/停止するため実時間で進める
 		if (equippedSpecial_ == SpecialKind::Shatterline) {
 			const bool firePressed = actions->IsTriggered(static_cast<int>(Action::Fire));
-			if (shatterline_.Update(firePressed, GetDxCore()->GetDeltaTime())) EndSpecialMove();
+			if (shatterline_.Update(firePressed, GetDxCore()->GetDeltaTime())) {
+				EndSpecialMove();
+			}
 			return;
 		}
 
 		// Storm Lock：Barrier / Fire / End は World の dt、Lockon は実時間で進む
-		if (stormLock_.Update(dt, GetDxCore()->GetDeltaTime())) EndSpecialMove();
+		if (stormLock_.Update(dt, GetDxCore()->GetDeltaTime())) {
+			EndSpecialMove();
+		}
 		return;
 	}
 
@@ -6013,8 +6886,12 @@ void StagePlayScene::UpdateSpecialMove(InputActionMap* actions, float dt) {
 	}
 
 	// 発動待ち：行動可能チェック（ゲージ・クールタイムは TryTriggerSpecial 側で種別ごとに判定）
-	if (IsActionLocked()) return;
-	if (justDodgeActive_) return;
+	if (IsActionLocked()) {
+		return;
+	}
+	if (justDodgeActive_) {
+		return;
+	}
 
 	// 種別ごとの専用キーで両方を別々に出せるよう分離する（本来は装備制で共通ボタン）。Debug と全能モードだけ。
 	// Shatterline = G キー / 左スティック押し込み(L3)。Storm Lock = 既存 Ultimate(F/R3)。
@@ -6051,8 +6928,12 @@ void StagePlayScene::SetEquippedSpecial(SpecialKind k) {
 void StagePlayScene::TryTriggerSpecial(SpecialKind k) {
 	// 全能モードはゲージ・クールタイムを見ない（装備中と違う種別は上限が違うので、満タンでも足りないことがある）
 	if (!AttractMode::GetInstance()->IsShowcase()) {
-		if (specialCooldownTimer_ > 0.0f) return;               // クールタイム中は発動不可
-		if (specialGauge_ < SpecialGaugeMaxFor(k)) return;      // 種別ごとの上限に満たない
+		if (specialCooldownTimer_ > 0.0f) { // クールタイム中は発動不可
+			return;
+		}
+		if (specialGauge_ < SpecialGaugeMaxFor(k)) { // 種別ごとの上限に満たない
+			return;
+		}
 	}
 	TriggerSpecialMove(k);
 }
@@ -6074,7 +6955,9 @@ void StagePlayScene::TriggerSpecialMove(SpecialKind k) {
 	// HP.enabled の同期は RefreshPlayerHpInvincibility に一元化
 
 	// 被弾シェイク中に発動すると World 停止で UpdateShake が進まず揺れが固まるため、即クリア
-	if (camera_) camera_->StopShake();
+	if (camera_) {
+		camera_->StopShake();
+	}
 
 	// 両方の必殺技で共通：自機を画面中央へ寄せる。入力は specialActive_ で全フェーズロックされる
 	// （今の入力オフセット・速度は EndSpecialMove で戻す用に取っておく）
@@ -6099,7 +6982,9 @@ void StagePlayScene::DrawAfterPostEffect([[maybe_unused]] ID3D12GraphicsCommandL
 }
 
 bool StagePlayScene::IsSpecialTargetAlive(IImGuiEditable* e) const {
-	if (!e) return false;
+	if (!e) {
+		return false;
+	}
 	for (auto& up : GetDynamicPrimitives()) if (up.get() == e) return true;
 	for (auto& up : GetDynamicObjects()) if (up.get() == e) return true;
 	for (auto& up : GetDynamicAnimated())   if (up.get() == e) return true;
@@ -6109,7 +6994,9 @@ bool StagePlayScene::IsSpecialTargetAlive(IImGuiEditable* e) const {
 // ----- ISpecialMoveHost 実装 -----
 
 Vector2 StagePlayScene::GetReticleScreenPos() const {
-	if (reticle_) return reticle_->GetPosition();
+	if (reticle_) {
+		return reticle_->GetPosition();
+	}
 	return { static_cast<float>(WindowsApplication::kUIWidth) * 0.5f, static_cast<float>(WindowsApplication::kUIHeight) * 0.5f };
 }
 
@@ -6119,9 +7006,13 @@ void StagePlayScene::CollectEnemyBullets(std::vector<IImGuiEditable*>& out) {
 
 void StagePlayScene::CollectEnemies(std::vector<IImGuiEditable*>& out) {
 	auto consider = [&](IImGuiEditable* e) {
-		if (!e) return;
+		if (!e) {
+			return;
+		}
 		const EntityTag tag = Gameplay::Of(e).GetTag();
-		if (tag == EntityTag::Enemy || tag == EntityTag::Boss) out.push_back(e);
+		if (tag == EntityTag::Enemy || tag == EntityTag::Boss) {
+			out.push_back(e);
+		}
 	};
 	for (auto& up : GetDynamicPrimitives()) consider(up.get());
 	for (auto& up : GetDynamicObjects()) consider(up.get());
@@ -6140,7 +7031,9 @@ void StagePlayScene::DestroyEnemyWithScore(IImGuiEditable* e) {
 }
 
 void StagePlayScene::CollectScreenTargets(std::vector<std::pair<IImGuiEditable*, bool>>& out) {
-	if (!camera_) return;
+	if (!camera_) {
+		return;
+	}
 	const Matrix4x4& vp = camera_->GetViewProjectionMatrix();
 	auto isVisibleInClip = [&](const Vector3& w) {
 		Vector4 clip = {
@@ -6149,7 +7042,9 @@ void StagePlayScene::CollectScreenTargets(std::vector<std::pair<IImGuiEditable*,
 			w.x * vp.m[0][2] + w.y * vp.m[1][2] + w.z * vp.m[2][2] + vp.m[3][2],
 			w.x * vp.m[0][3] + w.y * vp.m[1][3] + w.z * vp.m[2][3] + vp.m[3][3],
 		};
-		if (clip.w <= 0.0f) return false;
+		if (clip.w <= 0.0f) {
+			return false;
+		}
 		const float ndx = clip.x / clip.w;
 		const float ndy = clip.y / clip.w;
 		return std::abs(ndx) <= 1.0f && std::abs(ndy) <= 1.0f;
@@ -6158,16 +7053,24 @@ void StagePlayScene::CollectScreenTargets(std::vector<std::pair<IImGuiEditable*,
 	// 敵弾（EnemyAttack）
 	ForEachEnemyBullet([&](PrimitiveInstance* bullet) {
 		const Vector3* p = bullet->GetEditableTranslate();
-		if (p && isVisibleInClip(*p)) out.emplace_back(static_cast<IImGuiEditable*>(bullet), true);
+		if (p && isVisibleInClip(*p)) {
+			out.emplace_back(static_cast<IImGuiEditable*>(bullet), true);
+		}
 	});
 	// 敵本体（Enemy / Boss）
 	std::unordered_set<IImGuiEditable*> seen;
 	auto pushEnemy = [&](IImGuiEditable* e) {
-		if (!e || !seen.insert(e).second) return;
+		if (!e || !seen.insert(e).second) {
+			return;
+		}
 		const EntityTag tag = Gameplay::Of(e).GetTag();
-		if (tag != EntityTag::Enemy && tag != EntityTag::Boss) return;
+		if (tag != EntityTag::Enemy && tag != EntityTag::Boss) {
+			return;
+		}
 		const Vector3* p = e->GetEditableTranslate();
-		if (!p || !isVisibleInClip(*p)) return;
+		if (!p || !isVisibleInClip(*p)) {
+			return;
+		}
 		out.emplace_back(e, false);
 	};
 	for (auto& up : GetDynamicPrimitives()) pushEnemy(up.get());
@@ -6180,7 +7083,9 @@ void StagePlayScene::CollectScreenTargets(std::vector<std::pair<IImGuiEditable*,
 //====================
 
 void StagePlayScene::UpdateFlightUnit(InputActionMap* actions) {
-	if (!flightUnit_ || !flightUnit_->IsInitialized() || !player_) return;
+	if (!flightUnit_ || !flightUnit_->IsInitialized() || !player_) {
+		return;
+	}
 	const bool inPlay = (phase_ == Phase::Rail || phase_ == Phase::Boss);
 	// ジャスト回避・必殺技・死亡演出が時間を握っている間は技を出せない（機動系のスローはそこで終わる）
 	const bool timeTaken = justDodgeActive_ || specialActive_ || IsPlayerDying();
@@ -6194,7 +7099,9 @@ void StagePlayScene::UpdateFlightUnit(InputActionMap* actions) {
 
 	// 防御系の HP 上限の補正。付け替えても残り HP の割合は保つ
 	HP& hp = Gameplay::Of(player_).GetHP();
-	if (playerBaseMaxHP_ < 0) playerBaseMaxHP_ = hp.maxHP;
+	if (playerBaseMaxHP_ < 0) {
+		playerBaseMaxHP_ = hp.maxHP;
+	}
 	// 盾の加算 → 防御系の倍率の順（20 番 §2）
 	const ShieldDef* shield = GetGameSession()->GetLoadoutState()->GetShield();
 	const int baseMax = playerBaseMaxHP_ + (shield ? shield->maxHpAdd : 0);
@@ -6207,7 +7114,9 @@ void StagePlayScene::UpdateFlightUnit(InputActionMap* actions) {
 }
 
 void StagePlayScene::UpdatePlayerColliderPose() {
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 	const Vector3 t = player_->GetTranslate();
 	const Vector3& off = Gameplay::Of(player_).GetCollider().offset;
 	// 自機の回転（Object3D と同じ Rx·Ry·Rz）。行が右・上・前
@@ -6237,7 +7146,9 @@ void StagePlayScene::ApplyRailAimRotation(const Vector3& toAim) {
 	// 上の基準を世界の上でなくカメラの上にする。雲の中の降下（ほぼ真下を向く）でも、照準が少し動いただけで
 	// ヨーが大きく回ることがない。水平飛行ではカメラの上≒世界の上なので今までと同じ向きになる
 	const float len = std::sqrt(toAim.x * toAim.x + toAim.y * toAim.y + toAim.z * toAim.z);
-	if (len < kBasisEpsilon || !camera_) return;
+	if (len < kBasisEpsilon || !camera_) {
+		return;
+	}
 	const Vector3 f{ toAim.x / len, toAim.y / len, toAim.z / len };
 	const Matrix4x4 camRot = MakeCameraRotateMatrix(camera_->GetRotate());
 	const Vector3 refUp{ camRot.m[1][0], camRot.m[1][1], camRot.m[1][2] };
@@ -6265,7 +7176,9 @@ void StagePlayScene::ApplyRailAimRotation(const Vector3& toAim) {
 }
 
 int StagePlayScene::ScaledPlayerAttack() const {
-	if (!player_ || !Gameplay::Of(player_).HasAttackPower()) return 0;
+	if (!player_ || !Gameplay::Of(player_).HasAttackPower()) {
+		return 0;
+	}
 	const MainWeaponDef* mw = GetGameSession()->GetLoadoutState()->GetMainWeapon();
 	const int atk = Gameplay::Of(player_).GetAttackPower() + (mw ? mw->attackBonus : 0);
 	// 飛行ユニットの倍率と、Y+B の強化の倍率（射撃・近接・支援とも）
@@ -6274,7 +7187,9 @@ int StagePlayScene::ScaledPlayerAttack() const {
 }
 
 void StagePlayScene::RebuildMainWeaponModel() {
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 	const WeaponParams& wp = Gameplay::Of(player_).GetWeaponParams();
 	const MainWeaponDef* mw = GetGameSession()->GetLoadoutState()->GetMainWeapon();
 	const bool fromWeapon = mw && !mw->modelFile.empty();
@@ -6294,20 +7209,30 @@ void StagePlayScene::RebuildMainWeaponModel() {
 		weaponBlade_->Initialize(GetDxCore());
 	}
 	// 付け替えたら前の武器の刃は出さない
-	if (weaponBlade_) weaponBlade_->SnapExtend(0.0f);
+	if (weaponBlade_) {
+		weaponBlade_->SnapExtend(0.0f);
+	}
 }
 
 bool StagePlayScene::IsWeaponBladeVisible() const {
-	if (!weaponBlade_ || !weaponBlade_->IsVisible() || !weapon_ || !player_ || !player_->GetVisible()) return false;
-	if (!Gameplay::Of(player_).GetWeaponParams().enabled) return false;
+	if (!weaponBlade_ || !weaponBlade_->IsVisible() || !weapon_ || !player_ || !player_->GetVisible()) {
+		return false;
+	}
+	if (!Gameplay::Of(player_).GetWeaponParams().enabled) {
+		return false;
+	}
 	const MainWeaponDef* mw = GetGameSession()->GetLoadoutState()->GetMainWeapon();
 	return mw && mw->blade && !mw->modelFile.empty();
 }
 
 void StagePlayScene::RebuildShieldModel() {
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 	const ShieldDef* sd = GetGameSession()->GetLoadoutState()->GetShield();
-	if (!sd || sd->modelFile.empty()) return; // モデルの無い盾は描かない（shield_ は残して使い回す）
+	if (!sd || sd->modelFile.empty()) { // モデルの無い盾は描かない（shield_ は残して使い回す）
+		return;
+	}
 	if (!shield_) {
 		shield_ = std::make_unique<Object3DInstance>();
 		shield_->Initialize(GetObject3DManager(), GetDxCore(), sd->modelDir, sd->modelFile, "Shield");
@@ -6324,7 +7249,9 @@ void StagePlayScene::RebuildShieldModel() {
 }
 
 bool StagePlayScene::IsShieldBeamVisible() const {
-	if (!beamShield_ || !shield_ || !player_ || !player_->GetVisible()) return false;
+	if (!beamShield_ || !shield_ || !player_ || !player_->GetVisible()) {
+		return false;
+	}
 	const ShieldDef* sd = GetGameSession()->GetLoadoutState()->GetShield();
 	return sd && sd->beam && !sd->modelFile.empty();
 }
@@ -6338,15 +7265,21 @@ void StagePlayScene::CollectOnScreenEnemies(std::vector<IImGuiEditable*>& out) {
 	std::vector<std::pair<IImGuiEditable*, bool>> targets;
 	CollectScreenTargets(targets);
 	for (const auto& [e, isBullet] : targets) {
-		if (!isBullet) out.push_back(e);
+		if (!isBullet) {
+			out.push_back(e);
+		}
 	}
 }
 
 void StagePlayScene::FireSupportBullet(const Vector3& from, const Vector3& dir, IImGuiEditable* homingTarget, float damageScale) {
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 	// 自機の通常弾と同じプレハブ・同じ弾の値（攻撃力だけ倍率を掛ける）
 	std::string bulletPrefab = Gameplay::Of(player_).FindBulletPrefab("normal");
-	if (bulletPrefab.empty()) bulletPrefab = "TemporaryPlayerBullet";
+	if (bulletPrefab.empty()) {
+		bulletPrefab = "TemporaryPlayerBullet";
+	}
 	// bullet の指定が無ければ PrefabDef の既定値
 	const PrefabDef* bdef = PrefabManager::GetInstance()->Find(bulletPrefab);
 	const PrefabDef& bulletDef = (bdef && bdef->hasBullet) ? *bdef : PrefabDef::Defaults();
@@ -6362,14 +7295,18 @@ void StagePlayScene::FireSupportBullet(const Vector3& from, const Vector3& dir, 
 }
 
 uint32_t StagePlayScene::FireSupportBeam(const Vector3& from, const Vector3& dir, float damageScale) {
-	if (!player_ || !playerBeam_) return PlayerBeamPart::kInvalidBeam;
+	if (!player_ || !playerBeam_) {
+		return PlayerBeamPart::kInvalidBeam;
+	}
 	const int atk = ScaledPlayerAttack();
 	const int scaledAtk = atk > 0 ? (std::max)(1, static_cast<int>(std::lround(static_cast<float>(atk) * damageScale))) : 0;
 	return playerBeam_->Fire(PlayerBeamPart::Kind::FunnelLarge, from, dir, scaledAtk);
 }
 
 void StagePlayScene::SetSupportBeamPose(uint32_t id, const Vector3& from, const Vector3& dir) {
-	if (playerBeam_) playerBeam_->SetPose(id, from, dir);
+	if (playerBeam_) {
+		playerBeam_->SetPose(id, from, dir);
+	}
 }
 
 bool StagePlayScene::IsSupportBeamActive(uint32_t id) const {
@@ -6377,7 +7314,9 @@ bool StagePlayScene::IsSupportBeamActive(uint32_t id) const {
 }
 
 void StagePlayScene::UpdatePlayerBeams(float dt) {
-	if (!playerBeam_) return;
+	if (!playerBeam_) {
+		return;
+	}
 	// チャージビームは自機からレティクルへ付いていく
 	if (chargeBeamId_ != PlayerBeamPart::kInvalidBeam) {
 		if (!player_ || !playerBeam_->IsActive(chargeBeamId_)) {
@@ -6396,12 +7335,16 @@ void StagePlayScene::UpdatePlayerBeams(float dt) {
 }
 
 Vector3 StagePlayScene::PlayerShotOrigin() const {
-	if (hasWeaponMuzzle_) return weaponMuzzle_;
+	if (hasWeaponMuzzle_) {
+		return weaponMuzzle_;
+	}
 	return player_ ? player_->GetTranslate() : Vector3{ 0.0f, 0.0f, 0.0f };
 }
 
 void StagePlayScene::StopAllPlayerBeams() {
-	if (playerBeam_) playerBeam_->StopAll();
+	if (playerBeam_) {
+		playerBeam_->StopAll();
+	}
 	chargeBeamId_ = PlayerBeamPart::kInvalidBeam;
 }
 
@@ -6411,11 +7354,17 @@ int StagePlayScene::AbsorbEnemyBulletsInSphere(const Vector3& center, float radi
 	std::vector<PrimitiveInstance*> absorbed;
 	ForEachEnemyBullet([&](PrimitiveInstance* bullet) {
 		const Vector3* bp = bullet->GetEditableTranslate();
-		if (!bp) return;
+		if (!bp) {
+			return;
+		}
 		const float dx = bp->x - center.x, dy = bp->y - center.y, dz = bp->z - center.z;
-		if (dx * dx + dy * dy + dz * dz > r2) return;
+		if (dx * dx + dy * dy + dz * dz > r2) {
+			return;
+		}
 		int dmg = Gameplay::Of(bullet).GetDamageDealer().damage;
-		if (dmg <= 0) dmg = kDefaultContactDamage;
+		if (dmg <= 0) {
+			dmg = kDefaultContactDamage;
+		}
 		total += dmg;
 		absorbed.push_back(bullet);
 	});
@@ -6425,10 +7374,16 @@ int StagePlayScene::AbsorbEnemyBulletsInSphere(const Vector3& center, float radi
 
 Vector3 StagePlayScene::SpecialPlayerCenter() const {
 	Vector3 base = player_ ? player_->GetTranslate() : Vector3{ 0.0f, 0.0f, 0.0f };
-	if (!player_) return base;
+	if (!player_) {
+		return base;
+	}
 	float off = specialPlayerCenterOffset_;
-	if (off <= 0.0f) off = Gameplay::Of(player_).GetCollider().offset.y; // プレハブの足元→カプセル中心
-	if (off == 0.0f) return base;
+	if (off <= 0.0f) { // プレハブの足元→カプセル中心
+		off = Gameplay::Of(player_).GetCollider().offset.y;
+	}
+	if (off == 0.0f) {
+		return base;
+	}
 	// カメラ平面ベースの演出（楕円射影/放射）と整合するよう up はカメラ up を使う
 	const Matrix4x4 camRot = MakeCameraRotateMatrix(camera_ ? camera_->GetRotate() : Vector3{ 0.0f, 0.0f, 0.0f });
 	const Vector3 camUp = { camRot.m[1][0], camRot.m[1][1], camRot.m[1][2] };
@@ -6442,11 +7397,19 @@ void StagePlayScene::GetSpecialBodyEllipse(float& horizontal, float& vertical) c
 		const Collider& col = Gameplay::Of(player_).GetCollider();
 		const float cr = col.capsuleRadius;
 		const float ch = col.capsuleHeight;
-		if (horizontal <= 0.0f) horizontal = (cr > kMinEllipseRadius ? cr : kFallbackEllipseHorizontal);
-		if (vertical   <= 0.0f) vertical   = (ch > kMinEllipseRadius ? ch * 0.5f + cr : horizontal * kFallbackEllipseAspect);
+		if (horizontal <= 0.0f) {
+			horizontal = (cr > kMinEllipseRadius ? cr : kFallbackEllipseHorizontal);
+		}
+		if (vertical   <= 0.0f) {
+			vertical   = (ch > kMinEllipseRadius ? ch * 0.5f + cr : horizontal * kFallbackEllipseAspect);
+		}
 	}
-	if (horizontal < kMinEllipseRadius) horizontal = kFallbackEllipseHorizontal;
-	if (vertical   < kMinEllipseRadius) vertical   = 1.0f;
+	if (horizontal < kMinEllipseRadius) {
+		horizontal = kFallbackEllipseHorizontal;
+	}
+	if (vertical   < kMinEllipseRadius) {
+		vertical   = 1.0f;
+	}
 }
 
 Vector3 StagePlayScene::SpecialBoltStart(const Vector3& playerPos, const Vector3& dir) const {
@@ -6490,7 +7453,9 @@ void StagePlayScene::EndSpecialMove() {
 
 void StagePlayScene::ApplySpecialCamera(const Vector3& playerWorldPos) {
 	(void)playerWorldPos;
-	if (!camera_ || !specialActive_) return;
+	if (!camera_ || !specialActive_) {
+		return;
+	}
 
 	// Shatterline は専用のシネマティック演出（フェーズ別の目標姿勢を補間）に分岐。
 	if (equippedSpecial_ == SpecialKind::Shatterline) {
@@ -6503,7 +7468,9 @@ void StagePlayScene::ApplySpecialCamera(const Vector3& playerWorldPos) {
 }
 
 void StagePlayScene::RefreshPlayerHpInvincibility() {
-	if (!player_) return;
+	if (!player_) {
+		return;
+	}
 
 	// 無敵の発生源を全て集約。どれか1つでも有効なら HP.enabled=false にして
 	// CollisionManager::Update の自動ダメージ経路も止める。

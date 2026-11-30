@@ -45,7 +45,9 @@ public:
 			ctx.billboardToPlayer = false;
 			SetArms(ctx, kDashRaise, kDashSwing, kDashSmoothTime);
 			float t = (dashDuration_ > kMinDuration) ? (timer_ / dashDuration_) : 1.0f;
-			if (t > 1.0f) t = 1.0f;
+			if (t > 1.0f) {
+				t = 1.0f;
+			}
 			const float e = t * t * (3.0f - 2.0f * t);
 			if (Vector3* bp = ctx.boss ? ctx.boss->GetEditableTranslate() : nullptr) {
 				bp->x = startPos_.x + (goalPos_.x - startPos_.x) * e;
@@ -63,7 +65,9 @@ public:
 			}
 		} else if (phase_ == Phase::Recover) {
 			ctx.billboardToPlayer = true;
-			if (timer_ >= recoverTime_) phase_ = Phase::Done;
+			if (timer_ >= recoverTime_) {
+				phase_ = Phase::Done;
+			}
 		}
 	}
 
@@ -83,7 +87,9 @@ private:
 	/// <returns>始められたら true。照準が取れない・シーンが無ければ false</returns>
 	bool BeginDash(BossStateContext& ctx) {
 		const BossAimInfo aim = ComputeBossAim(ctx);
-		if (!aim.valid || !ctx.scene) return false;
+		if (!aim.valid || !ctx.scene) {
+			return false;
+		}
 		startPos_ = aim.origin;
 		// プレイヤーの位置を overshoot_ だけ突き抜ける
 		const float len = aim.distXZ + overshoot_;
@@ -94,7 +100,9 @@ private:
 		};
 		ClampToBossArena(ctx, goalPos_);
 		hitVolume_ = ctx.scene->SpawnEnemyAt("BossMeleeHit", ResolveBossHitAnchor(ctx, hitLocalOffset_));
-		if (hitVolume_) hitVolume_->SetRotate({ 0.0f, aim.yaw, 0.0f });
+		if (hitVolume_) {
+			hitVolume_->SetRotate({ 0.0f, aim.yaw, 0.0f });
+		}
 		return true;
 	}
 
@@ -104,7 +112,9 @@ private:
 	/// <param name="swing">振り [ラジアン]</param>
 	/// <param name="smoothTime">目標の構えへ寄る時間 [秒]</param>
 	static void SetArms(BossStateContext& ctx, float raise, float swing, float smoothTime) {
-		if (!ctx.rig) return;
+		if (!ctx.rig) {
+			return;
+		}
 		ctx.rig->SetArmTarget(BossRig::Side::Left, raise, swing, smoothTime);
 		ctx.rig->SetArmTarget(BossRig::Side::Right, raise, swing, smoothTime);
 	}
@@ -112,8 +122,12 @@ private:
 	/// <summary>接触判定の実体を消す。無ければ何もしない</summary>
 	/// <param name="ctx">ボス・自機・シーンと共有データ</param>
 	void DestroyHitVolume(BossStateContext& ctx) {
-		if (!hitVolume_) return;
-		if (ctx.scene) ctx.scene->DestroyDynamicEntity(hitVolume_);
+		if (!hitVolume_) {
+			return;
+		}
+		if (ctx.scene) {
+			ctx.scene->DestroyDynamicEntity(hitVolume_);
+		}
 		hitVolume_ = nullptr;
 	}
 

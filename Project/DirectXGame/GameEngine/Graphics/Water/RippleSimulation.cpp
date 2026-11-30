@@ -40,7 +40,9 @@ RippleSimulation::~RippleSimulation()
 
 void RippleSimulation::FreeDescriptors()
 {
-	if (!srvManager_) return;
+	if (!srvManager_) {
+		return;
+	}
 	for (uint32_t i = 0; i < kTextureCount; ++i) {
 		if (srvIndices_[i] != UINT32_MAX) {
 			srvManager_->Free(srvIndices_[i]);
@@ -134,7 +136,9 @@ void RippleSimulation::CreateRootSignature()
 	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
 	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 	if (FAILED(hr)) {
-		if (errorBlob) Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		if (errorBlob) {
+			Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		}
 		assert(false);
 	}
 	hr = dxCore_->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(),
@@ -162,11 +166,15 @@ void RippleSimulation::Update(float deltaTime)
 
 void RippleSimulation::AddImpulse(const Vector3& position, float radius, float strength)
 {
-	if (impulseCount_ >= kMaxImpulsesPerFrame) return;
+	if (impulseCount_ >= kMaxImpulsesPerFrame) {
+		return;
+	}
 	// 範囲の外は枠を使わない（スクロール時は Dispatch で範囲が少し動くので、そこでもう一度確かめる）
 	const float size = (std::max)(settings_.simSize, kMinSimSize);
 	const Vector2 uv{ (position.x - center_.x) / size + 0.5f, (position.z - center_.y) / size + 0.5f };
-	if (uv.x < 0.0f || uv.x > 1.0f || uv.y < 0.0f || uv.y > 1.0f) return;
+	if (uv.x < 0.0f || uv.x > 1.0f || uv.y < 0.0f || uv.y > 1.0f) {
+		return;
+	}
 	pendingImpulses_[impulseCount_++] = { { position.x, position.z }, radius, strength };
 }
 
@@ -178,7 +186,9 @@ uint32_t RippleSimulation::BuildImpulses(Impulse* out) const
 	for (uint32_t i = 0; i < impulseCount_; ++i) {
 		const PendingImpulse& src = pendingImpulses_[i];
 		const Vector2 uv{ (src.positionXZ.x - center.x) / size + 0.5f, (src.positionXZ.y - center.y) / size + 0.5f };
-		if (uv.x < 0.0f || uv.x > 1.0f || uv.y < 0.0f || uv.y > 1.0f) continue;
+		if (uv.x < 0.0f || uv.x > 1.0f || uv.y < 0.0f || uv.y > 1.0f) {
+			continue;
+		}
 		out[count++] = { uv, src.radius / size, src.strength };
 	}
 	return count;
@@ -186,7 +196,9 @@ uint32_t RippleSimulation::BuildImpulses(Impulse* out) const
 
 void RippleSimulation::SetScrollWithCenter(bool enabled)
 {
-	if (scrollWithCenter_ == enabled) return;
+	if (scrollWithCenter_ == enabled) {
+		return;
+	}
 	scrollWithCenter_ = enabled;
 	gridCenter_ = center_;
 	clearRequested_ = true;
@@ -194,7 +206,9 @@ void RippleSimulation::SetScrollWithCenter(bool enabled)
 
 void RippleSimulation::Transition(uint32_t index, D3D12_RESOURCE_STATES after)
 {
-	if (states_[index] == after) return;
+	if (states_[index] == after) {
+		return;
+	}
 	D3D12_RESOURCE_BARRIER barrier{};
 	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 	barrier.Transition.pResource = textures_[index].Get();
@@ -211,8 +225,12 @@ void RippleSimulation::Dispatch()
 	uint32_t steps = static_cast<uint32_t>(accumulator_ / step);
 	steps = (std::min)(steps, kMaxStepsPerFrame);
 	// 消す指示や波源があれば、刻みが溜まっていなくても1回は回して反映する
-	if (steps == 0 && (clearRequested_ || impulseCount_ > 0)) steps = 1;
-	if (steps == 0) return;
+	if (steps == 0 && (clearRequested_ || impulseCount_ > 0)) {
+		steps = 1;
+	}
+	if (steps == 0) {
+		return;
+	}
 	accumulator_ = (std::max)(accumulator_ - step * static_cast<float>(steps), 0.0f);
 
 	PEPPER_SCOPE("RippleSimulation::Dispatch");

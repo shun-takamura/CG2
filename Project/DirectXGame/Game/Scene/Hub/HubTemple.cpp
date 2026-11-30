@@ -192,9 +192,13 @@ void HubTemple::ApplyDoor() {
 	// そのままだと暗い灰色になる → HUB の値に戻す
 	for (Object3DInstance* part : { doorFrame_.get(), doorLeafL_.get(), doorLeafR_.get() }) {
 		ModelInstance* model = part->GetModelInstance();
-		if (!model) continue;
+		if (!model) {
+			continue;
+		}
 		for (const RenderSubmesh& sm : model->GetSubmeshes()) {
-			if (!sm.material) continue;
+			if (!sm.material) {
+				continue;
+			}
 			sm.material->dissolveEnable = kDissolveOff;
 			sm.material->cloudReflection = 0.0f;
 			const bool gold = sm.matFilePath.find("_Gold") != std::string::npos;
@@ -263,9 +267,13 @@ void HubTemple::SetFloorHole(bool open, float halfWidth, float chamfer) {
 }
 
 void HubTemple::RenderReflection(const Camera& camera) {
-	if (!drawFloor_) return;
+	if (!drawFloor_) {
+		return;
+	}
 	// 床より下（③ の縦穴の中）からは床の裏しか見えないので、映り込みも床も描かない
-	if (camera.GetTranslate().y < 0.0f) return;
+	if (camera.GetTranslate().y < 0.0f) {
+		return;
+	}
 	reflection_->Render(camera);
 }
 
@@ -282,14 +290,20 @@ void HubTemple::Draw(DirectXCore* dxCore) {
 }
 
 void HubTemple::DrawFloor(const Camera& camera) {
-	if (!drawFloor_) return;
-	if (camera.GetTranslate().y < 0.0f) return;
+	if (!drawFloor_) {
+		return;
+	}
+	if (camera.GetTranslate().y < 0.0f) {
+		return;
+	}
 	// 映らなかった所（反射 RT の α=0）は空ではなく神殿の IBL を引く
 	floor_->Draw(camera, iblPath_, reflection_.get());
 }
 
 void HubTemple::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	const JsonValue& door = node["doorPosition"];
 	if (door.IsArray() && door.Size() >= kVector3ComponentCount) {
 		doorPosition_ = { static_cast<float>(door[0].AsDouble(doorPosition_.x)),
@@ -311,7 +325,9 @@ void HubTemple::LoadTuning(const JsonValue& node) {
 			ring.spinDegPerSec = static_cast<float>(rings[i]["spinDegPerSec"].AsDouble(ring.spinDegPerSec));
 		}
 	}
-	if (doorFrame_) ApplyDoor();
+	if (doorFrame_) {
+		ApplyDoor();
+	}
 }
 
 void HubTemple::SaveTuning(JsonValue& node) const {
@@ -364,7 +380,9 @@ void HubTemple::OnImGui() {
 	doorChanged |= ImGui::DragFloat("Door Scale", &doorScale_, 0.05f, 0.5f, 4.0f);
 	doorChanged |= ImGui::SliderFloat("Door Marble Env (IBL)", &doorMarbleEnv_, 0.0f, 2.0f);
 	doorChanged |= ImGui::SliderFloat("Door Gold Env (IBL)", &doorGoldEnv_, 0.0f, 2.0f);
-	if (doorChanged) ApplyDoor();
+	if (doorChanged) {
+		ApplyDoor();
+	}
 	ImGui::SeparatorText("Mirror Floor");
 	ImGui::Checkbox("Draw Floor", &drawFloor_);
 	ImGui::SliderFloat("Fresnel F0", &floorF0_, 0.0f, 1.0f);

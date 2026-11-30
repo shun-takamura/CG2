@@ -61,10 +61,14 @@ public:
 			carrier_ = nullptr;
 		}
 
-		if (!entity || !carrier_) return;
+		if (!entity || !carrier_) {
+			return;
+		}
 		Vector3* pos    = entity->GetEditableTranslate();
 		Vector3* cpos   = carrier_->GetEditableTranslate();
-		if (!pos || !cpos) return;
+		if (!pos || !cpos) {
+			return;
+		}
 
 		// 目標位置 = 運び屋の現在位置 + 抽選オフセット
 		const Vector3 target{
@@ -79,7 +83,9 @@ public:
 		const float dist = std::sqrt(dx * dx + dy * dy + dz * dz);
 		if (dist > kNearZeroLength) {
 			float step = moveSpeed_ * dt;
-			if (step > dist) step = dist;
+			if (step > dist) {
+				step = dist;
+			}
 			pos->x += dx / dist * step;
 			pos->y += dy / dist * step;
 			pos->z += dz / dist * step;

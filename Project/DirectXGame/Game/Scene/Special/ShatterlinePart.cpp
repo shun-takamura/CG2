@@ -126,8 +126,12 @@ void ShatterlinePart::InitializeRenderer(DirectXCore* dxCore, SRVManager* srvMan
 void ShatterlinePart::Finalize() {
 	if (shards_) { shards_->Finalize(); shards_.reset(); }
 	if (auto* em = EffectManager::GetInstance()) {
-		if (beamHandle_ != kInvalidEffectHandle) em->Stop(beamHandle_);
-		if (chargeHandle_ != kInvalidEffectHandle) em->Stop(chargeHandle_);
+		if (beamHandle_ != kInvalidEffectHandle) {
+			em->Stop(beamHandle_);
+		}
+		if (chargeHandle_ != kInvalidEffectHandle) {
+			em->Stop(chargeHandle_);
+		}
 	}
 	beamHandle_ = kInvalidEffectHandle;
 	chargeHandle_ = kInvalidEffectHandle;
@@ -171,7 +175,9 @@ ShatterlinePart::PoseStage ShatterlinePart::GetPoseStage() const {
 
 void ShatterlinePart::UpdateTrash() {
 	for (auto& e : trash_) {
-		if (e.framesLeft > 0) --e.framesLeft;
+		if (e.framesLeft > 0) {
+			--e.framesLeft;
+		}
 	}
 	trash_.erase(std::remove_if(trash_.begin(), trash_.end(),
 		[](const TrashEntry& e) { return e.framesLeft <= 0; }), trash_.end());
@@ -182,17 +188,23 @@ void ShatterlinePart::DrawScene(ID3D12GraphicsCommandList* commandList) {
 	// カメラが戻り切り、かつ「断裂線が画面に走り切ってから」撮る＝走る様子を見せてから殻化して割る。
 	// 早く撮ると断裂線が走る前に殻が覆って線が見えなくなる。
 	if (phase_ == Phase::Collapse && camArrived_ && riftTimer_ >= riftRevealTime_ && !captureDone_) {
-		if (auto* pe = Game::GetPostEffect()) pe->CaptureScene(commandList);
+		if (auto* pe = Game::GetPostEffect()) {
+			pe->CaptureScene(commandList);
+		}
 		captureDone_ = true;
 		collapseRevealTimer_ = revealStartDelay_; // 殻が出た瞬間から割れ進行を 0 開始
 		TrashVisual(rift_);                       // 断裂線は役目を終えたので片付ける（殻の下に残さない）
 	}
 	// 断裂線。発射ビーム／衝撃波は EffectManager が描く
-	if (rift_) rift_->Draw();
+	if (rift_) {
+		rift_->Draw();
+	}
 }
 
 void ShatterlinePart::DrawDebug() {
-	if (cellDebugDraw_) DrawCellBordersDebug();
+	if (cellDebugDraw_) {
+		DrawCellBordersDebug();
+	}
 }
 
 void ShatterlinePart::LoadTuning(const JsonValue& sg) {
@@ -217,8 +229,12 @@ void ShatterlinePart::LoadTuning(const JsonValue& sg) {
 	camCollapseUpAdd_    = static_cast<float>(sg["shatterlineCamCollapseUpAdd"].AsDouble(camCollapseUpAdd_));
 	cutDepth_         = static_cast<float>(sg["shatterlineCutDepth"].AsDouble(cutDepth_));
 	// Step5-B: 発射ビーム(EffectDef化) / 衝撃波 / 断裂線
-	if (sg["shatterlineBeamEffect"].IsString()) beamEffectName_ = sg["shatterlineBeamEffect"].AsString();
-	if (sg["shatterlineChargeEffect"].IsString()) chargeEffectName_ = sg["shatterlineChargeEffect"].AsString();
+	if (sg["shatterlineBeamEffect"].IsString()) {
+		beamEffectName_ = sg["shatterlineBeamEffect"].AsString();
+	}
+	if (sg["shatterlineChargeEffect"].IsString()) {
+		chargeEffectName_ = sg["shatterlineChargeEffect"].AsString();
+	}
 	riftWidthScale_ = static_cast<float>(sg["shatterlineRiftWidthScale"].AsDouble(riftWidthScale_));
 	riftRevealTime_ = static_cast<float>(sg["shatterlineRiftRevealTime"].AsDouble(riftRevealTime_));
 	revealIntensity_    = static_cast<float>(sg["shatterlineRevealIntensity"].AsDouble(revealIntensity_));
@@ -320,100 +336,184 @@ void ShatterlinePart::OnImGui(bool& changed) {
 #ifdef _DEBUG
 	ImGui::SeparatorText("Shatterline (Charge→Slash→Collapse→Recover)");
 	ImGui::DragFloat("Charge Duration",   &chargeDuration_,   0.05f, 0.05f, 10.0f, "%.2f sec");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Slash Duration",    &slashDuration_,    0.02f, 0.02f, 5.0f, "%.2f sec");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Collapse Duration", &collapseDuration_, 0.05f, 0.05f, 10.0f, "%.2f sec");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	if (ImGui::IsItemHovered()) ImGui::SetTooltip("崩壊全体の長さ。大きいほどゆっくり崩れる（剥がれ時間=Collapse Duration - Reveal Start Delay）");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	if (ImGui::IsItemHovered()) {
+		ImGui::SetTooltip("崩壊全体の長さ。大きいほどゆっくり崩れる（剥がれ時間=Collapse Duration - Reveal Start Delay）");
+	}
 	ImGui::DragFloat("Collapse End At (戻り割合で終了)", &collapseEndAt_, 0.01f, 0.1f, 1.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	if (ImGui::IsItemHovered()) ImGui::SetTooltip("画面がこの割合まで通常色に戻ったら崩壊終了→World再開（破片は生かしたまま）");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	if (ImGui::IsItemHovered()) {
+		ImGui::SetTooltip("画面がこの割合まで通常色に戻ったら崩壊終了→World再開（破片は生かしたまま）");
+	}
 	ImGui::DragFloat("Recover Duration",  &recoverDuration_,  0.05f, 0.05f, 10.0f, "%.2f sec");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Charge TimeScale",  &chargeTimeScale_,  0.01f, 0.0f, 1.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::TextDisabled("  チャージ演出（受付時間中）は EffectDef \"%s\"（エフェクトエディター）で作る", chargeEffectName_.c_str());
 	ImGui::DragFloat("Line Half Width (px)", &lineWidthPx_, 1.0f, 1.0f, 400.0f, "%.0f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragInt("Boss Damage (fixed)", &bossDamage_, 1.0f, 0, 99999);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::ColorEdit4("Aim Preview Color", &aimPreviewColor_.x);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::ColorEdit4("Aim Confirm Color", &aimConfirmColor_.x);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Pivot Marker Radius (px)", &pivotRadiusPx_, 0.5f, 0.0f, 100.0f, "%.0f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::ColorEdit4("Pivot Marker Color", &pivotColor_.x);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::TextDisabled("Camera (Charge=狙う後方引き / Slash=発射ショット / Collapse=後方復帰)");
 	ImGui::TextDisabled("※移動完了までは次フェーズへ進まない（手続き形式・秒数変更に強い）");
 	ImGui::DragFloat("Cam Move Time (s)", &camEaseTime_, 0.01f, 0.01f, 2.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::Text("CamMove: timer=%.2f arrived=%d", camMoveTimer_, camArrived_ ? 1 : 0);
 	ImGui::Text("[Charge] 狙う後方引き");
 	ImGui::DragFloat("Charge Pullback", &camPullback_, 0.1f, 0.0f, 20.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Charge Up Add", &camUpAdd_, 0.05f, 0.0f, 10.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Charge FovY Add", &camFovAdd_, 0.005f, 0.0f, 1.0f, "%.3f rad");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::Text("[Slash] 発射ショット（左横やや前・あおり）");
 	ImGui::DragFloat("Fire Side (左横)", &camFireSide_, 0.1f, 0.0f, 30.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Fire Front (前方)", &camFireFront_, 0.1f, -30.0f, 30.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Fire Down (あおり)", &camFireDown_, 0.1f, -20.0f, 20.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Fire Look Up", &camFireLookUp_, 0.05f, -10.0f, 10.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Fire FovY Add", &camFireFovAdd_, 0.005f, -0.5f, 1.0f, "%.3f rad");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::Text("[Collapse] 後方復帰");
 	ImGui::DragFloat("Collapse Pullback", &camCollapsePullback_, 0.1f, 0.0f, 30.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Collapse Up Add", &camCollapseUpAdd_, 0.05f, 0.0f, 10.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 
 	ImGui::TextDisabled("Step5-B: 発射ビーム / 衝撃波 / 断裂線（A案・仮ビーム）");
 	ImGui::Text("[発射ビーム] 固定方向の一閃（狙い角度と無関係）");
 	ImGui::DragFloat3("Beam Dir (world)", &beamDir_.x, 0.02f, -1.0f, 1.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::TextDisabled("  色/サイズ/先細り/伸長＋衝撃波(Ringコンポ追加)は EffectDef \"%s\"（エフェクトエディター）で編集", beamEffectName_.c_str());
 	ImGui::Text("[断裂線] 仮ビーム（Collapse で右→左に走り込む。幅=判定帯に一致）");
 	ImGui::DragFloat("Rift Width Scale (x判定帯)", &riftWidthScale_, 0.02f, 0.05f, 4.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Rift Reveal Time (s)", &riftRevealTime_, 0.01f, 0.01f, 3.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::ColorEdit4("Rift Color", &riftColor_.x);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::Text("[崩壊リビール] 反転殻＝Slash全画面反転→Collapseで線から上下へ通常色が伝播");
 	ImGui::TextDisabled("剥がれは [Start Delay, Collapse Duration] 区間で進む。長くするほどゆっくり戻る");
 	ImGui::DragFloat("Invert Delay (発射→反転) (s)", &invertDelay_, 0.01f, 0.0f, 2.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	if (ImGui::IsItemHovered()) ImGui::SetTooltip("カメラ回り込み→ビーム発射の後、色反転が入るまでの遅れ");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	if (ImGui::IsItemHovered()) {
+		ImGui::SetTooltip("カメラ回り込み→ビーム発射の後、色反転が入るまでの遅れ");
+	}
 	ImGui::DragFloat("Reveal Start Delay (s)", &revealStartDelay_, 0.01f, 0.0f, 5.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Reveal Intensity", &revealIntensity_, 0.01f, 0.0f, 1.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::Text("[殻・破片の見た目] 未割れ＝静止殻 / 割れ＝飛散（共通）");
 	ImGui::DragFloat("Frag Min Scale (消えるサイズ比 0-1)", &fragMinScale_, 0.005f, 0.0f, 1.0f, "%.3f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	if (ImGui::IsItemHovered()) ImGui::SetTooltip("破片サイズ(1=発生時)がこの比まで縮んだら完全に消す（αは下げない）。大きいほど早くパッと消える");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	if (ImGui::IsItemHovered()) {
+		ImGui::SetTooltip("破片サイズ(1=発生時)がこの比まで縮んだら完全に消す（αは下げない）。大きいほど早くパッと消える");
+	}
 	ImGui::DragFloat("Frag Spin (rad/s)", &fragSpin_, 0.1f, 0.0f, 30.0f, "%.1f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Frag Alpha (不透明度)", &fragAlpha_, 0.01f, 0.0f, 1.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Frag Sat Boost (彩度)", &fragSatBoost_, 0.05f, 0.0f, 4.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	if (ImGui::IsItemHovered()) ImGui::SetTooltip("拾った反転色の彩度を強調（1=そのまま、>1で色が濃く）");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	if (ImGui::IsItemHovered()) {
+		ImGui::SetTooltip("拾った反転色の彩度を強調（1=そのまま、>1で色が濃く）");
+	}
 
 	ImGui::SeparatorText("Fracture (割り方・シード) [F1]");
 	ImGui::TextDisabled("画面を事前にVoronoiセル分割。seed固定で同じ割れ方を再現。");
 	ImGui::Checkbox("Cell Debug Draw (境界線)", &cellDebugDraw_);
-	if (ImGui::IsItemHovered()) ImGui::SetTooltip("ON でセル境界線を色分け表示（暖色=先に割れる/寒色=後）。発動中も Idle でも見える");
-	if (ImGui::Checkbox("Seed Lock (固定)", &fractureSeedLock_)) changed = true;
-	if (ImGui::IsItemHovered()) ImGui::SetTooltip("ON=毎回このシードで割る（同じ割れ方）。OFF=発動ごとにランダム（使った値はSeedに残る）");
+	if (ImGui::IsItemHovered()) {
+		ImGui::SetTooltip("ON でセル境界線を色分け表示（暖色=先に割れる/寒色=後）。発動中も Idle でも見える");
+	}
+	if (ImGui::Checkbox("Seed Lock (固定)", &fractureSeedLock_)) {
+		changed = true;
+	}
+	if (ImGui::IsItemHovered()) {
+		ImGui::SetTooltip("ON=毎回このシードで割る（同じ割れ方）。OFF=発動ごとにランダム（使った値はSeedに残る）");
+	}
 	{
 		int seedI = static_cast<int>(fractureSeed_);
 		if (ImGui::InputInt("Seed", &seedI)) { if (seedI < 0) seedI = 0; fractureSeed_ = static_cast<uint32_t>(seedI); }
@@ -425,22 +525,38 @@ void ShatterlinePart::OnImGui(bool& changed) {
 	ImGui::DragInt("Cell Count", &cellCount_, 1.0f, 1, 1000);
 	if (ImGui::IsItemDeactivatedAfterEdit()) { BuildCells(); changed = true; }
 	ImGui::DragFloat("Break Preview (revealT)", &cellPreviewRevealT_, 0.01f, 0.0f, 1.0f, "%.2f");
-	if (ImGui::IsItemHovered()) ImGui::SetTooltip("境界の進み具合を手動スクラブ。この値まで届いた片が『割れた』表示（赤）になる＝割れ順の確認");
+	if (ImGui::IsItemHovered()) {
+		ImGui::SetTooltip("境界の進み具合を手動スクラブ。この値まで届いた片が『割れた』表示（赤）になる＝割れ順の確認");
+	}
 	ImGui::Text("Cells built: %d", static_cast<int>(cells_.size()));
 	ImGui::Checkbox("Static Shards (F2: 割らず静止描画)", &cellStaticDraw_);
-	if (ImGui::IsItemHovered()) ImGui::SetTooltip("崩壊中に全セルを静止描画＝baked UV のマッピング確認。Reveal Intensity を 0 にすると背景が通常色のままでズレが見やすい");
+	if (ImGui::IsItemHovered()) {
+		ImGui::SetTooltip("崩壊中に全セルを静止描画＝baked UV のマッピング確認。Reveal Intensity を 0 にすると背景が通常色のままでズレが見やすい");
+	}
 	ImGui::TextDisabled("[F3] 飛散（Static Shards OFF で有効）");
 	ImGui::DragFloat("Break Freeze (s)", &breakFreeze_, 0.01f, 0.0f, 1.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	if (ImGui::IsItemHovered()) ImGui::SetTooltip("割れた直後この秒数は静止＝『バリン』の溜め");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	if (ImGui::IsItemHovered()) {
+		ImGui::SetTooltip("割れた直後この秒数は静止＝『バリン』の溜め");
+	}
 	ImGui::DragFloat("Break Pop Speed (視点へ)", &breakPopSpeed_, 0.1f, 0.0f, 50.0f, "%.1f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Break Spread (拡散)", &breakSpread_, 0.1f, 0.0f, 50.0f, "%.1f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat("Break Gravity (落下)", &breakGravity_, 0.1f, 0.0f, 50.0f, "%.1f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	ImGui::DragFloat2("Break Life Min/Max (s)", &breakLifeMin_, 0.01f, 0.05f, 5.0f, "%.2f");
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
 	{
 		int broken = 0;
 		for (const auto& rt : cellRuntime_) if (rt.broken && rt.age < rt.lifeDur) ++broken;
@@ -513,7 +629,9 @@ void ShatterlinePart::EnterPhase(Phase p) {
 		// チャージ演出（受付時間中）をプレイヤー中央で再生。中身はエフェクトエディターで作る（loop=true）。
 		// World 停止中でも進めたいので、Update は Charge の間だけ実時間で回す（UpdateGlobalEffects 側で分岐）。
 		if (auto* em = EffectManager::GetInstance()) {
-			if (chargeHandle_ != kInvalidEffectHandle) em->Stop(chargeHandle_);
+			if (chargeHandle_ != kInvalidEffectHandle) {
+				em->Stop(chargeHandle_);
+			}
 			chargeHandle_ = kInvalidEffectHandle;
 			if (!chargeEffectName_.empty() && em->HasDef(chargeEffectName_)) {
 				chargeHandle_ = em->Play(chargeEffectName_, host_->GetSpecialPlayerCenter());
@@ -544,7 +662,9 @@ void ShatterlinePart::EnterPhase(Phase p) {
 		BuildRift();
 		// F1: 事前分割セルを構築（種点はスクリーン空間固定＝seed で割れ方が決まる）。
 		// 割れ方は見た目だけなので、種は見た目用の乱数からもらう（同じシードなら同じ割れ方）
-		if (!fractureSeedLock_) fractureSeed_ = RandomGenerator::GetInstance()->NextVisualSeed();
+		if (!fractureSeedLock_) {
+			fractureSeed_ = RandomGenerator::GetInstance()->NextVisualSeed();
+		}
 		BuildCells();
 		cellMeshUploaded_ = false; // この崩壊でセルのワールド形状を1回アップロードし直す
 		captureDone_ = false;   // この崩壊のシーンキャプチャは Draw で1回だけ
@@ -609,7 +729,9 @@ bool ShatterlinePart::Update(bool firePressed, float realDt) {
 		break;
 	case Phase::Collapse:
 		// カメラが「狙うアングル」へ戻り切ってから崩壊タイマーを進める（復帰中は崩壊しない）。
-		if (camArrived_) collapseRevealTimer_ += realDt;
+		if (camArrived_) {
+			collapseRevealTimer_ += realDt;
+		}
 		// 画面が collapseEndAt_ の割合まで通常色に戻ったら後隙(World再開)へ。
 		// 破片はそのまま生かして後隙中にフェードさせる（World再開後も少し飛び続ける）。
 		if (CollapseRevealT() >= collapseEndAt_) {
@@ -644,13 +766,17 @@ float ShatterlinePart::AngleFromReticle() const {
 	const Vector2 rp = host_->GetReticleScreenPos();
 	const float dx = rp.x - cx;
 	const float dy = rp.y - cy;
-	if (dx * dx + dy * dy < 1.0f) return aimAngle_; // 中央付近は前回値を維持（角度ジャンプ防止）
+	if (dx * dx + dy * dy < 1.0f) { // 中央付近は前回値を維持（角度ジャンプ防止）
+		return aimAngle_;
+	}
 	return std::atan2(dy, dx);
 }
 
 void ShatterlinePart::DrawAimLine() {
 	auto* lr = LineRenderer::GetInstance();
-	if (!lr || !camera_) return;
+	if (!lr || !camera_) {
+		return;
+	}
 
 	// 一閃以降（Slash/Collapse）は、焼き付けたワールド線を描く。カメラを引いても
 	// 敵と同じ世界座標に残るので「描いた通り」に貫いて見える。
@@ -692,14 +818,18 @@ void ShatterlinePart::DrawAimLine() {
 		for (int i = 0; i <= seg; ++i) {
 			const float a = (static_cast<float>(i) / seg) * kTwoPi;
 			const Vector2 pt{ cx + std::cos(a) * r, cy + std::sin(a) * r };
-			if (i > 0) lr->AddLine(pixelToWorld(prev), pixelToWorld(pt), pivotColor_);
+			if (i > 0) {
+				lr->AddLine(pixelToWorld(prev), pixelToWorld(pt), pivotColor_);
+			}
 			prev = pt;
 		}
 	}
 }
 
 void ShatterlinePart::ExecuteSlash() {
-	if (!camera_) return;
+	if (!camera_) {
+		return;
+	}
 
 	const float w = static_cast<float>(WindowsApplication::kUIWidth);
 	const float h = static_cast<float>(WindowsApplication::kUIHeight);
@@ -721,10 +851,14 @@ void ShatterlinePart::ExecuteSlash() {
 		const float wx = world.x * vp.m[0][0] + world.y * vp.m[1][0] + world.z * vp.m[2][0] + vp.m[3][0];
 		const float wy = world.x * vp.m[0][1] + world.y * vp.m[1][1] + world.z * vp.m[2][1] + vp.m[3][1];
 		const float ww = world.x * vp.m[0][3] + world.y * vp.m[1][3] + world.z * vp.m[2][3] + vp.m[3][3];
-		if (ww <= kMinClipW) return false; // カメラ後方
+		if (ww <= kMinClipW) { // カメラ後方
+			return false;
+		}
 		const float ndcX = wx / ww;
 		const float ndcY = wy / ww;
-		if (std::abs(ndcX) > 1.0f || std::abs(ndcY) > 1.0f) return false; // 画面外（線は画面端まで）
+		if (std::abs(ndcX) > 1.0f || std::abs(ndcY) > 1.0f) { // 画面外（線は画面端まで）
+			return false;
+		}
 		outPx.x = (ndcX * 0.5f + 0.5f) * w;
 		outPx.y = (1.0f - (ndcY * 0.5f + 0.5f)) * h;
 		outW = ww;
@@ -748,9 +882,13 @@ void ShatterlinePart::ExecuteSlash() {
 	auto onLine = [&](const Vector3& centerWorld, float worldRadius) -> bool {
 		Vector2 px{};
 		float ww = 0.0f;
-		if (!projectToPixel(centerWorld, px, ww)) return false;
+		if (!projectToPixel(centerWorld, px, ww)) {
+			return false;
+		}
 		float pxR = 0.0f;
-		if (worldRadius > 0.0f && ww > kMinClipW) pxR = worldRadius * h * invTanHalfFovY * 0.5f / ww;
+		if (worldRadius > 0.0f && ww > kMinClipW) {
+			pxR = worldRadius * h * invTanHalfFovY * 0.5f / ww;
+		}
 		return distToLine(px) <= (lineWidthPx_ + pxR);
 	};
 
@@ -776,23 +914,35 @@ void ShatterlinePart::ExecuteSlash() {
 	host_->CollectEnemyBullets(candidates);
 	for (IImGuiEditable* bullet : candidates) {
 		const Vector3* p = bullet->GetEditableTranslate();
-		if (!p) continue;
+		if (!p) {
+			continue;
+		}
 		const Collider& bc = Gameplay::Of(bullet).GetCollider();
 		const Vector3 center{ p->x + bc.offset.x, p->y + bc.offset.y, p->z + bc.offset.z };
-		if (onLine(center, colliderWorldRadius(bc))) pendingBullets_.push_back(bullet);
+		if (onLine(center, colliderWorldRadius(bc))) {
+			pendingBullets_.push_back(bullet);
+		}
 	}
 
 	// 敵本体（Enemy / Boss）。コライダー中心＋投影半径で判定し、線上なら収集＋焼き付け奥行きに加算。
 	std::unordered_set<IImGuiEditable*> seen;
 	auto consider = [&](IImGuiEditable* e) {
-		if (!e || !seen.insert(e).second) return;
+		if (!e || !seen.insert(e).second) {
+			return;
+		}
 		const EntityTag tag = Gameplay::Of(e).GetTag();
-		if (tag != EntityTag::Enemy && tag != EntityTag::Boss) return;
+		if (tag != EntityTag::Enemy && tag != EntityTag::Boss) {
+			return;
+		}
 		const Vector3* p = e->GetEditableTranslate();
-		if (!p) return;
+		if (!p) {
+			return;
+		}
 		const Collider& col = Gameplay::Of(e).GetCollider();
 		const Vector3 center{ p->x + col.offset.x, p->y + col.offset.y, p->z + col.offset.z };
-		if (!onLine(center, colliderWorldRadius(col))) return;
+		if (!onLine(center, colliderWorldRadius(col))) {
+			return;
+		}
 		accumDepth(center);
 		pendingEnemies_.push_back(e);
 	};
@@ -823,7 +973,9 @@ void ShatterlinePart::ExecuteSlash() {
 		const float rl = std::sqrt(rd.x * rd.x + rd.y * rd.y + rd.z * rd.z);
 		if (rl > kMinNormalizeLength) { rd.x /= rl; rd.y /= rl; rd.z /= rl; }
 		float denom = rd.x * camFwd.x + rd.y * camFwd.y + rd.z * camFwd.z;
-		if (denom < kMinRayDenom) denom = kMinRayDenom; // カメラ前方平面に乗せる
+		if (denom < kMinRayDenom) { // カメラ前方平面に乗せる
+			denom = kMinRayDenom;
+		}
 		const float t = depth / denom;
 		return { camPos.x + rd.x * t, camPos.y + rd.y * t, camPos.z + rd.z * t };
 	};
@@ -842,7 +994,9 @@ void ShatterlinePart::ExecuteSlash() {
 }
 
 void ShatterlinePart::TrashVisual(std::unique_ptr<EffectPrimitiveRenderer>& r) {
-	if (!r) return;
+	if (!r) {
+		return;
+	}
 	TrashEntry e;
 	e.renderer = std::move(r);
 	trash_.push_back(std::move(e));
@@ -862,7 +1016,9 @@ void ShatterlinePart::BuildFireVisuals() {
 	// World 停止中(Slash)でも伸びるよう、Update は Slash の間だけ実時間で回す（Update 内で分岐）。
 	// 衝撃波リングはこの EffectDef に Ring コンポーネントを足してエディターで作る（直書きは廃止）。
 	if (auto* em = EffectManager::GetInstance()) {
-		if (beamHandle_ != kInvalidEffectHandle) em->Stop(beamHandle_);
+		if (beamHandle_ != kInvalidEffectHandle) {
+			em->Stop(beamHandle_);
+		}
 		beamHandle_ = kInvalidEffectHandle;
 		if (!beamEffectName_.empty() && em->HasDef(beamEffectName_)) {
 			beamHandle_ = em->Play(beamEffectName_, beamMuzzle_);
@@ -873,12 +1029,16 @@ void ShatterlinePart::BuildFireVisuals() {
 
 void ShatterlinePart::BuildRift() {
 	TrashVisual(rift_);
-	if (!cutWorldValid_) return;
+	if (!cutWorldValid_) {
+		return;
+	}
 	const Vector3 d{ cutWorldP2_.x - cutWorldP1_.x,
 	                 cutWorldP2_.y - cutWorldP1_.y,
 	                 cutWorldP2_.z - cutWorldP1_.z };
 	const float len = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
-	if (len < kMinLength) return;
+	if (len < kMinLength) {
+		return;
+	}
 
 	// 案1：判定帯の世界幅（全幅 = 半幅×2）に倍率を掛けてビーム幅に使う。深度換算済みなので
 	// 近くを斬っても遠くを斬っても画面上は判定帯と同じ太さに見える。
@@ -906,7 +1066,9 @@ void ShatterlinePart::BuildRift() {
 }
 
 void ShatterlinePart::ExecuteKills() {
-	if (killsDone_) return;
+	if (killsDone_) {
+		return;
+	}
 	killsDone_ = true;
 
 	// 敵弾：線上に収集済みのものを消滅（まだ生きているものだけ）
@@ -918,7 +1080,9 @@ void ShatterlinePart::ExecuteKills() {
 	// 敵本体：収集時点のポインタを、まだ生存しているものだけキル（凍結中なので基本は全員生存）。
 	// 通常敵=即死（HP持ちは HP=0 で既存 kill-t/スコア/SweepDead 経路へ）。ボス=固定ダメージ。
 	for (IImGuiEditable* e : pendingEnemies_) {
-		if (!host_->IsEnemyAlive(e)) continue;
+		if (!host_->IsEnemyAlive(e)) {
+			continue;
+		}
 		const EntityTag tag = Gameplay::Of(e).GetTag();
 		if (tag == EntityTag::Boss) {
 			Gameplay::Of(e).GetHP().TakeDamage(bossDamage_);
@@ -935,7 +1099,9 @@ void ShatterlinePart::ExecuteKills() {
 }
 
 void ShatterlinePart::UpdateVisuals(float realDt) {
-	if (!camera_) return;
+	if (!camera_) {
+		return;
+	}
 	auto smooth = [](float u) { if (u < 0.0f) u = 0.0f; if (u > 1.0f) u = 1.0f; return u * u * (kSmoothStepSquareCoef - kSmoothStepCubeCoef * u); };
 
 	// 発射ビーム・衝撃波は EffectDef(ShatterlineBeam) 化済み。伸長/拡大・描画・更新は EffectManager が担う
@@ -947,7 +1113,9 @@ void ShatterlinePart::UpdateVisuals(float realDt) {
 			riftTimer_ += realDt;
 			const float raw = (riftRevealTime_ > kMinSeconds) ? (riftTimer_ / riftRevealTime_) : 1.0f;
 			rift_->SetScale({ 1.0f, 1.0f, smooth(raw) });
-			if (raw >= 1.0f) ExecuteKills(); // 線が画面に入り切ったら全部同時に斬る
+			if (raw >= 1.0f) { // 線が画面に入り切ったら全部同時に斬る
+				ExecuteKills();
+			}
 		}
 		rift_->Update(camera_, realDt);
 	}
@@ -961,7 +1129,9 @@ void ShatterlinePart::UpdateVisuals(float realDt) {
 
 void ShatterlinePart::UpdateReveal() {
 	auto* pe = Game::GetPostEffect();
-	if (!pe || !pe->colorInvert) return;
+	if (!pe || !pe->colorInvert) {
+		return;
+	}
 	auto* rev = pe->colorInvert; // 全画面色反転は汎用 ColorInvert を流用
 
 	// 反転シェーダを使うのは (a) Slash 後半の全画面反転、(b) Collapse でセル殻が描けるまでの全反転ブリッジ、のみ。
@@ -984,7 +1154,9 @@ void ShatterlinePart::UpdateReveal() {
 float ShatterlinePart::CollapseRevealT() const {
 	const float span  = collapseDuration_ - revealStartDelay_;
 	const float local = collapseRevealTimer_ - revealStartDelay_;
-	if (local <= 0.0f) return 0.0f;
+	if (local <= 0.0f) {
+		return 0.0f;
+	}
 	const float raw = (span > kMinSeconds) ? (local / span) : 1.0f;
 	const float u = std::clamp(raw, 0.0f, 1.0f);
 	return u * u * (kSmoothStepSquareCoef - kSmoothStepCubeCoef * u); // smoothstep
@@ -994,7 +1166,9 @@ float ShatterlinePart::CollapseRevealT() const {
 // 各頂点を「重心ローカル座標＋baked UV」にして renderer へアップロードする（崩壊中に1回）。
 // 重心ワールド配置は cellCentroidWorld_ に保存し、F3 の飛散基準にも使う。
 void ShatterlinePart::BuildCellMeshesAndUpload() {
-	if (!shards_ || !camera_ || cells_.empty()) return;
+	if (!shards_ || !camera_ || cells_.empty()) {
+		return;
+	}
 
 	const Matrix4x4 invVP = Inverse(camera_->GetViewProjectionMatrix());
 	const Vector3 camPos = camera_->GetTranslate();
@@ -1009,7 +1183,9 @@ void ShatterlinePart::BuildCellMeshesAndUpload() {
 		const float rl = std::sqrt(rd.x * rd.x + rd.y * rd.y + rd.z * rd.z);
 		if (rl > kMinNormalizeLength) { rd.x /= rl; rd.y /= rl; rd.z /= rl; }
 		float denom = rd.x * camFwd.x + rd.y * camFwd.y + rd.z * camFwd.z;
-		if (denom < kMinRayDenom) denom = kMinRayDenom;
+		if (denom < kMinRayDenom) {
+			denom = kMinRayDenom;
+		}
 		const float t = depth / denom;
 		return { camPos.x + rd.x * t, camPos.y + rd.y * t, camPos.z + rd.z * t };
 	};
@@ -1030,7 +1206,9 @@ void ShatterlinePart::BuildCellMeshesAndUpload() {
 			const float wx = wld.x * vp.m[0][0] + wld.y * vp.m[1][0] + wld.z * vp.m[2][0] + vp.m[3][0];
 			const float wy = wld.x * vp.m[0][1] + wld.y * vp.m[1][1] + wld.z * vp.m[2][1] + vp.m[3][1];
 			float ww = wld.x * vp.m[0][3] + wld.y * vp.m[1][3] + wld.z * vp.m[2][3] + vp.m[3][3];
-			if (ww <= kMinClipW) ww = kMinClipW;
+			if (ww <= kMinClipW) {
+				ww = kMinClipW;
+			}
 			uv = { (wx / ww) * 0.5f + 0.5f, 1.0f - ((wy / ww) * 0.5f + 0.5f) };
 		};
 		worldToUV(cutWorldP1_, cutA);
@@ -1081,11 +1259,19 @@ void ShatterlinePart::BuildCellMeshesAndUpload() {
 // 割れた直後は freeze 秒だけ静止（バリン）→ 視点方向 pop ＋ ランダム拡散で飛び、重力で落ち、重心中心に回転、寿命でフェード。
 // World 停止中でも realDt で進む（リビール進捗と同じ実時間駆動）。
 void ShatterlinePart::UpdateCells(float realDt) {
-	if (phase_ != Phase::Collapse) return;
-	if (!camArrived_) return;
+	if (phase_ != Phase::Collapse) {
+		return;
+	}
+	if (!camArrived_) {
+		return;
+	}
 	// 断裂線が走り切ってキャプチャ＆殻が用意できてから割り始める（殻が出る前に割れないように）。
-	if (!cellMeshUploaded_ || !captureDone_) return;
-	if (cells_.empty() || cellRuntime_.size() != cells_.size()) return;
+	if (!cellMeshUploaded_ || !captureDone_) {
+		return;
+	}
+	if (cells_.empty() || cellRuntime_.size() != cells_.size()) {
+		return;
+	}
 
 	const float revealT = CollapseRevealT();
 	const float halfW = revealT * cellMaxBreakDist_;
@@ -1134,7 +1320,9 @@ void ShatterlinePart::UpdateCells(float realDt) {
 		}
 
 		// 既に割れている
-		if (rt.age >= rt.lifeDur) continue;
+		if (rt.age >= rt.lifeDur) {
+			continue;
+		}
 		rt.age += realDt;
 		// サイズ(1=発生時→0=寿命末)が設定比より小さくなったら完全に消す（α は下げない）。
 		if ((1.0f - rt.age / rt.lifeDur) <= fragMinScale_) { rt.age = rt.lifeDur; continue; }
@@ -1166,13 +1354,23 @@ void ShatterlinePart::UpdateCells(float realDt) {
 }
 
 void ShatterlinePart::DrawShards() {
-	if (!shards_ || !camera_) return;
+	if (!shards_ || !camera_) {
+		return;
+	}
 	auto* pe = Game::GetPostEffect();
-	if (!pe) return;
+	if (!pe) {
+		return;
+	}
 	// 崩壊中、シーンキャプチャ完了後のみ描く（capture が反転元絵。camera 到達後でもある）。
-	if (phase_ != Phase::Collapse || !captureDone_) return;
-	if (cells_.empty()) return;
-	if (!cellMeshUploaded_) BuildCellMeshesAndUpload();
+	if (phase_ != Phase::Collapse || !captureDone_) {
+		return;
+	}
+	if (cells_.empty()) {
+		return;
+	}
+	if (!cellMeshUploaded_) {
+		BuildCellMeshesAndUpload();
+	}
 
 	std::vector<ScreenShardRenderer::DrawItem> items;
 
@@ -1209,7 +1407,9 @@ void ShatterlinePart::DrawShards() {
 				it.world = MakeAffineMatrix(t);
 				it.alpha = fragAlpha_;
 			} else {
-				if (rt.age >= rt.lifeDur) continue; // 飛び終わり＝描かない（通常色が残る）
+				if (rt.age >= rt.lifeDur) { // 飛び終わり＝描かない（通常色が残る）
+					continue;
+				}
 				// α は一定（下げない）。サイズだけ縮める＝重心へ向かって小さくなる。
 				const float lifeN = (rt.lifeDur > kMinSeconds) ? (rt.age / rt.lifeDur) : 1.0f;
 				const float sc = 1.0f - lifeN;
@@ -1225,7 +1425,9 @@ void ShatterlinePart::DrawShards() {
 		}
 	}
 
-	if (items.empty()) return;
+	if (items.empty()) {
+		return;
+	}
 	shards_->Draw(camera_->GetViewProjectionMatrix(), pe->GetCaptureSRVIndex(), items);
 }
 
@@ -1263,7 +1465,9 @@ void ShatterlinePart::BuildCells() {
 			const float fb = (b.x - mid.x) * dir.x + (b.y - mid.y) * dir.y;
 			const bool inA = fa <= 0.0f;
 			const bool inB = fb <= 0.0f;
-			if (inA) out.push_back(a);
+			if (inA) {
+				out.push_back(a);
+			}
 			if (inA != inB) {
 				const float t = fa / (fa - fb);
 				out.push_back({ a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t });
@@ -1275,13 +1479,19 @@ void ShatterlinePart::BuildCells() {
 	for (int i = 0; i < n; ++i) {
 		std::vector<Vector2> poly(rect, rect + kRectCornerCount);
 		for (int j = 0; j < n && poly.size() >= kVertsPerTriangle; ++j) {
-			if (j == i) continue;
+			if (j == i) {
+				continue;
+			}
 			const Vector2 dir{ seeds[j].x - seeds[i].x, seeds[j].y - seeds[i].y };
-			if (dir.x * dir.x + dir.y * dir.y < kMinSeedDistanceSq) continue;
+			if (dir.x * dir.x + dir.y * dir.y < kMinSeedDistanceSq) {
+				continue;
+			}
 			const Vector2 mid{ (seeds[i].x + seeds[j].x) * 0.5f, (seeds[i].y + seeds[j].y) * 0.5f };
 			clipHalfPlane(poly, mid, dir);
 		}
-		if (poly.size() < kVertsPerTriangle) continue;
+		if (poly.size() < kVertsPerTriangle) {
+			continue;
+		}
 
 		// 面積重み付き重心（縮退時は頂点平均でフォールバック）
 		float area = 0.0f;
@@ -1316,9 +1526,15 @@ void ShatterlinePart::BuildCells() {
 // cellPreviewRevealT_ を超えた片は「割れた」表示（赤）にして割れ順をなぞれる。
 void ShatterlinePart::DrawCellBordersDebug() {
 	auto* lr = LineRenderer::GetInstance();
-	if (!lr || !camera_) return;
-	if (cells_.empty()) BuildCells();
-	if (cells_.empty()) return;
+	if (!lr || !camera_) {
+		return;
+	}
+	if (cells_.empty()) {
+		BuildCells();
+	}
+	if (cells_.empty()) {
+		return;
+	}
 
 	const float w = static_cast<float>(WindowsApplication::kUIWidth);
 	const float h = static_cast<float>(WindowsApplication::kUIHeight);
@@ -1332,7 +1548,9 @@ void ShatterlinePart::DrawCellBordersDebug() {
 			const float wx = wld.x * vp.m[0][0] + wld.y * vp.m[1][0] + wld.z * vp.m[2][0] + vp.m[3][0];
 			const float wy = wld.x * vp.m[0][1] + wld.y * vp.m[1][1] + wld.z * vp.m[2][1] + vp.m[3][1];
 			float ww = wld.x * vp.m[0][3] + wld.y * vp.m[1][3] + wld.z * vp.m[2][3] + vp.m[3][3];
-			if (ww <= kMinClipW) ww = kMinClipW;
+			if (ww <= kMinClipW) {
+				ww = kMinClipW;
+			}
 			uv = { (wx / ww) * 0.5f + 0.5f, 1.0f - ((wy / ww) * 0.5f + 0.5f) };
 		};
 		worldToUV(cutWorldP1_, A);
@@ -1361,8 +1579,11 @@ void ShatterlinePart::DrawCellBordersDebug() {
 		const float norm = (maxDist > kMinVectorLength)
 			? (perpDist(cell.centroidUV.x * aspect, cell.centroidUV.y) / maxDist) : 0.0f; // 0=線際(先), 1=端(後)
 		Vector4 col;
-		if (norm <= scrub) col = kBrokenDebugColor;                          // 既に割れた
-		else                col = { 1.0f - norm, kDebugColorGreenBase + kDebugColorGreenRange * norm, kDebugColorBlueBase + kDebugColorBlueRange * norm, 1.0f }; // 暖色(先)→寒色(後)
+		if (norm <= scrub) { // 既に割れた
+			col = kBrokenDebugColor;
+		} else { // 暖色(先)→寒色(後)
+			col = { 1.0f - norm, kDebugColorGreenBase + kDebugColorGreenRange * norm, kDebugColorBlueBase + kDebugColorBlueRange * norm, 1.0f };
+		}
 		const size_t m = cell.polyUV.size();
 		for (size_t k = 0; k < m; ++k) {
 			lr->AddLine(uvToWorld(cell.polyUV[k]), uvToWorld(cell.polyUV[(k + 1) % m]), col);
@@ -1371,7 +1592,9 @@ void ShatterlinePart::DrawCellBordersDebug() {
 }
 
 void ShatterlinePart::ApplyCamera(float realDt) {
-	if (!camera_ || !camActive_) return;
+	if (!camera_ || !camActive_) {
+		return;
+	}
 
 	// 基準姿勢＝この時点の camera_（レール/通常追従が毎フレ書き込んだ値）。
 	// Charge〜Collapse は World 停止で基準が静止し、Recover で再開してレールが動き出す。
@@ -1467,7 +1690,9 @@ void ShatterlinePart::ApplyCamera(float realDt) {
 	             camLookCur_.y - camEyeCur_.y,
 	             camLookCur_.z - camEyeCur_.z };
 	float dlen = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-	if (dlen < kMinLength) return; // 退避：eye と look がほぼ同一なら触らない
+	if (dlen < kMinLength) { // 退避：eye と look がほぼ同一なら触らない
+		return;
+	}
 	dir.x /= dlen; dir.y /= dlen; dir.z /= dlen;
 	const float yaw   = std::atan2(dir.x, dir.z);
 	const float pitch = -std::asin(std::clamp(dir.y, -1.0f, 1.0f));

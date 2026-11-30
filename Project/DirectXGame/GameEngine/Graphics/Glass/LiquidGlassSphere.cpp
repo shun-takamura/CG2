@@ -167,7 +167,9 @@ void LiquidGlassSphere::CreateRootSignature()
 	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
 	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 	if (FAILED(hr)) {
-		if (errorBlob) Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		if (errorBlob) {
+			Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		}
 		assert(false);
 	}
 	hr = dxCore_->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(),
@@ -283,7 +285,11 @@ float LiquidGlassSphere::FillToHeight(float amount)
 	for (int i = 0; i < kFillBisectionSteps; ++i) {
 		const float mid = 0.5f * (lo + hi);
 		const float fraction = mid * mid * (kCapVolumeHeightCoef - mid) * kCapVolumeScale;
-		if (fraction < target) lo = mid; else hi = mid;
+		if (fraction < target) {
+			lo = mid;
+		} else {
+			hi = mid;
+		}
 	}
 	return 0.5f * (lo + hi);
 }
@@ -291,7 +297,9 @@ float LiquidGlassSphere::FillToHeight(float amount)
 void LiquidGlassSphere::SetFill(float amount, bool immediate)
 {
 	fillTarget_ = Clamp01(amount);
-	if (immediate) fill_ = fillTarget_;
+	if (immediate) {
+		fill_ = fillTarget_;
+	}
 }
 
 Vector3 LiquidGlassSphere::GetSurfaceNormal() const
@@ -336,7 +344,9 @@ void LiquidGlassSphere::UpdateSlosh(float deltaTime)
 	}
 	prevContainerRotation_ = containerRotation_;
 	hasPrevRotation_ = true;
-	if (deltaTime <= 0.0f) return;
+	if (deltaTime <= 0.0f) {
+		return;
+	}
 
 	// 液面は回る壁に引きずられて傾き（目標＝角速度 × drive）、ばね＋減衰で水平へ戻る
 	const float maxTilt = (std::max)(motion_.sloshMaxTilt, 0.0f);
@@ -374,9 +384,13 @@ void LiquidGlassSphere::UpdateSlosh(float deltaTime)
 
 void LiquidGlassSphere::UpdateAmbientRipples(float deltaTime)
 {
-	if (motion_.ambientRippleInterval <= 0.0f || motion_.ambientRippleStrength <= 0.0f) return;
+	if (motion_.ambientRippleInterval <= 0.0f || motion_.ambientRippleStrength <= 0.0f) {
+		return;
+	}
 	ambientRippleTimer_ -= deltaTime;
-	if (ambientRippleTimer_ > 0.0f) return;
+	if (ambientRippleTimer_ > 0.0f) {
+		return;
+	}
 	ambientRippleTimer_ = motion_.ambientRippleInterval * (kAmbientIntervalJitterMin + NextRandom01());
 
 	// 液面の円の中のランダムな点（spread 0 なら中央に同心円が広がる）
@@ -554,7 +568,9 @@ void LiquidGlassSphere::OnImGui()
 			AddRipple({ center_.x, center_.y + GetSurfaceOffset(), center_.z }, m.sloshRippleRadius, debugRippleStrength_);
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Reset Motion")) ResetMotion();
+		if (ImGui::Button("Reset Motion")) {
+			ResetMotion();
+		}
 		ImGui::TreePop();
 	}
 #endif

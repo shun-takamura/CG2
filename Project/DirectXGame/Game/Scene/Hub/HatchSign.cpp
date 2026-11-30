@@ -184,7 +184,9 @@ void HatchSign::Initialize(Object3DManager* object3DManager, DirectXCore* dxCore
 void HatchSign::Finalize() {
 	// 板のモデルはタイトルのロゴと共有なので、発光を戻しておく（テクスチャはタイトルが貼り直す）
 	if (board_) {
-		if (ModelInstance* model = board_->GetModelInstance()) model->ClearEmissive();
+		if (ModelInstance* model = board_->GetModelInstance()) {
+			model->ClearEmissive();
+		}
 	}
 	TextureManager::GetInstance()->UnregisterExternalTexture(kTextureName);
 	if (texture_) {
@@ -195,7 +197,9 @@ void HatchSign::Finalize() {
 }
 
 void HatchSign::SetLocked(bool locked) {
-	if (locked == locked_) return;
+	if (locked == locked_) {
+		return;
+	}
 	locked_ = locked;
 	switchTime_ = 0.0f;
 }
@@ -203,7 +207,9 @@ void HatchSign::SetLocked(bool locked) {
 void HatchSign::Update(float deltaTime, const Vector3& mechOrigin) {
 	time_ += deltaTime;
 	switchTime_ += deltaTime;
-	if (!board_) return;
+	if (!board_) {
+		return;
+	}
 	const Vector3 eye = CockpitModel::GetSeatedEye();
 	board_->SetTranslate({ mechOrigin.x + eye.x + offsetFromEye_.x, mechOrigin.y + eye.y + offsetFromEye_.y,
 		mechOrigin.z + eye.z + offsetFromEye_.z });
@@ -217,12 +223,16 @@ void HatchSign::Update(float deltaTime, const Vector3& mechOrigin) {
 void HatchSign::ApplyMaterial() {
 	ModelInstance* model = board_ ? board_->GetModelInstance() : nullptr;
 	// テクスチャの差し替えは GPU の準備後に行う（準備時に .mat のパスで上書きされるため）
-	if (!model || !model->IsGPUReady()) return;
+	if (!model || !model->IsGPUReady()) {
+		return;
+	}
 	if (model->GetTextureFilePath() != kTextureName) {
 		model->SetTextureFilePath(kTextureName);
 	}
 	for (const RenderSubmesh& sm : model->GetSubmeshes()) {
-		if (!sm.material) continue;
+		if (!sm.material) {
+			continue;
+		}
 		// 光の当たり方で明暗が出ないよう、描いた色をそのまま出す
 		sm.material->enableLighting = 0;
 		sm.material->color = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -234,7 +244,9 @@ void HatchSign::ApplyMaterial() {
 
 void HatchSign::RenderSignTexture(ID3D12GraphicsCommandList* commandList) {
 	TextRenderer* tr = TextRenderer::GetInstance();
-	if (!texture_ || !tr->IsInitialized()) return;
+	if (!texture_ || !tr->IsInitialized()) {
+		return;
+	}
 
 	texture_->BeginRender(commandList);   // 透明でクリア
 	tr->BeginOffscreen(kTexWidth, kTexHeight);
@@ -291,15 +303,21 @@ void HatchSign::RenderSignTexture(ID3D12GraphicsCommandList* commandList) {
 }
 
 void HatchSign::Draw(DirectXCore* dxCore) {
-	if (board_ && visibility_ > 0.0f) board_->Draw(dxCore);
+	if (board_ && visibility_ > 0.0f) {
+		board_->Draw(dxCore);
+	}
 }
 
 void HatchSign::DrawBloom(DirectXCore* dxCore) {
-	if (board_ && visibility_ > 0.0f) board_->DrawBloomPass(dxCore, bloomScale_);
+	if (board_ && visibility_ > 0.0f) {
+		board_->DrawBloomPass(dxCore, bloomScale_);
+	}
 }
 
 void HatchSign::LoadTuning(const JsonValue& node) {
-	if (!node.IsObject()) return;
+	if (!node.IsObject()) {
+		return;
+	}
 	offsetFromEye_ = ReadVector3(node["offsetFromEye"], offsetFromEye_);
 	rotationDegrees_ = ReadVector3(node["rotationDegrees"], rotationDegrees_);
 	width_ = static_cast<float>(node["width"].AsDouble(width_));
@@ -326,9 +344,13 @@ void HatchSign::SaveTuning(JsonValue& node) const {
 
 void HatchSign::OnImGui() {
 #ifdef _DEBUG
-	if (ImGui::Button("Reset To Defaults")) ResetToDefaults();
+	if (ImGui::Button("Reset To Defaults")) {
+		ResetToDefaults();
+	}
 	ImGui::SameLine();
-	if (ImGui::Button(locked_ ? "Unlock" : "Lock")) SetLocked(!locked_);
+	if (ImGui::Button(locked_ ? "Unlock" : "Lock")) {
+		SetLocked(!locked_);
+	}
 	ImGui::DragFloat3("Offset From Eye", &offsetFromEye_.x, 0.005f);
 	ImGui::DragFloat3("Rotation (deg)", &rotationDegrees_.x, 0.5f);
 	ImGui::DragFloat("Width (m)", &width_, 0.005f, 0.05f, 3.0f);

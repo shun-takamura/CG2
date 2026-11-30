@@ -40,15 +40,21 @@ public:
 		if (Vector3* bossPosition = ctx.boss ? ctx.boss->GetEditableTranslate() : nullptr) {
 			*bossPosition = orb_->GetBossPosition();
 		}
-		if (orb_->IsCharging()) SetBossTelegraphTint(ctx, kChargeTint, orb_->GetPhaseProgress(), 1.0f);
-		if (!orb_->IsRunning()) finished_ = true;
+		if (orb_->IsCharging()) {
+			SetBossTelegraphTint(ctx, kChargeTint, orb_->GetPhaseProgress(), 1.0f);
+		}
+		if (!orb_->IsRunning()) {
+			finished_ = true;
+		}
 	}
 
 	/// <summary>無敵を戻す。途中で抜けた（ボスが倒れた・リトライ）なら段取りも止める</summary>
 	/// <param name="ctx">ボス・自機・シーンと共有データ</param>
 	void OnExit(BossStateContext& ctx) override {
 		SetInvincible(ctx, false);
-		if (orb_ && orb_->IsRunning()) orb_->Abort();
+		if (orb_ && orb_->IsRunning()) {
+			orb_->Abort();
+		}
 		orb_ = nullptr;
 	}
 
@@ -69,7 +75,9 @@ private:
 	static constexpr Vector3 kChargeTint{ 0.6f, 0.8f, 1.0f };
 
 	static void SetInvincible(BossStateContext& ctx, bool invincible) {
-		if (ctx.boss) Gameplay::Of(ctx.boss).GetHP().invincible = invincible;
+		if (ctx.boss) {
+			Gameplay::Of(ctx.boss).GetHP().invincible = invincible;
+		}
 	}
 
 	BossGravityOrb* orb_ = nullptr;

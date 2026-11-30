@@ -5,7 +5,9 @@
 Matrix4x4 BoneSocket::World() const
 {
     const Matrix4x4 mount = MakeAffineMatrix(offset);
-    if (!target) return mount;
+    if (!target) {
+        return mount;
+    }
     // GetJointSocketMatrix はボーンのスケール（mixamo の cm→m 等）を除去した
     // 回転＋位置のみの行列を返す。offset を手前に掛けてマウントする。
     return Multiply(mount, target->GetJointSocketMatrix(jointName));

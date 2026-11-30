@@ -19,8 +19,12 @@ std::vector<std::string> LoadOrCreateList(const std::string& listPath) {
 	if (std::ifstream ifs(listPath); ifs) {
 		std::string line;
 		while (std::getline(ifs, line)) {
-			if (!line.empty() && line.back() == '\r') line.pop_back();
-			if (line.empty() || line[0] == '#') continue;
+			if (!line.empty() && line.back() == '\r') {
+				line.pop_back();
+			}
+			if (line.empty() || line[0] == '#') {
+				continue;
+			}
 			paths.push_back(line);
 		}
 		return paths;
@@ -38,7 +42,9 @@ std::vector<std::string> LoadOrCreateList(const std::string& listPath) {
 
 	std::error_code ec;
 	const std::filesystem::path p(listPath);
-	if (p.has_parent_path()) std::filesystem::create_directories(p.parent_path(), ec);
+	if (p.has_parent_path()) {
+		std::filesystem::create_directories(p.parent_path(), ec);
+	}
 	if (std::ofstream ofs(p); ofs) {
 		ofs << "# テクスチャロード計測の対象（pack の目次から自動生成）。3 方式で同じ集合を読むために使う\n";
 		for (const std::string& s : paths) ofs << s << "\n";
@@ -49,7 +55,9 @@ std::vector<std::string> LoadOrCreateList(const std::string& listPath) {
 
 std::string CurrentModeName() {
 	auto* loc = AssetLocator::GetInstance();
-	if (!loc->IsPackMode()) return "FS";
+	if (!loc->IsPackMode()) {
+		return "FS";
+	}
 	auto* ds = DStorageManager::GetInstance();
 	return (ds->IsInitialized() && ds->GetPackFile()) ? "Pack+DStorage" : "Pack+CPU";
 }
@@ -57,7 +65,9 @@ std::string CurrentModeName() {
 LoadProfiler::BenchResult Run(DirectXCore* dxCore, const std::vector<std::string>& paths) {
 	LoadProfiler::BenchResult result;
 	result.mode = CurrentModeName();
-	if (!dxCore) return result;
+	if (!dxCore) {
+		return result;
+	}
 
 	auto* loc = AssetLocator::GetInstance();
 	auto* ds = DStorageManager::GetInstance();
@@ -67,18 +77,24 @@ LoadProfiler::BenchResult Run(DirectXCore* dxCore, const std::vector<std::string
 	std::vector<std::string> targets;
 	targets.reserve(paths.size());
 	for (const std::string& path : paths) {
-		if (tm->IsGPUReady(path)) continue;
+		if (tm->IsGPUReady(path)) {
+			continue;
+		}
 		uint64_t disk = 0, raw = 0;
 		if (loc->IsPackMode()) {
 			uint64_t offset = 0, compressed = 0, uncompressed = 0;
 			uint8_t compression = 0;
-			if (!loc->GetPackEntryInfoEx(path, offset, uncompressed, compressed, compression)) continue;
+			if (!loc->GetPackEntryInfoEx(path, offset, uncompressed, compressed, compression)) {
+				continue;
+			}
 			disk = compressed;
 			raw = uncompressed;
 		} else {
 			std::error_code ec;
 			const auto size = std::filesystem::file_size(path, ec);
-			if (ec) continue;
+			if (ec) {
+				continue;
+			}
 			disk = raw = size;
 		}
 		result.diskBytes += disk;
@@ -108,7 +124,9 @@ LoadProfiler::BenchResult Run(DirectXCore* dxCore, const std::vector<std::string
 	result.cpuMs = LoadProfiler::ProcessCpuMs() - cpu0;
 	result.cpuCycles = LoadProfiler::ProcessCpuCycles() - cycles0;
 
-	if (wasInBatch) ds->BeginBatch(); // 呼び出し元がバッチ中だったら元に戻す
+	if (wasInBatch) { // 呼び出し元がバッチ中だったら元に戻す
+		ds->BeginBatch();
+	}
 	return result;
 }
 

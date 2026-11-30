@@ -118,7 +118,9 @@ void DrawSplines() {
             { "CameraPath",   EntityTag::CameraPathSpline },
         };
         for (size_t i = 0; i < std::size(kinds); ++i) {
-            if (i > 0) ImGui::SameLine();
+            if (i > 0) {
+                ImGui::SameLine();
+            }
             if (ImGui::Button(kinds[i].label)) {
                 if (auto* scene = ImGuiManager::GetInstance()->GetActiveScene()) {
                     scene->AddDynamicSpline(static_cast<int>(kinds[i].tag));
