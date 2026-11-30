@@ -118,6 +118,9 @@ struct PrefabDef {
 	bool          hasDamageDealer = false;
 	int           damage = 10;             // 敵側用の固定ダメージ
 	float         attackMultiplier = 1.0f; // プレイヤー攻撃プレハブ用の倍率
+	bool          guardable = true;        // 敵の攻撃の性質（DamageDealer と同じ意味）
+	bool          dodgeable = true;
+	bool          justDodgeable = true;
 
 	// ----- AttackPower（プレイヤー用の基礎攻撃力） -----
 	bool          hasAttackPower = false;

@@ -9,6 +9,10 @@
 
 - **B 移動・回避**：2026-11-27 14 本を書き出し・cook・`move.json` に入れた（動画でユーザー了承、**実機未確認**）。STG＝`RailStand`（起こした立ち、ループ）・`RailGlide`（約 70° 前へ倒す滑空、ループ）・`RailDodgeLeft/Right`（逆へひねる予兆→一回転）・`Up`（縮む→反る）・`Down`（まっすぐ突っ込む）。地上＝`BossIdle`（**クリップは直立に近い `BossStandIdle` に変えた。姿勢の `BossIdle`＝腰を落とした構えは A・C が元に使うので変えていない**）・`BossRunForward`（2026-11-28 前傾して床から 10cm 浮くダッシュに変更。右手は後ろ・左ひじ約 100°・足の裏は後ろ）・`BossRunLeft/Right`（スキーのターン。自機は入力の向きへ回るので回っている間に鳴る）・`GroundDodgeLeft/Right`（しゃがむ予兆→弧を描く一回転、0.4 秒）・`Forward`（飛び込みきりもみ→前転）・`Back`（しなるバック宙）は 0.6 秒（回避のクールダウン）。後ろのスライドは作らない（`bossRunBack` は待機で代用）。**2026-11-28（ユーザー）**：地上のチャージの構え `chargeHold` は鳴らさない（撃たずにいると 3 秒で溜まり、移動を隠し続けていた。`SyncPlayerAnim` から外した）。ボス戦で撃ってから 1 秒（`moveStateDelay`）と精密射撃の間は、自機がカメラの向きへ回る（`UpdateBossPlayerFacing` の `aimFacing`）。撃ちながら下がると「後ろ」が出るので、`bossRunBack` は待機で代用。すべての動きに大げさな予兆を入れる（ユーザー）。
 
+- **D 被弾・回復・盾**：2026-11-30 6 本を書き出し・cook・`defense.json` に入れた（動画でユーザー了承、**ビルド・実機未確認**）。`HitRail` / `HitGround`（0.35 秒、速く後ろへのけぞってゆっくり戻る）、`HealRail` / `HealGround`（0.9 秒、左手を胸に当ててうつむき約 0.4 秒溜める→戻る。腕を開いて振り払う動きはユーザーの指示で無し）、`ShieldGuardRail` / `ShieldGuardGround`（ループ、盾を胸の前に立てて左肩を前へ。地上は腰を落として左足を前）。左腕は A の `melee_arms`（手首の位置の IK＋`palm` で前腕をひねる＝盾の面を正面へ）を借りている。**盾を構える操作をユーザー決定で足した**：LB／左 Shift を押している間（STG・ボス戦。撃てない・近接できない・移動 0.5 倍・正面 60° を Y1 のガードと同じ仕組みで防ぐ。`StagePlay.json` の `shieldGuard`、`StagePlayScene::UpdateShieldGuard`）。それに合わせてロックは R3、必殺技は L3、Debug/全能モードの Shatterline 専用キーは G／十字キー上（20 番 §4）。確認動画に銃と盾を付ける補助スクリプトは作業用フォルダ（リポジトリ外）。
+
+- **E 必殺技**：2026-11-30 3 本を書き出し・cook・`special.json` に入れた（動画でユーザー了承、**ビルド・実機未確認**）。`SpecialStand`（堂々とした立ち姿勢のループ。胸を張り腕は体から少し離して下ろす。脚は放つ姿勢と同じく閉じて左足を前）・`StormLockSweep`（2.0 秒。右手を左前へ上げる→左から右へゆっくり払う→下ろして立ったまま止まり溜める。ロックオン＋チャージの最短 2.0 秒に収まる）・`StormLockFire`（0.2 秒で両腕を T ポーズから 45° 下げ、手のひらを前へ〈前腕をひねる call `palms_forward`〉、脚を閉じて左足を前・右足を後ろ＝正面から見て軽く重なる）。**ユーザー決定**：Shatterline はビームを頭のあたりから横なぎに撃つ（振りと角度が合わない）ので振り抜きは作らず、全部の段で `SpecialStand`。STG もボス戦も同じクリップ（`railClip` / `groundClip` に分けない）。**ユーザー了承で共通部分を直した**：`StormLockPart::GetPoseStage()`（Barrier / Lock〈ロックオン＋チャージ〉/ Fire / End）と、PlayerAnimPart の状態 `stormLockLock`・`stormLockFire`、`SyncPlayerAnim` で段ごとに鳴らす（バリアと終わりは `stormLock`）。**ボス戦では必殺技の間、ボスの体の高さまで浮く**（`StagePlayScene::ApplySpecialBossLift`。地上の移動が床に戻した高さに足す。`StagePlay.json` の special の `bossLiftHeight` 2.6m・`bossLiftRiseTime` 0.8 秒・`bossLiftFallTime` 0.6 秒、ImGui の Special）。ボス戦の敵弾は闘技場の外（柱の内側＋5m・海面の下）へ出たら消す（`BossStagePart::IsOutsideArena`・`UpdateBossBattle`。遠くに残ったボスの散弾へ Storm Lock の雷が長く吸われていたため、2026-11-30 ユーザー）。ボス戦の必殺技の間は、浮く割合に合わせて自機が始めた時の向きからカメラの向き（水平だけ）へゆっくり回る（`UpdateBossPlayerFacing`・`specialBossFacingStartYaw_`）。Shatterline のビームは自機の向きから見た `beamDir_`（STG は今までどおり）（2026-11-30 ユーザー）。
+
 作るクリップの一覧は 8 番 §2。近接の技の決まりは 24 番。
 
 ---
@@ -185,9 +189,9 @@ python tools/Python/cook_assets.py --only Models/Player/PlayerModel/PlayerModel@
 | C | `precisionAim` | 押している間 | 精密射撃のボタンを押している間 |
 | D | `railHit` / `groundHit` | 1 回きり | 被弾 |
 | D | `heal` | 1 回きり | 回復した時 |
-| D | `shieldGuard` | 押している間 | **構える操作がまだ無い**。D で呼ぶ所を決める（§6） |
-| E | `stormLock` | 押している間 | Storm Lock の発動中ずっと |
-| E | `shatterlineCharge` / `shatterlineSlash` / `shatterlineRecover` | 押している間 | Shatterline の段（振り抜きは崩壊の間も） |
+| D | `shieldGuard` | 押している間 | 盾を構えるボタン（LB／左 Shift）を押している間（2026-11-30 追加。`shieldGuarding_`） |
+| E | `stormLock` / `stormLockLock` / `stormLockFire` | 押している間 | Storm Lock の段（`StormLockPart::GetPoseStage()`。バリアと終わり / ロックオン＋チャージ / 一斉発射） |
+| E | `shatterlineCharge` / `shatterlineSlash` / `shatterlineRecover` | 押している間 | Shatterline の段（一閃は崩壊の間も） |
 | 後で | `landingTouchdown` / `victory` / `railDeath` | 1 回きり | 着陸で足場に着いた時 / ボスを倒した時 / STG で死んだ時（鳴らした後は死亡演出に任せる） |
 
 優先度の目安（`common.json`）：土台 0 ／押している間 20〜25 ／ 1 回きり 30〜45 ／**近接 50（`meleePriority`）**／被弾 60 ／必殺技 70 ／勝利 80 ／死亡 90。1 回きりと近接は、上に隠れている間も時間が進み、一番上に戻ったら続きのコマから鳴る。ボス戦の死亡（Kneel）は PlayerDeathPart が直接鳴らす（その間 PlayerAnimPart は止まる）。
@@ -222,7 +226,7 @@ python tools/Python/cook_assets.py --only Models/Player/PlayerModel/PlayerModel@
 - `.anim` はジョイントの名前でキーを持つので、メッシュの無い glTF から作っても `PlayerModel.skel` で鳴る。cook は名前に `@` の付く glTF を「クリップだけ」とみなし、`<@の左>_<クリップ>.anim` だけを書く。
 - 2026-11-27 に分けた時、既存の 9 本・`.mesh`・`.skel`・`.mat` が前と**バイト単位で同じ**ことを確かめた。`PlayerModel.gltf` はクリップなし（メッシュとスケルトンだけ）になり、9 本は `PlayerModel@start.gltf` から作る。
 - ゲーム側：`Game/Scene/PlayerAnim/PlayerAnimPart`。`StagePlayScene` は `SyncPlayerAnim`（毎フレーム：モード・滑空・走りの向き・押している間）と、各行動の所の `Trigger`（射撃・回避・被弾・回復・着地・勝利）、`BeginPlayerDeath`（止める）を呼ぶ。近接は `IMeleeComboHost::PlayComboClip` / `RestoreComboPose` → `PlayMelee` / `EndMelee`。`ApplyPlayerPose` はフェーズが替わった時の鳴らし直し。
-- Shatterline の段は `ShatterlinePart::GetPoseStage()`（Charge / Slash〈崩壊も〉/ Recover）。
+- Shatterline の段は `ShatterlinePart::GetPoseStage()`（Charge / Slash〈崩壊も〉/ Recover）。Storm Lock の段は `StormLockPart::GetPoseStage()`（Barrier / Lock / Fire / End、2026-11-30 E で追加）。
 - ジャスト回避の分身（`kJdClonePoseClip`）・スタート演出（StageStartPart）・HUB（HubMechModel）・ボス戦の死亡（PlayerDeathPart の Kneel）は今までどおり自分で鳴らす。
 - 自機のアニメは**自機の時間（TimeGroup::Player）**で進む（`AnimatedObject3DInstance::SetTimeGroup`、2026-11-27）。ジャスト回避のスロー・近接の派生でワールドが遅い・止まっている間も等速で動く。`PlayerAnimPart` の時計も同じ時間。
 - ジャスト回避の派生を選ぶと、元の回避のアニメは止める（`StagePlayScene::StopDodgeAnim`）。追加回避は新しい回避として最初から、回復は `heal`、近接は強・弱とも 4 段の自動連撃（Y1〜Y4 / B1〜B4 のクリップ）。選ばなければ元の回避の続きが鳴る。

@@ -158,6 +158,16 @@ void StormLockPart::ApplyCamera() {
 	camera_->Update();
 }
 
+StormLockPart::PoseStage StormLockPart::GetPoseStage() const {
+	switch (phase_) {
+	case Phase::Barrier: return PoseStage::Barrier;
+	case Phase::Lockon:  return PoseStage::Lock;
+	case Phase::Fire:    return PoseStage::Fire;
+	case Phase::End:     return PoseStage::End;
+	default:             return PoseStage::None;
+	}
+}
+
 void StormLockPart::Reset() {
 	phase_             = Phase::Idle;
 	phaseTimer_        = 0.0f;

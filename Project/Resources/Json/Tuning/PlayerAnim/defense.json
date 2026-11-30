@@ -1,9 +1,9 @@
 {
-  "_comment": "まとまり D（被弾・回復・盾）。持ち主は D のチャット（25 番 §5）。shieldGuard は構える操作がまだ無いので、呼ぶ所も D で決める",
+  "_comment": "まとまり D（被弾・回復・盾）。持ち主は D のチャット（25 番 §5）。STG と地上で脚の形が違うので、heal / shieldGuard は railClip / groundClip で分ける。被弾はのけぞる 0.35 秒（無敵の点滅 1 秒より短い）、回復は胸に手を当てて溜める 0.9 秒。shieldGuard は LB / 左 Shift を押している間（2026-11-30 ユーザー。撃てないので精密射撃 32 より上の 34）",
   "states": {
-    "railHit": { "clip": "", "loop": false, "fade": 0.05, "priority": 60 },
-    "groundHit": { "clip": "", "loop": false, "fade": 0.05, "priority": 60 },
-    "heal": { "clip": "", "loop": false, "fade": 0.1, "priority": 40 },
-    "shieldGuard": { "clip": "", "loop": true, "fade": 0.1, "priority": 25 }
+    "railHit": { "clip": "HitRail", "loop": false, "fade": 0.05, "priority": 60 },
+    "groundHit": { "clip": "HitGround", "loop": false, "fade": 0.05, "priority": 60 },
+    "heal": { "clip": "HealGround", "railClip": "HealRail", "groundClip": "HealGround", "loop": false, "fade": 0.1, "priority": 40 },
+    "shieldGuard": { "clip": "ShieldGuardGround", "railClip": "ShieldGuardRail", "groundClip": "ShieldGuardGround", "loop": true, "fade": 0.1, "priority": 34 }
   }
 }

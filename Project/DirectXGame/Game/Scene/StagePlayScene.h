@@ -183,6 +183,12 @@ private:
 	/// <param name="dt">経過時間 [秒]（Player グループ）</param>
 	void UpdateBossPlayerMovement(class InputActionMap* actions, const Vector2& moveDelta, float dt);
 	/// <summary>
+	/// ボス戦：必殺技の間はボスの体の高さまで浮き、終わったら床へ降りる（2026-11-30 ユーザー）。
+	/// 自機の高さは地上の移動が毎フレーム床に戻すので、その後で浮く分を足す
+	/// </summary>
+	/// <param name="dt">経過時間 [秒]（Player グループ）</param>
+	void ApplySpecialBossLift(float dt);
+	/// <summary>
 	/// ボス戦の自機の向き（yaw のみ）を更新する。ジャスト回避スロー中は攻撃元（ボス）方向、射撃中・精密射撃中はカメラの向き、
 	/// 通常時は移動入力方向（入力が無ければ保持）。実際の SetRotate は後段の照準（UpdateAimTarget）で適用する
 	/// </summary>
@@ -556,9 +562,12 @@ private:
 	void RebuildMainWeaponModel();
 	/// <summary>左手のモデルを付けている盾（LoadoutState）で作り直す。盾にモデルが無ければ描かない</summary>
 	void RebuildShieldModel();
-	/// <summary>付けている盾の移動速度の倍率</summary>
-	/// <returns>倍率（盾なしは 1）</returns>
+	/// <summary>付けている盾の移動速度の倍率（盾を構えている間は構えの倍率も掛ける）</summary>
+	/// <returns>倍率（盾なし・構えていない時は 1）</returns>
 	float ShieldMoveSpeedScale() const;
+	/// <summary>盾を構えるボタン（ShieldGuard）を見て、このフレームに構えるかを決める（回避・近接・必殺技・ジャスト回避の間は構えない）</summary>
+	/// <param name="actions">アクションの入力</param>
+	void UpdateShieldGuard(class InputActionMap* actions);
 	/// <summary>付けている盾がビームシールドで、いま描くか</summary>
 	/// <returns>描くなら true</returns>
 	bool IsShieldBeamVisible() const;
@@ -757,6 +766,9 @@ private:
 	PlayerAnimPart playerAnim_;
 	Vector2 playerAnimGroundMove_{ 0.0f, 0.0f };   // 地上の移動（自機の向きから見た向き。走りの向きを選ぶ）
 	bool precisionHeld_ = false;                  // 精密射撃のボタンを押しているか
+	bool  shieldGuarding_ = false;                // 盾を構えているか（UpdateShieldGuard が毎フレーム決める）
+	float shieldGuardAngleDeg_ = 60.0f;           // 盾の構えで守る正面の角度（片側）[度]（StagePlay.json shieldGuard）
+	float shieldGuardMoveSpeedScale_ = 0.5f;      // 盾を構えている間の移動速度の倍率（StagePlay.json shieldGuard）
 	/// <summary>自機のアニメのモード（ボス戦・着陸で足場に着いた後は地上、それ以外は STG）</summary>
 	/// <returns>モード</returns>
 	PlayerAnimMode CurrentPlayerAnimMode() const;
@@ -856,7 +868,7 @@ private:
 	int   healSmallAmount_ = 5;  // 左派生の小回復量
 
 	// 必殺技の種別（装備制：Storm Lock or Shatterline の2択、片方のみ持込）。
-	// 本来は発動ボタン共通（R3/F=Ultimate）だが、デバッグでは別キーで両方試せるよう分離する。
+	// 本来は発動ボタン共通（L3/F=Ultimate）だが、デバッグでは別キーで両方試せるよう分離する。
 	enum class SpecialKind { StormLock, Shatterline };
 	SpecialKind equippedSpecial_ = SpecialKind::StormLock; // 現在装備中の必殺技
 
@@ -1242,7 +1254,12 @@ private:
 	void UpdatePlayerDamageAndUI(float deltaTime);
 	/// <summary>被弾した時の処理（HP を減らし、被弾音・無敵・射撃禁止・カメラの揺れを始める）</summary>
 	/// <param name="damageAmount">受けたダメージ</param>
-	void OnPlayerTakeDamage(int damageAmount);
+	/// <param name="ignoreInvincibility">無敵の間でも HP を減らすか（回避できない攻撃＝ボスの必殺技）</param>
+	void OnPlayerTakeDamage(int damageAmount, bool ignoreInvincibility = false);
+	/// <summary>処理し終えた敵の攻撃を消す（弾は消し、判定ボリュームは判定を止める）。同じ攻撃が続けて当たらないようにする</summary>
+	/// <param name="bullet">当たった敵弾（無ければ nullptr）</param>
+	/// <param name="volume">当たった判定ボリューム（無ければ nullptr）</param>
+	void ConsumeEnemyAttack(PrimitiveInstance* bullet, PrimitiveInstance* volume);
 	/// <summary>HP バーのスプライト（赤の背景・緑の前景）を作る</summary>
 	void InitializeHPBarUI();
 	/// <summary>HP の比率で緑ゲージは即時、赤ゲージは遅れて追わせる</summary>
@@ -1283,6 +1300,12 @@ private:
 	// 必殺技の演出中心：プレイヤー原点は足元なので、バリア球・電撃の中心を up 方向へ持ち上げて体の中心に合わせる。
 	// 0 以下なら player の Collider.offset.y（プレハブの足元→カプセル中心）を自動採用。
 	float specialPlayerCenterOffset_ = 0.0f;
+	// ボス戦で必殺技を撃つ間は、地上からボスの体の高さまで浮く（ApplySpecialBossLift）
+	float specialBossLiftHeight_   = 2.6f;  // 浮く高さ [m]（足元から。自機の体の中心がボスの体の中心 3.4m にそろう）
+	float specialBossLiftRiseTime_ = 0.8f;  // 浮き切るまで [秒]
+	float specialBossLiftFallTime_ = 0.6f;  // 終わってから床へ降りるまで [秒]
+	float specialBossLiftT_        = 0.0f;  // 浮いた割合（0＝床・1＝浮き切った）
+	float specialBossFacingStartYaw_ = 0.0f; // 必殺技を始めた時の自機の向き [rad]。浮く割合に合わせてカメラの向きへ回す
 	// 自機の体を囲む楕円（画面に投影したカプセル）の半軸。雷・ビームの始点はこの表面から出す。
 	// 0 以下なら player の Collider.capsuleRadius / capsuleHeight から自動算出
 	float specialBodyEllipseH_ = 0.0f;   // 水平（=capsuleRadius 相当）
@@ -1350,6 +1373,9 @@ private:
 	/// <summary>クールタイム/ゲージ条件を満たせば発動する</summary>
 	/// <param name="k">発動する種別</param>
 	void TryTriggerSpecial(SpecialKind k);
+	/// <summary>必殺技ゲージ・飛行ユニットの技を使い放題にするか（Debug は常に、それ以外は全能モードの時）</summary>
+	/// <returns>使い放題なら true</returns>
+	bool IsSpecialUnlimited() const;
 	/// <summary>装備中種別を発動（無条件・ImGuiボタン/内部用）</summary>
 	void TriggerSpecialMove();
 	/// <summary>種別を指定して発動（種別で分岐。発動した種別を装備中に同期する）</summary>

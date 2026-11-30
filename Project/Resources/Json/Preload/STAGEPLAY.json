@@ -642,6 +642,15 @@
     "Resources/Models/Player/PlayerModel/PlayerModel_ChargeReleaseDashForward.anim",
     "Resources/Models/Player/PlayerModel/PlayerModel_ChargeReleaseSlideBack.anim",
     "Resources/Models/Player/PlayerModel/PlayerModel_ChargeReleaseSkiLeft.anim",
-    "Resources/Models/Player/PlayerModel/PlayerModel_ChargeReleaseSkiRight.anim"
+    "Resources/Models/Player/PlayerModel/PlayerModel_ChargeReleaseSkiRight.anim",
+    "Resources/Models/Player/PlayerModel/PlayerModel_ShieldGuardGround.anim",
+    "Resources/Models/Player/PlayerModel/PlayerModel_ShieldGuardRail.anim",
+    "Resources/Models/Player/PlayerModel/PlayerModel_SpecialStand.anim",
+    "Resources/Models/Player/PlayerModel/PlayerModel_StormLockSweep.anim",
+    "Resources/Models/Player/PlayerModel/PlayerModel_StormLockFire.anim",
+    "Resources/Models/Player/PlayerModel/PlayerModel_HitRail.anim",
+    "Resources/Models/Player/PlayerModel/PlayerModel_HitGround.anim",
+    "Resources/Models/Player/PlayerModel/PlayerModel_HealGround.anim",
+    "Resources/Models/Player/PlayerModel/PlayerModel_HealRail.anim"
   ]
 }

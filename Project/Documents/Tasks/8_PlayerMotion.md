@@ -83,19 +83,22 @@
 
 | クリップ | ループ | 状態 | 備考 |
 |---|---|---|---|
-| 被弾（STG） | — | `railHit` | 短く。無敵中の点滅と重なる |
-| 被弾（地上） | — | `groundHit` | ノックバックと重なる |
-| 回復 | — | `heal` | |
-| 盾を構える | ✅ | `shieldGuard` | 構える操作がまだ無い。呼ぶ所もこのまとまりで決める（25 番 §6） |
+| 被弾（STG） | — | `railHit` | 短く。無敵中の点滅と重なる → `HitRail`（0.35 秒のけぞる） |
+| 被弾（地上） | — | `groundHit` | ノックバックと重なる → `HitGround` |
+| 回復 | — | `heal` | `HealRail` / `HealGround`（0.9 秒、左手を胸に当てて溜める） |
+| 盾を構える | ✅ | `shieldGuard` | `ShieldGuardRail` / `ShieldGuardGround`。LB／左 Shift を押している間（2026-11-30 操作を追加、25 番の D） |
+
+2026-11-30 6 本とも書き出し・cook 済み（ビルド・実機未確認）。
 
 ### 2.5 E 必殺技（`player_clips/special.py` → `PlayerAnim/special.json`）
 
 | クリップ | ループ | 状態 | 備考 |
 |---|---|---|---|
-| Storm Lock（旧 傲慢サンダー）の発動 | ✅ | `stormLock` | 発動中ずっと（全画面ロック→一斉。無敵なので長めでよい） |
-| Shatterline（旧 ディスラプター）の構え | ✅ | `shatterlineCharge` | |
-| Shatterline の振り抜き | — | `shatterlineSlash` | 崩壊の間もこの状態 |
-| Shatterline の硬直 | — | `shatterlineRecover` | 撃ち終わりの後隙 |
+| `SpecialStand`（堂々とした立ち姿勢） | ✅ | `stormLock`・`shatterlineCharge`・`shatterlineSlash`・`shatterlineRecover` | 脚は放つ姿勢と同じ（閉じて左足を前）。Storm Lock のバリアと終わり。Shatterline はビームを頭のあたりから横なぎに撃つので振りは付けず、全部の段でこれ |
+| `StormLockSweep`（ロックオン） | — | `stormLockLock` | 右手で左から右へゆっくり払って下ろし、立ったまま溜める（2.0 秒） |
+| `StormLockFire`（一斉発射） | — | `stormLockFire` | 両腕を T ポーズから 45° 下げて手のひらを前、脚を閉じて左足を前 |
+
+2026-11-30 3 本とも書き出し・cook 済み（ビルド・実機未確認）。STG・ボス戦とも同じクリップ。ボス戦では必殺技の間ボスの高さまで浮く。詳しくは 25 番の「状態」。
 
 ### 2.6 後で（`PlayerAnim/common.json`。持ち主はまだ無い）
 

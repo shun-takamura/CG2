@@ -336,6 +336,9 @@ public:
 	const FlightUnitSkill* GetSkill(FlightUnitKind kind) const;
 	/// <summary>技を止め、クールタイムを 0 にする（フェーズの切り替え）</summary>
 	void Reset();
+	/// <summary>クールタイムを数えずに、いつでも技を出せるようにするか（全能モードと Debug）</summary>
+	/// <param name="alwaysReady">true でクールタイムを常に 0 にする</param>
+	void SetAlwaysReady(bool alwaysReady) { alwaysReady_ = alwaysReady; }
 
 	// ----- 常時の効果（付けていなければ素の値）-----
 	/// <summary>付けている系統の攻撃力の補正を返す</summary>
@@ -387,6 +390,7 @@ private:
 	std::array<std::unique_ptr<FlightUnitSkill>, static_cast<size_t>(FlightUnitKind::Count)> skills_;
 	FlightUnitKind kind_ = FlightUnitKind::Wings;
 	float cooldownTimer_ = 0.0f;   // 残り（0 で撃てる）
+	bool alwaysReady_ = false;     // true の間はクールタイムを常に 0（全能モードと Debug）
 	bool wasActive_ = false;
 
 	// ----- バックパック（背中。系統の物を付ける土台）-----

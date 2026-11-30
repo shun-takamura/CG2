@@ -126,6 +126,10 @@ void DrawGameComponents(IImGuiEditable* selected) {
                 if (dd.enabled) {
                     ImGui::DragInt("Damage", &dd.damage, 1, 0, 99999);
                     ImGui::TextDisabled("(敵側の固定ダメージ)");
+                    ImGui::Checkbox("Guardable", &dd.guardable);
+                    ImGui::Checkbox("Dodgeable", &dd.dodgeable);
+                    ImGui::Checkbox("Just Dodgeable", &dd.justDodgeable);
+                    ImGui::TextDisabled("(Dodgeable を外すと無敵もバリアも効かない＝ボスの必殺技)");
                 }
             }
 
@@ -551,6 +555,9 @@ void DrawGameComponents(IImGuiEditable* selected) {
                         def.hasDamageDealer = true;
                         def.damage = dd.damage;
                         def.attackMultiplier = dd.multiplier;
+                        def.guardable = dd.guardable;
+                        def.dodgeable = dd.dodgeable;
+                        def.justDodgeable = dd.justDodgeable;
                     }
                     if (showAttackPower && Gameplay::Of(selected).HasAttackPower()) {
                         def.hasAttackPower = true;

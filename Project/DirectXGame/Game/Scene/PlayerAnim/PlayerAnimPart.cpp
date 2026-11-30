@@ -18,7 +18,7 @@ namespace {
 	// 状態の JSON のキー（PlayerAnimState の順）
 	constexpr const char* kStateKeys[] = {
 		"railStand", "railGlide", "bossIdle", "bossRunForward", "bossRunBack", "bossRunLeft", "bossRunRight",
-		"chargeHold", "precisionAim", "shieldGuard", "stormLock", "shatterlineCharge", "shatterlineSlash", "shatterlineRecover",
+		"chargeHold", "precisionAim", "shieldGuard", "stormLock", "stormLockLock", "stormLockFire", "shatterlineCharge", "shatterlineSlash", "shatterlineRecover",
 		"shoot", "chargeRelease",
 		"railDodgeNeutral", "railDodgeLeft", "railDodgeRight", "railDodgeUp", "railDodgeDown",
 		"groundDodgeNeutral", "groundDodgeForward", "groundDodgeBack", "groundDodgeLeft", "groundDodgeRight",
