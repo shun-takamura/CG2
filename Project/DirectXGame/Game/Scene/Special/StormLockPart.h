@@ -45,6 +45,12 @@ public:
 	void ApplyCamera();
 	/// <summary>終了・中断（シーンの EndSpecialMove から）。描画物は遅延削除へ回す</summary>
 	void Reset();
+	/// <summary>自機のアニメの段（PlayerAnimPart の stormLock / stormLockLock / stormLockFire へ渡す）</summary>
+	enum class PoseStage { None, Barrier, Lock, Fire, End };
+	/// <summary>今の段を返す（ロックオンとチャージはまとめて Lock）</summary>
+	/// <returns>段（発動していなければ None）</returns>
+	PoseStage GetPoseStage() const;
+
 	/// <summary>遅延削除の待ち行列を進め、バリアの球の CB を書く（技が終わった後も毎フレーム呼ぶ）</summary>
 	/// <param name="realDt">実時間の経過 [秒]</param>
 	void UpdateTrash(float realDt);

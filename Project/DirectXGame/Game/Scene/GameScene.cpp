@@ -185,6 +185,9 @@ IImGuiEditable* GameScene::InstantiatePrefab(const std::string& prefabName, cons
 			dd.enabled = true;
 			dd.damage = def->damage;
 			dd.multiplier = def->attackMultiplier;
+			dd.guardable = def->guardable;
+			dd.dodgeable = def->dodgeable;
+			dd.justDodgeable = def->justDodgeable;
 		}
 		if (def->hasAttackPower) {
 			Gameplay::Of(e).SetHasAttackPower(true);

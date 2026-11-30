@@ -496,6 +496,13 @@ void StagePlayScene::LoadTuningFromJson() {
 		damageCameraShakeDuration_    = static_cast<float>(dmg["cameraShakeDuration"].AsDouble(damageCameraShakeDuration_));
 	}
 
+	// ----- shieldGuard（盾を構える。LB / LShift）-----
+	const JsonValue& guard = root["shieldGuard"];
+	if (guard.IsObject()) {
+		shieldGuardAngleDeg_       = static_cast<float>(guard["angleDeg"].AsDouble(shieldGuardAngleDeg_));
+		shieldGuardMoveSpeedScale_ = static_cast<float>(guard["moveSpeedScale"].AsDouble(shieldGuardMoveSpeedScale_));
+	}
+
 	// ----- dodge（回避）-----
 	const JsonValue& dodge = root["dodge"];
 	if (dodge.IsObject()) {
@@ -597,6 +604,10 @@ void StagePlayScene::LoadTuningFromJson() {
 		stormLock_.LoadTuning(sg);
 		// 両方の必殺技で使う自機の体の中心と、体を囲む楕円
 		specialPlayerCenterOffset_ = static_cast<float>(sg["centerOffset"].AsDouble(specialPlayerCenterOffset_));
+		// ボス戦で浮く高さと時間
+		specialBossLiftHeight_   = static_cast<float>(sg["bossLiftHeight"].AsDouble(specialBossLiftHeight_));
+		specialBossLiftRiseTime_ = static_cast<float>(sg["bossLiftRiseTime"].AsDouble(specialBossLiftRiseTime_));
+		specialBossLiftFallTime_ = static_cast<float>(sg["bossLiftFallTime"].AsDouble(specialBossLiftFallTime_));
 		specialBodyEllipseH_ = static_cast<float>(sg["bodyEllipseH"].AsDouble(specialBodyEllipseH_));
 		specialBodyEllipseV_ = static_cast<float>(sg["bodyEllipseV"].AsDouble(specialBodyEllipseV_));
 		// ゲージ UI
@@ -847,6 +858,11 @@ void StagePlayScene::SaveTuningToJson() const {
 	dmgObj["cameraShakeDuration"]   = static_cast<double>(damageCameraShakeDuration_);
 	root["damage"] = std::move(dmgObj);
 
+	JsonValue guardObj = JsonValue::MakeObject();
+	guardObj["angleDeg"]       = static_cast<double>(shieldGuardAngleDeg_);
+	guardObj["moveSpeedScale"] = static_cast<double>(shieldGuardMoveSpeedScale_);
+	root["shieldGuard"] = std::move(guardObj);
+
 	JsonValue dodgeObj = JsonValue::MakeObject();
 	dodgeObj["justWindow"]     = static_cast<double>(dodgeJustWindow_);
 	dodgeObj["iframeDuration"] = static_cast<double>(dodgeIFrameDuration_);
@@ -932,6 +948,9 @@ void StagePlayScene::SaveTuningToJson() const {
 	sgObj["meleeLateRate"]   = static_cast<double>(meleeLateGaugeRate_);
 	stormLock_.SaveTuning(sgObj);
 	sgObj["centerOffset"] = static_cast<double>(specialPlayerCenterOffset_);
+	sgObj["bossLiftHeight"]   = static_cast<double>(specialBossLiftHeight_);
+	sgObj["bossLiftRiseTime"] = static_cast<double>(specialBossLiftRiseTime_);
+	sgObj["bossLiftFallTime"] = static_cast<double>(specialBossLiftFallTime_);
 	sgObj["bodyEllipseH"] = static_cast<double>(specialBodyEllipseH_);
 	sgObj["bodyEllipseV"] = static_cast<double>(specialBodyEllipseV_);
 	// ゲージ UI
@@ -1629,7 +1648,8 @@ void StagePlayScene::UpdateJustDodgeCounterAction(float dt)
 					jdActionPhaseTimer_ = 0.0f;
 				}
 			} else if (jdActionPhase_ == JdActionPhase::Active) {
-				if (!meleeCombo_.IsLocked()) {
+				// 技のクリップが待機の姿勢へ戻り始めたら（無ければスキが明けたら）時間停止を終えて通常の画面へ戻す
+				if (!meleeCombo_.IsLocked() || meleeCombo_.IsReturningToPose()) {
 					if (phase_ == Phase::Boss) {
 						// 戻らない：攻撃した場所（ボス背後）にそのまま留まる。
 						// 通常カメラ（BossStagePart::UpdateCamera）へ制御を戻す前に、乗っ取っていた
@@ -2553,6 +2573,21 @@ void StagePlayScene::OnImGuiTuning() {
 		}
 		ImGui::ProgressBar(specialGauge_ / (std::max)(1.0f, specialGaugeMax_), ImVec2(-1.0f, 0.0f));
 
+		// ボス戦で浮く（両方の必殺技で共通）
+		ImGui::DragFloat("Boss Lift Height",    &specialBossLiftHeight_,   0.05f, 0.0f, 20.0f, "%.2f m");
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
+		ImGui::DragFloat("Boss Lift Rise Time", &specialBossLiftRiseTime_, 0.05f, 0.0f, 5.0f, "%.2f sec");
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
+		ImGui::DragFloat("Boss Lift Fall Time", &specialBossLiftFallTime_, 0.05f, 0.0f, 5.0f, "%.2f sec");
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
+		ImGui::Text("Boss Lift: %.2f", specialBossLiftT_);
+
 		// ----- Shatterline -----
 		shatterline_.OnImGui(changed);
 
@@ -2664,6 +2699,16 @@ void StagePlayScene::OnImGuiTuning() {
 		}
 		if (ImGui::Button("Test: Take 10 Damage") && player_) {
 			OnPlayerTakeDamage(kTestDamage);
+		}
+		ImGui::SeparatorText("Shield Guard (LB / LShift)");
+		ImGui::Text("guarding: %s", shieldGuarding_ ? "yes" : "no");
+		ImGui::DragFloat("Guard Angle (deg)", &shieldGuardAngleDeg_, 1.0f, 0.0f, 180.0f, "%.0f");
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
+		}
+		ImGui::DragFloat("Guard Move Scale", &shieldGuardMoveSpeedScale_, 0.02f, 0.0f, 1.0f, "%.2f");
+		if (ImGui::IsItemDeactivatedAfterEdit()) {
+			changed = true;
 		}
 		if (player_) {
 			const HP& hp = Gameplay::Of(player_).GetHP();
@@ -3785,6 +3830,8 @@ void StagePlayScene::Update() {
 	}
 
 	UpdateBaseCamera(actions);
+	// 盾の構えは移動の速さ・射撃・近接・被弾の判定より先に決める
+	UpdateShieldGuard(actions);
 	UpdatePlayerMovement(actions);
 
 	UpdateStageEnvironment();
@@ -3974,8 +4021,30 @@ void StagePlayScene::UpdateStagePhase(InputActionMap* actions) {
 	}
 }
 
+// ボス戦の必殺技の間は浮く：割合を進めて、地上の移動が床に戻した高さに足す
+void StagePlayScene::ApplySpecialBossLift(float dt) {
+	// 必殺技の間は浮き、終わったら降りる。割合はなめらかに（両端で速さ 0）
+	const float duration = specialActive_ ? specialBossLiftRiseTime_ : specialBossLiftFallTime_;
+	const float target = specialActive_ ? 1.0f : 0.0f;
+	if (duration <= kTinyEpsilon) {
+		specialBossLiftT_ = target;
+	} else if (specialActive_) {
+		specialBossLiftT_ = (std::min)(specialBossLiftT_ + dt / duration, target);
+	} else {
+		specialBossLiftT_ = (std::max)(specialBossLiftT_ - dt / duration, target);
+	}
+	const float t = specialBossLiftT_;
+	const float lift = specialBossLiftHeight_ * t * t * (kSmoothStepCubicCoeff - 2.0f * t);
+	// 地上の移動（UpdatePlayerGroundMovement）が毎フレーム高さを床に戻すので、浮く分を足すだけでよい
+	Vector3 pos = player_->GetTranslate();
+	pos.y += lift;
+	player_->SetTranslate(pos);
+}
+
 // 段階が変わったフレームに 1 回：前の段階の片付けと、次の段階に入る処理
 void StagePlayScene::OnStagePhaseChanged() {
+	// 必殺技で浮いた高さはフェーズをまたがない
+	specialBossLiftT_ = 0.0f;
 	// 飛行ユニットの技はフェーズをまたがない（スローは戻し、ファンネル・バリアは消す。クールタイムも 0）
 	if (flightUnit_) {
 		flightUnit_->Reset();
@@ -4053,6 +4122,19 @@ void StagePlayScene::UpdateBossBattle() {
 	// 自機の死亡演出の間、ボスは今の攻撃を終えたら次の行動を選ばない（19 番 G3。プレビューが終われば戻る）
 	bossStage_->SetBossStandDown(IsPlayerDying());
 	bossStage_->Update(GetScaledDeltaTime(TimeGroup::World));
+	// ボスの弾は闘技場から出たら消す（遠くまで残ると Storm Lock の雷がそちらへ吸われていた。2026-11-30 ユーザー）
+	{
+		std::vector<const IImGuiEditable*> outside;
+		ForEachEnemyBullet([&](PrimitiveInstance* bullet) {
+			const Vector3* p = bullet ? bullet->GetEditableTranslate() : nullptr;
+			if (p && bossStage_->IsOutsideArena(*p)) {
+				outside.push_back(bullet);
+			}
+		});
+		for (const IImGuiEditable* bullet : outside) {
+			KillBullet(bullet);
+		}
+	}
 	// 必殺技 GravityOrb（段取りはボスの攻撃ステートが始める。終わった後も消えていく破片と閃光のために回す）
 	if (gravityOrb_) {
 		gravityOrb_->Update(GetScaledDeltaTime(TimeGroup::World));
@@ -4213,6 +4295,9 @@ void StagePlayScene::UpdateBossPlayerMovement(InputActionMap* actions, const Vec
 	}
 	if (!jdMeleeCameraActive_) {
 		bossStage_->UpdatePlayerGroundMovement(player_, dt, groundMove);
+	} else {
+		// 近接派生のワープが位置を直接書く間は浮かせない
+		specialBossLiftT_ = 0.0f;
 	}
 	// 自機のアニメの走りの向き（PlayerAnimPart が待機・走り 4 方向を選ぶ）
 	playerAnimGroundMove_ = jdMeleeCameraActive_ ? Vector2{ 0.0f, 0.0f } : GroundMoveToPlayerLocal(groundMove);
@@ -4228,6 +4313,9 @@ void StagePlayScene::UpdateBossPlayerMovement(InputActionMap* actions, const Vec
 	// 大技のスーパーアーマー中は吹き飛ばないので、ボスの体にめり込まないよう水平に押し出す
 	if (meleeCombo_.HasSuperArmor()) {
 		PushPlayerOutOfBoss();
+	}
+	if (!jdMeleeCameraActive_) {
+		ApplySpecialBossLift(dt);
 	}
 	const Vector3 bWorldPos = player_->GetTranslate();
 
@@ -4250,6 +4338,23 @@ void StagePlayScene::UpdateBossPlayerFacing(const Vector2& moveDelta, const Vect
 	// ・ジャスト回避スロー中：攻撃元（ボス）方向へ向く。
 	// ・射撃中・精密射撃中（aimFacing）：カメラの向き（地面に沿った前＝弾の飛ぶ向き）を向く。
 	// ・通常時：移動入力方向を向く（入力が無ければ直前の向きを保持）。
+	// ・必殺技の間：浮く割合に合わせて、始めた時の向きからカメラの向き（地面に沿った前）へゆっくり回る。上下は変えない
+	//   （必殺技はカメラの向きへ撃つ。2026-11-30 ユーザー）
+	if (specialActive_ && bossStage_) {
+		Vector3 gfwd, gright;
+		bossStage_->ComputeGroundBasis(gfwd, gright);
+		float d = std::atan2(gfwd.x, gfwd.z) - specialBossFacingStartYaw_;
+		while (d > kPi) {
+			d -= kTwoPi;
+		}
+		while (d < -kPi) {
+			d += kTwoPi;
+		}
+		const float t = specialBossLiftT_;
+		bossFacingYaw_ = specialBossFacingStartYaw_ + d * t * t * (kSmoothStepCubicCoeff - 2.0f * t);
+		bossFacingInit_ = true;
+		return;
+	}
 	float targetYaw = bossFacingYaw_;
 	bool  hasTarget  = false;
 	if (justDodgeCounterActive_) {
@@ -5169,7 +5274,8 @@ void StagePlayScene::UpdatePlayerFacing(const Vector3& desiredTarget) {
 	} else if (specialActive_) {
 		// 必殺技中はレティクル追従を止め、正面（+Z）でどっしり構える。
 		// （きょろきょろ防止＋発射時に向きが崩れるのを防ぐ。大技を構えて撃つ演出）
-		player_->SetRotate(specialFirmFacing_);
+		// ボス戦はカメラの向きへ回っていく向き（UpdateBossPlayerFacing）
+		player_->SetRotate(phase_ == Phase::Boss ? Vector3{ 0.0f, bossFacingYaw_, 0.0f } : specialFirmFacing_);
 	} else if (IsPlayerDying()) {
 		// 死亡演出の間は向きを止める（カメラが寄って見上げると、画面基準のレティクルの向きがつられて動くため）
 	} else if (IsCloudTopIntroActive()) {
@@ -5320,8 +5426,9 @@ void StagePlayScene::UpdateShooting(InputActionMap* actions, bool gameFrozen) {
 	}
 
 	// Fire 押下で発射（チャージ状態でも即発射、または連射）
+	// 盾を構えている間は撃てない
 	if (firePressed && fireTimer_ <= 0.0f && shootLockoutTimer_ <= 0.0f
-		&& !meleeCombo_.IsLocked() && player_) {
+		&& !meleeCombo_.IsLocked() && !shieldGuarding_ && player_) {
 		FirePlayerShot();
 	}
 }
@@ -5513,8 +5620,9 @@ void StagePlayScene::UpdateCombatAndSpecial(InputActionMap* actions, float world
 	// 派生中も Player dt で必ず呼ぶ必要がある。
 	if (!gameFrozen || jdMeleeCameraActive_) {
 		const float dtP = GetScaledDeltaTime(TimeGroup::Player);
-		// 分身カウンターの選択中・派生中は通常の近接入力を受け付けない（派生が確定したフレームの二重発動を防ぐ）
-		meleeCombo_.Update(actions, dtP, !(justDodgeCounterActive_ || jdSelecting_));
+		// 分身カウンターの選択中・派生中は通常の近接入力を受け付けない（派生が確定したフレームの二重発動を防ぐ）。
+		// 盾を構えている間も近接は出せない
+		meleeCombo_.Update(actions, dtP, !(justDodgeCounterActive_ || jdSelecting_ || shieldGuarding_));
 	}
 
 	// 弾の進行と寿命処理（World 時間軸で動かす）
@@ -6045,8 +6153,15 @@ void StagePlayScene::SyncPlayerAnim(float dt) {
 	playerAnim_.SetRailGlide(mode == PlayerAnimMode::Rail && charged);
 	playerAnim_.SetGroundMove(mode == PlayerAnimMode::Ground ? playerAnimGroundMove_ : Vector2{ 0.0f, 0.0f });
 	playerAnim_.SetHeld(PlayerAnimState::PrecisionAim, precisionHeld_);
-	// 必殺技：Storm Lock は発動中ずっと、Shatterline は段（構え → 振り抜き → 硬直）ごと
-	playerAnim_.SetHeld(PlayerAnimState::StormLock, specialActive_ && equippedSpecial_ == SpecialKind::StormLock);
+	playerAnim_.SetHeld(PlayerAnimState::ShieldGuard, shieldGuarding_);
+	// 必殺技：どちらも段ごと（Shatterline は構え → 一閃〈崩壊も〉 → 硬直。今はどの段も堂々とした立ち姿勢）
+	// Storm Lock：バリアと終わりは立ち姿勢、ロックオン＋チャージは右手で払って溜める、一斉発射は両腕を広げる
+	const StormLockPart::PoseStage lockStage = (specialActive_ && equippedSpecial_ == SpecialKind::StormLock)
+		? stormLock_.GetPoseStage() : StormLockPart::PoseStage::None;
+	playerAnim_.SetHeld(PlayerAnimState::StormLock,
+		lockStage == StormLockPart::PoseStage::Barrier || lockStage == StormLockPart::PoseStage::End);
+	playerAnim_.SetHeld(PlayerAnimState::StormLockLock, lockStage == StormLockPart::PoseStage::Lock);
+	playerAnim_.SetHeld(PlayerAnimState::StormLockFire, lockStage == StormLockPart::PoseStage::Fire);
 	const ShatterlinePart::PoseStage stage = (specialActive_ && equippedSpecial_ == SpecialKind::Shatterline)
 		? shatterline_.GetPoseStage() : ShatterlinePart::PoseStage::None;
 	playerAnim_.SetHeld(PlayerAnimState::ShatterlineCharge, stage == ShatterlinePart::PoseStage::Charge);
@@ -6439,10 +6554,12 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 	wasInvincible_ = invincible;
 
 	// ----- 敵攻撃との接触判定（敵弾＋突進）-----
-	// ジャスト回避中は完全スルー。それ以外は、回避ジャスト窓内の接触＝ジャスト回避成立、
+	// ジャスト回避中は回避できる攻撃をスルー。それ以外は、回避ジャスト窓内の接触＝ジャスト回避成立、
 	// 各種無敵中＝ダメージ無効、いずれでもなければ通常被弾。死亡演出の間は当たらない。
+	// 回避できない攻撃（DamageDealer::dodgeable=false。ボスの必殺技）は無敵・バリア・ガードのどれも効かない。
+	// ガード・ジャスト回避・バリア・被弾のどれかで処理した攻撃は ConsumeEnemyAttack で消し、同じ攻撃が続けて当たらないようにする
 	const bool stageClearing = (phase_ == Phase::Boss && clearSeq_.IsActive());
-	if (!justInv && !IsPlayerDying() && !stageClearing) {
+	if (!IsPlayerDying() && !stageClearing) {
 		const Vector3 playerPos = player_->GetTranslate();
 
 		// 敵弾の当たり判定はプレハブのカプセル。中心・軸は UpdatePlayerColliderPose が決めたもの（デバッグ描画と同じ）
@@ -6456,13 +6573,30 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 		bool            hitFound = false;
 		int             incomingDamage = 0;
 		PrimitiveInstance* hitBullet = nullptr; // 当たった敵弾
+		PrimitiveInstance* hitVolume = nullptr; // 当たった弾以外の判定ボリューム（BossMeleeHit 等）
 		IImGuiEditable* attacker = nullptr; // ジャスト演出のハイライト対象
 		bool            heavyHit = false;   // 近接系の判定ボリューム（ボス戦のノックバックを大きくする）
 		Vector3         hitSourcePos = playerPos; // ノックバックの押し出し元
+		bool            hitGuardable = true;      // 当たった攻撃の性質（DamageDealer）
+		bool            hitDodgeable = true;
+		bool            hitJustDodgeable = true;
+
+		// ジャスト回避中は回避できる攻撃を探さない（回避できない攻撃だけ当たる）
+		const auto passesThrough = [justInv](const DamageDealer& dd) {
+			return justInv && dd.dodgeable;
+		};
+		const auto takeProps = [&](const DamageDealer& dd) {
+			hitGuardable = dd.guardable;
+			hitDodgeable = dd.dodgeable;
+			hitJustDodgeable = dd.justDodgeable;
+		};
 
 		// 敵弾（最初に当たった 1 発だけを見る）
 		ForEachEnemyBullet([&](PrimitiveInstance* bullet) {
 			if (hitFound) {
+				return;
+			}
+			if (passesThrough(Gameplay::Of(bullet).GetDamageDealer())) {
 				return;
 			}
 			const Vector3* bp = bullet->GetEditableTranslate();
@@ -6477,6 +6611,7 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 					incomingDamage = kDefaultContactDamage;
 				}
 				hitBullet = bullet;
+				takeProps(Gameplay::Of(bullet).GetDamageDealer());
 				// 弾の発射元は不明なので画面上最近の敵を演出対象にする。ただしボスは Enemy タグ
 				// ではないため nearestEnemy_ が更新されず、STG時代の破棄済みポインタが残ったまま
 				// になりうる（ダングリング参照でクラッシュする）。ボス戦はボス本体を直接使う。
@@ -6499,6 +6634,9 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 				if (!ctrl.IsContactDamageActive() || !ctrl.GetEntity()) {
 					return;
 				}
+				if (passesThrough(Gameplay::Of(ctrl.GetEntity()).GetDamageDealer())) {
+					return;
+				}
 				IImGuiEditable* e = ctrl.GetEntity();
 				const Vector3* ep = e->GetEditableTranslate();
 				if (!ep) {
@@ -6516,6 +6654,8 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 					}
 					attacker = e;
 					hitSourcePos = *ep;
+					// 敵の本体は消せないので消費はしない（同じ敵が続けて当たらないのは被弾無敵に任せる）
+					takeProps(Gameplay::Of(e).GetDamageDealer());
 					hitFound = true;
 				}
 			});
@@ -6538,6 +6678,9 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 					if (!vc.enabled) {
 						continue;
 					}
+					if (passesThrough(Gameplay::Of(p.get()).GetDamageDealer())) {
+						continue;
+					}
 					CollisionGeometry::WorldData vw;
 					if (!CollisionGeometry::TryGetWorldData(p.get(), vc, vw)) {
 						continue;
@@ -6557,6 +6700,8 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 					if (src) {
 						hitSourcePos = *src;
 					}
+					hitVolume = p.get();
+					takeProps(Gameplay::Of(p.get()).GetDamageDealer());
 					heavyHit = true;
 					hitFound = true;
 					break;
@@ -6566,17 +6711,22 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 
 		// 防御系のバリア（RB）が張られている間は、バリアが受ける（ジャスト回避もダメージも起きない。20 番 §3.2）
 		// 回避中でも先にバリアが受ける（バリアの間はジャスト回避が起きない）。被弾無敵・必殺技の無敵の間は減らさない
-		if (hitFound && !dmgInv && !specialInv && flightUnit_ &&
+		// 回避できない攻撃（ボスの必殺技）はバリアも通る。ガード不能の攻撃は受けられる
+		if (hitFound && hitDodgeable && !dmgInv && !specialInv && flightUnit_ &&
 			flightUnit_->TryAbsorbHit(DifficultyProfile::ScaleInt(incomingDamage, GetGameSession()->GetDifficultyProfile()->GetDamageScale()))) {
-			if (hitBullet) {
-				KillBullet(hitBullet);
-			}
+			ConsumeEnemyAttack(hitBullet, hitVolume);
 			hitFound = false;
 		}
 
-		// 近接の技の前方ガード（24 番 §8。Y1 の盾を構えた突進）：正面から守る角度の内側で受けた攻撃は通さない（弾は消す）
+		// 近接の技の前方ガード（24 番 §8。Y1 の盾を構えた突進）：正面から守る角度の内側で受けた攻撃は通さない（攻撃は消す）
+		// ガード不能の攻撃（DamageDealer::guardable=false）は通す。
+		// 盾の構え（LB / LShift）も同じ決まりで守る。両方の時は広い方の角度
 		float guardAngleDeg = 0.0f;
-		if (hitFound && meleeCombo_.IsGuarding(guardAngleDeg)) {
+		const bool meleeGuard = meleeCombo_.IsGuarding(guardAngleDeg);
+		if (shieldGuarding_) {
+			guardAngleDeg = meleeGuard ? (std::max)(guardAngleDeg, shieldGuardAngleDeg_) : shieldGuardAngleDeg_;
+		}
+		if (hitFound && hitGuardable && (meleeGuard || shieldGuarding_)) {
 			Vector3 front{};
 			if (phase_ == Phase::Boss) {
 				front = { std::sin(bossFacingYaw_), 0.0f, std::cos(bossFacingYaw_) };
@@ -6596,8 +6746,12 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 				|| ((toSource.x * front.x + toSource.y * front.y + toSource.z * front.z) / (srcLen * frontLen)
 					>= std::cos(DegToRad(guardAngleDeg)));
 			if (inFront) {
-				if (hitBullet) {
-					KillBullet(hitBullet);
+				ConsumeEnemyAttack(hitBullet, hitVolume);
+				// ボス戦の地上は攻撃元から離れる向きへ少し下がる（レールの間は位置をレールが決めるので下がらない）
+				float pushDistance = 0.0f;
+				float pushTime = 0.0f;
+				if (phase_ == Phase::Boss && bossStage_ && meleeCombo_.GetGuardPushback(pushDistance, pushTime)) {
+					bossStage_->ApplyGuardPushback(hitSourcePos, pushDistance, pushTime);
 				}
 				if (IsShieldBeamVisible()) {
 					beamShield_->Flash(1.0f);
@@ -6609,15 +6763,13 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 		if (hitFound) {
 			const float justWindow = dodgeJustWindow_ + (flightUnit_ ? flightUnit_->GetJustDodgeWindowBonus() : 0.0f)
 				+ meleeCombo_.GetBuffJustWindowAdd();
-			if (dodgeActive_ && dodgeTimer_ <= justWindow) {
-				// ジャスト回避成立（スロー＋演出＋回復ストック＋スコア）
+			if (hitDodgeable && hitJustDodgeable && dodgeActive_ && dodgeTimer_ <= justWindow) {
+				// ジャスト回避成立（スロー＋演出＋回復ストック＋スコア）。演出が終わった後に同じ攻撃が当たらないよう攻撃は消す
 				TriggerJustDodge(attacker);
 				dodgeActive_ = false; // 回避無敵を消費し、以降はジャスト無敵へ移行
-				if (hitBullet) {
-					KillBullet(hitBullet);
-				}
-			} else if (dodgeInv || dmgInv || specialInv) {
-				// 無敵中：ダメージ無効（弾はそのまま通過＝既存の被弾無敵と同様）
+				ConsumeEnemyAttack(hitBullet, hitVolume);
+			} else if (hitDodgeable && (dodgeInv || dmgInv || specialInv)) {
+				// 無敵中：ダメージ無効（弾はそのまま通過＝既存の被弾無敵と同様）。回避できない攻撃には無敵が効かない
 			} else {
 				// 通常被弾（敵の攻撃のダメージに純度の倍率。19 番 §5）。防御系の常時の軽減もここで掛ける
 				int damage = DifficultyProfile::ScaleInt(incomingDamage, GetGameSession()->GetDifficultyProfile()->GetDamageScale());
@@ -6631,7 +6783,7 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 				if (IsShieldBeamVisible()) {
 					beamShield_->Flash(1.0f);
 				}
-				OnPlayerTakeDamage(damage);
+				OnPlayerTakeDamage(damage, !hitDodgeable);
 				// ボス戦：攻撃元から離れる向きへノックバック（弾=小 / 近接=大）。大技のスーパーアーマー中は吹き飛ばない
 				if (phase_ == Phase::Boss && bossStage_ && !meleeCombo_.HasSuperArmor()) {
 					bossStage_->ApplyKnockback(hitSourcePos, heavyHit);
@@ -6641,9 +6793,8 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 					? static_cast<IImGuiEditable*>(hitBullet)
 					: attacker;
 				PlayHitEffects(atkPrefab, player_, player_->GetTranslate());
-				if (hitBullet) {
-					KillBullet(hitBullet);
-				}
+				// 1 つの攻撃が当たるのは 1 回だけ（回避できない攻撃は被弾無敵で止まらないので、ここで消さないと毎フレーム当たる）
+				ConsumeEnemyAttack(hitBullet, hitVolume);
 			}
 		}
 	}
@@ -6664,12 +6815,28 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 	}
 }
 
-void StagePlayScene::OnPlayerTakeDamage(int damageAmount) {
+void StagePlayScene::ConsumeEnemyAttack(PrimitiveInstance* bullet, PrimitiveInstance* volume) {
+	if (bullet) {
+		KillBullet(bullet);
+	}
+	// 判定ボリュームの破棄はボスの行動が持っているので、ここでは判定だけ止める
+	if (volume) {
+		Gameplay::Of(volume).GetCollider().enabled = false;
+	}
+}
+
+void StagePlayScene::OnPlayerTakeDamage(int damageAmount, bool ignoreInvincibility) {
 	if (!player_) {
 		return;
 	}
 
-	Gameplay::Of(player_).GetHP().TakeDamage(damageAmount);
+	HP& hp = Gameplay::Of(player_).GetHP();
+	// 無敵の間は RefreshPlayerHpInvincibility が HP.enabled を切っているので、回避できない攻撃はここで受けられるようにする。
+	// 被弾無敵が始まるので、次のフレームの RefreshPlayerHpInvincibility でまた切れる
+	if (ignoreInvincibility) {
+		hp.enabled = true;
+	}
+	hp.TakeDamage(damageAmount);
 	SoundManager::GetInstance()->Play2DSound("se_player_damage");
 	// 大技のスーパーアーマー中はひるまない（被弾のアニメで技のクリップを止めない。ダメージはそのまま）
 	if (!meleeCombo_.HasSuperArmor()) {
@@ -6699,16 +6866,17 @@ float StagePlayScene::GetGravityOrbGroundY() const {
 }
 
 void StagePlayScene::OnGravityOrbPlayerHit(float damageRatio) {
-	// 死亡演出の間は追い打ちしない。回避の無敵では避けられない（盾の岩に隠れる技なので）
+	// 死亡演出の間は追い打ちしない。ボスの必殺技なので、回避・被弾・自機の必殺技の無敵では避けられない（盾の岩に隠れる技）。
+	// 無敵の間は HP.enabled が切られているので、enabled は見ずに無敵を無視して受ける
 	if (!player_ || IsPlayerDying()) {
 		return;
 	}
 	const HP& hp = Gameplay::Of(player_).GetHP();
-	if (!hp.enabled || hp.maxHP <= 0) {
+	if (hp.maxHP <= 0) {
 		return;
 	}
 	const int damage = (std::max)(1, static_cast<int>(std::ceil(static_cast<float>(hp.maxHP) * damageRatio)));
-	OnPlayerTakeDamage(damage);
+	OnPlayerTakeDamage(damage, true);
 }
 
 void StagePlayScene::ShakeGravityOrbCamera(float intensity, float duration) {
@@ -6878,9 +7046,9 @@ void StagePlayScene::UpdateSpecialMove(InputActionMap* actions, float dt) {
 		specialCooldownTimer_ = (std::max)(0.0f, specialCooldownTimer_ - dt);
 	}
 
-	// 全能モード（タイトルで F9）：ゲージは常に満タン・クールタイム無し
+	// 全能モード（タイトルで F9）と Debug：ゲージは常に満タン・クールタイム無し
 	const bool showcase = AttractMode::GetInstance()->IsShowcase();
-	if (showcase) {
+	if (IsSpecialUnlimited()) {
 		specialGauge_ = specialGaugeMax_;
 		specialCooldownTimer_ = 0.0f;
 	}
@@ -6894,7 +7062,8 @@ void StagePlayScene::UpdateSpecialMove(InputActionMap* actions, float dt) {
 	}
 
 	// 種別ごとの専用キーで両方を別々に出せるよう分離する（本来は装備制で共通ボタン）。Debug と全能モードだけ。
-	// Shatterline = G キー / 左スティック押し込み(L3)。Storm Lock = 既存 Ultimate(F/R3)。
+	// Shatterline = G キー / 十字キー上。Storm Lock = 既存 Ultimate(F/L3)。
+	// （2026-11-30 Ultimate を L3 へ移したので、Shatterline のパッド側を L3 から十字キー上へ）
 #ifdef _DEBUG
 	const bool separateKeys = true;
 #else
@@ -6905,14 +7074,14 @@ void StagePlayScene::UpdateSpecialMove(InputActionMap* actions, float dt) {
 		auto* pad = GetInput()->GetController();
 		const bool shatterlineKey =
 			(kb && kb->TriggerKey(DIK_G)) ||
-			(pad && pad->IsConnected() && pad->IsButtonTriggered(XINPUT_GAMEPAD_LEFT_THUMB));
+			(pad && pad->IsConnected() && pad->IsButtonTriggered(XINPUT_GAMEPAD_DPAD_UP));
 		if (shatterlineKey) {
 			TryTriggerSpecial(SpecialKind::Shatterline);
 			return;
 		}
 	}
 
-	// 通常：Ultimate(F/R3) で装備中の必殺技を発動。全能モードは G で Shatterline を撃つと装備が替わるので、F は Storm Lock に固定する
+	// 通常：Ultimate(F/L3) で装備中の必殺技を発動。全能モードは G で Shatterline を撃つと装備が替わるので、F は Storm Lock に固定する
 	if (actions->IsTriggered(static_cast<int>(Action::Ultimate))) {
 		TryTriggerSpecial(showcase ? SpecialKind::StormLock : equippedSpecial_);
 	}
@@ -6925,9 +7094,17 @@ void StagePlayScene::SetEquippedSpecial(SpecialKind k) {
 	specialGauge_ = (std::min)(specialGauge_, specialGaugeMax_);
 }
 
+bool StagePlayScene::IsSpecialUnlimited() const {
+#ifdef _DEBUG
+	return true;
+#else
+	return AttractMode::GetInstance()->IsShowcase();
+#endif
+}
+
 void StagePlayScene::TryTriggerSpecial(SpecialKind k) {
-	// 全能モードはゲージ・クールタイムを見ない（装備中と違う種別は上限が違うので、満タンでも足りないことがある）
-	if (!AttractMode::GetInstance()->IsShowcase()) {
+	// 全能モードと Debug はゲージ・クールタイムを見ない（装備中と違う種別は上限が違うので、満タンでも足りないことがある）
+	if (!IsSpecialUnlimited()) {
 		if (specialCooldownTimer_ > 0.0f) { // クールタイム中は発動不可
 			return;
 		}
@@ -6946,6 +7123,8 @@ void StagePlayScene::TriggerSpecialMove() {
 void StagePlayScene::TriggerSpecialMove(SpecialKind k) {
 	// 発動した種別を装備中に同期（デバッグキーで別種別を撃った場合に合わせる）
 	SetEquippedSpecial(k);
+	// ボス戦：ここからカメラの向きへ回り始める（UpdateBossPlayerFacing）
+	specialBossFacingStartYaw_ = bossFacingYaw_;
 
 	specialActive_      = true;
 	SoundManager::GetInstance()->Play2DSound("se_special");
@@ -7093,6 +7272,8 @@ void StagePlayScene::UpdateFlightUnit(InputActionMap* actions) {
 	const bool triggered = actions && actions->IsTriggered(static_cast<int>(Action::FlightSkill));
 	// World が止まっている間（エディタの一時停止・ヒットストップ・必殺技の止め）は技・支援射撃・クールタイムも止める。
 	// 飛行ユニットは UI の時間で進むので、止めないと止まった World に支援射撃の弾が積もる
+	// 全能モードと Debug はクールタイム無し
+	flightUnit_->SetAlwaysReady(IsSpecialUnlimited());
 	if (GetTimeScale(TimeGroup::World) > 0.0f) {
 		flightUnit_->Update(GetScaledDeltaTime(TimeGroup::UI), triggered, canAct, timeTaken);
 	}
@@ -7258,7 +7439,16 @@ bool StagePlayScene::IsShieldBeamVisible() const {
 
 float StagePlayScene::ShieldMoveSpeedScale() const {
 	const ShieldDef* sd = GetGameSession()->GetLoadoutState()->GetShield();
-	return sd ? sd->moveSpeedScale : 1.0f;
+	const float equipScale = sd ? sd->moveSpeedScale : 1.0f;
+	return equipScale * (shieldGuarding_ ? shieldGuardMoveSpeedScale_ : 1.0f);
+}
+
+void StagePlayScene::UpdateShieldGuard(InputActionMap* actions) {
+	// 構えられるのは STG とボス戦の操作中だけ。回避・近接・必殺技・ジャスト回避・死亡の間は構えない（押していても解く）
+	const bool playable = (phase_ == Phase::Rail || phase_ == Phase::Boss);
+	const bool busy = IsActionLocked() || dodgeActive_ || justDodgeActive_ || gameOverTriggered_;
+	shieldGuarding_ = actions && player_ && playable && !busy
+		&& actions->IsPressed(static_cast<int>(Action::ShieldGuard));
 }
 
 void StagePlayScene::CollectOnScreenEnemies(std::vector<IImGuiEditable*>& out) {

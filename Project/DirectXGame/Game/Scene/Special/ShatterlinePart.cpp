@@ -1003,8 +1003,17 @@ void ShatterlinePart::TrashVisual(std::unique_ptr<EffectPrimitiveRenderer>& r) {
 }
 
 void ShatterlinePart::BuildFireVisuals() {
-	// 固定発射方向（ワールド）。プレイヤーは正面構えなのでこれと整合。狙い角度とは無関係。
+	// 発射方向は自機の向きから見た beamDir_（STG は自機が正面＝ワールドのまま。ボス戦はカメラの向きへ回った自機の前）。
+	// 狙い角度とは無関係。
 	Vector3 d = beamDir_;
+	if (IImGuiEditable* player = host_->GetPlayer()) {
+		if (const Vector3* r = player->GetEditableRotate()) {
+			// 自機の yaw（前 = (sin, cos)）で Y 軸まわりに回す
+			const float s = std::sin(r->y);
+			const float c = std::cos(r->y);
+			d = { d.x * c + d.z * s, d.y, -d.x * s + d.z * c };
+		}
+	}
 	const float len = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
 	beamFireDir_ = (len > kMinNormalizeLength) ? Vector3{ d.x / len, d.y / len, d.z / len } : Vector3{ 0.0f, 0.0f, 1.0f };
 	const Vector3 player  = host_->GetSpecialPlayerCenter();

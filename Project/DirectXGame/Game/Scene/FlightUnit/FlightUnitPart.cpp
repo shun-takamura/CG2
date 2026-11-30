@@ -289,6 +289,9 @@ void FlightUnitPart::Update(float dt, bool triggered, bool canAct, bool timeTake
 		cooldownTimer_ = s->GetCooldown();
 	}
 	wasActive_ = active;
+	if (alwaysReady_) {
+		cooldownTimer_ = 0.0f;
+	}
 	if (!active && cooldownTimer_ > 0.0f) {
 		cooldownTimer_ -= dt;
 		if (cooldownTimer_ <= 0.0f) {

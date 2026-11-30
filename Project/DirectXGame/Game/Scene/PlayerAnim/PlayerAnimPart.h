@@ -26,9 +26,11 @@ enum class PlayerAnimState : int {
 	ChargeHold,          // チャージ中（ボス戦だけ。STG は滑空がチャージの見た目）
 	PrecisionAim,        // 精密射撃の構え
 	ShieldGuard,         // 盾を構える（構える操作は今は無い。D で呼ぶ所を決める）
-	StormLock,           // Storm Lock の発動中
+	StormLock,           // Storm Lock のバリア・終わり（堂々とした立ち姿勢）
+	StormLockLock,       // Storm Lock のロックオン＋チャージ（右手で左から右へ払って下ろし、立ったまま溜める）
+	StormLockFire,       // Storm Lock の一斉発射（両腕を T ポーズから 45° 下げて手のひらを前へ）
 	ShatterlineCharge,   // Shatterline の構え
-	ShatterlineSlash,    // Shatterline の振り抜き（崩壊の間も）
+	ShatterlineSlash,    // Shatterline の一閃（崩壊の間も）
 	ShatterlineRecover,  // Shatterline の硬直
 	// ----- 1 回きり -----
 	Shoot,               // 通常の射撃

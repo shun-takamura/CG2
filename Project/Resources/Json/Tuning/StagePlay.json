@@ -434,6 +434,10 @@
     "cameraShakeIntensity": 0.11999999731779099,
     "cameraShakeDuration": 0.25
   },
+  "shieldGuard": {
+    "angleDeg": 60,
+    "moveSpeedScale": 0.5
+  },
   "dodge": {
     "justWindow": 0.15000000596046448,
     "iframeDuration": 0.40000000596046448,
@@ -535,7 +539,7 @@
     "shatterlineFragSatBoost": 1.6000000238418579,
     "shatterlineFragSpin": 6,
     "shatterlineFragMinScale": 0.75,
-    "shatterlineFractureSeed": 3282247032,
+    "shatterlineFractureSeed": 4038206492,
     "shatterlineFractureSeedLock": false,
     "shatterlineCellCount": 512,
     "shatterlineBreakFreeze": 0,
@@ -556,8 +560,6 @@
       1
     ],
     "dodgeGain": 8,
-    "meleeWeakGain": 3,
-    "meleeStrongGain": 2,
     "meleeLateRate": 0.5,
     "stormLockBarrierRadius": 2,
     "stormLockBarrierDuration": 3,
@@ -675,6 +677,9 @@
       1
     ],
     "centerOffset": 0,
+    "bossLiftHeight": 2.6000001430511475,
+    "bossLiftRiseTime": 0.80000001192092896,
+    "bossLiftFallTime": 0.60000002384185791,
     "bodyEllipseH": 0,
     "bodyEllipseV": 0,
     "bar": {

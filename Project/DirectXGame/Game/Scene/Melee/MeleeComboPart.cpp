@@ -170,12 +170,16 @@ namespace {
 			}
 		}
 
+		ReadFloat(n, "poseReturnTime", m.poseReturnTime);
+
 		m.guard = MeleeGuard{};
 		const JsonValue& guard = n["guard"];
 		if (guard.IsObject()) {
 			ReadFloat(guard, "start", m.guard.start);
 			ReadFloat(guard, "end", m.guard.end);
 			ReadFloat(guard, "angle", m.guard.angle);
+			ReadFloat(guard, "pushback", m.guard.pushback);
+			ReadFloat(guard, "pushbackTime", m.guard.pushbackTime);
 		}
 	}
 
@@ -209,11 +213,16 @@ namespace {
 			}
 			n["motions"] = std::move(motions);
 		}
+		if (m.poseReturnTime > 0.0f) {
+			n["poseReturnTime"] = JsonValue(static_cast<double>(m.poseReturnTime));
+		}
 		if (m.guard.end > m.guard.start) {
 			JsonValue guard = JsonValue::MakeObject();
 			guard["start"] = JsonValue(static_cast<double>(m.guard.start));
 			guard["end"] = JsonValue(static_cast<double>(m.guard.end));
 			guard["angle"] = JsonValue(static_cast<double>(m.guard.angle));
+			guard["pushback"] = JsonValue(static_cast<double>(m.guard.pushback));
+			guard["pushbackTime"] = JsonValue(static_cast<double>(m.guard.pushbackTime));
 			n["guard"] = std::move(guard);
 		}
 	}
@@ -228,6 +237,8 @@ namespace {
 	constexpr float kImGuiMoveTimeMax = 3.0f;
 	constexpr float kImGuiMotionSpeedMax = 40.0f;
 	constexpr float kImGuiGuardAngleMax = 180.0f;
+	constexpr float kImGuiGuardPushbackMax = 5.0f;
+	constexpr float kImGuiGuardPushbackTimeMax = 1.0f;
 	constexpr float kImGuiBuffScaleMax = 3.0f;
 	constexpr float kImGuiBuffTimeMax = 60.0f;
 
@@ -302,11 +313,17 @@ namespace {
 			ImGui::TreePop();
 		}
 
+		ImGui::DragFloat("Pose Return Time", &m.poseReturnTime, 0.01f, 0.0f, kImGuiMoveTimeMax, "%.2f s");
+		ImGui::TextDisabled("クリップが待機へ戻り始める時間。ジャスト回避の派生はここで時間停止を終える（0 で使わない）");
+
 		// 前方ガード
 		if (ImGui::TreeNode("Guard")) {
 			ImGui::DragFloat("Guard Start", &m.guard.start, 0.01f, 0.0f, kImGuiMoveTimeMax, "%.2f s");
 			ImGui::DragFloat("Guard End", &m.guard.end, 0.01f, 0.0f, kImGuiMoveTimeMax, "%.2f s");
 			ImGui::DragFloat("Guard Angle", &m.guard.angle, 1.0f, 0.0f, kImGuiGuardAngleMax, "%.0f deg");
+			ImGui::DragFloat("Pushback", &m.guard.pushback, 0.01f, 0.0f, kImGuiGuardPushbackMax, "%.2f m");
+			ImGui::DragFloat("Pushback Time", &m.guard.pushbackTime, 0.01f, 0.0f, kImGuiGuardPushbackTimeMax, "%.2f s");
+			ImGui::TextDisabled("ガードできた時に攻撃元から離れる向きへ下がる距離と時間（ボス戦の地上だけ）");
 			ImGui::TreePop();
 		}
 	}
@@ -643,6 +660,16 @@ bool MeleeComboPart::IsGuarding(float& outAngle) const {
 		return false;
 	}
 	outAngle = g.angle;
+	return true;
+}
+
+bool MeleeComboPart::GetGuardPushback(float& outDistance, float& outTime) const {
+	float angle = 0.0f;
+	if (!IsGuarding(angle)) {
+		return false;
+	}
+	outDistance = currentMove_.guard.pushback;
+	outTime = currentMove_.guard.pushbackTime;
 	return true;
 }
 

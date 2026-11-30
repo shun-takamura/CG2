@@ -17,7 +17,8 @@ enum class Action : int {
 	Ultimate,        // 装備中の必殺技を発動
 	FlightSkill,     // 飛行ユニットの技（RB。20_Loadout.md §4）
 	LockCamButton,   // ターゲットカメラ / ロックオンカメラ切替（短押し・長押しはシーン側で判別）
-	Pause,           // ポーズメニュー
+	ShieldGuard,     // 盾を構える（押している間。正面の攻撃を防ぐ・撃てない・移動が遅い。25_PlayerAnimClips.md）
+	Pause,          // ポーズメニュー
 	ViewToggle,      // スタート演出の一人称 ↔ 三人称（16_StageStart.md）
 	Launch,          // スタート演出の発進（機体確認が済んで LAUNCH READY のときだけ受け付ける。16_StageStart.md）
 	SkipIntro,       // スタート演出のスキップ（長押しで雲の上へ。HUB の降下・StagePlay の降下と機体確認の間。16_StageStart.md）
@@ -47,6 +48,7 @@ inline std::string_view GetActionName(Action a) {
 	case Action::Ultimate:       return "Ultimate";
 	case Action::FlightSkill:    return "FlightSkill";
 	case Action::LockCamButton:  return "LockCamButton";
+	case Action::ShieldGuard:    return "ShieldGuard";
 	case Action::Pause:          return "Pause";
 	case Action::ViewToggle:     return "ViewToggle";
 	case Action::Launch:         return "Launch";

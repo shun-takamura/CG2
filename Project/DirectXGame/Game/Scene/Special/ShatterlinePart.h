@@ -57,7 +57,7 @@ public:
 
 	/// <summary>自機のアニメの段（PlayerAnimPart の shatterlineCharge / Slash / Recover へ渡す）</summary>
 	enum class PoseStage { None, Charge, Slash, Recover };
-	/// <summary>今の段を返す（崩壊の間は振り抜いたまま＝Slash）</summary>
+	/// <summary>今の段を返す（崩壊の間も Slash）</summary>
 	/// <returns>段（発動していなければ None）</returns>
 	PoseStage GetPoseStage() const;
 

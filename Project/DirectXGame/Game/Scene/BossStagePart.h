@@ -97,6 +97,11 @@ public:
 	/// <param name="attackerPos">攻撃元の位置</param>
 	/// <param name="heavy">true は近接系（大きく）、false は弾（小さく）</param>
 	void ApplyKnockback(const Vector3& attackerPos, bool heavy);
+	/// <summary>ガードできた時の後退。attackerPos から離れる水平方向へ、決めた距離を決めた時間で下がる（その間は移動入力を無視）</summary>
+	/// <param name="attackerPos">攻撃元の位置</param>
+	/// <param name="distance">下がる距離 [m]</param>
+	/// <param name="duration">下がり切るまでの時間 [秒]</param>
+	void ApplyGuardPushback(const Vector3& attackerPos, float distance, float duration);
 	/// <summary>
 	/// プレイヤー周回・yaw/pitch 駆動の三人称カメラ。生入力を受け、感度・反転は内部で適用する。
 	/// reticle は画面中央固定運用のため、発射方向＝カメラ forward になる。
@@ -181,6 +186,10 @@ public:
 	/// <summary>闘技場の中心</summary>
 	/// <returns>足場の中心</returns>
 	const Vector3& GetArenaCenter() const { return arenaCenter_; }
+	/// <summary>位置が闘技場の外か（水平は柱の内側〈無ければ自機の出られる範囲〉＋余白、高さは海面より下）</summary>
+	/// <param name="pos">調べる位置</param>
+	/// <returns>外なら true</returns>
+	bool IsOutsideArena(const Vector3& pos) const;
 	/// <summary>海の高さ（BossArenaGeometry.json）</summary>
 	/// <returns>海面の高さ [m]</returns>
 	float GetSeaY() const { return seaY_; }
@@ -234,6 +243,9 @@ private:
 	float   knockbackDecayTime_ = 0.35f;   // ノックバック中の減速の時定数 [s]（通常移動より長く滑らせる）
 	float   knockbackDuration_  = 0.0f;    // 今回のノックバックの全長（跳ね上げの進行度に使う）
 	float   knockbackHop_       = 0.0f;    // 今回の跳ね上げ高さ
+	float   guardPushTimer_     = 0.0f;    // ガードの後退の経過時間 [s]（guardPushDuration_ に達したら終わり）
+	float   guardPushDuration_  = 0.0f;    // 今回の後退の全長 [s]（0 なら後退していない）
+	Vector2 guardPushOffset_    = { 0.0f, 0.0f }; // 今回の後退の移動量（ワールドXZ）[m]
 
 	// ボス配置
 	float   bossHeight_  = 3.4f;   // ボス中心の接地高さ（脚の分だけ高い。BossRig の bodyHeight_ と同じ）

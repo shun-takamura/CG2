@@ -181,7 +181,8 @@
           "damageScale": 2.0,
           "gaugeGain": 4.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeAfterB4.anim",
-          "clipSpeed": 1.0
+          "clipSpeed": 1.0,
+          "poseReturnTime": 0.7
         },
         {
           "holdTime": 0.6,
@@ -189,7 +190,8 @@
           "damageScale": 2.8,
           "gaugeGain": 6.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeAfterB4.anim",
-          "clipSpeed": 1.0
+          "clipSpeed": 1.0,
+          "poseReturnTime": 0.7
         },
         {
           "holdTime": 1.2,
@@ -197,7 +199,8 @@
           "damageScale": 4.0,
           "gaugeGain": 8.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeAfterB4.anim",
-          "clipSpeed": 1.0
+          "clipSpeed": 1.0,
+          "poseReturnTime": 0.7
         }
       ]
     },
@@ -210,7 +213,8 @@
           "damageScale": 2.5,
           "gaugeGain": 4.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeAfterY4.anim",
-          "clipSpeed": 1.0
+          "clipSpeed": 1.0,
+          "poseReturnTime": 1.0
         },
         {
           "holdTime": 0.6,
@@ -218,7 +222,8 @@
           "damageScale": 3.5,
           "gaugeGain": 6.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeAfterY4.anim",
-          "clipSpeed": 1.0
+          "clipSpeed": 1.0,
+          "poseReturnTime": 1.0
         },
         {
           "holdTime": 1.2,
@@ -226,7 +231,8 @@
           "damageScale": 5.0,
           "gaugeGain": 8.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeAfterY4.anim",
-          "clipSpeed": 1.0
+          "clipSpeed": 1.0,
+          "poseReturnTime": 1.0
         }
       ]
     },
@@ -320,5 +326,5 @@
     0.18,
     0.09
   ],
-  "autoChargeTime": 0.3
+  "autoChargeTime": 1.2
 }

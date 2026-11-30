@@ -350,6 +350,9 @@ bool PrefabManager::LoadFile(const std::string& filePath, PrefabDef& out) const 
 		out.hasDamageDealer = true;
 		out.damage           = static_cast<int>(ddJ["damage"].AsInt(static_cast<int64_t>(out.damage)));
 		out.attackMultiplier = static_cast<float>(ddJ["multiplier"].AsDouble(out.attackMultiplier));
+		out.guardable        = ddJ["guardable"].AsBool(out.guardable);
+		out.dodgeable        = ddJ["dodgeable"].AsBool(out.dodgeable);
+		out.justDodgeable    = ddJ["justDodgeable"].AsBool(out.justDodgeable);
 	}
 
 	// AttackPower（数値直値 or オブジェクト）
@@ -548,6 +551,9 @@ bool PrefabManager::Save(const PrefabDef& def, const std::string& filePath) {
 		JsonValue ddObj = JsonValue::MakeObject();
 		ddObj["damage"]     = static_cast<int64_t>(def.damage);
 		ddObj["multiplier"] = static_cast<double>(def.attackMultiplier);
+		ddObj["guardable"]     = def.guardable;
+		ddObj["dodgeable"]     = def.dodgeable;
+		ddObj["justDodgeable"] = def.justDodgeable;
 		root["damageDealer"] = std::move(ddObj);
 	}
 

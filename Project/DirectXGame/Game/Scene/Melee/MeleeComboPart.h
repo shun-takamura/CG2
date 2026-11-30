@@ -43,6 +43,8 @@ struct MeleeGuard {
 	float start = 0.0f;          // 技の始まりからの時間 [秒]
 	float end   = 0.0f;
 	float angle = 0.0f;          // 正面から左右それぞれ何度までを守るか [度]
+	float pushback = 0.25f;      // ガードできた時に攻撃元から離れる向きへ下がる距離 [m]（約 1/3 歩。0 で下がらない）
+	float pushbackTime = 0.12f;  // 下がり切るまでの時間 [秒]
 };
 
 /// <summary>
@@ -59,6 +61,9 @@ struct MeleeMove {
 	std::vector<MeleeExtraHit> hits;
 	std::vector<MeleeMotion> motions;  // 攻撃中の移動（重なる時は先に書いた方）
 	MeleeGuard guard;                  // 前方ガード
+	// 技の始まりから、クリップが待機の姿勢へ戻り始める時間 [秒]（0 以下なら使わない。
+	// ジャスト回避の近接派生は、ここで時間停止を終えて通常の画面へ戻す）
+	float poseReturnTime = 0.0f;
 };
 
 /// <summary>溜め攻撃の 1 段階分</summary>
@@ -149,6 +154,16 @@ public:
 	/// <param name="outAngle">守る角度 [度]（ガード中だけ書く）</param>
 	/// <returns>ガード中なら true</returns>
 	bool IsGuarding(float& outAngle) const;
+	/// <summary>いまガード中の技の、ガードできた時に下がる距離と時間</summary>
+	/// <param name="outDistance">下がる距離 [m]（ガード中だけ書く）</param>
+	/// <param name="outTime">下がり切るまでの時間 [秒]（ガード中だけ書く）</param>
+	/// <returns>ガード中なら true</returns>
+	bool GetGuardPushback(float& outDistance, float& outTime) const;
+	/// <summary>いま出している技のクリップが、待機の姿勢へ戻り始めたか（技の poseReturnTime を過ぎたか）</summary>
+	/// <returns>戻り始めていれば true（poseReturnTime が無い技は常に false）</returns>
+	bool IsReturningToPose() const {
+		return moveActive_ && currentMove_.poseReturnTime > 0.0f && moveElapsed_ >= currentMove_.poseReturnTime;
+	}
 	/// <summary>同時押しとみなす時間（RT+Y+B の見分けで、シーンが射撃を待つ時間にも使う）</summary>
 	/// <returns>時間 [秒]</returns>
 	float GetChordWindow() const { return chordWindow_; }
@@ -246,7 +261,9 @@ private:
 	float inputBuffer_ = 0.2f;   // スキの終わりからこの秒数前までの入力を覚えておく
 	float chordWindow_ = 0.06f;  // 技を出してからこの秒数以内にもう片方を押したら、出した段を取り消して溜め
 	float clipFade_    = 0.08f;  // 技のクリップへのフェード [秒]
-	float autoChargeTime_ = 0.3f; // 入力を通さない溜め（ジャスト回避の近接派生）で、溜めのクリップを速く流す時間 [秒]
+	// 入力を通さない溜め（ジャスト回避の近接派生）で、溜めのクリップを最後の段階まで流す時間 [秒]。
+	// 最後の段階の holdTime（1.2 秒）と同じなら普段の速さ、短くすると速く流す
+	float autoChargeTime_ = 1.2f;
 	std::array<MeleeMove, kMaxStage> baseB_{};
 	std::array<MeleeMove, kMaxStage> baseY_{};
 	std::vector<std::pair<std::string, MeleeMove>> routes_; // 押した順番 → 技

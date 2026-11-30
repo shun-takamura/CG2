@@ -23,6 +23,8 @@
 namespace {
 	// JSON の配列を Vector3 として読むのに要る要素数
 	constexpr size_t kVec3ComponentCount = 3;
+	// 闘技場の外とみなす水平の余白 [m]（柱の少し外まで飛んだ弾は見せてから消す）
+	constexpr float kArenaOutsideMargin = 5.0f;
 	// ボスの向きを求められなかったときのカメラの俯角 [rad]（下向き＋）
 	constexpr float kDefaultCamPitch = 0.15f;
 	// 3 次ベジェ（バーンスタイン多項式）の二項係数 3
@@ -202,6 +204,16 @@ namespace {
 		while (a < -kPi) a += kTwoPi;
 		return a;
 	}
+}
+
+bool BossStagePart::IsOutsideArena(const Vector3& pos) const {
+	if (pos.y < seaY_) {
+		return true;
+	}
+	const float radius = ((camArenaRadius_ > 0.0f) ? camArenaRadius_ : arenaRadius_) + kArenaOutsideMargin;
+	const float dx = pos.x - arenaCenter_.x;
+	const float dz = pos.z - arenaCenter_.z;
+	return dx * dx + dz * dz > radius * radius;
 }
 
 Vector3 BossStagePart::GetPlayerStartPos() const {
@@ -463,13 +475,29 @@ void BossStagePart::UpdatePlayerGroundMovement(IImGuiEditable* player, float dt,
 		tvz = 0.0f;
 		smooth = knockbackDecayTime_;
 	}
+	// ガードの後退中は入力（技の前進も）を止め、決めた距離を ease-out で動かす（速度ではなく位置で進めるので距離が狂わない）
+	Vector2 pushStep = { 0.0f, 0.0f };
+	if (guardPushDuration_ > 0.0f) {
+		const float u0 = (std::min)(guardPushTimer_ / guardPushDuration_, 1.0f);
+		guardPushTimer_ += dt;
+		const float u1 = (std::min)(guardPushTimer_ / guardPushDuration_, 1.0f);
+		const auto easeOut = [](float u) { return 1.0f - (1.0f - u) * (1.0f - u); };
+		const float k = easeOut(u1) - easeOut(u0);
+		pushStep = { guardPushOffset_.x * k, guardPushOffset_.y * k };
+		tvx = 0.0f;
+		tvz = 0.0f;
+		groundVelocity_ = { 0.0f, 0.0f };
+		if (u1 >= 1.0f) {
+			guardPushDuration_ = 0.0f;
+		}
+	}
 	const float alpha = (smooth > kTinyEpsilon) ? (1.0f - std::exp(-dt / smooth)) : 1.0f;
 	groundVelocity_.x += (tvx - groundVelocity_.x) * alpha;
 	groundVelocity_.y += (tvz - groundVelocity_.y) * alpha;
 
 	Vector3 pos = *tp;
-	pos.x += groundVelocity_.x * dt;
-	pos.z += groundVelocity_.y * dt;
+	pos.x += groundVelocity_.x * dt + pushStep.x;
+	pos.z += groundVelocity_.y * dt + pushStep.y;
 	pos.y  = groundY_ + hop;
 
 	// アリーナ円内にクランプ（端で外向き慣性をゼロ化）。
@@ -515,6 +543,36 @@ void BossStagePart::ApplyKnockback(const Vector3& attackerPos, bool heavy) {
 	knockbackTimer_ = heavy ? knockHeavyTime_ : knockLightTime_;
 	knockbackDuration_ = knockbackTimer_;
 	knockbackHop_ = heavy ? knockHeavyHop_ : knockLightHop_;
+}
+
+void BossStagePart::ApplyGuardPushback(const Vector3& attackerPos, float distance, float duration) {
+	if (!host_ || distance <= 0.0f) {
+		return;
+	}
+	IImGuiEditable* pl = host_->GetPlayer();
+	const Vector3* pp = pl ? pl->GetEditableTranslate() : nullptr;
+	if (!pp) {
+		return;
+	}
+
+	float dx = pp->x - attackerPos.x;
+	float dz = pp->z - attackerPos.z;
+	float len = std::sqrt(dx * dx + dz * dz);
+	if (len < kNearZero) {
+		// 攻撃元と重なって方向が取れないときはカメラの後ろ向きへ
+		Vector3 fwd, right;
+		ComputeGroundBasis(fwd, right);
+		dx = -fwd.x; dz = -fwd.z;
+		len = std::sqrt(dx * dx + dz * dz);
+		if (len < kNearZero) {
+			return;
+		}
+	}
+	guardPushOffset_ = { dx / len * distance, dz / len * distance };
+	guardPushTimer_ = 0.0f;
+	// 時間 0 は 1 フレームで下がり切る（割り算を避けるため最小値にそろえる）
+	guardPushDuration_ = (std::max)(duration, kTinyEpsilon);
+	groundVelocity_ = { 0.0f, 0.0f };
 }
 
 bool BossStagePart::ComputeBossYawPitch(float& outYaw, float& outPitch) const {
@@ -701,6 +759,7 @@ void BossStagePart::Reset() {
 	bossSpawned_ = false;
 	groundVelocity_ = { 0.0f, 0.0f };
 	knockbackTimer_ = 0.0f;
+	guardPushDuration_ = 0.0f;
 }
 
 void BossStagePart::SetBossStandDown(bool standDown) {

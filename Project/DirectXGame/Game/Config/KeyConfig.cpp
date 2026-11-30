@@ -128,14 +128,19 @@ void KeyConfig::ApplyHardcodedDefaults(InputActionMap& map) {
 	Set(map, Action::Heal,
 		PhysicalBinding::Keyboard(DIK_R),
 		PhysicalBinding::Gamepad(XINPUT_GAMEPAD_X));
+	// 必殺技は L3（R3 はカメラのロック、LB は盾。2026-11-30 ユーザー）
 	Set(map, Action::Ultimate,
 		PhysicalBinding::Keyboard(DIK_F),
-		PhysicalBinding::Gamepad(XINPUT_GAMEPAD_RIGHT_THUMB));
+		PhysicalBinding::Gamepad(XINPUT_GAMEPAD_LEFT_THUMB));
 	Set(map, Action::FlightSkill,
 		PhysicalBinding::Keyboard(DIK_C),
 		PhysicalBinding::Gamepad(XINPUT_GAMEPAD_RIGHT_SHOULDER));
 	Set(map, Action::LockCamButton,
 		PhysicalBinding::Keyboard(DIK_TAB),
+		PhysicalBinding::Gamepad(XINPUT_GAMEPAD_RIGHT_THUMB));
+	// スタート演出のスキップ（SkipIntro）と同じ LShift だが、スキップは演出の間しか読まないのでぶつからない
+	Set(map, Action::ShieldGuard,
+		PhysicalBinding::Keyboard(DIK_LSHIFT),
 		PhysicalBinding::Gamepad(XINPUT_GAMEPAD_LEFT_SHOULDER));
 	Set(map, Action::Pause,
 		PhysicalBinding::Keyboard(DIK_ESCAPE),
