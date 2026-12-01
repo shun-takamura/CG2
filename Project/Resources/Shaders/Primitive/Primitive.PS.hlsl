@@ -22,6 +22,9 @@ PixelOutput main(VertexOutput input)
 {
     PixelOutput output;
 
+    // 割る（Shatterline の切断）ときは捨てる側を捨てる
+    SliceClipBody(gMaterial.slice, input.worldPos, normalize(input.normal), gMaterial.cameraPos);
+
     // UV変換を適用
     float4 transformedUV = mul(float4(input.texcoord, 0.0f, 1.0f), gMaterial.uvTransform);
 
@@ -77,6 +80,9 @@ PixelOutput main(VertexOutput input)
             output.color = gMaterial.dissolveEdgeColor;
         }
     }
+
+    // 切断の溶接線（Shatterline）
+    output.color.rgb += SliceWeldGlow(gMaterial.slice, input.worldPos);
 
     return output;
 }

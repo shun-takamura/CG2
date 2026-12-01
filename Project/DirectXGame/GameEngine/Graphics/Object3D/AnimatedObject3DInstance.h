@@ -65,6 +65,9 @@ class AnimatedObject3DInstance : public IImGuiEditable {
     Matrix4x4 worldOverride_ = MakeIdentity4x4();
     Vector3 emissive_ = { 0.0f, 0.0f, 0.0f };   // SetEmissive の控え（GPU の Material は書き込み専用なので読まない）
 
+    // 切断（Shatterline の切断演出）。オブジェクトごとの CB（PS b8）
+    ObjectSliceState slice_;
+
     std::string textureFilePath_;
     std::string modelFileName_;
     std::string directoryPath_;  // ロード元 dirPath（シーンJSON保存用。明示的に SetSourcePath で設定）
@@ -253,6 +256,15 @@ public:
     /// <summary>ディゾルブを全部の部位で切る</summary>
     void ClearDissolve();
 
+    /// <summary>切断面に沿った赤熱の線を付ける（Shatterline の切断演出。毎フレーム呼んでよい）</summary>
+    /// <param name="slice">切断の設定</param>
+    void SetSlice(const SliceParams& slice);
+    /// <summary>切断を外す</summary>
+    void ClearSlice();
+    /// <summary>切断中かを返す</summary>
+    /// <returns>SetSlice してから ClearSlice していなければ true</returns>
+    bool IsSliced() const { return slice_.IsActive(); }
+
     //==============================
     // アニメーション制御
     //==============================
@@ -440,6 +452,12 @@ public:
     /// <param name="dxCore">コマンドリストの取得元</param>
     /// <param name="bloomScale">発光の倍率（発光パスのルート [2]=PS b1 のルート定数）</param>
     void DrawBloomPass(DirectXCore* dxCore, float bloomScale);
+    /// <summary>
+    /// 切断（Shatterline）の赤熱だけを発光 RT に描く（溶接線の光と切り口の色。体の色は足さない）。
+    /// 切断していなければ何もしない。メイン描画（スキニングの Dispatch）の後に呼ぶ
+    /// </summary>
+    /// <param name="dxCore">コマンドリストの取得元</param>
+    void DrawSliceBloomPass(DirectXCore* dxCore);
 
     /// <summary>
     /// 水面の反射 RT へ描く（WaterReflection::Render から呼ばれる）。Object3DInstance::DrawReflection と同じく

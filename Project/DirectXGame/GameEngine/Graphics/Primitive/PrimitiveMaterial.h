@@ -1,6 +1,7 @@
 #pragma once
 #include "Vector4.h"
 #include "Matrix4x4.h"
+#include "Material.h"  // SliceConstants
 
 // サンプラーモード値：
 //   0 = WRAP U  / WRAP V  （タイリング前提のテクスチャ）
@@ -25,4 +26,6 @@ struct PrimitiveMaterial {
     int   dissolveEdgeEnable = 0;    // アウトライン 0=無効 / 1=有効
     float dissolveEdgeWidth = 0.05f; // エッジの太さ（マスク値での幅）
     Vector4 dissolveEdgeColor = { 1.0f, 0.4f, 0.1f, 1.0f }; // エッジの発光色
+    // 切断（Shatterline の溶接線。Slice.hlsli）。HLSL の Material::slice と一致させること。既定は切断なし
+    SliceConstants slice{};
 };

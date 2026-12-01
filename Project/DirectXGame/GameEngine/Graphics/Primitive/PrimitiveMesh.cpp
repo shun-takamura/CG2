@@ -150,6 +150,9 @@ void PrimitiveMesh::Update(Camera* camera, float deltaTime) {
     materialData_->dissolveEdgeEnable = dissolveEdgeEnable_;
     materialData_->dissolveEdgeWidth = dissolveEdgeWidth_;
     materialData_->dissolveEdgeColor = dissolveEdgeColor_;
+    // 切断の溶接線（割るときは本体の CB では切らず、半分ごとの CB で描く）
+    materialData_->slice = (sliceMode_ == kSliceSplit) ? SliceConstants{} : slice_;
+    WriteSliceHalves(worldMatrix, camera);
 
     // --- Distortion 用 UV 変換の累積（通常 UV と完全に独立）。CB は歪みを描く時に作るので、累積だけは常に進める ---
     distortionUVScrollAccumulated_.x += distortionUVScrollSpeed_.x * deltaTime;
@@ -295,14 +298,6 @@ void PrimitiveMesh::Draw() {
     commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
     commandList->IASetIndexBuffer(&indexBufferView_);
 
-    // [0] VS: TransformationMatrix (b0) — メイン用CB
-    commandList->SetGraphicsRootConstantBufferView(
-        PrimitivePipeline::kRootTransform, transformResource_->GetGPUVirtualAddress());
-
-    // [1] PS: Material (b0)
-    commandList->SetGraphicsRootConstantBufferView(
-        PrimitivePipeline::kRootMaterial, materialResource_->GetGPUVirtualAddress());
-
     // [2] PS: テクスチャ（設定されている場合のみ）
     if (hasTexture_) {
         SRVManager* srvManager = PrimitivePipeline::GetInstance()->GetSRVManager();
@@ -317,9 +312,131 @@ void PrimitiveMesh::Draw() {
         commandList->SetGraphicsRootDescriptorTable(PrimitivePipeline::kRootDissolveMask, srvManager->GetGPUDescriptorHandle(maskIdx));
     }
 
+    // 割るときは半分ごとに描く
+    if (sliceMode_ == kSliceSplit && sliceMaterialData_[kSliceHalfFront]) {
+        DrawSliceHalves(commandList);
+        return;
+    }
+
+    // [0] VS: TransformationMatrix (b0) — メイン用CB
+    commandList->SetGraphicsRootConstantBufferView(
+        PrimitivePipeline::kRootTransform, transformResource_->GetGPUVirtualAddress());
+
+    // [1] PS: Material (b0)
+    commandList->SetGraphicsRootConstantBufferView(
+        PrimitivePipeline::kRootMaterial, materialResource_->GetGPUVirtualAddress());
+
     // 描画
     PEPPER_COUNT("DrawCall");
     commandList->DrawIndexedInstanced(indexCount_, 1, 0, 0, 0);
+}
+
+void PrimitiveMesh::SetSlice(const SliceParams& slice) {
+    sliceMode_ = slice.mode;
+    slice_ = MakeSliceConstants(slice);
+    if (slice.mode != kSliceSplit) {
+        return;
+    }
+    DirectXCore* dxCore = PrimitivePipeline::GetInstance()->GetDxCore();
+    for (int half = 0; half < kSliceHalfCount; ++half) {
+        sliceHalves_[half] = MakeSliceConstants(slice, half);
+        sliceMotion_[half] = slice.motion[half];
+        if (!sliceMaterialResources_[half]) {
+            sliceMaterialResources_[half] = dxCore->CreateBufferResource(sizeof(PrimitiveMaterial));
+            sliceMaterialResources_[half]->Map(0, nullptr, reinterpret_cast<void**>(&sliceMaterialData_[half]));
+            sliceTransformResources_[half] = dxCore->CreateBufferResource(sizeof(TransformationMatrix));
+            sliceTransformResources_[half]->Map(0, nullptr, reinterpret_cast<void**>(&sliceTransformData_[half]));
+        }
+    }
+}
+
+void PrimitiveMesh::DrawSliceBloomPass() {
+    if (sliceMode_ == kSliceOff || !transformResource_ || indexCount_ == 0 || vertexCount_ == 0) {
+        return;
+    }
+    const bool split = (sliceMode_ == kSliceSplit);
+    if (split && !sliceMaterialData_[kSliceHalfFront]) {
+        return;
+    }
+
+    auto* pp = PrimitivePipeline::GetInstance();
+    auto* cmd = pp->GetDxCore()->GetCommandList();
+    cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    cmd->SetGraphicsRootSignature(pp->GetRootSignature());
+    cmd->SetPipelineState(pp->GetSliceBloomPipelineState());
+    cmd->IASetVertexBuffers(0, 1, &vertexBufferView_);
+    cmd->IASetIndexBuffer(&indexBufferView_);
+    // t0 / t1 はルートシグネチャ上必須（PS は読まない）
+    SRVManager* srvManager = pp->GetSRVManager();
+    cmd->SetGraphicsRootDescriptorTable(PrimitivePipeline::kRootTexture, srvManager->GetGPUDescriptorHandle(whiteSrvIndex_));
+    cmd->SetGraphicsRootDescriptorTable(PrimitivePipeline::kRootDissolveMask, srvManager->GetGPUDescriptorHandle(whiteSrvIndex_));
+
+    if (!split) {
+        // 溶接線：本体の CB（materialData_->slice に溶接線の値が入っている）で 1 回
+        cmd->SetGraphicsRootConstantBufferView(PrimitivePipeline::kRootTransform, transformResource_->GetGPUVirtualAddress());
+        cmd->SetGraphicsRootConstantBufferView(PrimitivePipeline::kRootMaterial, materialResource_->GetGPUVirtualAddress());
+        PEPPER_COUNT("DrawCall");
+        cmd->DrawIndexedInstanced(indexCount_, 1, 0, 0, 0);
+        return;
+    }
+    // 割るとき：通常描画と同じく、半分ごとに 本体（溶接線）→ 印付け → 切り口 の順に描く
+    for (int half = 0; half < kSliceHalfCount; ++half) {
+        cmd->SetGraphicsRootConstantBufferView(PrimitivePipeline::kRootTransform, sliceTransformResources_[half]->GetGPUVirtualAddress());
+        cmd->SetGraphicsRootConstantBufferView(PrimitivePipeline::kRootMaterial, sliceMaterialResources_[half]->GetGPUVirtualAddress());
+        DrawSliceHalfPasses(cmd, pp->GetSliceBloomPipelineState(), pp->GetSliceBloomMarkPipelineState(), pp->GetSliceBloomCapPipelineState());
+    }
+}
+
+void PrimitiveMesh::ClearSlice() {
+    sliceMode_ = kSliceOff;
+    slice_ = SliceConstants{};
+}
+
+void PrimitiveMesh::WriteSliceHalves(const Matrix4x4& worldMatrix, const Camera* camera) {
+    if (sliceMode_ != kSliceSplit || !sliceMaterialData_[kSliceHalfFront]) {
+        return;
+    }
+    for (int half = 0; half < kSliceHalfCount; ++half) {
+        // マテリアルは本体と同じ値に、その半分の切断の値だけ差し替える
+        *sliceMaterialData_[half] = *materialData_;
+        sliceMaterialData_[half]->slice = sliceHalves_[half];
+        // 切り口の深度に使うカメラ（技が終わった後も割れた姿を正しく描くため毎フレーム書く）
+        if (camera) {
+            const Vector3 eye = camera->GetTranslate();
+            sliceMaterialData_[half]->slice.viewProjection = camera->GetViewProjectionMatrix();
+            sliceMaterialData_[half]->slice.eye.x = eye.x;
+            sliceMaterialData_[half]->slice.eye.y = eye.y;
+            sliceMaterialData_[half]->slice.eye.z = eye.z;
+        }
+        // 半分の動きは本体のワールド行列の後ろに掛ける（ワールドで動かす）
+        const Matrix4x4 halfWorld = Multiply(worldMatrix, sliceMotion_[half]);
+        sliceTransformData_[half]->World = halfWorld;
+        sliceTransformData_[half]->WVP = camera ? Multiply(halfWorld, camera->GetViewProjectionMatrix()) : halfWorld;
+    }
+}
+
+void PrimitiveMesh::DrawSliceHalves(ID3D12GraphicsCommandList* commandList) {
+    auto* pp = PrimitivePipeline::GetInstance();
+    ID3D12PipelineState* bodyPipelineState = pp->GetPipelineState(blendMode_, depthWrite_, cullBackface_);
+    for (int half = 0; half < kSliceHalfCount; ++half) {
+        commandList->SetGraphicsRootConstantBufferView(
+            PrimitivePipeline::kRootTransform, sliceTransformResources_[half]->GetGPUVirtualAddress());
+        commandList->SetGraphicsRootConstantBufferView(
+            PrimitivePipeline::kRootMaterial, sliceMaterialResources_[half]->GetGPUVirtualAddress());
+        DrawSliceHalfPasses(commandList, bodyPipelineState, pp->GetSliceMarkPipelineState(), pp->GetSliceCapPipelineState());
+    }
+    commandList->SetPipelineState(bodyPipelineState);
+}
+
+void PrimitiveMesh::DrawSliceHalfPasses(ID3D12GraphicsCommandList* commandList, ID3D12PipelineState* body,
+    ID3D12PipelineState* mark, ID3D12PipelineState* cap) {
+    // ① 本体 → ② 印付け（ステンシルを反転）→ ③ 切り口（印のある所だけ交点の深度で描き、印を 0 に戻す）（26 番 §3.1）
+    commandList->OMSetStencilRef(kSliceStencilRef);
+    for (ID3D12PipelineState* pso : { body, mark, cap }) {
+        commandList->SetPipelineState(pso);
+        PEPPER_COUNT("DrawCall");
+        commandList->DrawIndexedInstanced(indexCount_, 1, 0, 0, 0);
+    }
 }
 
 void PrimitiveMesh::DrawIdPass(uint32_t objectId) {
@@ -638,6 +755,7 @@ void PrimitiveMesh::CreateMaterialResource() {
     materialData_->dissolveEdgeEnable = 0;
     materialData_->dissolveEdgeWidth = kDefaultDissolveEdgeWidth;
     materialData_->dissolveEdgeColor = { 1.0f, kDefaultDissolveEdgeColorG, kDefaultDissolveEdgeColorB, 1.0f };
+    materialData_->slice = SliceConstants{};
 
     // t1 既定マスク（white1x1）を確保。マスク未設定でも t1 は常にバインドする必要があるため。
     TextureManager::GetInstance()->LoadTexture("Resources/Textures/white1x1.dds");

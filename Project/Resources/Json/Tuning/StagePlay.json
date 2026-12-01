@@ -506,7 +506,7 @@
     "gaugeMaxStormLock": 100,
     "gaugeMaxShatterline": 120,
     "cooldown": 30,
-    "equipped": 0,
+    "equipped": 1,
     "shatterlineCharge": 2.5,
     "shatterlineSlash": 1.5,
     "shatterlineCollapse": 4,
@@ -548,6 +548,14 @@
     "shatterlineBreakGravity": 6,
     "shatterlineBreakLifeMin": 1,
     "shatterlineBreakLifeMax": 2,
+    "shatterlineWeldWidth": 0.059999998658895493,
+    "shatterlineWeldNoiseScale": 6,
+    "shatterlineWeldNoiseAmplitude": 0.019999999552965164,
+    "shatterlineWeldColor": [
+      4,
+      1.2000000476837158,
+      0.25
+    ],
     "shatterlineBeamDir": [
       0,
       0.15000000596046448,

@@ -134,11 +134,15 @@ SamplerState gSampler : register(s0);
 #include "Shadow.hlsli"
 #include "Fog.hlsli"
 #include "Dissolve.hlsli"
+#include "Slice.hlsli"  // b8。Shatterline の切断の溶接線
 
 
 PixelShaderOutput main(VertexShaderOutput input)
 {
     PixelShaderOutput output;
+
+    // 割る（Shatterline の切断）ときは捨てる側を捨てる
+    SliceClipBody(gSlice, input.worldPosition, normalize(input.normal), gCamera.worldPosition);
 
     // 消える部分はここで捨てる（以降の計算を省く）
     float dissolveEdge = ApplyDissolve(input.worldPosition, input.position.xy);
@@ -265,6 +269,7 @@ PixelShaderOutput main(VertexShaderOutput input)
     // アルファは触らない（ApplyFog 内で rgb のみ扱う）。
     output.color.rgb = ApplyDissolveEdge(output.color.rgb, dissolveEdge);
     output.color.rgb = ApplyEmissive(output.color.rgb, textureColor.rgb);
+    output.color.rgb += SliceWeldGlow(gSlice, input.worldPosition);
     output.color.rgb = ApplyFog(output.color.rgb, input.worldPosition, gCamera.worldPosition);
 
     return output;

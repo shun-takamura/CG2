@@ -245,6 +245,11 @@ void AnimatedObject3DInstance::Update(float deltaTime)
     transformationMatrixData_->World = worldMatrix;
     transformationMatrixData_->WVP = worldViewProjectionMatrix;
     transformationMatrixData_->WorldInverseTranspose = Transpose(Inverse(worldMatrix));
+
+    // 割るときの半分ごとの変換行列
+    if (slice_.IsSplit()) {
+        slice_.WriteHalfTransforms(worldMatrix, camera_);
+    }
 }
 
 void AnimatedObject3DInstance::DispatchSkinning(DirectXCore* dxCore)
@@ -324,6 +329,7 @@ void AnimatedObject3DInstance::Draw(DirectXCore* dxCore)
     DispatchSkinning(dxCore);
 
     // Object3DManagerのRootSignature/PSOへ切替
+    ID3D12PipelineState* bodyPipelineState = nullptr;
     if (object3DManager_) {
         dxCore->GetCommandList()->SetGraphicsRootSignature(
             object3DManager_->GetRootSignature()
@@ -332,9 +338,8 @@ void AnimatedObject3DInstance::Draw(DirectXCore* dxCore)
         // スキニングのモデルは地形の層を持たないので、地形のシェーダーは使わない
         const Object3DManager::ShaderType shaderType =
             Object3DManager::SelectShaderType(animatedModelInstance_->GetMaterialPointer(), false);
-        dxCore->GetCommandList()->SetPipelineState(
-            object3DManager_->GetPipelineState(shaderType)
-        );
+        bodyPipelineState = object3DManager_->GetPipelineState(shaderType);
+        dxCore->GetCommandList()->SetPipelineState(bodyPipelineState);
     }
 
     // RootParam[1] TransformationMatrix
@@ -363,10 +368,34 @@ void AnimatedObject3DInstance::Draw(DirectXCore* dxCore)
         object3DManager_->BindShadow(dxCore->GetCommandList());
         object3DManager_->BindCloud(dxCore->GetCommandList());
         object3DManager_->BindHeightMapFallback(dxCore->GetCommandList());
+        object3DManager_->BindSliceDefault(dxCore->GetCommandList());
     }
 
-    // Skinning済みVBVで描画
-    animatedModelInstance_->DrawSkinning(dxCore, skinCluster_);
+    // Skinning済みVBVで描画。切断していなければそのまま 1 回、割るときは半分ごとに切り口→本体の順に描く
+    if (!object3DManager_) {
+        animatedModelInstance_->DrawSkinning(dxCore, skinCluster_);
+        return;
+    }
+    ObjectSliceState::DrawSlots slots;
+    slots.body = bodyPipelineState;
+    slots.mark = object3DManager_->GetPipelineState(Object3DManager::kShaderSliceMark);
+    slots.cap = object3DManager_->GetPipelineState(Object3DManager::kShaderSliceCap);
+    slice_.DrawSliced(dxCore->GetCommandList(), *object3DManager_, slots,
+        transformationMatrixResource_->GetGPUVirtualAddress(),
+        [&]() { animatedModelInstance_->DrawSkinning(dxCore, skinCluster_); });
+}
+
+void AnimatedObject3DInstance::SetSlice(const SliceParams& slice)
+{
+    if (!object3DManager_) {
+        return;
+    }
+    slice_.Set(object3DManager_->GetDxCore(), slice);
+}
+
+void AnimatedObject3DInstance::ClearSlice()
+{
+    slice_.Clear();
 }
 
 void AnimatedObject3DInstance::DrawReflection(DirectXCore* dxCore,
@@ -397,7 +426,36 @@ void AnimatedObject3DInstance::DrawReflection(DirectXCore* dxCore,
     cmd->SetGraphicsRootConstantBufferView(Object3DManager::kRootCamera, reflectionCameraAddress);
     cmd->SetGraphicsRootConstantBufferView(Object3DManager::kRootReflectionCamera, reflectionViewProjAddress);
 
-    animatedModelInstance_->DrawSkinning(dxCore, skinCluster_);
+    // 反射には切り口を描かない（本体だけ）
+    ObjectSliceState::DrawSlots slots;
+    slots.body = object3DManager_->GetReflectionPipelineState(shaderType);
+    slice_.DrawSliced(cmd, *object3DManager_, slots,
+        transformationMatrixResource_->GetGPUVirtualAddress(),
+        [&]() { animatedModelInstance_->DrawSkinning(dxCore, skinCluster_); });
+}
+
+void AnimatedObject3DInstance::DrawSliceBloomPass(DirectXCore* dxCore)
+{
+    if (!visible_ || !animatedModelInstance_ || !hasSkinCluster_ || !object3DManager_ || !slice_.IsActive()) {
+        return;
+    }
+    auto* cmd = dxCore->GetCommandList();
+    cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    cmd->SetGraphicsRootSignature(object3DManager_->GetBloomRootSignature());
+    cmd->SetPipelineState(object3DManager_->GetSliceBloomPipelineState());
+    cmd->SetGraphicsRootConstantBufferView(Object3DManager::kBloomRootTransform, transformationMatrixResource_->GetGPUVirtualAddress());
+
+    // 切断の光はどの部位にも出るので、全部の部位を描く
+    const std::vector<uint8_t> allSubmeshes(animatedModelInstance_->GetSubmeshes().size(), 1);
+    // 通常描画と同じく、割るときは半分ごとに 本体（溶接線）→ 印付け → 切り口 の順に描く
+    ObjectSliceState::DrawSlots slots;
+    slots.sliceRoot = Object3DManager::kBloomRootSlice;
+    slots.transformRoot = Object3DManager::kBloomRootTransform;
+    slots.body = object3DManager_->GetSliceBloomPipelineState();
+    slots.mark = object3DManager_->GetSliceBloomMarkPipelineState();
+    slots.cap = object3DManager_->GetSliceBloomCapPipelineState();
+    slice_.DrawSliced(cmd, *object3DManager_, slots, transformationMatrixResource_->GetGPUVirtualAddress(),
+        [&]() { animatedModelInstance_->DrawBloomPassSkinning(dxCore, skinCluster_, allSubmeshes); });
 }
 
 bool AnimatedObject3DInstance::GetWorldBoundingSphere(Vector3& center, float& radius) const

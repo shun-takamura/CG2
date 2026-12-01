@@ -116,6 +116,22 @@ public:
     void SetDissolveEdge(bool enable, const Vector4& color, float width) {
         dissolveEdgeEnable_ = enable ? 1 : 0; dissolveEdgeColor_ = color; dissolveEdgeWidth_ = width;
     }
+    /// <summary>
+    /// 切断を付ける（Shatterline の切断演出。次の Update で反映）。溶接線は線だけ、割るときは半分ずつ
+    /// 「切り口→本体」の順に 2 回ずつ描く
+    /// </summary>
+    /// <param name="slice">切断の設定</param>
+    void SetSlice(const SliceParams& slice);
+    /// <summary>切断を外す</summary>
+    void ClearSlice();
+    /// <summary>切断中かを返す</summary>
+    /// <returns>溶接線か割る途中なら true</returns>
+    bool IsSliced() const { return sliceMode_ != kSliceOff; }
+    /// <summary>
+    /// 切断の赤熱だけを発光 RT に描く（溶接線の光と切り口の色。体の色は足さない）。切断していなければ何もしない。
+    /// 倍率とカメラ位置は SliceParams（bloomScale / eye）で渡す
+    /// </summary>
+    void DrawSliceBloomPass();
 
     // 各種設定
     /// <summary>ブレンドモードを設定する</summary>
@@ -355,6 +371,30 @@ private:
     int      dissolveEdgeEnable_ = 0;
     float    dissolveEdgeWidth_ = 0.05f;
     Vector4  dissolveEdgeColor_ = { 1.0f, 0.4f, 0.1f, 1.0f };
+    // 切断（Shatterline の切断演出）。Update で materialData_（溶接線）／半分ごとの CB（割る）へ写す
+    int32_t sliceMode_ = kSliceOff;
+    SliceConstants slice_{};                          // 溶接線の値
+    SliceConstants sliceHalves_[kSliceHalfCount]{};   // 割るときの半分ごとの値
+    Matrix4x4 sliceMotion_[kSliceHalfCount]{};         // 割るときの半分ごとの動き
+    // 割るときの半分ごとのマテリアルと変換行列の CB（初めて割ったときに作る）
+    Microsoft::WRL::ComPtr<ID3D12Resource> sliceMaterialResources_[kSliceHalfCount];
+    PrimitiveMaterial* sliceMaterialData_[kSliceHalfCount] = {};
+    Microsoft::WRL::ComPtr<ID3D12Resource> sliceTransformResources_[kSliceHalfCount];
+    TransformationMatrix* sliceTransformData_[kSliceHalfCount] = {};
+    /// <summary>割るときの半分ごとの CB を書く（Update の最後）</summary>
+    /// <param name="worldMatrix">本体のワールド行列</param>
+    /// <param name="camera">カメラ（無ければ nullptr）</param>
+    void WriteSliceHalves(const Matrix4x4& worldMatrix, const Camera* camera);
+    /// <summary>割るときの描画（Draw から。半分ごとに本体 → 印付け → 切り口）</summary>
+    /// <param name="commandList">描画先</param>
+    void DrawSliceHalves(ID3D12GraphicsCommandList* commandList);
+    /// <summary>半分 1 つ分を「本体 → 印付け → 切り口」の 3 段で描く（変換行列とマテリアルの CB は貼ってある前提）</summary>
+    /// <param name="commandList">描画先</param>
+    /// <param name="body">本体の PSO</param>
+    /// <param name="mark">印付けの PSO</param>
+    /// <param name="cap">切り口の PSO</param>
+    void DrawSliceHalfPasses(ID3D12GraphicsCommandList* commandList, ID3D12PipelineState* body,
+        ID3D12PipelineState* mark, ID3D12PipelineState* cap);
     // t1 に常時バインドする既定マスク（white1x1）。マスク未設定時のフォールバック。
     uint32_t whiteSrvIndex_ = 0;
 };

@@ -67,6 +67,7 @@ Texture2D<float4> gHeightMap : register(t4);   // 視差のハイトマップ（
 #include "Shadow.hlsli"
 #include "Fog.hlsli"
 #include "Dissolve.hlsli"
+#include "Slice.hlsli"  // b8。Shatterline の切断の溶接線
 #include "../Cloud/CloudSky.hlsli"  // b7 / t5 / s4。鏡面反射に遠景の雲を映す
 
 // 視差オクルージョン（POM）。接空間の視線でハイトマップの中をレイマーチし、表面に当たった所の UV を返す。
@@ -104,6 +105,9 @@ float2 ParallaxOcclusionUV(float2 uv, float3 viewTS)
 PixelShaderOutput main(VertexShaderOutput input)
 {
     PixelShaderOutput output;
+
+    // 割る（Shatterline の切断）ときは捨てる側を捨てる
+    SliceClipBody(gSlice, input.worldPosition, normalize(input.normal), gCamera.worldPosition);
 
     // 消える部分はここで捨てる（以降の計算を省く）
     float dissolveEdge = ApplyDissolve(input.worldPosition, input.position.xy);
@@ -178,6 +182,7 @@ PixelShaderOutput main(VertexShaderOutput input)
     // アルファは触らない（ApplyFog 内で rgb のみ扱う）。
     output.color.rgb = ApplyDissolveEdge(output.color.rgb, dissolveEdge);
     output.color.rgb = ApplyEmissive(output.color.rgb, textureColor.rgb);
+    output.color.rgb += SliceWeldGlow(gSlice, input.worldPosition);
     output.color.rgb = ApplyFog(output.color.rgb, input.worldPosition, gCamera.worldPosition);
 
     return output;

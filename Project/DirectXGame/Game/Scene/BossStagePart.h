@@ -196,6 +196,14 @@ public:
 	/// <summary>足場の薄い水を描く円の半径（BossArenaGeometry.json）</summary>
 	/// <returns>半径 [m]</returns>
 	float GetWaterRadius() const { return waterRadius_; }
+	/// <summary>Shatterline の一撃で、ボスのこの実体が死ぬ／壊れるかを予測する（BossRig::PredictShatterlineBreak へ取り次ぐ）</summary>
+	/// <param name="e">予測する実体</param>
+	/// <param name="damage">線上の実体 1 つずつに入るダメージ</param>
+	/// <param name="hits">線上の実体すべて</param>
+	/// <returns>死ぬ・壊れるなら true</returns>
+	bool PredictShatterlineBreak(IImGuiEditable* e, int damage, const std::vector<IImGuiEditable*>& hits) const {
+		return rig_.PredictShatterlineBreak(e, damage, hits);
+	}
 	/// <summary>ボス戦の調整 UI（Debug のみ中身あり）</summary>
 	/// <param name="changed">値を書き換えたら true にする（呼ぶ側が保存する）</param>
 	void OnImGuiTuning(bool& changed);

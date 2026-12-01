@@ -6,12 +6,17 @@
 #include "Components/EntityTag.h"
 #include "Components/SphereCollider.h"
 #include "DirectXCore.h"
+#include "Easing.h"
 #include "Effect/EffectManager.h"
 #include "Effect/EffectPrimitiveRenderer.h"
 #include "Effect/ScreenShardRenderer.h"
 #include "Game.h"
+#include "AnimatedObject3DInstance.h"
 #include "IImGuiEditable.h"
 #include "Json/JsonValue.h"
+#include "Material.h"
+#include "Object3DInstance.h"
+#include "Primitive/PrimitiveInstance.h"
 #include "MathUtility.h"
 #include "PostEffect.h"
 #include "Primitive/LineRenderer.h"
@@ -108,6 +113,101 @@ namespace {
 		const float pitch = -std::asin(std::clamp(n.y, -1.0f, 1.0f));
 		return { pitch, yaw, 0.0f };
 	}
+
+	// 度をラジアンにする倍率
+	constexpr float kDegToRadFactor = 0.01745329f;
+	// 切断面を作るときに、画面の中央から線に沿ってずらす量 [px]（2 本の視線の向きを分けるため）
+	constexpr float kCutPlaneSecondPointPx = 100.0f;
+	// 切断のテストの線の角度の範囲 [度]
+	constexpr float kWeldTestAngleLimitDeg = 180.0f;
+
+	/// <summary>2 つのベクトルの外積</summary>
+	Vector3 CrossVec(const Vector3& a, const Vector3& b) {
+		return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x };
+	}
+
+	/// <summary>実体の描画の種類（Object3D / アニメ / プリミティブ）を見て切断を付ける</summary>
+	/// <param name="e">敵の実体</param>
+	/// <param name="slice">切断の設定</param>
+	void ApplySliceToEntity(IImGuiEditable* e, const SliceParams& slice) {
+		if (auto* obj = dynamic_cast<Object3DInstance*>(e)) {
+			obj->SetSlice(slice);
+		} else if (auto* anim = dynamic_cast<AnimatedObject3DInstance*>(e)) {
+			anim->SetSlice(slice);
+		} else if (auto* prim = dynamic_cast<PrimitiveInstance*>(e)) {
+			prim->GetMesh().SetSlice(slice);
+		}
+	}
+
+	/// <summary>実体の切断を外す</summary>
+	/// <param name="e">敵の実体</param>
+	void ClearSliceOfEntity(IImGuiEditable* e) {
+		if (auto* obj = dynamic_cast<Object3DInstance*>(e)) {
+			obj->ClearSlice();
+		} else if (auto* anim = dynamic_cast<AnimatedObject3DInstance*>(e)) {
+			anim->ClearSlice();
+		} else if (auto* prim = dynamic_cast<PrimitiveInstance*>(e)) {
+			prim->GetMesh().ClearSlice();
+		}
+	}
+
+	/// <summary>コライダーの代表のワールド半径（形状ごとに体の太さを取る）</summary>
+	/// <param name="c">コライダー</param>
+	/// <returns>半径 [m]</returns>
+	float ColliderWorldRadius(const Collider& c) {
+		switch (c.shape) {
+		case ColliderShape::Sphere:  return c.radius;
+		case ColliderShape::Capsule: return c.capsuleRadius;
+		default:                     return (std::max)({ c.halfExtents.x, c.halfExtents.y, c.halfExtents.z });
+		}
+	}
+
+	/// <summary>実体のコライダーの中心と代表半径を求める</summary>
+	/// <param name="e">実体</param>
+	/// <param name="outCenter">中心（ワールド）の書き込み先</param>
+	/// <param name="outRadius">半径 [m] の書き込み先</param>
+	/// <returns>位置が取れれば true</returns>
+	bool EntityColliderSphere(IImGuiEditable* e, Vector3& outCenter, float& outRadius) {
+		const Vector3* p = e->GetEditableTranslate();
+		if (!p) {
+			return false;
+		}
+		const Collider& col = Gameplay::Of(e).GetCollider();
+		outCenter = { p->x + col.offset.x, p->y + col.offset.y, p->z + col.offset.z };
+		outRadius = ColliderWorldRadius(col);
+		return true;
+	}
+
+	/// <summary>単位ベクトルの軸のまわりに angle 回す回転行列（行ベクトル規約 x' = x R。ロドリゲスの式の転置）</summary>
+	/// <param name="a">回転の軸（単位ベクトル）</param>
+	/// <param name="angle">角度 [ラジアン]（軸の向きから見て反時計回りが +）</param>
+	/// <returns>回転行列（移動なし）</returns>
+	Matrix4x4 MakeAxisAngleRowMatrix(const Vector3& a, float angle) {
+		const float c = std::cos(angle);
+		const float s = std::sin(angle);
+		const float k = 1.0f - c;
+		Matrix4x4 r = MakeIdentity4x4();
+		// 列ベクトル規約の R の (i, j) を、行ベクトル規約では (j, i) に置く
+		r.m[0][0] = c + a.x * a.x * k;
+		r.m[1][0] = a.x * a.y * k - a.z * s;
+		r.m[2][0] = a.x * a.z * k + a.y * s;
+		r.m[0][1] = a.y * a.x * k + a.z * s;
+		r.m[1][1] = c + a.y * a.y * k;
+		r.m[2][1] = a.y * a.z * k - a.x * s;
+		r.m[0][2] = a.z * a.x * k - a.y * s;
+		r.m[1][2] = a.z * a.y * k + a.x * s;
+		r.m[2][2] = c + a.z * a.z * k;
+		return r;
+	}
+
+	/// <summary>点を行列の回転部分だけで動かす（行ベクトル規約）</summary>
+	Vector3 RotateRow(const Vector3& v, const Matrix4x4& m) {
+		return {
+			v.x * m.m[0][0] + v.y * m.m[1][0] + v.z * m.m[2][0],
+			v.x * m.m[0][1] + v.y * m.m[1][1] + v.z * m.m[2][1],
+			v.x * m.m[0][2] + v.y * m.m[1][2] + v.z * m.m[2][2],
+		};
+	}
 }
 
 ShatterlinePart::ShatterlinePart() = default;
@@ -161,6 +261,8 @@ void ShatterlinePart::Reset() {
 	pendingEnemies_.clear();
 	pendingBullets_.clear();
 	killsDone_ = false;
+	// 生き残った敵の溶接線などを外す（死んだ敵は割れた姿ごと消えている）
+	ClearSlices();
 }
 
 ShatterlinePart::PoseStage ShatterlinePart::GetPoseStage() const {
@@ -187,7 +289,7 @@ void ShatterlinePart::DrawScene(ID3D12GraphicsCommandList* commandList) {
 	// 崩壊の破片用：シーンを1回だけキャプチャ（反転世界の元絵）。
 	// カメラが戻り切り、かつ「断裂線が画面に走り切ってから」撮る＝走る様子を見せてから殻化して割る。
 	// 早く撮ると断裂線が走る前に殻が覆って線が見えなくなる。
-	if (phase_ == Phase::Collapse && camArrived_ && riftTimer_ >= riftRevealTime_ && !captureDone_) {
+	if (phase_ == Phase::Collapse && camArrived_ && riftTimer_ >= riftRevealTime_ && IsSliceMotionDone() && !captureDone_) {
 		if (auto* pe = Game::GetPostEffect()) {
 			pe->CaptureScene(commandList);
 		}
@@ -254,6 +356,23 @@ void ShatterlinePart::LoadTuning(const JsonValue& sg) {
 	breakGravity_     = static_cast<float>(sg["shatterlineBreakGravity"].AsDouble(breakGravity_));
 	breakLifeMin_     = static_cast<float>(sg["shatterlineBreakLifeMin"].AsDouble(breakLifeMin_));
 	breakLifeMax_     = static_cast<float>(sg["shatterlineBreakLifeMax"].AsDouble(breakLifeMax_));
+	weldWidth_          = static_cast<float>(sg["shatterlineWeldWidth"].AsDouble(weldWidth_));
+	weldNoiseScale_     = static_cast<float>(sg["shatterlineWeldNoiseScale"].AsDouble(weldNoiseScale_));
+	weldNoiseAmplitude_ = static_cast<float>(sg["shatterlineWeldNoiseAmplitude"].AsDouble(weldNoiseAmplitude_));
+	sliceSlideRatio_    = static_cast<float>(sg["shatterlineSliceSlideRatio"].AsDouble(sliceSlideRatio_));
+	sliceSeparateRatio_ = static_cast<float>(sg["shatterlineSliceSeparateRatio"].AsDouble(sliceSeparateRatio_));
+	sliceFaceCameraDeg_ = static_cast<float>(sg["shatterlineSliceFaceCameraDeg"].AsDouble(sliceFaceCameraDeg_));
+	sliceMoveTime_      = static_cast<float>(sg["shatterlineSliceMoveTime"].AsDouble(sliceMoveTime_));
+	weldCoolTime_       = static_cast<float>(sg["shatterlineWeldCoolTime"].AsDouble(weldCoolTime_));
+	sliceBloomScale_    = static_cast<float>(sg["shatterlineSliceBloomScale"].AsDouble(sliceBloomScale_));
+	{
+		const JsonValue& wc = sg["shatterlineWeldColor"];
+		if (wc.IsArray() && wc.Size() >= kVector3ComponentCount) {
+			weldColor_ = { static_cast<float>(wc[0].AsDouble(weldColor_.x)),
+			               static_cast<float>(wc[1].AsDouble(weldColor_.y)),
+			               static_cast<float>(wc[2].AsDouble(weldColor_.z)) };
+		}
+	}
 	{
 		const JsonValue& bd = sg["shatterlineBeamDir"];
 		if (bd.IsArray() && bd.Size() >= kVector3ComponentCount) {
@@ -314,6 +433,22 @@ void ShatterlinePart::SaveTuning(JsonValue& sgObj) const {
 	sgObj["shatterlineBreakGravity"]     = static_cast<double>(breakGravity_);
 	sgObj["shatterlineBreakLifeMin"]     = static_cast<double>(breakLifeMin_);
 	sgObj["shatterlineBreakLifeMax"]     = static_cast<double>(breakLifeMax_);
+	sgObj["shatterlineWeldWidth"]          = static_cast<double>(weldWidth_);
+	sgObj["shatterlineWeldNoiseScale"]     = static_cast<double>(weldNoiseScale_);
+	sgObj["shatterlineWeldNoiseAmplitude"] = static_cast<double>(weldNoiseAmplitude_);
+	sgObj["shatterlineSliceSlideRatio"]    = static_cast<double>(sliceSlideRatio_);
+	sgObj["shatterlineSliceSeparateRatio"] = static_cast<double>(sliceSeparateRatio_);
+	sgObj["shatterlineSliceFaceCameraDeg"] = static_cast<double>(sliceFaceCameraDeg_);
+	sgObj["shatterlineSliceMoveTime"]      = static_cast<double>(sliceMoveTime_);
+	sgObj["shatterlineWeldCoolTime"]       = static_cast<double>(weldCoolTime_);
+	sgObj["shatterlineSliceBloomScale"]    = static_cast<double>(sliceBloomScale_);
+	{
+		JsonValue arr = JsonValue::MakeArray();
+		arr.Push(JsonValue(static_cast<double>(weldColor_.x)));
+		arr.Push(JsonValue(static_cast<double>(weldColor_.y)));
+		arr.Push(JsonValue(static_cast<double>(weldColor_.z)));
+		sgObj["shatterlineWeldColor"] = std::move(arr);
+	}
 	{
 		JsonValue arr = JsonValue::MakeArray();
 		arr.Push(JsonValue(static_cast<double>(beamDir_.x)));
@@ -563,6 +698,88 @@ void ShatterlinePart::OnImGui(bool& changed) {
 		ImGui::Text("Broken (flying): %d / %d", broken, static_cast<int>(cellRuntime_.size()));
 	}
 
+	// ----- 切断演出（26_ShatterlineSlice.md）。溶接線の見た目と、手で切断面を置くテスト -----
+	ImGui::SeparatorText("Slice (溶接線)");
+	ImGui::ColorEdit3("Weld Color (赤熱)", &weldColor_.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	ImGui::DragFloat("Weld Width (半幅 m)", &weldWidth_, 0.002f, 0.001f, 2.0f, "%.3f");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	ImGui::DragFloat("Weld Noise Scale (1/m)", &weldNoiseScale_, 0.1f, 0.0f, 100.0f, "%.1f");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	ImGui::DragFloat("Weld Noise Amplitude (m)", &weldNoiseAmplitude_, 0.002f, 0.0f, 1.0f, "%.3f");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	ImGui::DragFloat("Test Angle (度)", &weldTestAngleDeg_, 0.5f, -kWeldTestAngleLimitDeg, kWeldTestAngleLimitDeg, "%.1f");
+	ImGui::SliderFloat("Test Heat (熱)", &weldTestHeat_, 0.0f, 1.0f, "%.2f");
+	ImGui::SeparatorText("Slice (割った後の動き)");
+	ImGui::DragFloat("Slide Ratio (線に沿ったずれ×半径)", &sliceSlideRatio_, 0.01f, 0.0f, 5.0f, "%.2f");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	ImGui::DragFloat("Separate Ratio (離す×半径)", &sliceSeparateRatio_, 0.005f, 0.0f, 2.0f, "%.3f");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	ImGui::DragFloat("Face Camera (度)", &sliceFaceCameraDeg_, 0.5f, 0.0f, 90.0f, "%.1f");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	ImGui::DragFloat("Move Time (秒)", &sliceMoveTime_, 0.01f, 0.01f, 5.0f, "%.2f");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	ImGui::DragFloat("Weld Cool Time (冷める秒)", &weldCoolTime_, 0.01f, 0.01f, 10.0f, "%.2f");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	ImGui::DragFloat("Slice Bloom Scale (発光)", &sliceBloomScale_, 0.05f, 0.0f, 20.0f, "%.2f");
+	if (ImGui::IsItemDeactivatedAfterEdit()) {
+		changed = true;
+	}
+	ImGui::Checkbox("Test Split (割る)", &weldTestSplit_);
+	ImGui::Checkbox("手で進める", &weldTestManual_);
+	if (weldTestManual_) {
+		ImGui::SliderFloat("Test Progress", &weldTestProgress_, 0.0f, 1.0f, "%.2f");
+	}
+	if (ImGui::Button("敵に当てる（今のカメラ・ずれは頭から）")) {
+		ApplyWeldTest();
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("外す")) {
+		ClearWeldTest();
+	}
+	ImGui::Text("溶接線を付けた敵: %d", static_cast<int>(weldTestTargets_.size()));
+	// 付けている間は見た目の値（色・幅・熱など）をその場で反映する。切断面は押したときのまま
+	if (!weldTestTargets_.empty()) {
+		// 割るときのずれの進み具合：手で進めるか、押してから sliceMoveTime_ 秒で再生する
+		weldTestTimer_ += ImGui::GetIO().DeltaTime;
+		const float progress = weldTestManual_
+			? weldTestProgress_
+			: weldTestTimer_ / (std::max)(sliceMoveTime_, kMinSeconds);
+		SliceParams slice = MakeSliceLook(weldTestSplit_ ? kSliceSplit : kSliceWeld, weldTestHeat_);
+		slice.normal = weldTestNormal_;
+		slice.distance = weldTestDistance_;
+		for (IImGuiEditable* e : weldTestTargets_) {
+			if (!host_->IsEnemyAlive(e)) {
+				continue;
+			}
+			// 割るときは敵ごとに中心と大きさから半分の動きを作る
+			Vector3 center{};
+			float radius = 0.0f;
+			if (weldTestSplit_ && EntityColliderSphere(e, center, radius)) {
+				BuildSliceMotion(center, radius, weldTestEye_, progress, slice);
+			}
+			ApplySliceToEntity(e, slice);
+		}
+	}
+
 	{
 		const char* dPhase = "Idle";
 		switch (phase_) {
@@ -609,6 +826,7 @@ void ShatterlinePart::Begin() {
 	pendingEnemies_.clear();
 	pendingBullets_.clear();
 	killsDone_ = false;
+	ClearSlices();
 	// 発射タイミング状態をリセット（カメラ回り込み後に発射→遅れて反転）
 	fired_ = false;
 	fireElapsed_ = 0.0f;
@@ -728,8 +946,9 @@ bool ShatterlinePart::Update(bool firePressed, float realDt) {
 		}
 		break;
 	case Phase::Collapse:
-		// カメラが「狙うアングル」へ戻り切ってから崩壊タイマーを進める（復帰中は崩壊しない）。
-		if (camArrived_) {
+		// カメラが「狙うアングル」へ戻り切り、元絵を撮ってから崩壊タイマーを進める
+		// （断裂線・割れたずれを待つ間に崩壊が先に進まないように。撮った瞬間に revealStartDelay_ から始まる）。
+		if (camArrived_ && captureDone_) {
 			collapseRevealTimer_ += realDt;
 		}
 		// 画面が collapseEndAt_ の割合まで通常色に戻ったら後隙(World再開)へ。
@@ -869,14 +1088,6 @@ void ShatterlinePart::ExecuteSlash() {
 	const Matrix4x4& projMat = camera_->GetProjectionMatrix();
 	const float invTanHalfFovY = projMat.m[1][1];
 
-	// コライダーの代表 world 半径（かすり判定用）。形状ごとに体の太さを取る。
-	auto colliderWorldRadius = [](const Collider& c) -> float {
-		switch (c.shape) {
-		case ColliderShape::Sphere:  return c.radius;
-		case ColliderShape::Capsule: return c.capsuleRadius;
-		default:                     return (std::max)({ c.halfExtents.x, c.halfExtents.y, c.halfExtents.z });
-		}
-	};
 
 	// 線上判定：コライダー中心を投影し「線への距離 <= 判定半幅 + 投影半径(かすり)」。深度無視で物陰貫通。
 	auto onLine = [&](const Vector3& centerWorld, float worldRadius) -> bool {
@@ -919,7 +1130,7 @@ void ShatterlinePart::ExecuteSlash() {
 		}
 		const Collider& bc = Gameplay::Of(bullet).GetCollider();
 		const Vector3 center{ p->x + bc.offset.x, p->y + bc.offset.y, p->z + bc.offset.z };
-		if (onLine(center, colliderWorldRadius(bc))) {
+		if (onLine(center, ColliderWorldRadius(bc))) {
 			pendingBullets_.push_back(bullet);
 		}
 	}
@@ -940,7 +1151,7 @@ void ShatterlinePart::ExecuteSlash() {
 		}
 		const Collider& col = Gameplay::Of(e).GetCollider();
 		const Vector3 center{ p->x + col.offset.x, p->y + col.offset.y, p->z + col.offset.z };
-		if (!onLine(center, colliderWorldRadius(col))) {
+		if (!onLine(center, ColliderWorldRadius(col))) {
 			return;
 		}
 		accumDepth(center);
@@ -990,6 +1201,8 @@ void ShatterlinePart::ExecuteSlash() {
 	cutWorldP1_ = pixelToWorldAtDepth(rightPx); // 右端（断裂の走り始め）
 	cutWorldP2_ = pixelToWorldAtDepth(leftPx);  // 左端
 	cutWorldValid_ = true;
+	// 切断演出：同じカメラで切断面を作り、線上の敵ごとに死ぬかを予測しておく（ダメージは Recover で入れる）
+	PrepareSliceTargets();
 	// 発射ビームはここでは作らない。カメラが発射ショット位置へ回り込み切ってから BuildFireVisuals() で生成する。
 }
 
@@ -1115,19 +1328,25 @@ void ShatterlinePart::UpdateVisuals(float realDt) {
 
 	// 発射ビーム・衝撃波は EffectDef(ShatterlineBeam) 化済み。伸長/拡大・描画・更新は EffectManager が担う
 	// （Slash 中は World 停止だが、Update 内で Slash の間だけ EffectManager を実時間で回して進める）。
-	// 断裂線：Collapse 中に右→左へ走り込む。引き切った瞬間に敵を一括キル。
+	// 断裂線：Collapse 中に右→左へ走り込む。引き切った瞬間に断裂線を消し、当たった敵に切断を付ける
+	// （死ぬ敵・壊れる部位は割れてずれる、残りは溶接線。キルは Recover まで後回し＝26 番 §1・§5）。
 	if (rift_) {
+		bool riftDone = false;
 		// カメラが狙うアングルへ戻り切ってから断裂線を走り込ませる（復帰中は止める）。
 		if (phase_ == Phase::Collapse && camArrived_) {
 			riftTimer_ += realDt;
 			const float raw = (riftRevealTime_ > kMinSeconds) ? (riftTimer_ / riftRevealTime_) : 1.0f;
 			rift_->SetScale({ 1.0f, 1.0f, smooth(raw) });
-			if (raw >= 1.0f) { // 線が画面に入り切ったら全部同時に斬る
-				ExecuteKills();
-			}
+			riftDone = (raw >= 1.0f);
 		}
-		rift_->Update(camera_, realDt);
+		if (riftDone) {
+			TrashVisual(rift_);
+			ApplySlices();
+		} else {
+			rift_->Update(camera_, realDt);
+		}
 	}
+	UpdateSlices(realDt);
 
 	// Step6: 崩壊リビール＋色反転（PostEffect）の更新。境界はシェーダで軽くギザギザに。
 	UpdateReveal();
@@ -1710,4 +1929,250 @@ void ShatterlinePart::ApplyCamera(float realDt) {
 	camera_->SetRotate({ pitch, yaw, 0.0f });
 	camera_->SetFovY(camFovCur_);
 	camera_->Update();
+}
+
+// ===== 切断演出（26_ShatterlineSlice.md） ==================================
+
+bool ShatterlinePart::BuildCutPlaneFromScreenLine(float angle, Vector3& outNormal, float& outDistance) const {
+	if (!camera_) {
+		return false;
+	}
+	const float w = static_cast<float>(WindowsApplication::kUIWidth);
+	const float h = static_cast<float>(WindowsApplication::kUIHeight);
+	const Vector2 center{ w * 0.5f, h * 0.5f };
+	const Vector2 along{ center.x + std::cos(angle) * kCutPlaneSecondPointPx,
+	                     center.y + std::sin(angle) * kCutPlaneSecondPointPx };
+
+	// 画面の点を通る視線の向き。切断面はこの 2 本の視線を含む＝カメラの位置を通り、画面ではちょうど線に見える
+	const Vector3 eye = camera_->GetTranslate();
+	const Matrix4x4 invVP = Inverse(camera_->GetViewProjectionMatrix());
+	auto rayDir = [&](const Vector2& px) -> Vector3 {
+		const float ndcX = (px.x / w) * 2.0f - 1.0f;
+		const float ndcY = 1.0f - (px.y / h) * 2.0f;
+		const Vector3 farW = TransformCoordinate(Vector3{ ndcX, ndcY, 1.0f }, invVP);
+		return { farW.x - eye.x, farW.y - eye.y, farW.z - eye.z };
+	};
+	Vector3 n = CrossVec(rayDir(center), rayDir(along));
+	const float len = std::sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+	if (len < kMinNormalizeLength) {
+		return false;
+	}
+	n = { n.x / len, n.y / len, n.z / len };
+	outNormal = n;
+	outDistance = Dot(n, eye);
+	return true;
+}
+
+void ShatterlinePart::BuildSliceMotion(const Vector3& center, float radius, const Vector3& eye, float progress,
+	SliceParams& slice) const {
+	const Vector3& n = slice.normal;
+	// 回転の中心：敵の中心を切断面へ下ろした点
+	const float signedDist = Dot(n, center) - slice.distance;
+	const Vector3 pivot{ center.x - n.x * signedDist, center.y - n.y * signedDist, center.z - n.z * signedDist };
+	// 回転の軸：面の中で視線と直角な向き（その敵の奥行きでの、画面上の切断線の向き）
+	const Vector3 toPivot{ pivot.x - eye.x, pivot.y - eye.y, pivot.z - eye.z };
+	Vector3 axis = CrossVec(n, toPivot);
+	const float axisLen = std::sqrt(Dot(axis, axis));
+	const float viewLen = std::sqrt(Dot(toPivot, toPivot));
+	if (axisLen < kMinNormalizeLength || viewLen < kMinNormalizeLength) {
+		// カメラが敵の中にいるなど、向きが決まらないときは動かさない
+		for (int half = 0; half < kSliceHalfCount; ++half) {
+			slice.motion[half] = MakeIdentity4x4();
+		}
+		return;
+	}
+	axis = { axis.x / axisLen, axis.y / axisLen, axis.z / axisLen };
+	const Vector3 toEye{ -toPivot.x / viewLen, -toPivot.y / viewLen, -toPivot.z / viewLen };
+
+	const float eased = Easing::EaseOutCubic(std::clamp(progress, 0.0f, 1.0f));
+	const float angle = sliceFaceCameraDeg_ * kDegToRadFactor * eased;
+	const float slide = radius * sliceSlideRatio_ * eased;
+	const float separate = radius * sliceSeparateRatio_ * eased;
+
+	for (int half = 0; half < kSliceHalfCount; ++half) {
+		// 表側（法線の向きの側）の切り口は -n、裏側は +n を向いている
+		const float side = (half == kSliceHalfFront) ? 1.0f : -1.0f;
+		const Vector3 capNormal{ -n.x * side, -n.y * side, -n.z * side };
+		// 軸のまわりに +θ 回すと切り口の法線は (軸 × 法線) の向きへ倒れる。それがカメラへ近づく向きなら +、遠ざかるなら −
+		const float turn = (Dot(CrossVec(axis, capNormal), toEye) >= 0.0f) ? 1.0f : -1.0f;
+		const Matrix4x4 rotation = MakeAxisAngleRowMatrix(axis, angle * turn);
+
+		// 中心へ移す → 回す → 戻す → ずらす（行ベクトル規約：x' = (x − p) R + p + offset）
+		const Vector3 pivotRotated = RotateRow(pivot, rotation);
+		Matrix4x4 motion = rotation;
+		motion.m[3][0] = pivot.x - pivotRotated.x + axis.x * slide * side + n.x * separate * side;
+		motion.m[3][1] = pivot.y - pivotRotated.y + axis.y * slide * side + n.y * separate * side;
+		motion.m[3][2] = pivot.z - pivotRotated.z + axis.z * slide * side + n.z * separate * side;
+		slice.motion[half] = motion;
+	}
+}
+
+void ShatterlinePart::ApplyWeldTest() {
+	ClearWeldTest();
+	if (!BuildCutPlaneFromScreenLine(weldTestAngleDeg_ * kDegToRadFactor, weldTestNormal_, weldTestDistance_)) {
+		return;
+	}
+	// 切断面は今のカメラ位置を通る。ずれの再生も頭から
+	weldTestEye_ = camera_->GetTranslate();
+	weldTestTimer_ = 0.0f;
+	// 全部の敵に付ける。線は切断面と交わる敵にだけ出る。見た目の値は OnImGui が毎フレーム付け直す
+	std::vector<IImGuiEditable*> enemies;
+	host_->CollectEnemies(enemies);
+	for (IImGuiEditable* e : enemies) {
+		const EntityTag tag = Gameplay::Of(e).GetTag();
+		if (tag == EntityTag::Enemy || tag == EntityTag::Boss) {
+			weldTestTargets_.push_back(e);
+		}
+	}
+}
+
+void ShatterlinePart::ClearWeldTest() {
+	for (IImGuiEditable* e : weldTestTargets_) {
+		if (host_->IsEnemyAlive(e)) {
+			ClearSliceOfEntity(e);
+		}
+	}
+	weldTestTargets_.clear();
+}
+
+// ===== 本番の切断（26_ShatterlineSlice.md §1・§5） ==================================
+
+SliceParams ShatterlinePart::MakeSliceLook(int32_t mode, float heat) const {
+	SliceParams slice;
+	slice.mode = mode;
+	slice.color = weldColor_;
+	slice.heat = heat;
+	slice.width = weldWidth_;
+	slice.noiseScale = weldNoiseScale_;
+	slice.noiseAmplitude = weldNoiseAmplitude_;
+	slice.bloomScale = sliceBloomScale_;
+	if (camera_) {
+		slice.eye = camera_->GetTranslate();
+	}
+	return slice;
+}
+
+void ShatterlinePart::PrepareSliceTargets() {
+	sliceTargets_.clear();
+	slicesApplied_ = false;
+	sliceHasSplit_ = false;
+	sliceTimer_ = 0.0f;
+	// 照準を決めたカメラ（当たり判定と同じカメラ）で切断面を作る＝判定とぴったり一致する
+	cutPlaneValid_ = BuildCutPlaneFromScreenLine(aimAngle_, cutPlaneNormal_, cutPlaneDistance_);
+	if (!cutPlaneValid_) {
+		return;
+	}
+	cutEye_ = camera_->GetTranslate();
+
+	for (IImGuiEditable* e : pendingEnemies_) {
+		SliceTarget target;
+		target.entity = e;
+		if (!EntityColliderSphere(e, target.center, target.radius)) {
+			continue;
+		}
+		if (Gameplay::Of(e).GetTag() == EntityTag::Boss) {
+			// ボスは胴・手足で決まりが違う（部位から胴へ回る分もある）ので BossRig に聞く
+			target.willDie = host_->PredictBossShatterlineBreak(e, bossDamage_, pendingEnemies_);
+		} else {
+			// 通常の敵は即死。HP を持たない敵も消える。無敵中だけ死なない
+			const HP& hp = Gameplay::Of(e).GetHP();
+			target.willDie = !(hp.enabled && hp.invincible);
+		}
+		sliceHasSplit_ = sliceHasSplit_ || target.willDie;
+		sliceTargets_.push_back(target);
+	}
+}
+
+void ShatterlinePart::ApplySlices() {
+	if (slicesApplied_) {
+		return;
+	}
+	slicesApplied_ = true;
+	sliceTimer_ = 0.0f;
+	// 敵弾は断裂線が走り切った瞬間に消す（今までどおり）。敵本体のキルは Recover で
+	for (IImGuiEditable* prim : pendingBullets_) {
+		host_->DestroyEnemyBullet(prim);
+	}
+	pendingBullets_.clear();
+	UpdateSlices(0.0f);
+}
+
+void ShatterlinePart::UpdateSlices(float realDt) {
+	if (!slicesApplied_ || !cutPlaneValid_) {
+		return;
+	}
+	sliceTimer_ += realDt;
+	const float progress = sliceTimer_ / (std::max)(sliceMoveTime_, kMinSeconds);
+	// Recover に入ったら冷ます（死んだ敵は Recover のキルで割れた姿ごと消えるので、残るのは生き残った敵の溶接線）
+	float heat = 1.0f;
+	if (phase_ == Phase::Recover) {
+		coolTimer_ += realDt;
+		heat = 1.0f - coolTimer_ / (std::max)(weldCoolTime_, kMinSeconds);
+		if (heat <= 0.0f) {
+			ClearSlices();
+			return;
+		}
+	}
+	for (const SliceTarget& target : sliceTargets_) {
+		if (!host_->IsEnemyAlive(target.entity)) {
+			continue;
+		}
+		SliceParams slice = MakeSliceLook(target.willDie ? kSliceSplit : kSliceWeld, heat);
+		slice.normal = cutPlaneNormal_;
+		slice.distance = cutPlaneDistance_;
+		if (target.willDie) {
+			BuildSliceMotion(target.center, target.radius, cutEye_, progress, slice);
+		}
+		ApplySliceToEntity(target.entity, slice);
+	}
+}
+
+bool ShatterlinePart::IsSliceMotionDone() const {
+	if (!slicesApplied_) {
+		return false;
+	}
+	return !sliceHasSplit_ || sliceTimer_ >= sliceMoveTime_;
+}
+
+void ShatterlinePart::ClearSlices() {
+	for (const SliceTarget& target : sliceTargets_) {
+		if (!host_ || !host_->IsEnemyAlive(target.entity)) {
+			continue;
+		}
+		// 割れて実際に倒れたのに、まだ消されていない物（クリア演出の間のボスの胴など）は割れた姿のまま残す。
+		// 切断の値は実体の CB に残り、半分の変換行列も実体の Update が書き続けるので、消える時に一緒に消える。
+		// 技が途中で止まってキルが入らなかった敵は HP が残っているので、元に戻す
+		if (target.willDie && Gameplay::Of(target.entity).GetHP().IsDead()) {
+			continue;
+		}
+		ClearSliceOfEntity(target.entity);
+	}
+	sliceTargets_.clear();
+	slicesApplied_ = false;
+	sliceHasSplit_ = false;
+	sliceTimer_ = 0.0f;
+	coolTimer_ = 0.0f;
+	cutPlaneValid_ = false;
+}
+
+void ShatterlinePart::DrawBloom(DirectXCore* dxCore) {
+	auto drawOne = [&](IImGuiEditable* e) {
+		if (!host_->IsEnemyAlive(e)) {
+			return;
+		}
+		if (auto* obj = dynamic_cast<Object3DInstance*>(e)) {
+			obj->DrawSliceBloomPass(dxCore);
+		} else if (auto* anim = dynamic_cast<AnimatedObject3DInstance*>(e)) {
+			anim->DrawSliceBloomPass(dxCore);
+		} else if (auto* prim = dynamic_cast<PrimitiveInstance*>(e)) {
+			prim->GetMesh().DrawSliceBloomPass();
+		}
+	};
+	for (const SliceTarget& target : sliceTargets_) {
+		drawOne(target.entity);
+	}
+	// ImGui のテストで付けた切断も光らせる（切断していない実体は中で何もしない）
+	for (IImGuiEditable* e : weldTestTargets_) {
+		drawOne(e);
+	}
 }

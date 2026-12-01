@@ -2,8 +2,48 @@
 #include "BloomEffect.h"
 #include "Cloud/CloudLayer.h"
 #include "Material.h"
+#include "MathUtility.h"
 
 namespace {
+    /// <summary>
+    /// 切断（割る）の印付けの深度・ステンシル：深度は見ず書かず、残す側の面 1 枚ごとにステンシルの印を反転する（26 番 §3.1）
+    /// </summary>
+    /// <param name="desc">書き込む先</param>
+    void SetSliceMarkDepthStencil(D3D12_DEPTH_STENCIL_DESC& desc)
+    {
+        desc = {};
+        desc.DepthEnable = FALSE;
+        desc.StencilEnable = TRUE;
+        desc.StencilReadMask = kSliceStencilBit;
+        desc.StencilWriteMask = kSliceStencilBit;
+        desc.FrontFace.StencilFunc = D3D12_COMPARISON_FUNC_ALWAYS;
+        desc.FrontFace.StencilPassOp = D3D12_STENCIL_OP_INVERT;
+        desc.FrontFace.StencilFailOp = D3D12_STENCIL_OP_KEEP;
+        desc.FrontFace.StencilDepthFailOp = D3D12_STENCIL_OP_KEEP;
+        desc.BackFace = desc.FrontFace;
+    }
+
+    /// <summary>
+    /// 切断（割る）の切り口の深度・ステンシル：印のある所だけ描き、描いても深度で負けても印を 0 に戻す（26 番 §3.1）
+    /// </summary>
+    /// <param name="desc">書き込む先</param>
+    /// <param name="writeDepth">深度を書くか（通常描画は書く・発光パスは書かない）</param>
+    void SetSliceCapDepthStencil(D3D12_DEPTH_STENCIL_DESC& desc, bool writeDepth)
+    {
+        desc = {};
+        desc.DepthEnable = TRUE;
+        desc.DepthWriteMask = writeDepth ? D3D12_DEPTH_WRITE_MASK_ALL : D3D12_DEPTH_WRITE_MASK_ZERO;
+        desc.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+        desc.StencilEnable = TRUE;
+        desc.StencilReadMask = kSliceStencilBit;
+        desc.StencilWriteMask = kSliceStencilBit;
+        desc.FrontFace.StencilFunc = D3D12_COMPARISON_FUNC_EQUAL;
+        desc.FrontFace.StencilPassOp = D3D12_STENCIL_OP_ZERO;
+        desc.FrontFace.StencilFailOp = D3D12_STENCIL_OP_KEEP;
+        desc.FrontFace.StencilDepthFailOp = D3D12_STENCIL_OP_ZERO;
+        desc.BackFace = desc.FrontFace;
+    }
+
     // 通常描画の SRV のレジスタ（PS t0〜t7）
     constexpr UINT kRegTextureSrv = 0;        // t0：ベースカラー
     constexpr UINT kRegEnvironmentSrv = 1;    // t1：環境マップ
@@ -24,6 +64,7 @@ namespace {
     constexpr UINT kRegFogCb = 6;                 // PS b6
     constexpr UINT kRegReflectionCameraCb = 1;    // VS b1
     constexpr UINT kRegCloudParamsCb = 7;         // PS b7
+    constexpr UINT kRegSliceCb = 8;               // PS b8：切断（Slice.hlsli）
     // 通常描画の静的サンプラーの数とレジスタ（s0 / s1 / s2 / s4 / s5）
     constexpr int kStaticSamplerCount = 5;
     constexpr UINT kRegLinearSampler = 0;         // s0：通常テクスチャ
@@ -63,6 +104,13 @@ void Object3DManager::Initialize(DirectXCore* dxCore)
     // 雲（b7 / t5）を使わないシーン用のダミー。PBR の PS が無条件に参照するので未バインドにしない
     disabledCloudResource_ = CloudLayer::CreateDisabledConstantBuffer(dxCore_);
     TextureManager::GetInstance()->LoadTexture(CloudLayer::GetFallbackTexturePath());
+
+    // 切断（b8）のダミー。全 Object3D の PS が無条件に参照するので未バインドにしない
+    disabledSliceResource_ = dxCore_->CreateBufferResource(sizeof(SliceConstants));
+    SliceConstants* disabledSlice = nullptr;
+    disabledSliceResource_->Map(0, nullptr, reinterpret_cast<void**>(&disabledSlice));
+    *disabledSlice = SliceConstants{};
+    disabledSliceResource_->Unmap(0, nullptr);
 
     // ID Pass 用 PSO / RootSignature を1回だけ作成
     CreateIdPassObjects();
@@ -104,6 +152,14 @@ void Object3DManager::DrawSetting()
 
     // 視差のハイトマップ（t4）のダミー。実物は ModelInstance が submesh ごとに貼る
     BindHeightMapFallback(dxCore_->GetCommandList());
+
+    // 切断（b8）のダミー。切断中のオブジェクトだけが自分の CB を貼り、描いた後にこれへ戻す
+    BindSliceDefault(dxCore_->GetCommandList());
+}
+
+void Object3DManager::BindSliceDefault(ID3D12GraphicsCommandList* commandList, UINT rootIndex) const
+{
+    commandList->SetGraphicsRootConstantBufferView(rootIndex, disabledSliceResource_->GetGPUVirtualAddress());
 }
 
 void Object3DManager::BindHeightMapFallback(ID3D12GraphicsCommandList* commandList) const
@@ -331,6 +387,11 @@ void Object3DManager::CreateRootSignature()
     rootParameters[kRootTerrainLayerNormal].DescriptorTable.pDescriptorRanges = descriptorRangeTerrainNormal;
     rootParameters[kRootTerrainLayerNormal].DescriptorTable.NumDescriptorRanges = _countof(descriptorRangeTerrainNormal);
 
+    // rootParameters[18] = 切断（Slice.hlsli の b8）。Shatterline の切断演出
+    rootParameters[kRootSlice].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+    rootParameters[kRootSlice].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+    rootParameters[kRootSlice].Descriptor.ShaderRegister = kRegSliceCb;  // b8
+
     // ============================================
     // Sampler (PS の s0 = 通常テクスチャ, s1 = シャドウ比較, s2 = シャドウ生深度読み, s4 = 雲のノイズ, s5 = 地形の層)
     // ============================================
@@ -429,6 +490,12 @@ void Object3DManager::CreateGraphicsPipelineState(ShaderType shaderType, BlendMo
     case kShaderTerrain:
         psFilePath = L"Resources/Shaders/Object3D/Terrain.PS.hlsl";
         break;
+    case kShaderSliceCap:
+        psFilePath = L"Resources/Shaders/Object3D/SliceCap.PS.hlsl";
+        break;
+    case kShaderSliceMark:
+        psFilePath = L"Resources/Shaders/Object3D/SliceMark.PS.hlsl";
+        break;
     default:
         assert(false);
     }
@@ -479,6 +546,10 @@ void Object3DManager::CreateGraphicsPipelineState(ShaderType shaderType, BlendMo
     D3D12_RASTERIZER_DESC rasterizer{};
     // 反射は鏡像行列（行列式が負）で三角形の巻きが反転するので、表面側を落とす
     rasterizer.CullMode = forReflection ? D3D12_CULL_MODE_FRONT : D3D12_CULL_MODE_BACK;
+    // 切断の印付け・切り口は表も裏も描く（ステンシルの印は面の枚数で決まる）
+    if (shaderType == kShaderSliceCap || shaderType == kShaderSliceMark) {
+        rasterizer.CullMode = D3D12_CULL_MODE_NONE;
+    }
     rasterizer.FillMode = D3D12_FILL_MODE_SOLID; // 三角形の中を塗りつぶす
 
     // BlendStateの設定
@@ -539,6 +610,13 @@ void Object3DManager::CreateGraphicsPipelineState(ShaderType shaderType, BlendMo
     depthStencilDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
     // 比較関数はLessEqual。つまり、近ければ描画される
     depthStencilDesc.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+    // 切断（割る）の印付け・切り口はステンシルを使う。印付けは色も書かない
+    if (shaderType == kShaderSliceMark) {
+        SetSliceMarkDepthStencil(depthStencilDesc);
+        blend.RenderTarget[0].RenderTargetWriteMask = 0;
+    } else if (shaderType == kShaderSliceCap) {
+        SetSliceCapDepthStencil(depthStencilDesc, true);
+    }
 
     // ---- PSO 設定 ----
     D3D12_GRAPHICS_PIPELINE_STATE_DESC desc = {};
@@ -701,6 +779,11 @@ void Object3DManager::CreateBloomPassObjects()
     rootParams[kBloomRootBaseColor].DescriptorTable.pDescriptorRanges = textureRange;
     rootParams[kBloomRootBaseColor].DescriptorTable.NumDescriptorRanges = _countof(textureRange);
 
+    // [4] PS CBV(b8) = 切断（SliceBloom.PS だけが読む）
+    rootParams[kBloomRootSlice].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+    rootParams[kBloomRootSlice].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+    rootParams[kBloomRootSlice].Descriptor.ShaderRegister = kRegSliceCb;
+
     D3D12_STATIC_SAMPLER_DESC sampler{};
     sampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
     sampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
@@ -782,4 +865,103 @@ void Object3DManager::CreateBloomPassObjects()
 
     hr = dxCore_->GetDevice()->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&bloomPipelineState_));
     assert(SUCCEEDED(hr));
+
+    // 切断（Shatterline）の発光パス：同じ設定で PS だけ SliceBloom.PS、表裏は PS が法線で決めるのでカリングなし
+    IDxcBlob* slicePs = dxCore_->LoadShaderBlob(L"Resources/Shaders/Object3D/SliceBloom.PS.hlsl", L"ps_6_0");
+    assert(slicePs);
+    desc.PS = { slicePs->GetBufferPointer(), slicePs->GetBufferSize() };
+    desc.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
+    hr = dxCore_->GetDevice()->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&sliceBloomPipelineState_));
+    assert(SUCCEEDED(hr));
+
+    // 切断の発光パスの印付け：色を書かず、ステンシルの印を反転（通常描画と同じ SliceMark.PS）
+    IDxcBlob* markPs = dxCore_->LoadShaderBlob(L"Resources/Shaders/Object3D/SliceMark.PS.hlsl", L"ps_6_0");
+    assert(markPs);
+    desc.PS = { markPs->GetBufferPointer(), markPs->GetBufferSize() };
+    desc.BlendState.RenderTarget[0].RenderTargetWriteMask = 0;
+    SetSliceMarkDepthStencil(desc.DepthStencilState);
+    hr = dxCore_->GetDevice()->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&sliceBloomMarkPipelineState_));
+    assert(SUCCEEDED(hr));
+
+    // 切断の発光パスの切り口：印のある所だけ加算（深度は通常描画で書いた交点の深度と等しいので LessEqual で通る）
+    IDxcBlob* capPs = dxCore_->LoadShaderBlob(L"Resources/Shaders/Object3D/SliceCapBloom.PS.hlsl", L"ps_6_0");
+    assert(capPs);
+    desc.PS = { capPs->GetBufferPointer(), capPs->GetBufferSize() };
+    desc.BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+    SetSliceCapDepthStencil(desc.DepthStencilState, false);
+    hr = dxCore_->GetDevice()->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&sliceBloomCapPipelineState_));
+    assert(SUCCEEDED(hr));
+}
+
+// ===== ObjectSliceState（切断。26_ShatterlineSlice.md） =====
+
+namespace {
+    // 定数バッファの大きさを 256 バイト単位にそろえるためのマスク
+    constexpr UINT kSliceConstantBufferAlignMask = 255;
+
+    /// <summary>定数バッファを 256 バイト単位の大きさで作ってマップする</summary>
+    template <class T>
+    void CreateMappedConstantBuffer(DirectXCore* dxCore, Microsoft::WRL::ComPtr<ID3D12Resource>& resource, T*& data)
+    {
+        const UINT size = (static_cast<UINT>(sizeof(T)) + kSliceConstantBufferAlignMask) & ~kSliceConstantBufferAlignMask;
+        resource = dxCore->CreateBufferResource(size);
+        resource->Map(0, nullptr, reinterpret_cast<void**>(&data));
+    }
+}
+
+void ObjectSliceState::Set(DirectXCore* dxCore, const SliceParams& params)
+{
+    if (!dxCore) {
+        return;
+    }
+    for (int half = 0; half < kSliceHalfCount; ++half) {
+        if (!sliceResources_[half]) {
+            CreateMappedConstantBuffer(dxCore, sliceResources_[half], sliceData_[half]);
+            CreateMappedConstantBuffer(dxCore, transformResources_[half], transformData_[half]);
+        }
+        *sliceData_[half] = MakeSliceConstants(params, half);
+        motion_[half] = params.motion[half];
+    }
+    mode_ = params.mode;
+    // 切り口の深度に使うカメラは Update が書く。順番によっては Set の方が後になるので、控えを書き直す
+    WriteCameraToSliceConstants();
+}
+
+void ObjectSliceState::WriteCameraToSliceConstants()
+{
+    if (!hasCamera_) {
+        return;
+    }
+    for (int half = 0; half < kSliceHalfCount; ++half) {
+        if (!sliceData_[half]) {
+            continue;
+        }
+        sliceData_[half]->viewProjection = cameraViewProjection_;
+        sliceData_[half]->eye.x = cameraEye_.x;
+        sliceData_[half]->eye.y = cameraEye_.y;
+        sliceData_[half]->eye.z = cameraEye_.z;
+    }
+}
+
+void ObjectSliceState::WriteHalfTransforms(const Matrix4x4& world, const Camera* camera)
+{
+    if (!IsSplit()) {
+        return;
+    }
+    if (camera) {
+        cameraViewProjection_ = camera->GetViewProjectionMatrix();
+        cameraEye_ = camera->GetTranslate();
+        hasCamera_ = true;
+        WriteCameraToSliceConstants();
+    }
+    for (int half = 0; half < kSliceHalfCount; ++half) {
+        if (!transformData_[half]) {
+            continue;
+        }
+        // 半分の動きは本体のワールド行列の後ろに掛ける（ワールドで動かす）
+        const Matrix4x4 halfWorld = Multiply(world, motion_[half]);
+        transformData_[half]->World = halfWorld;
+        transformData_[half]->WVP = camera ? Multiply(halfWorld, camera->GetViewProjectionMatrix()) : halfWorld;
+        transformData_[half]->WorldInverseTranspose = Transpose(Inverse(halfWorld));
+    }
 }

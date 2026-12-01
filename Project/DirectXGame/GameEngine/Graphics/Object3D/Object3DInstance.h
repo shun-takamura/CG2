@@ -53,6 +53,9 @@ class Object3DInstance : public IImGuiEditable {
     bool hasWorldOverride_ = false;
     Matrix4x4 worldOverride_{};
 
+    // 切断（Shatterline の切断演出）。同じモデルの敵はマテリアルを共有するので、オブジェクトごとの CB（PS b8）で渡す
+    ObjectSliceState slice_;
+
     // テクスチャファイルパス（テクスチャ変更機能用）
     std::string textureFilePath_;
     std::string modelFileName_;
@@ -117,6 +120,12 @@ public:
     /// <param name="bloomScale">メイン描画の発光に掛ける倍率</param>
     /// <param name="includeAll">発光していない submesh も描くなら true（六角形のディゾルブの発光帯を光らせるとき）</param>
     void DrawBloomPass(class DirectXCore* dxCore, float bloomScale, bool includeAll = false);
+    /// <summary>
+    /// 切断（Shatterline）の赤熱だけを発光 RT に描く（溶接線の光と切り口の色。体の色は足さない）。
+    /// 切断していなければ何もしない。倍率とカメラ位置は SliceParams（bloomScale / eye）で渡す
+    /// </summary>
+    /// <param name="dxCore">コマンドリストの取得元</param>
+    void DrawSliceBloomPass(class DirectXCore* dxCore);
 
     /// <summary>
     /// 平面リフレクション用：鏡側が持つ CB（VS b1 = 鏡像 ViewProj / PS b2 = 鏡像カメラ位置）で描く。
@@ -210,6 +219,18 @@ public:
     /// <summary>シェーディングの種類を書く（Draw の PSO 選択に使う）</summary>
     /// <param name="shadingModel">0=BlinnPhong, 1=PBR（kShaderPBR）, 2=地形（kShaderTerrain）</param>
     void SetShadingModel(int shadingModel);        // 0=BlinnPhong, 1=PBR（kShaderPBR を使用）
+
+    //==============================
+    // 切断（Shatterline の切断演出）
+    //==============================
+    /// <summary>切断面に沿った赤熱の線を付ける（このオブジェクトだけ。毎フレーム呼んでよい）</summary>
+    /// <param name="slice">切断の設定</param>
+    void SetSlice(const SliceParams& slice);
+    /// <summary>切断を外す</summary>
+    void ClearSlice();
+    /// <summary>切断中かを返す</summary>
+    /// <returns>SetSlice してから ClearSlice していなければ true</returns>
+    bool IsSliced() const { return slice_.IsActive(); }
 
     //==============================
     // ゲッター

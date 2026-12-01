@@ -566,7 +566,8 @@ void Game::RenderScenePass() {
 
 	postEffect_->BeginSceneRender(cmd, &dsvHandle);
 	GetSRVManager()->PreDraw();
-	cmd->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+	// ステンシルは切断（Shatterline）の切り口の印に使う（0 から始める）
+	cmd->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, 1.0f, 0, 0, nullptr);
 
 	SceneManager::GetInstance()->Draw();
 
