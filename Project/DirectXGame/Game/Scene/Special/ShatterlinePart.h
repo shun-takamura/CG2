@@ -60,6 +60,9 @@ public:
 	/// <summary>今の段を返す（崩壊の間も Slash）</summary>
 	/// <returns>段（発動していなければ None）</returns>
 	PoseStage GetPoseStage() const;
+	/// <summary>狙っている間か（チャージ中で、まだ線を決めていない）。ボス戦ではこの間だけ左スティックでカメラを回す</summary>
+	/// <returns>狙っている間なら true</returns>
+	bool IsAiming() const { return phase_ == Phase::Charge && !aimConfirmed_; }
 
 	/// <summary>シーンの描画パスの中で、崩壊の元絵のキャプチャと断裂線を描く</summary>
 	/// <param name="commandList">描画先のコマンドリスト</param>
@@ -68,6 +71,9 @@ public:
 	void DrawShards();
 	/// <summary>割り方（Voronoi セル）の境界線のプレビューを描く（Debug）</summary>
 	void DrawDebug();
+	/// <summary>切断した敵の赤熱（溶接線・切り口）を発光 RT に描く（シーンの DrawBloomSources から呼ぶ）</summary>
+	/// <param name="dxCore">コマンドリストの取得元</param>
+	void DrawBloom(DirectXCore* dxCore);
 
 	/// <summary>調整値を JSON から読む</summary>
 	/// <param name="node">読み込み元の JSON ノード</param>
@@ -146,6 +152,48 @@ private:
 	void  UpdateCells(float realDt);
 	/// <summary>セルの境界線を割れる順で色分けして LineRenderer へ積む（スクラブ対応）</summary>
 	void  DrawCellBordersDebug();
+
+	// ----- 切断演出（26_ShatterlineSlice.md） -----
+	/// <summary>
+	/// 画面の線（中央支点・角度）から切断面を作る。面は今のカメラの位置を通るので、画面の線を奥へ伸ばした面になる
+	/// </summary>
+	/// <param name="angle">線の角度 [ラジアン]（0 で水平）</param>
+	/// <param name="outNormal">切断面の単位法線の書き込み先</param>
+	/// <param name="outDistance">切断面の距離（dot(n, x) = d）の書き込み先</param>
+	/// <returns>作れたら true（カメラが無いときは false）</returns>
+	bool  BuildCutPlaneFromScreenLine(float angle, Vector3& outNormal, float& outDistance) const;
+	/// <summary>
+	/// 割った半分ごとの動き（SliceParams::motion）を作る（26_ShatterlineSlice.md §4）。
+	/// 敵の中心を切断面へ下ろした点を中心に、面の中で視線と直角な軸のまわりへ、切り口がカメラを向く側に回し、
+	/// 軸に沿って逆向きにずらす。2 つの半分は本を手前に開くように逆向きに回る
+	/// </summary>
+	/// <param name="center">敵の中心（ワールド）</param>
+	/// <param name="radius">敵の代表半径 [m]（ずれの量に掛ける）</param>
+	/// <param name="eye">切ったときのカメラ位置（切断面の上にある）</param>
+	/// <param name="progress">進み具合 0〜1（中で EaseOutCubic を掛ける）</param>
+	/// <param name="slice">normal / distance を読み、motion を書く</param>
+	void  BuildSliceMotion(const Vector3& center, float radius, const Vector3& eye, float progress, SliceParams& slice) const;
+	/// <summary>溶接線・割るの見た目の値（色・幅・ゆらぎ）を入れた切断の設定を作る（切断面と動きは呼ぶ側が入れる）</summary>
+	/// <param name="mode">kSliceWeld / kSliceSplit</param>
+	/// <param name="heat">熱 0..1</param>
+	/// <returns>切断の設定</returns>
+	SliceParams MakeSliceLook(int32_t mode, float heat) const;
+	/// <summary>一閃（ExecuteSlash の終わり）：切断面を作り、線上の敵ごとに「この一撃で死ぬか」を予測する（ダメージは入れない）</summary>
+	void  PrepareSliceTargets();
+	/// <summary>断裂線が走り切った瞬間：敵弾を消し、死ぬ敵・壊れる部位を割り、残りに溶接線を付ける</summary>
+	void  ApplySlices();
+	/// <summary>割った敵のずれを進めて、切断を付け直す（毎フレーム）</summary>
+	/// <param name="realDt">実時間の経過 [秒]</param>
+	void  UpdateSlices(float realDt);
+	/// <summary>割った敵のずれが止まり切ったか（画面崩壊の元絵を撮る条件）</summary>
+	/// <returns>止まり切った（割る敵が無いときは切断を付けた時点）なら true</returns>
+	bool  IsSliceMotionDone() const;
+	/// <summary>付けた切断を全部外す（技の終わり・やり直し）</summary>
+	void  ClearSlices();
+	/// <summary>切断のテスト（ImGui）：今のカメラと角度で切断面を作り、全部の敵に溶接線を付ける</summary>
+	void  ApplyWeldTest();
+	/// <summary>切断のテストで付けた溶接線を外す</summary>
+	void  ClearWeldTest();
 
 	ISpecialMoveHost* host_ = nullptr;
 	Camera* camera_ = nullptr;
@@ -265,4 +313,46 @@ private:
 	float breakGravity_  = 6.0f;  // 断裂線へ引き寄せる加速
 	float breakLifeMin_  = 0.5f;  // ※ ImGui の DragFloat2 で Min/Max を並べて触るので、この 2 つは続けて置く
 	float breakLifeMax_  = 1.0f;
+
+	// 切断演出の溶接線の見た目（26_ShatterlineSlice.md §3）
+	Vector3 weldColor_{ 4.0f, 1.2f, 0.25f }; // 赤熱の色×強さ（1 を超えてよい）
+	float   weldWidth_          = 0.06f;    // 光る帯の半幅 [m]
+	float   weldNoiseScale_     = 6.0f;     // 帯のゆらぎの細かさ [1/m]
+	float   weldNoiseAmplitude_ = 0.02f;    // 帯のゆらぎの振れ幅 [m]
+	// 切断のテスト（ImGui。ステップ 1 の確認用）
+	float   weldTestAngleDeg_ = 0.0f;       // テストの線の角度 [度]
+	float   weldTestHeat_     = 1.0f;       // テストの熱 0..1
+	bool    weldTestSplit_    = false;      // テストで割るか（false = 溶接線だけ）
+	bool    weldTestManual_   = false;      // テストのずれを手で進めるか（false = 押してから sliceMoveTime_ 秒で再生）
+	float   weldTestProgress_ = 1.0f;       // 手で進めるときの進み具合 0〜1
+	float   weldTestTimer_    = 0.0f;       // 押してからの経過秒（再生のとき）
+	Vector3 weldTestEye_{ 0.0f, 0.0f, 0.0f }; // 押したときのカメラ位置（切断面の上にある）
+
+	// 本番の切断（26_ShatterlineSlice.md §1・§5）。一閃で作り、断裂線が走り切ったら付け、Recover でキルする
+	struct SliceTarget {
+		IImGuiEditable* entity = nullptr;
+		bool    willDie = false;          // この一撃で死ぬ（胴）／壊れる（腕・拳）なら割る。そうでなければ溶接線
+		Vector3 center{ 0.0f, 0.0f, 0.0f }; // コライダーの中心（World 停止中なので一閃のときのまま）
+		float   radius = 0.0f;            // コライダーの代表半径（ずれの量に使う）
+	};
+	std::vector<SliceTarget> sliceTargets_;
+	bool    cutPlaneValid_ = false;
+	Vector3 cutPlaneNormal_{ 0.0f, 1.0f, 0.0f }; // 切断面（照準を決めたカメラの位置を通る）
+	float   cutPlaneDistance_ = 0.0f;
+	Vector3 cutEye_{ 0.0f, 0.0f, 0.0f };          // 照準を決めたときのカメラ位置
+	bool    slicesApplied_ = false;               // 断裂線が走り切って切断を付けたか
+	bool    sliceHasSplit_ = false;               // 割る敵がいるか（いなければずれを待たない）
+	float   sliceTimer_ = 0.0f;                   // 切断を付けてからの経過秒（ずれの進み具合）
+	float   coolTimer_ = 0.0f;                    // Recover に入ってからの経過秒（溶接線が冷める）
+	float   weldCoolTime_ = 1.0f;                 // 生き残った敵の溶接線が冷め切るまでの時間 [秒]（冷め切ったら外す）
+	float   sliceBloomScale_ = 1.0f;              // 赤熱の発光（ブルーム）の倍率
+
+	// 割った後の動き（26_ShatterlineSlice.md §4）
+	float   sliceSlideRatio_    = 0.35f;    // 切断線に沿ったずれ（敵の半径に対する倍率）
+	float   sliceSeparateRatio_ = 0.08f;    // 法線の向きに離す量（敵の半径に対する倍率）
+	float   sliceFaceCameraDeg_ = 15.0f;    // 切り口をカメラへ向ける角度 [度]
+	float   sliceMoveTime_      = 0.35f;    // ずれと回転が止まるまでの時間 [秒]
+	std::vector<IImGuiEditable*> weldTestTargets_; // 溶接線を付けた敵（外すときに使う）
+	Vector3 weldTestNormal_{ 0.0f, 1.0f, 0.0f };   // 「敵に当てる」を押したときの切断面（見た目の値を触ったら付け直す）
+	float   weldTestDistance_ = 0.0f;
 };

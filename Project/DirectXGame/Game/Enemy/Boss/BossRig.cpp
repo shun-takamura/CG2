@@ -276,6 +276,61 @@ bool BossRig::PopBrokenArm(Side& outSide, Vector3& outPos) {
 	return true;
 }
 
+bool BossRig::PredictShatterlineBreak(IImGuiEditable* entity, int damage, const std::vector<IImGuiEditable*>& hits) const {
+	if (!entity || !body_) {
+		return false;
+	}
+	auto inHits = [&](const IImGuiEditable* e) {
+		return e && std::find(hits.begin(), hits.end(), e) != hits.end();
+	};
+	// HP::TakeDamage と同じ決まりで、実際に減る量（無効・無敵なら 0、残りより多くは減らない）
+	auto dealtTo = [&](IImGuiEditable* e) -> int {
+		const HP& hp = Gameplay::Of(e).GetHP();
+		if (!hp.enabled || hp.invincible || damage <= 0) {
+			return 0;
+		}
+		return (std::min)(damage, hp.currentHP);
+	};
+	auto armBreaks = [&](const Arm& a) {
+		if (!a.arm || a.broken || !inHits(a.arm)) {
+			return false;
+		}
+		const HP& hp = Gameplay::Of(a.arm).GetHP();
+		return dealtTo(a.arm) > 0 && hp.currentHP - dealtTo(a.arm) <= 0;
+	};
+
+	// 胴：自分が受ける分＋線上の部位から回る分（ForwardDamage と同じ割合・丸め）
+	if (entity == body_) {
+		int total = inHits(body_) ? dealtTo(body_) : 0;
+		auto forward = [&](IImGuiEditable* part) {
+			if (inHits(part)) {
+				total += static_cast<int>(std::lround(static_cast<float>(dealtTo(part)) * damageToBody_));
+			}
+		};
+		for (int i = 0; i < kSideCount; ++i) {
+			if (arms_[i].arm && !arms_[i].broken) {
+				forward(arms_[i].arm);
+			}
+			if (legs_[i].leg) {
+				forward(legs_[i].leg);
+			}
+		}
+		const HP& bodyHp = Gameplay::Of(body_).GetHP();
+		return total > 0 && bodyHp.currentHP - total <= 0;
+	}
+	for (int i = 0; i < kSideCount; ++i) {
+		// 腕は体力が尽きると壊れる。拳は見た目だけなので、自分の腕が壊れるときだけ一緒に割る
+		if (entity == arms_[i].arm || entity == arms_[i].fist) {
+			return armBreaks(arms_[i]);
+		}
+		// 脚は壊れない（受けた分は胴へ回る）
+		if (entity == legs_[i].leg) {
+			return false;
+		}
+	}
+	return false;
+}
+
 int BossRig::ForwardDamage(IImGuiEditable* part, int& lastHp, bool keepAlive) {
 	HP& hp = Gameplay::Of(part).GetHP();
 	const int dealt = lastHp - hp.currentHP;

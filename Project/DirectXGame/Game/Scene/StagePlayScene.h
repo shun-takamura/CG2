@@ -474,6 +474,9 @@ private:
 	/// <summary>死亡演出の間か（操作を受け付けない・被弾しない・射撃しない）</summary>
 	/// <returns>演出中なら true</returns>
 	bool IsPlayerDying() const { return playerDeath_ && playerDeath_->IsActive(); }
+	/// <summary>Shatterline の発動中か（ボス戦ではカメラ入力を止め、レティクルで線を選べるようにする）</summary>
+	/// <returns>発動中なら true</returns>
+	bool IsShatterlineActive() const { return specialActive_ && equippedSpecial_ == SpecialKind::Shatterline; }
 	/// <summary>死亡演出を始める（被弾・回避の点滅を止め、レールなら羽根も焼く種類で）</summary>
 	/// <param name="preview">true＝調整用。終わってもゲームオーバーへ行かない</param>
 	void BeginPlayerDeath(bool preview);
@@ -1352,6 +1355,12 @@ private:
 	/// <summary>HP を持たない敵をスコア・撃破数付きで消す（HP を持つ敵は HP を 0 にすれば通常の撃破の流れに乗る）</summary>
 	/// <param name="e">消す敵</param>
 	void DestroyEnemyWithScore(IImGuiEditable* e) override;
+	/// <summary>Shatterline の一撃で、ボスのこの実体が死ぬ／壊れるかを予測する（ボス戦でなければ false）</summary>
+	/// <param name="e">予測する実体</param>
+	/// <param name="damage">線上の実体 1 つずつに入るダメージ</param>
+	/// <param name="hits">線上の実体すべて</param>
+	/// <returns>死ぬ・壊れるなら true</returns>
+	bool PredictBossShatterlineBreak(IImGuiEditable* e, int damage, const std::vector<IImGuiEditable*>& hits) const override;
 
 	/// <summary>必殺技ゲージのスプライト（暗い背景・現在値）を作る</summary>
 	void InitializeSpecialGaugeUI();

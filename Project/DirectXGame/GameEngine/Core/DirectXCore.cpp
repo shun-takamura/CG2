@@ -102,7 +102,8 @@ void DirectXCore::BeginDraw() {
 void DirectXCore::ClearDepthBuffer()
 {
     D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = dsvHeap_->GetCPUDescriptorHandleForHeapStart();
-    commandList_->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+    // ステンシルは切断（Shatterline）の切り口の印に使う（0 から始める）
+    commandList_->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, 1.0f, 0, 0, nullptr);
 }
 
 void DirectXCore::ClearRenderTarget(const float clearColor[4])
@@ -118,7 +119,8 @@ void DirectXCore::ClearRenderTarget(const float clearColor[4])
     commandList_->OMSetRenderTargets(1, &rtvHandle, false, &dsvHandle);
 
     commandList_->ClearRenderTargetView(rtvHandle, clearColor, 0, nullptr);
-    commandList_->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+    // ステンシルは切断（Shatterline）の切り口の印に使う（0 から始める）
+    commandList_->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, 1.0f, 0, 0, nullptr);
 }
 
 void DirectXCore::EndDraw() {

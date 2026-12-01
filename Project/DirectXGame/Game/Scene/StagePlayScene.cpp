@@ -4471,10 +4471,13 @@ bool StagePlayScene::MoveInputToBossYaw(const Vector2& moveDelta, float& outYaw)
 void StagePlayScene::UpdateBossCamera(InputActionMap* actions, const Vector3& playerPos, float dt) {
 	// --- カメラ look 入力（右スティック + マウス相対）。reticle は中央固定なので発射＝カメラ前方 ---
 	float camStickX = 0.0f, camStickY = 0.0f;
+	// Shatterline で狙っている間は、右スティックを線の角度（レティクル）に使うので、
+	// 移動が止まっていて空いている左スティックでカメラを回す（線を決めたら下で固定する）
+	const bool shatterlineAiming = IsShatterlineActive() && shatterline_.IsAiming();
 	if (auto* pad = GetInput()->GetController(); pad && pad->IsConnected()) {
-		const auto& rs = pad->GetRightStick();
-		camStickX = rs.x * rs.magnitude;
-		camStickY = rs.y * rs.magnitude;
+		const auto& stick = shatterlineAiming ? pad->GetLeftStick() : pad->GetRightStick();
+		camStickX = stick.x * stick.magnitude;
+		camStickY = stick.y * stick.magnitude;
 	}
 	float camMouseDx = 0.0f, camMouseDy = 0.0f;
 	bool  mouseActive = false;
@@ -4497,9 +4500,15 @@ void StagePlayScene::UpdateBossCamera(InputActionMap* actions, const Vector3& pl
 	if (auto* m = GetInput()->GetMouse(); m && m->IsButtonPressed(MouseInput::Button::Middle)) {
 		camBtn = true;
 	}
-	// 死亡演出の間はカメラを動かさない（右スティック・マウス・ボタンは actions を通らないのでここで切る。19 番 G3）
-	if (IsPlayerDying() || clearSeq_.IsActive()) {
+	// 死亡演出の間はカメラを動かさない（右スティック・マウス・ボタンは actions を通らないのでここで切る。19 番 G3）。
+	// Shatterline の発動中も固定する（右スティック・マウスはレティクルで線を選ぶのに使う。UpdateReticle）。
+	// ただし狙っている間だけは、上で読んだ左スティックでカメラを回せる
+	if (IsPlayerDying() || clearSeq_.IsActive() || (IsShatterlineActive() && !shatterlineAiming)) {
 		camStickX = camStickY = camMouseDx = camMouseDy = 0.0f;
+		camBtn = false;
+	}
+	if (shatterlineAiming) {
+		camMouseDx = camMouseDy = 0.0f;
 		camBtn = false;
 	}
 	const float uiDt = GetScaledDeltaTime(TimeGroup::UI);
@@ -5028,7 +5037,8 @@ void StagePlayScene::UpdateReticle() {
 	// これで発射方向＝カメラ forward になり、狙いはカメラを向けて中央に捉える方式になる。
 	// ResetToCenter で位置を中央にした上で Update(入力なし) を呼ぶ＝スプライトの描画位置/サイズ/色を反映。
 	// （Update を呼ばないと position_ は中央でもスプライト側が STG 最終位置のまま残る）
-	if (reticle_ && (phase_ == Phase::Boss || IsCloudTopIntroActive())) {
+	// ただし Shatterline の発動中は、ボス戦でもレティクルを動かして線の角度を選ぶ（カメラは UpdateBossCamera で固定）。
+	if (reticle_ && ((phase_ == Phase::Boss && !IsShatterlineActive()) || IsCloudTopIntroActive())) {
 		// 雲の上の回り込みの間も中央（操作を受け付けない。終わったら中央から動かせる）
 		reticle_->ResetToCenter();
 		reticle_->Update(false, Vector2{ 0.0f, 0.0f }, false, nullptr, GetScaledDeltaTime(TimeGroup::Player));
@@ -6007,6 +6017,8 @@ void StagePlayScene::DrawBloomSources() {
 	if (IsWeaponBladeVisible() && camera_) {
 		weaponBlade_->DrawBloomPass(*camera_);
 	}
+	// Shatterline で切断した敵の赤熱（溶接線・切り口）
+	shatterline_.DrawBloom(GetDxCore());
 }
 
 void StagePlayScene::BurnPlayerWings(float seconds) {
@@ -7207,6 +7219,13 @@ void StagePlayScene::DestroyEnemyWithScore(IImGuiEditable* e) {
 	GetGameSession()->GetScoreManager()->AddScore(Gameplay::Of(e).GetScoreValue());
 	GetGameSession()->GetScoreManager()->AddKill();
 	DestroyDynamicEntity(e);
+}
+
+bool StagePlayScene::PredictBossShatterlineBreak(IImGuiEditable* e, int damage, const std::vector<IImGuiEditable*>& hits) const {
+	if (!bossStage_) {
+		return false;
+	}
+	return bossStage_->PredictShatterlineBreak(e, damage, hits);
 }
 
 void StagePlayScene::CollectScreenTargets(std::vector<std::pair<IImGuiEditable*, bool>>& out) {

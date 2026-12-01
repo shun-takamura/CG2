@@ -62,6 +62,15 @@ public:
     /// <param name="cullBackface">背面カリングするなら true</param>
     void PreDraw(BlendMode blendMode, bool depthWrite = false, bool cullBackface = false);
 
+    /// <summary>通常描画の PSO を返す（PreDraw で貼る物と同じ。ルートシグネチャを貼り直さずに PSO だけ戻すときに使う）</summary>
+    /// <param name="blendMode">ブレンドモード</param>
+    /// <param name="depthWrite">深度を書くなら true</param>
+    /// <param name="cullBackface">背面カリングするなら true</param>
+    /// <returns>PSO</returns>
+    ID3D12PipelineState* GetPipelineState(BlendMode blendMode, bool depthWrite, bool cullBackface) const {
+        return pipelineStates_[blendMode][depthWrite ? 1 : 0][cullBackface ? 1 : 0].Get();
+    }
+
     /// <summary>
     /// 共通ルートシグネチャを返す。[0]=VS b0 TransformationMatrix / [1]=PS b0 Material（ルート CBV）、
     /// [2]=PS t0 テクスチャ / [3]=PS t1 ディゾルブマスク（テーブル、常に何かをバインドする）、s0〜s2=サンプラー 3 種
@@ -84,6 +93,30 @@ public:
     /// <returns>PSO</returns>
     ID3D12PipelineState* GetBloomPipelineState() const { return bloomPipelineState_.Get(); }
 
+    /// <summary>
+    /// 切断（割る）の印付けの PSO を返す（Shatterline の切断演出。PrimitiveSliceMark.PS、色と深度は書かずステンシルを反転・カリングなし）。
+    /// メインの rootSignature_ を使う
+    /// </summary>
+    /// <returns>PSO</returns>
+    ID3D12PipelineState* GetSliceMarkPipelineState() const { return sliceMarkPipelineState_.Get(); }
+    /// <summary>
+    /// 切断（割る）の切り口の PSO を返す（PrimitiveSliceCap.PS、ステンシルの印がある所だけ・交点の深度を書く・カリングなし）。
+    /// メインの rootSignature_ を使う
+    /// </summary>
+    /// <returns>PSO</returns>
+    ID3D12PipelineState* GetSliceCapPipelineState() const { return sliceCapPipelineState_.Get(); }
+    /// <summary>
+    /// 切断（Shatterline）の発光パスの本体の PSO を返す（PrimitiveSliceBloom.PS。発光 RT へ加算・深度は読むだけ・カリングなし）
+    /// </summary>
+    /// <returns>PSO</returns>
+    ID3D12PipelineState* GetSliceBloomPipelineState() const { return sliceBloomPipelineState_.Get(); }
+    /// <summary>切断の発光パスの印付けの PSO を返す（PrimitiveSliceMark.PS。発光 RT 用）</summary>
+    /// <returns>PSO</returns>
+    ID3D12PipelineState* GetSliceBloomMarkPipelineState() const { return sliceBloomMarkPipelineState_.Get(); }
+    /// <summary>切断の発光パスの切り口の PSO を返す（PrimitiveSliceCapBloom.PS。印のある所だけ加算）</summary>
+    /// <returns>PSO</returns>
+    ID3D12PipelineState* GetSliceBloomCapPipelineState() const { return sliceBloomCapPipelineState_.Get(); }
+
 private:
     PrimitivePipeline() = default;
     ~PrimitivePipeline() = default;
@@ -96,7 +129,18 @@ private:
     /// <param name="mode">ブレンドモード</param>
     /// <param name="depthWrite">深度を書くなら true</param>
     /// <param name="cullBackface">背面カリングするなら true</param>
-    void CreateGraphicsPipelineState(BlendMode mode, bool depthWrite, bool cullBackface);
+    /// <summary>切断（割る）の切り口の描き方で、PSO の深度・ステンシルをどう変えるか（26_ShatterlineSlice.md §3.1）</summary>
+    enum class SlicePass {
+        None,  // 変えない
+        Mark,  // 印付け：深度は見ず書かず、色も書かず、ステンシルを反転
+        Cap,   // 切り口：ステンシルの印がある所だけ描いて印を 0 に戻す
+    };
+    /// <param name="psPath">PS のパス（nullptr なら Primitive.PS）</param>
+    /// <param name="target">作った PSO の入れ先（nullptr なら pipelineStates_ の該当する所）</param>
+    /// <param name="slicePass">切断の印付け・切り口用に深度・ステンシルを変えるか</param>
+    void CreateGraphicsPipelineState(BlendMode mode, bool depthWrite, bool cullBackface,
+        const wchar_t* psPath = nullptr, Microsoft::WRL::ComPtr<ID3D12PipelineState>* target = nullptr,
+        SlicePass slicePass = SlicePass::None);
     /// <summary>ID Pass のルートシグネチャと PSO を作る</summary>
     void CreateIdPassObjects();
     /// <summary>Distortion Pass の PSO を作る（DistortionMesh.PS、深度は読むだけ）</summary>
@@ -120,4 +164,12 @@ private:
 
     // Bloom Pass 用（発光 RT に加算で書き込む）
     Microsoft::WRL::ComPtr<ID3D12PipelineState> bloomPipelineState_;
+
+    // 切断（割る）の印付け・切り口用
+    Microsoft::WRL::ComPtr<ID3D12PipelineState> sliceMarkPipelineState_;
+    Microsoft::WRL::ComPtr<ID3D12PipelineState> sliceCapPipelineState_;
+    // 切断の発光パス用（発光 RT に赤熱の所だけを加算）：本体・印付け・切り口
+    Microsoft::WRL::ComPtr<ID3D12PipelineState> sliceBloomPipelineState_;
+    Microsoft::WRL::ComPtr<ID3D12PipelineState> sliceBloomMarkPipelineState_;
+    Microsoft::WRL::ComPtr<ID3D12PipelineState> sliceBloomCapPipelineState_;
 };

@@ -64,4 +64,12 @@ public:
 	/// <summary>HP を持たない敵をスコア・撃破数付きで消す（HP を持つ敵は HP を 0 にすれば通常の撃破の流れに乗る）</summary>
 	/// <param name="e">消す敵</param>
 	virtual void DestroyEnemyWithScore(IImGuiEditable* e) = 0;
+	/// <summary>
+	/// Shatterline の一撃で、ボス（胴・手足）のこの実体が死ぬ／壊れるかを予測する（ダメージはまだ入れない。26_ShatterlineSlice.md §5）
+	/// </summary>
+	/// <param name="e">予測する実体（Boss タグ）</param>
+	/// <param name="damage">線上の実体 1 つずつに入るダメージ</param>
+	/// <param name="hits">線上の実体すべて（部位から胴へ回る分を数えるため）</param>
+	/// <returns>死ぬ・壊れるなら true（ボス戦でなければ false）</returns>
+	virtual bool PredictBossShatterlineBreak(IImGuiEditable* e, int damage, const std::vector<IImGuiEditable*>& hits) const = 0;
 };

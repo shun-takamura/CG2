@@ -1,3 +1,7 @@
+// 切断（SliceConstants）。プリミティブは Material の中に持つので b8 の cbuffer は宣言しない
+#define SLICE_NO_CBUFFER
+#include "../Object3D/Slice.hlsli"
+
 // 頂点入力（InputLayoutと対応）
 struct VertexInput
 {
@@ -41,4 +45,6 @@ struct Material
     int    dissolveEdgeEnable; // アウトライン（燃えるエッジ）0=無効 / 1=有効
     float  dissolveEdgeWidth;  // エッジの太さ（マスク値での幅）
     float4 dissolveEdgeColor;  // エッジの発光色
+    // 切断（Shatterline の溶接線）。C++ の PrimitiveMaterial::slice と同じ並び
+    SliceConstants slice;
 };

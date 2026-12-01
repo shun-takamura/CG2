@@ -77,6 +77,17 @@ public:
 	/// <returns>取り出せたら true。知らせが無ければ false（out は書かない）</returns>
 	bool PopBrokenArm(Side& outSide, Vector3& outPos);
 
+	/// <summary>
+	/// Shatterline の一撃で、この実体が死ぬ（胴）／壊れる（腕・拳）かを予測する（26_ShatterlineSlice.md §5）。
+	/// ダメージはまだ入れない。胴は、自分が受ける分に線上の部位から回る分（damageToBody_）を足して見る。
+	/// 拳は自分の腕も線上にあって、その腕が壊れるときだけ壊れる扱い。脚は壊れない
+	/// </summary>
+	/// <param name="entity">予測する実体</param>
+	/// <param name="damage">線上の実体 1 つずつに入るダメージ</param>
+	/// <param name="hits">線上の実体すべて</param>
+	/// <returns>死ぬ・壊れるなら true（手足でも胴でもなければ false）</returns>
+	bool PredictShatterlineBreak(IImGuiEditable* entity, int damage, const std::vector<IImGuiEditable*>& hits) const;
+
 	/// <summary>形・動き・破片の調整値と部位の状態を ImGui に出す</summary>
 	void OnImGui();
 

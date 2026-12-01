@@ -145,6 +145,93 @@ inline void SetDissolvePlane(Material& m, const DissolvePlane& d)
 // 末尾の視差は PBR / 地形の PS、地形の欄は地形の PS だけが宣言する（他の PS は手前までしか読まないので宣言しなくてよい）
 static_assert(sizeof(Material) == 256, "Material のレイアウトを変えたら Object3D の PS 側も合わせること");
 
+// ===== 切断（Shatterline の切断演出。Documents/Tasks/26_ShatterlineSlice.md） =====
+// 切断面（ワールドの平面）に沿って溶接跡のような赤熱の線を光らせる。
+// 同じモデルの Object3D はマテリアルを共有するので、Material には入れずオブジェクトごとの CB（PS b8）で渡す。
+// プリミティブは PrimitiveMaterial の末尾に持つ。どちらも Slice.hlsli の SliceConstants と同じ並び
+
+// SliceParams::mode の値
+inline constexpr int32_t kSliceOff = 0;    // 切断なし
+inline constexpr int32_t kSliceWeld = 1;   // 溶接線（割らずに線だけ光らせる）
+inline constexpr int32_t kSliceSplit = 2;  // 割る（同じモデルを半分ずつ 2 回描く）
+// SliceConstants::mode の値（GPU。Slice.hlsli の kSliceMode… と合わせる）。0 と 1 は SliceParams と同じ。
+// 割るときは半分ごとに「どちらの側を残すか」に変える
+inline constexpr int32_t kSliceGpuKeepFront = 2;  // 切断面の法線の向きの側を残す
+inline constexpr int32_t kSliceGpuKeepBack = 3;   // 切断面の法線と反対の側を残す
+// 割るときの半分の番号（SliceParams::motion の添え字）
+inline constexpr int kSliceHalfFront = 0;  // 法線の向きの側
+inline constexpr int kSliceHalfBack = 1;   // 法線と反対の側
+inline constexpr int kSliceHalfCount = 2;
+// 割るときの切り口の描き方（26_ShatterlineSlice.md §3.1）で使うステンシルの値。
+// 印付けでこのビットを反転し、切り口はこのビットが立った所だけ描いて 0 に戻す（ほかの描画はステンシルを使わない）
+inline constexpr uint8_t kSliceStencilBit = 0x01;
+inline constexpr uint32_t kSliceStencilRef = 1;
+
+/// <summary>切断の GPU 用の値（Slice.hlsli と同じ並び）。既定は切断なし</summary>
+struct SliceConstants {
+	Vector4 plane = { 0.0f, 1.0f, 0.0f, 0.0f };  // xyz = 切断面の単位法線、w = 面の距離（dot(n, x) = w が面）
+	Vector4 color = { 0.0f, 0.0f, 0.0f, 0.0f };  // rgb = 赤熱の色×強さ、w = 熱 0..1（0 で消える）
+	int32_t mode = kSliceOff;
+	float width = 0.0f;           // 光る帯の半幅 [m]
+	float noiseScale = 0.0f;      // 帯のゆらぎの細かさ [1/m]
+	float noiseAmplitude = 0.0f;  // 帯のゆらぎの振れ幅 [m]
+	Vector4 eye = { 0.0f, 0.0f, 0.0f, 1.0f };  // xyz = カメラ位置、w = 発光パスの倍率
+	// カメラの VP（切り口の深度に使う。カメラ位置と一緒に実体の Update が毎フレーム書く）
+	Matrix4x4 viewProjection = { { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 1.0f } } };
+};
+static_assert(sizeof(SliceConstants) == 128, "SliceConstants のレイアウトを変えたら Slice.hlsli も合わせること");
+
+/// <summary>切断の設定（SetSlice に渡す）</summary>
+struct SliceParams {
+	int32_t mode = kSliceWeld;
+	Vector3 normal = { 0.0f, 1.0f, 0.0f };     // 切断面の法線（単位ベクトル）
+	float distance = 0.0f;                     // 切断面の距離（dot(normal, x) = distance が面）
+	Vector3 color = { 4.0f, 1.2f, 0.25f };     // 赤熱の色×強さ（1 を超えてよい）
+	float heat = 1.0f;                         // 熱 0..1（下げると冷めて消える）
+	float width = 0.06f;                       // 光る帯の半幅 [m]
+	float noiseScale = 6.0f;                   // 帯のゆらぎの細かさ [1/m]
+	float noiseAmplitude = 0.02f;              // 帯のゆらぎの振れ幅 [m]
+	Vector3 eye = { 0.0f, 0.0f, 0.0f };        // カメラ位置（発光パスで表裏を決めるのに使う。毎フレーム入れる）
+	float bloomScale = 1.0f;                   // 発光パス（ブルーム）の倍率
+	// 割る（kSliceSplit）ときの半分ごとの動き。元のワールド行列の後ろに掛ける剛体（回転＋移動）の行列（行ベクトル規約）。
+	// 添え字は kSliceHalfFront / kSliceHalfBack。既定は動かさない
+	Matrix4x4 motion[kSliceHalfCount] = {
+		{ { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 1.0f } } },
+		{ { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 1.0f } } },
+	};
+};
+
+/// <summary>
+/// 切断の設定を GPU 用の値にする。割るときは half の半分の値（残す側と、その半分の動きに合わせて動かした切断面）にする
+/// </summary>
+/// <param name="p">切断の設定</param>
+/// <param name="half">割るときの半分（kSliceHalfFront / kSliceHalfBack）。割らないときは見ない</param>
+/// <returns>GPU 用の値</returns>
+inline SliceConstants MakeSliceConstants(const SliceParams& p, int half = kSliceHalfFront)
+{
+	SliceConstants c;
+	c.plane = { p.normal.x, p.normal.y, p.normal.z, p.distance };
+	c.color = { p.color.x, p.color.y, p.color.z, p.heat };
+	c.mode = p.mode;
+	c.width = p.width;
+	c.noiseScale = p.noiseScale;
+	c.noiseAmplitude = p.noiseAmplitude;
+	c.eye = { p.eye.x, p.eye.y, p.eye.z, p.bloomScale };
+	if (p.mode == kSliceSplit) {
+		c.mode = (half == kSliceHalfBack) ? kSliceGpuKeepBack : kSliceGpuKeepFront;
+		// 切断面も半分と一緒に動かす。x' = x R + t のとき n' = n R、d' = d + n'・t（剛体なので長さは変わらない）
+		const Matrix4x4& m = p.motion[half];
+		const Vector3 n = {
+			p.normal.x * m.m[0][0] + p.normal.y * m.m[1][0] + p.normal.z * m.m[2][0],
+			p.normal.x * m.m[0][1] + p.normal.y * m.m[1][1] + p.normal.z * m.m[2][1],
+			p.normal.x * m.m[0][2] + p.normal.y * m.m[1][2] + p.normal.z * m.m[2][2],
+		};
+		const float d = p.distance + n.x * m.m[3][0] + n.y * m.m[3][1] + n.z * m.m[3][2];
+		c.plane = { n.x, n.y, n.z, d };
+	}
+	return c;
+}
+
 
 struct MaterialData
 {

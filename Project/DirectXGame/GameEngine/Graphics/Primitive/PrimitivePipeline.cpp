@@ -6,6 +6,37 @@
 namespace {
     // 静的サンプラーの数（s0 WRAP/WRAP・s1 WRAP/CLAMP・s2 CLAMP/CLAMP）
     constexpr int kStaticSamplerCount = 3;
+
+    // 切断（割る）の切り口の描き方の深度・ステンシル（26 番 §3.1。Object3DManager.cpp の同名の関数と同じ設定）。
+    // 印付け：深度は見ず書かず、残す側の面 1 枚ごとにステンシルの印を反転する
+    void SetSliceMarkDepthStencil(D3D12_DEPTH_STENCIL_DESC& desc) {
+        desc = {};
+        desc.DepthEnable = FALSE;
+        desc.StencilEnable = TRUE;
+        desc.StencilReadMask = kSliceStencilBit;
+        desc.StencilWriteMask = kSliceStencilBit;
+        desc.FrontFace.StencilFunc = D3D12_COMPARISON_FUNC_ALWAYS;
+        desc.FrontFace.StencilPassOp = D3D12_STENCIL_OP_INVERT;
+        desc.FrontFace.StencilFailOp = D3D12_STENCIL_OP_KEEP;
+        desc.FrontFace.StencilDepthFailOp = D3D12_STENCIL_OP_KEEP;
+        desc.BackFace = desc.FrontFace;
+    }
+
+    // 切り口：印のある所だけ描き、描いても深度で負けても印を 0 に戻す
+    void SetSliceCapDepthStencil(D3D12_DEPTH_STENCIL_DESC& desc, bool writeDepth) {
+        desc = {};
+        desc.DepthEnable = TRUE;
+        desc.DepthWriteMask = writeDepth ? D3D12_DEPTH_WRITE_MASK_ALL : D3D12_DEPTH_WRITE_MASK_ZERO;
+        desc.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+        desc.StencilEnable = TRUE;
+        desc.StencilReadMask = kSliceStencilBit;
+        desc.StencilWriteMask = kSliceStencilBit;
+        desc.FrontFace.StencilFunc = D3D12_COMPARISON_FUNC_EQUAL;
+        desc.FrontFace.StencilPassOp = D3D12_STENCIL_OP_ZERO;
+        desc.FrontFace.StencilFailOp = D3D12_STENCIL_OP_KEEP;
+        desc.FrontFace.StencilDepthFailOp = D3D12_STENCIL_OP_ZERO;
+        desc.BackFace = desc.FrontFace;
+    }
 }
 
 PrimitivePipeline* PrimitivePipeline::GetInstance() {
@@ -27,6 +58,11 @@ void PrimitivePipeline::Initialize(DirectXCore* dxCore, SRVManager* srvManager) 
         CreateGraphicsPipelineState(bm, true,  false);
         CreateGraphicsPipelineState(bm, true,  true);
     }
+    // 切断（割る）の印付けと切り口：ブレンドなし・カリングなし（ステンシルの印は面の枚数で決まる）
+    CreateGraphicsPipelineState(kBlendModeNone, false, false,
+        L"Resources/Shaders/Primitive/PrimitiveSliceMark.PS.hlsl", &sliceMarkPipelineState_, SlicePass::Mark);
+    CreateGraphicsPipelineState(kBlendModeNone, true, false,
+        L"Resources/Shaders/Primitive/PrimitiveSliceCap.PS.hlsl", &sliceCapPipelineState_, SlicePass::Cap);
 
     CreateIdPassObjects();
     CreateDistortionPassObjects();
@@ -46,6 +82,11 @@ void PrimitivePipeline::Finalize() {
     idRootSignature_.Reset();
     distortionPipelineState_.Reset();
     bloomPipelineState_.Reset();
+    sliceMarkPipelineState_.Reset();
+    sliceCapPipelineState_.Reset();
+    sliceBloomPipelineState_.Reset();
+    sliceBloomMarkPipelineState_.Reset();
+    sliceBloomCapPipelineState_.Reset();
     rootSignature_.Reset();
 }
 
@@ -145,14 +186,15 @@ void PrimitivePipeline::CreateRootSignature() {
     assert(SUCCEEDED(hr));
 }
 
-void PrimitivePipeline::CreateGraphicsPipelineState(BlendMode blendMode, bool depthWrite, bool cullBackface) {
+void PrimitivePipeline::CreateGraphicsPipelineState(BlendMode blendMode, bool depthWrite, bool cullBackface,
+    const wchar_t* psPath, Microsoft::WRL::ComPtr<ID3D12PipelineState>* target, SlicePass slicePass) {
     // シェーダーコンパイル
     IDxcBlob* vs = dxCore_->LoadShaderBlob(
         L"Resources/Shaders/Primitive/Primitive.VS.hlsl",
         L"vs_6_0"
     );
     IDxcBlob* ps = dxCore_->LoadShaderBlob(
-        L"Resources/Shaders/Primitive/Primitive.PS.hlsl",
+        psPath ? psPath : L"Resources/Shaders/Primitive/Primitive.PS.hlsl",
         L"ps_6_0"
     );
 
@@ -238,6 +280,13 @@ void PrimitivePipeline::CreateGraphicsPipelineState(BlendMode blendMode, bool de
         depthStencil.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
     }
     depthStencil.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+    // 切断（割る）の印付け・切り口はステンシルを使う。印付けは色も書かない
+    if (slicePass == SlicePass::Mark) {
+        SetSliceMarkDepthStencil(depthStencil);
+        blend.RenderTarget[0].RenderTargetWriteMask = 0;
+    } else if (slicePass == SlicePass::Cap) {
+        SetSliceCapDepthStencil(depthStencil, depthWrite);
+    }
 
     // PSO
     D3D12_GRAPHICS_PIPELINE_STATE_DESC desc = {};
@@ -257,8 +306,8 @@ void PrimitivePipeline::CreateGraphicsPipelineState(BlendMode blendMode, bool de
 
     int depthIndex = depthWrite   ? 1 : 0;
     int cullIndex  = cullBackface ? 1 : 0;
-    HRESULT hr = dxCore_->GetDevice()->CreateGraphicsPipelineState(
-        &desc, IID_PPV_ARGS(&pipelineStates_[blendMode][depthIndex][cullIndex]));
+    Microsoft::WRL::ComPtr<ID3D12PipelineState>& out = target ? *target : pipelineStates_[blendMode][depthIndex][cullIndex];
+    HRESULT hr = dxCore_->GetDevice()->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&out));
     assert(SUCCEEDED(hr));
 }
 
@@ -495,5 +544,30 @@ void PrimitivePipeline::CreateBloomPassObjects() {
     desc.SampleDesc.Count = 1;
 
     HRESULT hr = dxCore_->GetDevice()->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&bloomPipelineState_));
+    assert(SUCCEEDED(hr));
+
+    // 切断（Shatterline）の発光パス：同じ設定で PS だけ PrimitiveSliceBloom.PS（体の色は足さず赤熱の所だけ）
+    IDxcBlob* slicePs = dxCore_->LoadShaderBlob(L"Resources/Shaders/Primitive/PrimitiveSliceBloom.PS.hlsl", L"ps_6_0");
+    assert(slicePs);
+    desc.PS = { slicePs->GetBufferPointer(), slicePs->GetBufferSize() };
+    hr = dxCore_->GetDevice()->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&sliceBloomPipelineState_));
+    assert(SUCCEEDED(hr));
+
+    // 切断の発光パスの印付け：色を書かず、ステンシルの印を反転
+    IDxcBlob* markPs = dxCore_->LoadShaderBlob(L"Resources/Shaders/Primitive/PrimitiveSliceMark.PS.hlsl", L"ps_6_0");
+    assert(markPs);
+    desc.PS = { markPs->GetBufferPointer(), markPs->GetBufferSize() };
+    desc.BlendState.RenderTarget[0].RenderTargetWriteMask = 0;
+    SetSliceMarkDepthStencil(desc.DepthStencilState);
+    hr = dxCore_->GetDevice()->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&sliceBloomMarkPipelineState_));
+    assert(SUCCEEDED(hr));
+
+    // 切断の発光パスの切り口：印のある所だけ加算（深度は通常描画で書いた交点の深度と等しいので LessEqual で通る）
+    IDxcBlob* capPs = dxCore_->LoadShaderBlob(L"Resources/Shaders/Primitive/PrimitiveSliceCapBloom.PS.hlsl", L"ps_6_0");
+    assert(capPs);
+    desc.PS = { capPs->GetBufferPointer(), capPs->GetBufferSize() };
+    desc.BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+    SetSliceCapDepthStencil(desc.DepthStencilState, false);
+    hr = dxCore_->GetDevice()->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&sliceBloomCapPipelineState_));
     assert(SUCCEEDED(hr));
 }
