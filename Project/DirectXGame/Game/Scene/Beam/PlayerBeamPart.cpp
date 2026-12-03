@@ -18,9 +18,9 @@ namespace {
 	// JSON の字下げ
 	constexpr int kJsonIndentWidth = 2;
 	// 種類ごとの JSON のキー（PlayerBeamPart::Kind の順）
-	constexpr const char* kKindKeys[] = { "charge1", "charge2", "funnelLarge" };
+	constexpr const char* kKindKeys[] = { "charge1", "charge2", "funnelLarge", "meleeB4" };
 	// ImGui の見出し（PlayerBeamPart::Kind の順）
-	constexpr const char* kKindLabels[] = { "Charge 1", "Charge 2", "Funnel Large" };
+	constexpr const char* kKindLabels[] = { "Charge 1", "Charge 2", "Funnel Large", "Melee B4" };
 	// 時間の長さの下限 [秒]（0 割りを防ぐ）
 	constexpr float kMinSeconds = 1e-4f;
 	// 文字列の入力欄の長さ
@@ -43,6 +43,12 @@ namespace {
 	constexpr float kFunnelRadius = 0.8f;
 	constexpr float kFunnelDamageScale = 0.5f;
 	constexpr float kFunnelTickInterval = 0.08f;
+	// B4 からの溜め攻撃：射撃のビームより短く、太め
+	constexpr float kMeleeB4Duration = 0.4f;
+	constexpr float kMeleeB4Length = 40.0f;
+	constexpr float kMeleeB4Radius = 1.8f;
+	constexpr float kMeleeB4DamageScale = 0.5f;
+	constexpr float kMeleeB4TickInterval = 0.1f;
 
 	/// <summary>向きをオイラー角（ピッチ→ヨー。Object3D / EffectInstance のビームの向きと同じ）にする</summary>
 	/// <param name="dir">向き（正規化済み）</param>
@@ -90,6 +96,14 @@ void PlayerBeamPart::Initialize(IPlayerBeamHost* host) {
 	fl.radius = kFunnelRadius;
 	fl.damageScale = kFunnelDamageScale;
 	fl.tickInterval = kFunnelTickInterval;
+	PlayerBeamProfile& mb = profiles_[static_cast<size_t>(Kind::MeleeB4)];
+	mb.effect = "MeleeChargeB4_Beam";
+	mb.hitEffect = "MeleeHit_Heavy";
+	mb.duration = kMeleeB4Duration;
+	mb.length = kMeleeB4Length;
+	mb.radius = kMeleeB4Radius;
+	mb.damageScale = kMeleeB4DamageScale;
+	mb.tickInterval = kMeleeB4TickInterval;
 	LoadTuning();
 }
 

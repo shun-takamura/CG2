@@ -143,6 +143,6 @@
   },
   "effects": {
     "swing": "",
-    "hit": ""
+    "hit": "MeleeHit_Medium"
   }
 }

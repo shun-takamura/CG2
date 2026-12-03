@@ -36,6 +36,7 @@ public:
 		Charge1,     // チャージ 1 段目
 		Charge2,     // チャージ 2 段目
 		FunnelLarge, // 攻撃系のファンネル大
+		MeleeB4,     // B4 からの溜め攻撃のビーム（24 番 §15）
 		Count,
 	};
 

@@ -401,6 +401,10 @@ bool PrefabManager::LoadFile(const std::string& filePath, PrefabDef& out) const 
 		out.meleeCleanWindow     = static_cast<float>(meJ["cleanWindow"].AsDouble(out.meleeCleanWindow));
 		out.meleeCleanMultiplier = static_cast<float>(meJ["cleanMultiplier"].AsDouble(out.meleeCleanMultiplier));
 		out.meleeLateMultiplier  = static_cast<float>(meJ["lateMultiplier"].AsDouble(out.meleeLateMultiplier));
+		out.meleeFollowBlade     = meJ["follow"].AsString(std::string()) == "blade";
+		out.meleeBladeRadius     = static_cast<float>(meJ["bladeRadius"].AsDouble(out.meleeBladeRadius));
+		out.meleeBladeReachRail  = static_cast<float>(meJ["bladeReachRail"].AsDouble(out.meleeBladeReachRail));
+		out.meleeBladeReachBoss  = static_cast<float>(meJ["bladeReachBoss"].AsDouble(out.meleeBladeReachBoss));
 	}
 
 	// Movement（敵プレハブ用：登場/移動の方法と速度）
@@ -591,6 +595,12 @@ bool PrefabManager::Save(const PrefabDef& def, const std::string& filePath) {
 		meObj["cleanWindow"]     = static_cast<double>(def.meleeCleanWindow);
 		meObj["cleanMultiplier"] = static_cast<double>(def.meleeCleanMultiplier);
 		meObj["lateMultiplier"]  = static_cast<double>(def.meleeLateMultiplier);
+		if (def.meleeFollowBlade) {
+			meObj["follow"]         = std::string("blade");
+			meObj["bladeRadius"]    = static_cast<double>(def.meleeBladeRadius);
+			meObj["bladeReachRail"] = static_cast<double>(def.meleeBladeReachRail);
+			meObj["bladeReachBoss"] = static_cast<double>(def.meleeBladeReachBoss);
+		}
 		root["melee"] = std::move(meObj);
 	}
 

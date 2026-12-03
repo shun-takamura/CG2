@@ -184,3 +184,132 @@ Y1〜Y4（ユーザーのスケッチ）のために足した。技ごとに `Me
 - **クールタイム**：溜めに入った時の銃のチャージで決め、チャージは使い切る（`IMeleeComboHost::ConsumeGunCharge`）。無し＝0.5 秒（1 回）／1 段階＝0.18 秒（ヒットストップ無しで 3 回）／2 段階＝0.09 秒（5〜6 回）（`burstRehitIntervals`）。仕組みは `SpawnPlayerMelee` の `rehitInterval`（0 以下は今までどおり 1 回だけ）。
 - **スーパーアーマー**（2026-11-28 ユーザー）：溜め〜振り切りの間（`MeleeComboPart::HasSuperArmor`）は、被弾してもノックバックせず被弾のアニメも出さない（技のクリップを止めない）。ダメージは減らさない。吹き飛ばない代わりに、ボスの体（球の判定＋自機の判定の半径）の外へ水平に押し出す（`StagePlayScene::PushPlayerOutOfBoss`）。
 - ヒットストップ・エフェクトは別チャットで作る（当たっているか分かりにくいのはそこで直す）。
+
+## 11. ジャスト回避の分身：次の行動を見せる・攻撃元へ向く（2026-12-01 ユーザー決定。**ビルド・実機未確認**）
+
+ジャスト回避が成立すると出る 4 体の分身（`StagePlayScene` の `jdClones_`）は、前は全員 `Launch` の最後のコマで止まっていた。
+これを「その方向を選んだ時の次の行動」のクリップの序盤をスローで見せる形にした（8 番 §2.8 の考え方）。
+
+### 11.1 方向と見せるクリップ
+
+| 分身 | ボタン | 行動 | 分身が見せる序盤（＝本体が鳴らすクリップ） |
+|---|---|---|---|
+| 上 | Y | Y4 の後の溜め攻撃を最大で 1 発（§8.3） | `MeleeChargeHoldAfterY4`（溜めの構え。`MeleeComboPart::GetAutoChargeHoldClip`） |
+| 右 | B | B4 の後の溜め攻撃を最大で 1 発 | `MeleeChargeHoldAfterB4` |
+| 下 | 回避 | 追加の回避（スティックの向き） | STG＝`RailDodgeDown`／地上＝`GroundDodgeBack`（向きがまだ決まらないので、分身の置き場所に合わせた物） |
+| 左 | 回復 | 小回復 | `heal`（STG＝`HealRail`／地上＝`HealGround`。`railClip`/`groundClip` と同じ選び方） |
+
+- クリップは本体が鳴らすのと同じ物を引く（`StagePlayScene::GetJdCloneClip`）。PlayerAnim/*.json・MeleeCombo.json を差し替えれば分身も変わる。
+- 分身は UI の時間（`TimeGroup::UI`）で、クリップの速さ × `justDodge.clonePreviewSpeed`（0.2）で流し、クリップの長さ × `justDodge.clonePreviewEnd[上,右,下,左]`（0.5）のコマで止める。ImGui は StagePlay Tuning の「Just Dodge Clones (24 11)」。
+- 重さ：分身は前からスキン付き 4 体で毎フレーム骨を計算していた（止まっていても `ApplyAnimation` が走る）ので、動くクリップにしても増えない見込み。ビルド後に PEPPER で確かめる（14 番 §4.5）。
+
+### 11.2 選んだ時のつなぎ（ユーザー：全部、分身のコマの続きから）
+
+- 選んだ分身の今のコマ（`GetAnimationTime`）から本体が続ける。`PlayerAnimPart::Trigger`／`PlayMelee` に「始めるコマ」を足した。
+- 上・右：選んだ瞬間に本体が溜めの構えを分身のコマから鳴らし（詰め寄り・ワープの間も）、詰め寄り・ワープが終わったら `StartChargeAttack(種類, 段階, 分身が溜めていた時間＋詰め寄りの時間)` で溜めの続きから放つ。溜めの構えには判定が無いので、技の当たりの出る時間はずれない。
+- 下：スティックの向きの回避を、分身と同じコマから鳴らす（向きが違えばクリップは替わる）。無敵・ダッシュの長さは今まで通り。
+- 左：回復のクリップを分身のコマから。
+- 位置：STG は前から選んだ分身の位置へ本体を移している。**ボス戦も回復・回避は分身の位置（地面の上）へ移す**（ユーザー決定）。近接はボスの背後へワープするので移さない。闘技場の外へ出たら次のフレームの地上移動が中へ戻す。
+- 詰め寄り・ワープ待ちの間にリトライ・Seek で止めた時は `ResetDodgeState` が近接の姿勢を戻す。
+
+### 11.3 向き
+
+- **ボス戦**：分身は 1 体ずつ、自分の位置からボスの本体（`CounterFocusEntity`）へ毎フレーム水平に向く（`FaceJdCloneToCounterTarget`）。回復・回避を選んだら本体もすぐボスへ向く。スロー中の本体の向き先は、攻撃の持ち主（腕・拳など）からボスの本体にそろえた。
+- 優先（`UpdateBossPlayerFacing`）：必殺技 ＞ ジャスト回避の派生中（すぐ向く）＞ ジャスト回避のスロー中（ゆっくり向く）＞ 撃った後・精密射撃（カメラの向き）＞ スティック。射撃の向きよりジャスト回避が上。近接の技はさらに `OnComboAttackStarted` で始まる時にボスへ向き直る。
+- **STG**：今のまま（分身も本体も照準の向き。ユーザー決定）。
+
+## 12. テンポと手応え（2026-12-02 ユーザー決定。**ビルド・実機未確認**）
+
+ユーザー：ニーアオートマタのようなハイスピードでスタイリッシュな手触りにしたい。今は全体にテンポが遅く、当たったか・届くかが分かりにくい。
+「スタイリッシュさ」を ①手触りが速い ②見て分かる ③決まった時のご褒美 に分けると、足りないのは手応え（ヒットストップ・火花）・届く距離の見た目・動きの軌跡、
+余計なのは長い予兆と後スキ・待つ時間（Y の系統は発生 0.45〜0.75 秒・後スキ 0.8 秒前後、溜めは自動で 1.2 秒）。まずテンポと手応えから直す（届く距離＝Y4/B4 の溜めの斬撃・ビーム、ジャスト回避の演出は後）。
+
+### 12.1 テンポ：技ごとの速さ `tempo`
+- `MeleeCombo.json` の技ごとに `tempo`（と表全体の `tempo`、掛け算）。1.5 なら技の時間（プレハブの startup・activeDuration・recovery、`hits`・`motions`・`guard`・`poseReturnTime`）を全部 1/1.5、クリップは 1.5 倍速。
+  表に書く時刻は tempo 1 の時のまま（`MeleeComboPart` が技の中の時刻を tempo 倍で進める）。自動移動（forward/back）は速さも tempo 倍＝進む距離は同じ。次を待つ時間 `comboWindow` は入力の受付なので縮めない。
+- 判定の当たっている時間・本あての時間も縮める（`SpawnComboMelee`／`SpawnPlayerMelee` の `durationScale`）。
+- 最初の値：B1〜B4＝1.0（今でも速い）、Y1〜Y4＝1.5、溜め攻撃を放つ所＝1.3、大技（RT+Y+B）＝1.2。ジャスト回避の反撃の溜め `autoChargeTime` 1.2 → 0.35 秒。
+- ImGui：StagePlay Tuning → Melee → Combo（Tempo (All)・技ごとの Tempo / Hit Stop）。
+
+### 12.2 手応え：ヒットストップ・カメラの揺れ・火花
+- **ヒットストップ**：エンジンの `Scene::RequestHitStop(グループ, 長さ, 倍率)`。`SetTimeScale` の値はそのままで `GetScaledDeltaTime` にだけ掛け算で乗る（ジャスト回避のスロー・必殺技と重ねても戻し忘れが無い）。長さは実時間で数える（`Scene::UpdateHitStop`、`StagePlayScene::Update` の頭）。シーク・リトライで `ClearHitStop`。
+- 近接が当たったら（`StagePlayScene::OnPlayerMeleeHit`）自機の時間を `hitStopPlayerScale`（0＝当てた姿勢で止まる）、世界を `hitStopWorldScale`（0.1）に、技の `hitStop` 秒だけ落とす。ジャスト回避の反撃は `counterHitStop`（0.15 秒）以上。
+  近接のアニメ・判定・コンボの受付は自機の時間なのでまとめて止まる。多段のクールタイムは前から実時間。エフェクトは Effect の時間なので止まらない。
+- 技ごとの `hitStop`：B1〜B3＝0.05、B4＝0.07、Y＝0.08、溜め・大技＝0.12 秒。
+- **カメラの揺れ**：強さ＝ヒットストップの長さ × `hitShakePerSecond`（0.6）、長さ＝ヒットストップ＋`hitShakeTail`（0.08 秒）。揺れは実時間で進めるように変えた（前は世界の時間で、ジャスト回避の近接派生で世界を止めると揺れが固まっていた）。
+- **火花**：近接のプレハブは振り・当たりのエフェクトが全部空だった。`MeleeHit_Light`（B・Y の各段）／`MeleeHit_Heavy`（溜め・大技）を作り、全部の近接プレハブの `hit` に入れた。どちらも全部の部品を Effect の時間（ヒットストップ中も進む）。
+- 設定は `StagePlay.json` の `melee`（hitStopPlayerScale / hitStopWorldScale / counterHitStop / hitShakePerSecond / hitShakeTail）。
+
+### 12.3 刃の軌跡 `BladeTrailRenderer`（エンジン、`GameEngine/Graphics/Effect/`）
+- 毎フレーム刃の根元と刃先（`BeamBladeRenderer::GetRootWorld/GetTipWorld`）を記録し、振った面を光る帯で描く。点の間は Catmull-Rom で 4 等分してなめらかに。乗算済み α＋発光 RT（刃と同じ流儀）。
+- 刃先の速さで濃さが決まる（`minSpeed` 4 → `fullSpeed` 14 m/秒）ので、振った時だけ出て構え・歩きでは出ない。色は刃の色（新しい所＝縁の色、古い所＝面の色。強化中の赤も付いてくる）。
+- 自機の時間で古くなるので、ヒットストップ中は振った弧が止まって残る（ニーアの「止まった斬撃」の絵）。
+- 設定は `StagePlay.json` の `melee.bladeTrail`、ImGui は Melee → Blade Trail。シェーダは `Resources/Shaders/Effect/BladeTrail.VS/PS.hlsl`。
+
+### 12.4 次
+- 実機で見て tempo・hitStop・軌跡の値を詰める。
+- 届く距離：Y4 の溜め（赤黒い衝撃波＋中距離へ飛ぶ紫の斬撃）、B4 の溜め（長めのビーム）。STG 用の中距離の技（投げて戻す系）。
+- ジャスト回避の演出（グリッチで消える → 分身が散る → 中心で回避 → 光る → 構え → 2 撃）。§11 の分身の見せ方も合わせて見直す。
+
+## 13. 当たりの見直し（2026-12-02 ユーザー決定。**ビルド・実機未確認**）
+
+ユーザー（§12 を実機で見て）：テンポは良くなった。ただ ①小さい攻撃でも大きい当たりエフェクトが出る ②判定が刃と合っておらず納得感が無い・ボスに密着しても当たらない ③RT+Y+B の多段がずっと当たり続ける。
+
+### 13.1 当たりのエフェクト
+- 原因：近接が当たると攻撃側の `hit` に加えて敵側の `hurt`（全部の敵・ボスで射撃用の大きい `Hit_Small`）も出ていた。
+- 近接では敵側の `hurt` を出さない（`GameScene::PlayHitEffects` の `playTargetHurt`。射撃は今まで通り）。
+- 当たりのエフェクトはプレハブの `hit` で 3 段階：`MeleeHit_Light`＝B1〜B4／`MeleeHit_Medium`（新規）＝Y の各段と 2 回目以降の判定・大技の回転斬り／`MeleeHit_Heavy`＝溜め攻撃・大技の爆発。
+
+### 13.2 ヒットストップの 3 段階（ユーザー指定）
+- 長＝溜め攻撃・多段の 1 回目（・ジャスト回避の反撃）、中＝Y の近接・多段の 2 回目以降、短＝B の近接。
+- 技の `hitStop` は段階名（"short" / "medium" / "long" / "none"）、長さは `MeleeCombo.json` の `hitStopSeconds`（短 0.06・中 0.1・長 0.16 秒）。ImGui は Combo の「Hit Stop Short/Medium/Long」。
+- `OnPlayerMeleeHit` に「この相手に何回目か」（`hitIndex`）を足し、2 回目以降は中にする。§12 の `counterHitStop` はやめて、反撃は長以上。
+
+### 13.3 判定を刃に付ける
+- 原因：判定は全部「自機の 4m 前（aim 基準）の球」で刃と無関係。ボス戦は球だけ 0.5 倍で位置は 4m 前のまま。
+- プレハブの `melee` に `"follow": "blade"`・`bladeRadius`（0.6）・`bladeReachRail`（STG で刃先より先へ 3.0）・`bladeReachBoss`（0.5）。判定は刃の根元〜刃先＋reach のカプセルで、`GameScene::UpdateMelees` が毎フレーム刃に合わせる（`FitMeleeToBlade`、刃の位置はシーンの `GetMeleeBladeSegment`＝ビームの刃の伸び切った長さ）。カプセルの向きは判定の回転（Rz·Ry·Rx）に合わせて Ry＝0 で決める（回転順の罠）。刃に付けた判定は半透明の球の見た目を消す（振った所は刃の軌跡が見せる）。
+- 刃に付ける：B1〜B4・Y1・Y3・Y3Slash2・Y4Slash2・Y4Slash3。球のまま：全方位（Y2・Y2Spin1・Y4 の回転・大技の回転斬りと爆発）、溜めの放出、Y1 の突進（体当たり）。
+
+### 13.4 大技の多段が止まらない
+- 原因：回転斬りの多段の間隔（実時間 0.09 秒）がヒットストップ（§12 では 0.12 秒）より短く、止まっている間に次が当たって止まり直す → 判定の寿命（自機の時間）が減らない、の繰り返し。回数の上限もまだ無かった。
+- 同じ相手に当たる回数の上限 `burstMaxHits`（5、`MeleeCombo.json`・ImGui の Spin Max Hits）＋ 2 回目以降のヒットストップを中に。
+
+### 13.5 次（ユーザーの案）
+- STG の届く距離：Y4 からの溜めのように、近接に遠くまで飛ぶビームの刃（弾の判定）を足す。近くの敵には近接の判定＋飛ぶ刃の両方が当たって高火力、近接の判定は敵の物理弾の反射にも使う。どの技から飛ばすか・STG だけか、は相談してから作る。
+
+## 14. 飛ぶビームの刃（2026-12-02 ユーザー決定。**ビルド・実機未確認**）
+
+ユーザー：STG で近接が届かない。Y4 からの溜めのように遠くまで飛ぶビームの刃を付け、近くの敵には近接の判定＋飛ぶ刃の両方が入って高火力にしたい。**全部の振りから**飛ばす。
+
+- 刃に判定を付けた振り（§13.3 の `"follow": "blade"`＝B1〜B4・Y1・Y3・Y3Slash2・Y4Slash2・Y4Slash3）の判定が出るたびに 1 枚撃つ（`StagePlayScene::SpawnComboMelee` → `FireBladeWave`）。全方位の回転・溜めの放出・突進は振りではないので撃たない。
+- 見た目は三日月（プレハブ `PlayerBladeWave`＝Ring の ±60° の弧、外の縁が明るく内側は透ける、加算）。刃の根元から、近接の判定の前（STG は照準・ボス戦は自機の向き）へ飛ぶ。三日月の幅は刃の向き（飛ぶ向きの成分を除いた物）＝縦に振れば縦、横に振れば横の刃。
+- 傾きを持たせるため、`GameScene::SpawnPlayerBullet` に `fixedEuler`（向きを固定、`BulletRuntime::fixedRotation`）を足した。オイラー角は判定・見た目と同じ Rz·Ry·Rx で、行が（幅, 飛ぶ向き, 面の法線）になるように解く（回転順の罠）。
+- 判定は OBB（半分の大きさ 1.8×1.8×0.4）、貫通・同じ敵には 1 回（penetrateDamageRate を寿命より長く）。当たると `MeleeHit_Light`。
+- 設定は `StagePlay.json` の `melee.bladeWave`（prefab・damageScale 0.5・speed 60・distance 40・rail/boss で撃つか）、ImGui は Melee → Blade Wave。
+- 物理弾の反射は、敵の物理弾の種類を決める時に一緒にやる（まだ）。Y4 の溜めの紫の斬撃・B4 の溜めのビームも後。
+- **2026-12-02 追加（ユーザー）：射撃弾と同じくレティクルに合っている敵へ飛ばす**。向きは刃の根元から `firingTarget_`（射撃と同じ照準の先）、ロック中の敵へは強く寄る（プレハブの strongHomingStrength 6.0、ロックしていない時は寄らない）。ロック中の敵が 40m より遠ければ、その敵まで（＋5m）届くよう寿命を延ばす。三日月の傾きは弾の側でローカル X＝刃の向きを保ったまま、曲がっても毎フレーム進む向きへ合わせる（`SpawnPlayerBullet` の `spanAxis`、`fixedEuler` から置き換え）。
+- **2026-12-02 さらに変更（ユーザー）：ホーミングはやめる。射撃弾との違いは「遅い・曲がらない・大きい・威力が高い」**。速さ 60 → 35 m/s、三日月の半径 1.8 → 2.8（判定の OBB も 2.8×2.8×0.5）、威力の倍率 0.5 → 1.5（技の倍率 1 なら通常弾の 1.5 倍）。向きは今まで通りレティクル（`firingTarget_`）。上のロック中の敵へ寄る・寿命を延ばす処理は消した。
+- 同日：速さは前の 60 m/s に戻す（ユーザー。通常弾 650 m/s よりは十分遅い）。
+- 同日：三日月の見た目と判定の角度がずれていた（ユーザーの画像）。判定は `MakeRotateMatrix(オイラー角)`＝Rz·Ry·Rx、見た目の `PrimitiveMesh` は `MakeAffineMatrix(Transform)`＝Rx·Ry·Rz で回すため、同じオイラー角でも向きが違う（回転順の罠）。見た目には（幅, 飛ぶ向き, 法線）の 3 軸から作ったクォータニオンを `PrimitiveMesh::SetRotateQuaternion` で渡し、判定と同じ行列にした（`GameScene.cpp` の `QuaternionFromRows`）。
+
+## 15. コンボからの溜め攻撃の飛び道具とエフェクト（2026-12-02 ユーザー決定。**ビルド・実機未確認**）
+
+ユーザー（参考：モンハンの強溜め斬り・自作の参考動画）：
+- Y4 からの溜め：**近接の判定の位置に赤と黒の衝撃波**、**ピンクと紫の中間の色の斬撃**を中距離へ飛ばす（参考画像の柱は斬撃を後ろから見ているだけで、柱ではない）。
+- B4 からの溜め：ピンク紫で、**前に溜めて → 放つ → 中心に収束していく**ビーム。
+
+### 15.1 仕組み：技の飛び道具 `launch`
+- `MeleeCombo.json` の技に `launch`（`type`：none / wave / beam、prefab・damageScale・sizeScale・speed・distance・delay・chargeEffect・endEffect）。判定が出る時に `IMeleeComboHost::LaunchComboProjectile` で頼み、`StagePlayScene` が刃の根元からレティクル（`firingTarget_`）へ放つ。
+- `delay` があれば、その間は放つ所の 2m 前（`meleeLaunchChargeOffset_`）に `chargeEffect` を出して待ち（自機の時間）、それから放つ。ビームは撃ち終わったら同じ所に `endEffect`（`meleeLaunches_`／`UpdateMeleeLaunches`）。
+- ほかの技にも JSON だけで飛び道具を付けられる。ImGui は Combo の技ごとの「Launch」。
+
+### 15.2 Y4 からの溜め
+- 判定（PlayerMeleeChargeAfterY4 の球）の振り `swing` に `MeleeChargeY4_Burst`：交差する赤い弧と黒い弧（Ring の弧を画面向きにランダムに回す）、暗い煙、赤い火花、赤い閃光。振りエフェクトは、繰り返す物だけ判定の寿命で止めるように変えた（1 回きりの衝撃波を最後まで出すため。`MeleeRuntime::swingEffectLoop`）。
+- `launch`：wave、`PlayerBladeWaveY4`（ピンク紫の三日月・半径 3.8・尾に `MeleeChargeY4_WaveTrail` のきらめき・当たると Heavy）、威力 0.6 倍、25m、溜め段階で大きさ 1.0 / 1.2 / 1.45。
+
+### 15.3 B4 からの溜め
+- `PlayerBeamPart` に種類 `MeleeB4`（40m・0.4 秒・太さ 1.8・0.1 秒ごと・威力 0.5 倍、見た目 `MeleeChargeB4_Beam`＝チャージビーム 1 をピンク紫に）。
+- `launch`：beam、delay 0.2 秒（`MeleeChargeB4_Charge`：外から光が集まり輪が縮み芯が育つ）→ ビーム → 撃ち終わりに `MeleeChargeB4_Converge`（輪と光が中心へ縮んで最後に閃光）。溜め段階で太さ 0.8 / 1.0 / 1.3。
+- 集まる粒は、放射の初速をマイナスにして内向きに飛ばしている（エンジンが負の速さを受け付けない時は、外へ広がって見える）。
+- 同日：STG でビームがレールに置いていかれた（ユーザー）。溜め・ビーム・収束を毎フレーム今の刃の根元とレティクルに付け直すようにした（`AimMeleeLaunch`、ビームは `PlayerBeamPart::SetPose`、エフェクトは `SetPosition`。収束のエフェクトが消えるまで `meleeLaunches_` に残す）。
+- 同日（ユーザー）：近接の判定のプリミティブ（プレハブの半透明の球）は全部の技で出さない。判定はコライダーのワイヤーフレーム（デバッグ表示）だけで見る（`GameScene::SpawnPlayerMelee` で色を透明に）。

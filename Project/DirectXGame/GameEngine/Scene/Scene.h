@@ -356,8 +356,26 @@ public:
 	}
 	/// <summary>ITimeScaleProvider の実装。EngineTime 経由でエンジン側に dt を供給する。</summary>
 	/// <param name="g">グループ</param>
-	/// <returns>グループの倍率をかけた経過時間 [秒]（範囲外のグループは倍率なし、DirectXCore 未設定なら 0）</returns>
+	/// <returns>グループの倍率をかけた経過時間 [秒]（範囲外のグループは倍率なし、DirectXCore 未設定なら 0。ヒットストップ中はその倍率も掛かる）</returns>
 	float GetScaledDeltaTime(TimeGroup g) const override;
+
+	//====================
+	// ヒットストップ（攻撃が当たった瞬間に時間を一瞬止める）
+	//   SetTimeScale の値はそのままで、GetScaledDeltaTime にだけ掛け算で乗る（スロー演出と重ねても戻し忘れが無い）
+	//====================
+	/// <summary>指定グループの時間を、実時間で duration 秒だけ scale 倍に落とす（重なったら長い方・強く落とす方を取る）</summary>
+	/// <param name="g">グループ</param>
+	/// <param name="duration">止める長さ [秒]（実時間）</param>
+	/// <param name="scale">止めている間の倍率（0 で完全に止める）</param>
+	void RequestHitStop(TimeGroup g, float duration, float scale);
+	/// <summary>ヒットストップの残りを実時間で減らす（シーンの Update の頭で 1 フレームに 1 回呼ぶ）</summary>
+	void UpdateHitStop();
+	/// <summary>ヒットストップをすべて解く（シーク・リトライ・場面の切り替え）</summary>
+	void ClearHitStop();
+	/// <summary>指定グループのヒットストップの倍率</summary>
+	/// <param name="g">グループ</param>
+	/// <returns>止めていなければ 1</returns>
+	float GetHitStopFactor(TimeGroup g) const;
 
 	//====================
 	// セッター（Framework / SceneManager から各マネージャを注入）
@@ -540,6 +558,8 @@ private:
 
 	// グループ別タイムスケール [0]=World, [1]=Player, [2]=UI, [3]=Effect
 	float timeScales_[static_cast<int>(TimeGroup::Count)] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	float hitStopTimers_[static_cast<int>(TimeGroup::Count)] = { 0.0f, 0.0f, 0.0f, 0.0f }; // ヒットストップの残り [秒]（実時間）
+	float hitStopScales_[static_cast<int>(TimeGroup::Count)] = { 1.0f, 1.0f, 1.0f, 1.0f }; // ヒットストップ中の倍率
 
 	// シーン開始からの経過秒
 	float elapsedSeconds_ = 0.0f;

@@ -317,7 +317,7 @@ float Scene::GetScaledDeltaTime() const
 	if (!dxCore_) {
 		return 0.0f;
 	}
-	return dxCore_->GetScaledDeltaTime() * timeScales_[static_cast<int>(TimeGroup::World)];
+	return dxCore_->GetScaledDeltaTime() * timeScales_[static_cast<int>(TimeGroup::World)] * GetHitStopFactor(TimeGroup::World);
 }
 
 float Scene::GetScaledDeltaTime(TimeGroup g) const
@@ -329,7 +329,57 @@ float Scene::GetScaledDeltaTime(TimeGroup g) const
 	if (i < 0 || i >= static_cast<int>(TimeGroup::Count)) {
 		return dxCore_->GetScaledDeltaTime();
 	}
-	return dxCore_->GetScaledDeltaTime() * timeScales_[i];
+	return dxCore_->GetScaledDeltaTime() * timeScales_[i] * GetHitStopFactor(g);
+}
+
+void Scene::RequestHitStop(TimeGroup g, float duration, float scale)
+{
+	const int i = static_cast<int>(g);
+	if (i < 0 || i >= static_cast<int>(TimeGroup::Count) || duration <= 0.0f) {
+		return;
+	}
+	const float clamped = (scale < 0.0f) ? 0.0f : scale;
+	// 止めている途中に次が当たったら、長い方の残りと強く落とす方の倍率を取る（短い方で早く解けないように）
+	if (hitStopTimers_[i] > 0.0f) {
+		hitStopTimers_[i] = (std::max)(hitStopTimers_[i], duration);
+		hitStopScales_[i] = (std::min)(hitStopScales_[i], clamped);
+	} else {
+		hitStopTimers_[i] = duration;
+		hitStopScales_[i] = clamped;
+	}
+}
+
+void Scene::UpdateHitStop()
+{
+	// 止めている長さは実時間で数える（止めた時間そのもので数えると解けない）
+	const float realDt = dxCore_ ? dxCore_->GetScaledDeltaTime() : 0.0f;
+	for (int i = 0; i < static_cast<int>(TimeGroup::Count); ++i) {
+		if (hitStopTimers_[i] <= 0.0f) {
+			continue;
+		}
+		hitStopTimers_[i] -= realDt;
+		if (hitStopTimers_[i] <= 0.0f) {
+			hitStopTimers_[i] = 0.0f;
+			hitStopScales_[i] = 1.0f;
+		}
+	}
+}
+
+void Scene::ClearHitStop()
+{
+	for (int i = 0; i < static_cast<int>(TimeGroup::Count); ++i) {
+		hitStopTimers_[i] = 0.0f;
+		hitStopScales_[i] = 1.0f;
+	}
+}
+
+float Scene::GetHitStopFactor(TimeGroup g) const
+{
+	const int i = static_cast<int>(g);
+	if (i < 0 || i >= static_cast<int>(TimeGroup::Count) || hitStopTimers_[i] <= 0.0f) {
+		return 1.0f;
+	}
+	return hitStopScales_[i];
 }
 
 // ====================================================================

@@ -1,4 +1,5 @@
 #pragma once
+#include "Effect/BladeTrailAppearance.h"
 #include "GameScene.h"
 #include "Vector2.h"
 #include "Vector3.h"
@@ -51,6 +52,7 @@ class CloudTopIntro;
 class PlayerWingUnit;
 class BeamShieldRenderer;
 class BeamBladeRenderer;
+class BladeTrailRenderer;
 
 /// <summary>
 /// ステージプレイシーン
@@ -546,6 +548,36 @@ private:
 	std::unique_ptr<PlayerBeamPart> playerBeam_;
 	// 撃っているチャージビーム（0 なら撃っていない）
 	PlayerBeamPart::BeamId chargeBeamId_ = PlayerBeamPart::kInvalidBeam;
+	// 技の飛び道具（24 番 §15）。delay の間は溜めのエフェクトを出して待ち、ビームは撃ち終わったら収束のエフェクトを出す。
+	// STG はレールで自機が進むので、溜め・ビーム・収束は毎フレーム自機（刃の根元）とレティクルに付けていく
+	struct PendingMeleeLaunch {
+		MeleeLaunch launch;
+		int attackPower = 0;
+		float timer = 0.0f;                  // 判定が出てから [秒]（自機の時間）
+		bool fired = false;
+		Vector3 origin{ 0.0f, 0.0f, 0.0f };  // 放つ所（刃の根元）
+		Vector3 dir{ 0.0f, 0.0f, 1.0f };     // 飛ぶ向き（レティクルへ）
+		Vector3 span{ 1.0f, 0.0f, 0.0f };    // 斬撃の三日月の幅（刃の向き）
+		PlayerBeamPart::BeamId beamId = PlayerBeamPart::kInvalidBeam;
+		uint64_t chargeHandle = 0;           // 溜めのエフェクト（付いていかせる）
+		uint64_t endHandle = 0;              // 収束のエフェクト（付いていかせ、消えたらこの飛び道具を終える）
+		bool ended = false;                  // ビームを撃ち終わった（収束のエフェクトを出した）
+	};
+	std::vector<PendingMeleeLaunch> meleeLaunches_;
+	float meleeLaunchChargeOffset_ = 2.0f;   // 溜め・収束のエフェクトを放つ所からどれだけ前に出すか [m]
+	/// <summary>技の飛び道具の放つ所・向き・三日月の幅を、今の刃の根元とレティクルから取り直す</summary>
+	/// <param name="l">飛び道具</param>
+	void AimMeleeLaunch(PendingMeleeLaunch& l) const;
+	/// <summary>技の飛び道具の溜め・収束のエフェクトを置く所（放つ所の meleeLaunchChargeOffset_ 前）</summary>
+	/// <param name="l">飛び道具</param>
+	/// <returns>ワールド座標</returns>
+	Vector3 MeleeLaunchFront(const PendingMeleeLaunch& l) const;
+	/// <summary>技の飛び道具を放つ（Wave＝飛ぶ斬撃、Beam＝MeleeB4 のビーム）</summary>
+	/// <param name="l">放つ物</param>
+	void FireMeleeLaunch(PendingMeleeLaunch& l);
+	/// <summary>技の飛び道具の待ち（溜め）と、ビームの撃ち終わり（収束）を進める</summary>
+	/// <param name="dt">経過時間 [秒]（自機の弾と同じ時間）</param>
+	void UpdateMeleeLaunches(float dt);
 	/// <summary>自機のビームを進める（チャージビームの根元と向きをレティクルへ付け直してから）</summary>
 	/// <param name="dt">自機の弾と同じ時間 [秒]</param>
 	void UpdatePlayerBeams(float dt);
@@ -577,6 +609,9 @@ private:
 	/// <summary>メイン武器のビームの刃をいま描くか（近接の間だけ伸びる）</summary>
 	/// <returns>描くなら true</returns>
 	bool IsWeaponBladeVisible() const;
+	/// <summary>刃の軌跡をいま描くか（刃をしまった後も消え切るまで描く）</summary>
+	/// <returns>描くなら true</returns>
+	bool IsBladeTrailVisible() const;
 	/// <summary>STG の自機を照準へ向ける（上の基準はカメラの上。体の中心まわりのずらしは位置を作るときに掛ける）</summary>
 	/// <param name="toAim">自機から狙う点への向き（ワールド）</param>
 	void ApplyRailAimRotation(const Vector3& toAim);
@@ -632,6 +667,17 @@ private:
 	std::unique_ptr<BeamShieldRenderer> beamShield_;
 	// メイン武器のビームの刃（20 番 §1.2。刃のある武器を初めて付けたときに作る）。近接の間だけ伸びる
 	std::unique_ptr<BeamBladeRenderer> weaponBlade_;
+	// 刃の軌跡（24 番 §12。刃と一緒に作る）。自機の時間で進むので、ヒットストップ中は振った弧が止まって残る
+	std::unique_ptr<BladeTrailRenderer> bladeTrail_;
+	BladeTrailAppearance bladeTrailLook_;   // StagePlay.json "melee"."bladeTrail"
+	// 飛ぶビームの刃（24 番 §14）：刃に判定を付けた振りのたびに、振った面の傾きの三日月の刃をレティクルへ飛ばす。
+	// 射撃弾との違い：遅い（60m/s）・曲がらない・大きい・威力が高い。近くでは近接の判定と両方入る。StagePlay.json "melee"."bladeWave"
+	std::string bladeWavePrefab_ = "PlayerBladeWave";
+	float bladeWaveDamageScale_  = 1.5f;   // 近接の技の威力に掛ける倍率（技の倍率 1 なら通常弾の 1.5 倍）
+	float bladeWaveSpeed_        = 60.0f;  // 速さ [m/秒]（通常弾よりずっと遅い）
+	float bladeWaveDistance_     = 40.0f;  // これだけ飛んだら消える [m]
+	bool  bladeWaveRail_         = true;   // STG で飛ばす
+	bool  bladeWaveBoss_         = true;   // ボス戦で飛ばす
 	bool weaponBladePreview_ = false; // Debug：近接でなくても出して調整する
 
 	// シーン停止中（エディタ Pause = SceneTimeScale==0）だけレティクル照準追従を止め、
@@ -784,7 +830,8 @@ private:
 	Vector2 GroundMoveToPlayerLocal(const Vector2& moveDelta) const;
 	/// <summary>回避を始めた：入力の向きから回避のアニメの状態を選んで鳴らす</summary>
 	/// <param name="moveDelta">移動入力</param>
-	void TriggerDodgeAnim(const Vector2& moveDelta);
+	/// <param name="startClipTime">始めるコマの時刻 [秒]（ジャスト回避の分身の続きから。0 なら最初から）</param>
+	void TriggerDodgeAnim(const Vector2& moveDelta, float startClipTime = 0.0f);
 	/// <summary>回避のアニメ（STG・地上の全部の向き）をやめる。ジャスト回避の派生を選んだ時、元の回避の続きを出さない</summary>
 	void StopDodgeAnim();
 	// 近接判定の生成をプレイヤー原点（足元）から world-up にこの高さ持ち上げる（体の中心へ）。
@@ -793,19 +840,32 @@ private:
 	// 近接判定＋見た目のサイズ倍率。STG は当てづらいのでプレハブ基準(=1.0)、ボス戦は当てやすすぎるので縮小。
 	// SpawnComboMelee が phase_ で使い分ける。StagePlay.json "melee" に保存。
 	float meleeBossSizeScale_ = 0.5f;
+	// 近接が当たった時の手応え（24 番 §12・§13）。止める長さは技ごとの段階（MeleeCombo.json の hitStop と hitStopSeconds）、
+	// ここは止め方と揺れ。ジャスト回避の反撃は「長」以上
+	// StagePlay.json "melee" に保存
+	float meleeHitStopPlayerScale_ = 0.0f;   // ヒットストップ中の自機の時間の倍率（0＝当てた姿勢で止まる）
+	float meleeHitStopWorldScale_  = 0.1f;   // ヒットストップ中の敵・世界の時間の倍率
+	float meleeHitShakePerSecond_  = 0.6f;   // カメラの揺れの強さ＝ヒットストップの長さ × これ
+	float meleeHitShakeTail_       = 0.08f;  // カメラの揺れの長さ＝ヒットストップの長さ ＋ これ [秒]
 
 	// ----- IMeleeComboHost 実装（private override。MeleeComboPart 経由のみ）-----
 	/// <summary>近接の判定を出す（足元から meleeOriginHeight_ 持ち上げ、ボス戦は小さく）</summary>
 	/// <param name="prefab">判定のプレハブ名</param>
 	/// <param name="damageScale">攻撃力に掛ける倍率</param>
 	/// <param name="rehitInterval">同じ相手にもう一度当たれるまでの実時間 [秒]（0 以下なら 1 回だけ）</param>
-	void SpawnComboMelee(const std::string& prefab, float damageScale, float rehitInterval) override;
+	/// <param name="durationScale">判定の当たっている時間に掛ける倍率（技の tempo の逆数）</param>
+	/// <param name="maxHits">多段の判定が同じ相手に当たる回数の上限（0 で上限なし）</param>
+	void SpawnComboMelee(const std::string& prefab, float damageScale, float rehitInterval, float durationScale, int maxHits) override;
+	/// <summary>技の飛び道具をレティクルへ飛ばす（delay があれば溜めてから）</summary>
+	/// <param name="launch">飛ばす物</param>
+	/// <param name="damageScale">技の威力の倍率</param>
+	void LaunchComboProjectile(const MeleeLaunch& launch, float damageScale) override;
 	/// <summary>自機のクリップを再生する</summary>
 	/// <param name="clip">.anim のパス</param>
 	/// <param name="speed">再生速度</param>
 	/// <param name="fade">フェードの時間 [秒]</param>
 	/// <param name="loop">繰り返すか</param>
-	void PlayComboClip(const std::string& clip, float speed, float fade, bool loop) override;
+	void PlayComboClip(const std::string& clip, float speed, float fade, bool loop, float startClipTime) override;
 	/// <summary>攻撃・溜めが終わったので、自機の姿勢をいつもの姿勢へ戻す（ApplyPlayerPose）</summary>
 	void RestoreComboPose() override;
 	/// <summary>
@@ -887,7 +947,20 @@ private:
 	/// <param name="target">当たった相手</param>
 	/// <param name="prefabName">近接のプレハブ名（使わない）</param>
 	/// <param name="clean">本あて（出てから cleanWindow 以内）なら true</param>
-	void OnPlayerMeleeHit(IImGuiEditable* target, const std::string& prefabName, bool clean) override;
+	void OnPlayerMeleeHit(IImGuiEditable* target, const std::string& prefabName, bool clean, int hitIndex) override;
+	/// <summary>近接の判定を刃に付ける時の、刃の根元と刃先（メイン武器のビームの刃。伸び切った長さ＋reach）</summary>
+	/// <param name="reachRail">STG で刃先より先へ伸ばす長さ</param>
+	/// <param name="reachBoss">ボス戦で刃先より先へ伸ばす長さ</param>
+	/// <param name="outRoot">根元（ワールド）</param>
+	/// <param name="outTip">伸ばした刃先（ワールド）</param>
+	/// <returns>刃のある武器なら true</returns>
+	bool GetMeleeBladeSegment(float reachRail, float reachBoss, Vector3& outRoot, Vector3& outTip) const override;
+	/// <summary>
+	/// 飛ぶビームの刃を 1 枚撃つ。射撃弾と同じく刃の根元からレティクル（firingTarget_）へ飛ぶが、曲がらない。
+	/// 刃の向きを三日月の幅にして傾ける
+	/// </summary>
+	/// <param name="attackPower">近接の技の威力（これに bladeWaveDamageScale_ を掛ける）</param>
+	void FireBladeWave(int attackPower);
 
 	// クールタイム（両必殺技共通）。発動終了でタイマー開始、>0 の間は再発動不可。
 	float specialCooldown_      = 30.0f;  // クールタイム長（秒）
@@ -917,8 +990,11 @@ private:
 		"Resources/Models/Player/PlayerModel/PlayerModel.mesh", // Down
 		"Resources/Models/Player/PlayerModel/PlayerModel.mesh", // Left
 	};
-	// 分身の姿勢＝自機と同じ飛ぶ姿勢（Launch の最後のコマ。ApplyPlayerPose と同じ）
-	static constexpr const char* kJdClonePoseClip = "Resources/Models/Player/PlayerModel/PlayerModel_Launch.anim";
+	// 分身は方向ごとの次の行動のクリップの序盤をスローで見せる（上＝Y4 の後の溜めの構え・右＝B4 の後の溜めの構え・
+	// 下＝回避・左＝回復。24 番 §11）。選んだら本体は分身のコマの続きから鳴らす
+	float   jdClonePreviewSpeed_ = 0.2f;           // 分身の再生速度（クリップの速さに掛ける倍率。UI の時間で進む）
+	float   jdClonePreviewEnd_[4] = { 0.5f, 0.5f, 0.5f, 0.5f }; // 分身を止めるコマ（クリップの長さに対する割合 0〜1。Up/Right/Down/Left）
+	float   jdCloneHoldTime_[4]   = {};            // 今の分身を止めるコマの時刻 [秒]（出す時に決める）
 	float   jdCloneOffset_     = 4.0f;             // 分身の表示オフセット距離（画面平面 units）
 	Vector4 jdCloneColor_{ 0.4f, 0.8f, 1.0f, 0.45f }; // 分身の半透明色
 	float   jdSpreadTimer_     = 0.0f;            // 分裂アニメ経過（中心→各方向へ広がる）
@@ -939,6 +1015,7 @@ private:
 	JdActionPhase jdActionPhase_ = JdActionPhase::None;
 	Vector2 jdReturnOffset_{ 0.0f, 0.0f }; // テレポート前の playerInputOffset_。復帰時に補間で戻す。
 	float   jdActionPhaseTimer_ = 0.0f;    // 現フェーズ経過秒（実時間=UI dt）
+	float   jdChargeStartTime_  = 0.0f;    // 近接派生：選んだ分身がもう溜めていた時間 [秒]（詰め寄り・ワープの後の溜めをここから続ける）
 
 	// 近接派生（Up/Right）共通パラメータ
 	float jdMeleeApproachDuration_ = 0.18f;   // 詰め寄り補間時間
@@ -1019,8 +1096,17 @@ private:
 	void UpdateJustDodgeCounterAction(float dt);
 	/// <summary>分身カウンター派生のアクションを終える（止めていたワールドの時間を元のスローへ戻す）</summary>
 	void EndJustDodgeCounterAction();
-	/// <summary>4 方向の分身（半透明の自機と同じモデル・飛ぶ姿勢）を出す</summary>
+	/// <summary>4 方向の分身（半透明の自機と同じモデル）を出し、方向ごとの次の行動のクリップをスローで流し始める</summary>
 	void SpawnJustDodgeClones();
+	/// <summary>分身が見せる次の行動のクリップ（上・右＝溜めの構え、下＝回避、左＝回復。今のモードの物）</summary>
+	/// <param name="dir">方向</param>
+	/// <param name="outPath">.anim のパス</param>
+	/// <param name="outSpeed">本体が鳴らす時の再生速度</param>
+	/// <returns>クリップがあれば true</returns>
+	bool GetJdCloneClip(CounterDir dir, std::string& outPath, float& outSpeed) const;
+	/// <summary>ボス戦：分身をその位置からボスの本体へ向ける（STG は出した時の自機の向きのまま）</summary>
+	/// <param name="clone">分身</param>
+	void FaceJdCloneToCounterTarget(IImGuiEditable* clone) const;
 	/// <summary>分身の分裂・集合のアニメと位置を進め、アクションボタンで方向を確定する</summary>
 	/// <param name="actions">アクションの入力</param>
 	/// <param name="moveDelta">移動入力（-1..1。追加回避の方向に使う）</param>

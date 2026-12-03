@@ -84,6 +84,7 @@
     <ClCompile Include="..\DirectXGame\GameEngine\Graphics\Fracture\VoronoiFracture.cpp" />
     <ClCompile Include="..\DirectXGame\GameEngine\Graphics\Fracture\FracturedMeshRenderer.cpp" />
     <ClCompile Include="..\DirectXGame\GameEngine\Graphics\Effect\BeamBladeRenderer.cpp" />
+    <ClCompile Include="..\DirectXGame\GameEngine\Graphics\Effect\BladeTrailRenderer.cpp" />
     <ClCompile Include="..\DirectXGame\GameEngine\Graphics\Effect\BeamShieldRenderer.cpp" />
     <ClCompile Include="..\DirectXGame\GameEngine\Graphics\OffscreenRendering\FilterEffect\PrecisionBlurEffect.cpp" />
     <ClCompile Include="..\DirectXGame\GameEngine\CameraCapture.cpp" />
@@ -259,6 +260,8 @@
     <ClInclude Include="..\DirectXGame\GameEngine\Graphics\Fracture\FracturedMeshRenderer.h" />
     <ClInclude Include="..\DirectXGame\GameEngine\Graphics\Effect\BeamBladeAppearance.h" />
     <ClInclude Include="..\DirectXGame\GameEngine\Graphics\Effect\BeamBladeRenderer.h" />
+    <ClInclude Include="..\DirectXGame\GameEngine\Graphics\Effect\BladeTrailAppearance.h" />
+    <ClInclude Include="..\DirectXGame\GameEngine\Graphics\Effect\BladeTrailRenderer.h" />
     <ClInclude Include="..\DirectXGame\GameEngine\Graphics\Effect\BeamShieldAppearance.h" />
     <ClInclude Include="..\DirectXGame\GameEngine\Graphics\Effect\BeamShieldRenderer.h" />
     <ClInclude Include="..\DirectXGame\GameEngine\Graphics\OffscreenRendering\FilterEffect\PrecisionBlurEffect.h" />

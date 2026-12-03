@@ -10,28 +10,36 @@
         "damageScale": 1.0,
         "gaugeGain": 3.0,
         "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeB1.anim",
-        "clipSpeed": 1.0
+        "clipSpeed": 1.0,
+        "tempo": 1.0,
+        "hitStop": "short"
       },
       {
         "prefab": "PlayerMeleeB2",
         "damageScale": 1.0,
         "gaugeGain": 3.0,
         "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeB2.anim",
-        "clipSpeed": 1.0
+        "clipSpeed": 1.0,
+        "tempo": 1.0,
+        "hitStop": "short"
       },
       {
         "prefab": "PlayerMeleeB3",
         "damageScale": 1.0,
         "gaugeGain": 3.0,
         "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeB3.anim",
-        "clipSpeed": 1.0
+        "clipSpeed": 1.0,
+        "tempo": 1.0,
+        "hitStop": "short"
       },
       {
         "prefab": "PlayerMeleeB4",
         "damageScale": 1.0,
         "gaugeGain": 3.0,
         "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeB4.anim",
-        "clipSpeed": 1.0
+        "clipSpeed": 1.0,
+        "tempo": 1.0,
+        "hitStop": "short"
       }
     ],
     "Y": [
@@ -41,6 +49,8 @@
         "gaugeGain": 2.0,
         "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeY1.anim",
         "clipSpeed": 1.0,
+        "tempo": 1.5,
+        "hitStop": "medium",
         "motions": [
           {
             "start": 0.05,
@@ -68,6 +78,8 @@
         "gaugeGain": 2.0,
         "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeY2.anim",
         "clipSpeed": 1.0,
+        "tempo": 1.5,
+        "hitStop": "medium",
         "hits": [
           {
             "time": 0.9,
@@ -90,6 +102,8 @@
         "gaugeGain": 2.0,
         "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeY3.anim",
         "clipSpeed": 1.0,
+        "tempo": 1.5,
+        "hitStop": "medium",
         "hits": [
           {
             "time": 0.9,
@@ -112,6 +126,8 @@
         "gaugeGain": 2.0,
         "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeY4.anim",
         "clipSpeed": 1.0,
+        "tempo": 1.5,
+        "hitStop": "medium",
         "hits": [
           {
             "time": 0.6,
@@ -152,7 +168,9 @@
           "damageScale": 1.5,
           "gaugeGain": 4.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeSolo.anim",
-          "clipSpeed": 1.0
+          "clipSpeed": 1.0,
+          "tempo": 1.3,
+          "hitStop": "long"
         },
         {
           "holdTime": 0.6,
@@ -160,7 +178,9 @@
           "damageScale": 2.0,
           "gaugeGain": 6.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeSolo.anim",
-          "clipSpeed": 1.0
+          "clipSpeed": 1.0,
+          "tempo": 1.3,
+          "hitStop": "long"
         },
         {
           "holdTime": 1.2,
@@ -168,7 +188,9 @@
           "damageScale": 3.0,
           "gaugeGain": 8.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeSolo.anim",
-          "clipSpeed": 1.0
+          "clipSpeed": 1.0,
+          "tempo": 1.3,
+          "hitStop": "long"
         }
       ]
     },
@@ -182,7 +204,20 @@
           "gaugeGain": 4.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeAfterB4.anim",
           "clipSpeed": 1.0,
-          "poseReturnTime": 0.7
+          "tempo": 1.3,
+          "hitStop": "long",
+          "poseReturnTime": 0.7,
+          "launch": {
+            "type": "beam",
+            "prefab": "",
+            "damageScale": 1.0,
+            "sizeScale": 0.8,
+            "speed": 60.0,
+            "distance": 25.0,
+            "delay": 0.2,
+            "chargeEffect": "MeleeChargeB4_Charge",
+            "endEffect": "MeleeChargeB4_Converge"
+          }
         },
         {
           "holdTime": 0.6,
@@ -191,7 +226,20 @@
           "gaugeGain": 6.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeAfterB4.anim",
           "clipSpeed": 1.0,
-          "poseReturnTime": 0.7
+          "tempo": 1.3,
+          "hitStop": "long",
+          "poseReturnTime": 0.7,
+          "launch": {
+            "type": "beam",
+            "prefab": "",
+            "damageScale": 1.0,
+            "sizeScale": 1.0,
+            "speed": 60.0,
+            "distance": 25.0,
+            "delay": 0.2,
+            "chargeEffect": "MeleeChargeB4_Charge",
+            "endEffect": "MeleeChargeB4_Converge"
+          }
         },
         {
           "holdTime": 1.2,
@@ -200,7 +248,20 @@
           "gaugeGain": 8.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeAfterB4.anim",
           "clipSpeed": 1.0,
-          "poseReturnTime": 0.7
+          "tempo": 1.3,
+          "hitStop": "long",
+          "poseReturnTime": 0.7,
+          "launch": {
+            "type": "beam",
+            "prefab": "",
+            "damageScale": 1.0,
+            "sizeScale": 1.3,
+            "speed": 60.0,
+            "distance": 25.0,
+            "delay": 0.2,
+            "chargeEffect": "MeleeChargeB4_Charge",
+            "endEffect": "MeleeChargeB4_Converge"
+          }
         }
       ]
     },
@@ -214,7 +275,20 @@
           "gaugeGain": 4.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeAfterY4.anim",
           "clipSpeed": 1.0,
-          "poseReturnTime": 1.0
+          "tempo": 1.3,
+          "hitStop": "long",
+          "poseReturnTime": 1.0,
+          "launch": {
+            "type": "wave",
+            "prefab": "PlayerBladeWaveY4",
+            "damageScale": 0.6,
+            "sizeScale": 1.0,
+            "speed": 60.0,
+            "distance": 25.0,
+            "delay": 0.0,
+            "chargeEffect": "",
+            "endEffect": ""
+          }
         },
         {
           "holdTime": 0.6,
@@ -223,7 +297,20 @@
           "gaugeGain": 6.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeAfterY4.anim",
           "clipSpeed": 1.0,
-          "poseReturnTime": 1.0
+          "tempo": 1.3,
+          "hitStop": "long",
+          "poseReturnTime": 1.0,
+          "launch": {
+            "type": "wave",
+            "prefab": "PlayerBladeWaveY4",
+            "damageScale": 0.6,
+            "sizeScale": 1.2,
+            "speed": 60.0,
+            "distance": 25.0,
+            "delay": 0.0,
+            "chargeEffect": "",
+            "endEffect": ""
+          }
         },
         {
           "holdTime": 1.2,
@@ -232,7 +319,20 @@
           "gaugeGain": 8.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeChargeAfterY4.anim",
           "clipSpeed": 1.0,
-          "poseReturnTime": 1.0
+          "tempo": 1.3,
+          "hitStop": "long",
+          "poseReturnTime": 1.0,
+          "launch": {
+            "type": "wave",
+            "prefab": "PlayerBladeWaveY4",
+            "damageScale": 0.6,
+            "sizeScale": 1.45,
+            "speed": 60.0,
+            "distance": 25.0,
+            "delay": 0.0,
+            "chargeEffect": "",
+            "endEffect": ""
+          }
         }
       ]
     },
@@ -246,6 +346,8 @@
           "gaugeGain": 4.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeBurst.anim",
           "clipSpeed": 1.0,
+          "tempo": 1.2,
+          "hitStop": "long",
           "hits": [
             {
               "time": 0.19,
@@ -261,6 +363,8 @@
           "gaugeGain": 6.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeBurst.anim",
           "clipSpeed": 1.0,
+          "tempo": 1.2,
+          "hitStop": "long",
           "hits": [
             {
               "time": 0.19,
@@ -276,6 +380,8 @@
           "gaugeGain": 8.0,
           "clip": "Resources/Models/Player/PlayerModel/PlayerModel_MeleeBurst.anim",
           "clipSpeed": 1.0,
+          "tempo": 1.2,
+          "hitStop": "long",
           "hits": [
             {
               "time": 0.19,
@@ -326,5 +432,11 @@
     0.18,
     0.09
   ],
-  "autoChargeTime": 1.2
+  "burstMaxHits": 5,
+  "hitStopSeconds": {
+    "short": 0.06,
+    "medium": 0.1,
+    "long": 0.16
+  },
+  "autoChargeTime": 0.35
 }

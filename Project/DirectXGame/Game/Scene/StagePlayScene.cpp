@@ -31,6 +31,7 @@
 #include "Components/EntityTag.h"
 #include "AnimatedObject3DInstance.h"
 #include "AnimatedModelInstance.h"
+#include "AnimatedMeshCache.h"
 #include "Object3DInstance.h"
 #include "Primitive/PrimitiveInstance.h"
 #include "Primitive/PrimitivePipeline.h"
@@ -60,6 +61,7 @@
 #include "Score/StageClearRecord.h"
 #include "Effect/BeamShieldRenderer.h"
 #include "Effect/BeamBladeRenderer.h"
+#include "Effect/BladeTrailRenderer.h"
 #include "ModelManager.h"
 #include "TextRenderer.h"
 #include "FontAtlas.h"
@@ -125,10 +127,15 @@ namespace {
 	constexpr float kVisibleEpsilon = 0.001f;
 	// なめらかな補間 3t²−2t³ の t² の係数
 	constexpr float kSmoothStepCubicCoeff = 3.0f;
-	// アニメーションを最後のコマで止めるために入れる十分大きな時刻 [秒]
-	constexpr float kAnimLastFrameTime = 1.0e3f;
 	// 長さ・距離がこれより大きければ向きを求める
 	constexpr float kNearZero = 1e-3f;
+	/// <summary>向きをオイラー角（ピッチ→ヨー、ロールなし）にする。エフェクトを向きへ回す時に使う</summary>
+	/// <param name="dir">向き（正規化済み）</param>
+	/// <returns>(pitch, yaw, 0) [ラジアン]</returns>
+	Vector3 DirectionToEulerPitchYaw(const Vector3& dir) {
+		const float horizLen = std::sqrt(dir.x * dir.x + dir.z * dir.z);
+		return { std::atan2(-dir.y, horizLen), std::atan2(dir.x, dir.z), 0.0f };
+	}
 	// 追加回避の間、射撃禁止を延ばし続ける秒数 [秒]
 	constexpr float kDodgeShootLockoutSeconds = 0.05f;
 	// 被弾無敵の残り時間を無敵でない状態（0 以下）に戻すときの値の大きさ（−2）
@@ -519,6 +526,32 @@ void StagePlayScene::LoadTuningFromJson() {
 	if (melee.IsObject()) {
 		meleeOriginHeight_  = static_cast<float>(melee["originHeight"].AsDouble(meleeOriginHeight_));
 		meleeBossSizeScale_ = static_cast<float>(melee["bossSizeScale"].AsDouble(meleeBossSizeScale_));
+		meleeHitStopPlayerScale_ = static_cast<float>(melee["hitStopPlayerScale"].AsDouble(meleeHitStopPlayerScale_));
+		meleeHitStopWorldScale_  = static_cast<float>(melee["hitStopWorldScale"].AsDouble(meleeHitStopWorldScale_));
+		meleeHitShakePerSecond_  = static_cast<float>(melee["hitShakePerSecond"].AsDouble(meleeHitShakePerSecond_));
+		meleeHitShakeTail_       = static_cast<float>(melee["hitShakeTail"].AsDouble(meleeHitShakeTail_));
+		const JsonValue& wave = melee["bladeWave"];
+		if (wave.IsObject()) {
+			bladeWavePrefab_      = wave["prefab"].AsString(bladeWavePrefab_);
+			bladeWaveDamageScale_ = static_cast<float>(wave["damageScale"].AsDouble(bladeWaveDamageScale_));
+			bladeWaveSpeed_       = static_cast<float>(wave["speed"].AsDouble(bladeWaveSpeed_));
+			bladeWaveDistance_    = static_cast<float>(wave["distance"].AsDouble(bladeWaveDistance_));
+			bladeWaveRail_        = wave["rail"].AsBool(bladeWaveRail_);
+			bladeWaveBoss_        = wave["boss"].AsBool(bladeWaveBoss_);
+		}
+		const JsonValue& trail = melee["bladeTrail"];
+		if (trail.IsObject()) {
+			BladeTrailAppearance& t = bladeTrailLook_;
+			t.lifetime      = static_cast<float>(trail["lifetime"].AsDouble(t.lifetime));
+			t.intensity     = static_cast<float>(trail["intensity"].AsDouble(t.intensity));
+			t.alpha         = static_cast<float>(trail["alpha"].AsDouble(t.alpha));
+			t.fadePower     = static_cast<float>(trail["fadePower"].AsDouble(t.fadePower));
+			t.edgeSharpness = static_cast<float>(trail["edgeSharpness"].AsDouble(t.edgeSharpness));
+			t.innerAlpha    = static_cast<float>(trail["innerAlpha"].AsDouble(t.innerAlpha));
+			t.minSpeed      = static_cast<float>(trail["minSpeed"].AsDouble(t.minSpeed));
+			t.fullSpeed     = static_cast<float>(trail["fullSpeed"].AsDouble(t.fullSpeed));
+			t.bloomScale    = static_cast<float>(trail["bloomScale"].AsDouble(t.bloomScale));
+		}
 	}
 
 	// ----- justDodge（ジャスト回避スロー）-----
@@ -577,6 +610,13 @@ void StagePlayScene::LoadTuningFromJson() {
 			jdCloneColor_.y = static_cast<float>(cc[1].AsDouble(jdCloneColor_.y));
 			jdCloneColor_.z = static_cast<float>(cc[2].AsDouble(jdCloneColor_.z));
 			jdCloneColor_.w = static_cast<float>(cc[3].AsDouble(jdCloneColor_.w));
+		}
+		jdClonePreviewSpeed_ = static_cast<float>(jd["clonePreviewSpeed"].AsDouble(jdClonePreviewSpeed_));
+		const JsonValue& peArr = jd["clonePreviewEnd"];
+		if (peArr.IsArray()) {
+			for (size_t i = 0; i < peArr.Size() && i < kJdCloneCountSize; ++i) {
+				jdClonePreviewEnd_[i] = std::clamp(static_cast<float>(peArr[i].AsDouble(jdClonePreviewEnd_[i])), 0.0f, 1.0f);
+			}
 		}
 	}
 
@@ -875,6 +915,34 @@ void StagePlayScene::SaveTuningToJson() const {
 	JsonValue meleeObj = JsonValue::MakeObject();
 	meleeObj["originHeight"]  = static_cast<double>(meleeOriginHeight_);
 	meleeObj["bossSizeScale"] = static_cast<double>(meleeBossSizeScale_);
+	meleeObj["hitStopPlayerScale"] = static_cast<double>(meleeHitStopPlayerScale_);
+	meleeObj["hitStopWorldScale"]  = static_cast<double>(meleeHitStopWorldScale_);
+	meleeObj["hitShakePerSecond"]  = static_cast<double>(meleeHitShakePerSecond_);
+	meleeObj["hitShakeTail"]       = static_cast<double>(meleeHitShakeTail_);
+	{
+		const BladeTrailAppearance& t = bladeTrailLook_;
+		JsonValue trail = JsonValue::MakeObject();
+		trail["lifetime"]      = static_cast<double>(t.lifetime);
+		trail["intensity"]     = static_cast<double>(t.intensity);
+		trail["alpha"]         = static_cast<double>(t.alpha);
+		trail["fadePower"]     = static_cast<double>(t.fadePower);
+		trail["edgeSharpness"] = static_cast<double>(t.edgeSharpness);
+		trail["innerAlpha"]    = static_cast<double>(t.innerAlpha);
+		trail["minSpeed"]      = static_cast<double>(t.minSpeed);
+		trail["fullSpeed"]     = static_cast<double>(t.fullSpeed);
+		trail["bloomScale"]    = static_cast<double>(t.bloomScale);
+		meleeObj["bladeTrail"] = std::move(trail);
+	}
+	{
+		JsonValue wave = JsonValue::MakeObject();
+		wave["prefab"]      = bladeWavePrefab_;
+		wave["damageScale"] = static_cast<double>(bladeWaveDamageScale_);
+		wave["speed"]       = static_cast<double>(bladeWaveSpeed_);
+		wave["distance"]    = static_cast<double>(bladeWaveDistance_);
+		wave["rail"]        = bladeWaveRail_;
+		wave["boss"]        = bladeWaveBoss_;
+		meleeObj["bladeWave"] = std::move(wave);
+	}
 	root["melee"] = std::move(meleeObj);
 
 	JsonValue jdObj = JsonValue::MakeObject();
@@ -928,6 +996,14 @@ void StagePlayScene::SaveTuningToJson() const {
 		ccArr.Push(JsonValue(static_cast<double>(jdCloneColor_.z)));
 		ccArr.Push(JsonValue(static_cast<double>(jdCloneColor_.w)));
 		jdObj["cloneColor"] = std::move(ccArr);
+	}
+	jdObj["clonePreviewSpeed"] = static_cast<double>(jdClonePreviewSpeed_);
+	{
+		JsonValue peArr = JsonValue::MakeArray();
+		for (int i = 0; i < kJdCloneCount; ++i) {
+			peArr.Push(JsonValue(static_cast<double>(jdClonePreviewEnd_[i])));
+		}
+		jdObj["clonePreviewEnd"] = std::move(peArr);
 	}
 	root["justDodge"] = std::move(jdObj);
 
@@ -1273,8 +1349,8 @@ void StagePlayScene::SpawnJustDodgeClones()
 		return;
 	}
 
-	// 分身は Object3D（.mesh）。各方向ごとにモデルパスを持ち、あとで派生モーション初期ポーズの
-	// .mesh に差し替えやすくしてある。位置は UpdateJustDodgeClones が毎フレーム本体へ追従させる。
+	// 分身は自機と同じスキン付きのモデル。方向ごとに次の行動のクリップを頭からスローで流し、序盤のコマで止める
+	// （24 番 §11）。位置は UpdateJustDodgeClones が毎フレーム本体へ追従させる。
 	const Vector3 ppos = player_->GetTranslate();
 	jdSpreadTimer_ = 0.0f; // 中心→各方向へ分裂するアニメをやり直し
 	jdClones_.assign(kJdCloneCount, nullptr); // index: 0=Up,1=Right,2=Down,3=Left
@@ -1292,11 +1368,35 @@ void StagePlayScene::SpawnJustDodgeClones()
 			continue;
 		}
 		Gameplay::Of(clone).GetCollider().enabled = false; // 当たり判定なし
-		// 自機と同じ姿勢・向き（クリップが複数あるモデルは既定のアニメが付かないので差す）
-		clone->PlayAnimation(kJdClonePoseClip, 0.0f);
-		clone->SetLoop(false);
-		clone->SetAnimationTime(kAnimLastFrameTime);
+		// 次の行動のクリップを頭から流す（クリップが複数あるモデルは既定のアニメが付かないので必ず差す）。
+		// UI の時間で進めるので、ワールドのスローとは別に jdClonePreviewSpeed_ だけで速さが決まる
+		std::string clip;
+		float clipSpeed = 1.0f;
+		if (GetJdCloneClip(static_cast<CounterDir>(i + 1), clip, clipSpeed)) {
+			clone->PlayAnimation(clip, 0.0f);
+			clone->SetLoop(false);
+			clone->SetAnimationTime(0.0f);
+			clone->SetPlaybackSpeed(clipSpeed * jdClonePreviewSpeed_);
+			const auto anim = AnimatedMeshCache::GetInstance()->GetAnimation(clip);
+			jdCloneHoldTime_[i] = (anim ? anim->duration : 0.0f) * jdClonePreviewEnd_[i];
+		} else {
+			// クリップが無い時は動かさない（土台の姿勢だけ付ける）
+			std::string baseClip;
+			float baseSpeed = 1.0f;
+			const PlayerAnimState base = (CurrentPlayerAnimMode() == PlayerAnimMode::Ground)
+				? PlayerAnimState::BossIdle : PlayerAnimState::RailStand;
+			if (playerAnim_.GetStateClip(base, baseClip, baseSpeed)) {
+				clone->PlayAnimation(baseClip, 0.0f);
+			}
+			clone->SetLoop(false);
+			clone->SetAnimationTime(0.0f);
+			clone->SetPlaybackSpeed(0.0f);
+			jdCloneHoldTime_[i] = 0.0f;
+		}
+		clone->SetTimeGroup(TimeGroup::UI);
+		// STG は自機と同じ向き（照準の向き）。ボス戦はボスの本体へ向ける
 		clone->SetRotate(player_->GetRotate());
+		FaceJdCloneToCounterTarget(clone);
 		clone->SetScale(player_->GetScale());
 		clone->SetMaterialColor(jdCloneColor_); // 半透明色（alpha<1 で半透明）
 		clone->Update(0.0f); // 初フレームの CB を確定（原点描画バグ回避）
@@ -1324,6 +1424,50 @@ void StagePlayScene::ClearJustDodgeClones()
 	if (player_) {
 		player_->SetVisible(true);
 	}
+}
+
+bool StagePlayScene::GetJdCloneClip(CounterDir dir, std::string& outPath, float& outSpeed) const
+{
+	// 本体が選んだ時に鳴らすのと同じクリップ（上・右＝StartChargeAttack の溜めの構え、下＝TriggerDodgeAnim、左＝回復）。
+	// 下はスティックの向きがまだ決まらないので、分身の置き場所に合わせて STG は下・地上は後ろ（手前）の回避を見せる
+	const bool ground = CurrentPlayerAnimMode() == PlayerAnimMode::Ground;
+	switch (dir) {
+		case CounterDir::Up: {
+			return meleeCombo_.GetAutoChargeHoldClip(MeleeComboPart::ChargeKind::AfterY4, outPath, outSpeed);
+		}
+		case CounterDir::Right: {
+			return meleeCombo_.GetAutoChargeHoldClip(MeleeComboPart::ChargeKind::AfterB4, outPath, outSpeed);
+		}
+		case CounterDir::Down: {
+			return playerAnim_.GetStateClip(ground ? PlayerAnimState::GroundDodgeBack : PlayerAnimState::RailDodgeDown, outPath, outSpeed);
+		}
+		case CounterDir::Left: {
+			return playerAnim_.GetStateClip(PlayerAnimState::Heal, outPath, outSpeed);
+		}
+		default: {
+			return false;
+		}
+	}
+}
+
+void StagePlayScene::FaceJdCloneToCounterTarget(IImGuiEditable* clone) const
+{
+	if (!clone || phase_ != Phase::Boss) {
+		return;
+	}
+	IImGuiEditable* target = CounterFocusEntity();
+	const Vector3* tp = target ? target->GetEditableTranslate() : nullptr;
+	const Vector3* cp = clone->GetEditableTranslate();
+	if (!tp || !cp) {
+		return;
+	}
+	const float dx = tp->x - cp->x;
+	const float dz = tp->z - cp->z;
+	if (dx * dx + dz * dz <= kSquaredEpsilon) {
+		return;
+	}
+	// 自機と同じく水平の向きだけ（pitch/roll は 0＝地上に立つ）
+	clone->SetRotate({ 0.0f, std::atan2(dx, dz), 0.0f });
 }
 
 bool StagePlayScene::TrySelectCloneByAction(InputActionMap* actions, const Vector2& moveDelta)
@@ -1359,6 +1503,28 @@ void StagePlayScene::TriggerCloneCounterAction(CounterDir dir, const Vector2& mo
 		return;
 	}
 
+	// 選んだ分身の今のコマと位置を覚える（本体はその続きから・その位置で動き出す）
+	float cloneClipTime = 0.0f;
+	bool hasClonePos = false;
+	Vector3 clonePos{ 0.0f, 0.0f, 0.0f };
+	const int chosenIndex = static_cast<int>(dir) - 1;
+	if (chosenIndex >= 0 && chosenIndex < static_cast<int>(jdClones_.size()) && jdClones_[chosenIndex]) {
+		const auto* chosen = static_cast<AnimatedObject3DInstance*>(jdClones_[chosenIndex]);
+		cloneClipTime = chosen->GetAnimationTime();
+		clonePos = chosen->GetTranslate();
+		hasClonePos = true;
+	}
+	// 近接は詰め寄り・ワープの間も構えの続きを鳴らし、溜めもその分進んだ所から始める
+	jdChargeStartTime_ = 0.0f;
+	if (dir == CounterDir::Up || dir == CounterDir::Right) {
+		std::string holdClip;
+		float holdSpeed = 1.0f;
+		if (GetJdCloneClip(dir, holdClip, holdSpeed)) {
+			playerAnim_.PlayMelee(holdClip, holdSpeed, 0.0f, true, cloneClipTime);
+			jdChargeStartTime_ = cloneClipTime / (std::max)(holdSpeed, kNearZero);
+		}
+	}
+
 	// 全分身を破棄（選択された分身も含む）。以降は実プレイヤーモデル（AnimatedObject3D）を表示する。
 	for (auto* c : jdClones_) {
 		if (!c) {
@@ -1386,13 +1552,30 @@ void StagePlayScene::TriggerCloneCounterAction(CounterDir dir, const Vector2& mo
 		jdActionPhaseTimer_  = 0.0f;
 		jdMeleeCameraActive_ = false;
 
+		// 回復・追加回避は、選んだ分身の位置（地面の上・高さは今のまま）へ本体を移してボスへ向ける
+		// （近接はボスの背後へワープするので移さない）。闘技場の外は次のフレームの地上移動が中へ戻す
+		if ((dir == CounterDir::Left || dir == CounterDir::Down) && player_) {
+			if (hasClonePos) {
+				Vector3 p = player_->GetTranslate();
+				p.x = clonePos.x;
+				p.z = clonePos.z;
+				player_->SetTranslate(p);
+			}
+			float yaw = bossFacingYaw_;
+			if (CounterTargetYaw(yaw)) {
+				bossFacingYaw_ = yaw;
+				bossFacingInit_ = true;
+				player_->SetRotate({ 0.0f, bossFacingYaw_, 0.0f });
+			}
+		}
+
 		switch (dir) {
 			case CounterDir::Left: {
 				// 回復（小回復・無制限）。HP 操作は座標系に依存しないので STG と同一。即終了。
 				if (player_) {
 					Gameplay::Of(player_).GetHP().Heal(healSmallAmount_);
 				}
-				playerAnim_.Trigger(PlayerAnimState::Heal);
+				playerAnim_.Trigger(PlayerAnimState::Heal, cloneClipTime);
 				LogBuffer::GetInstance()->Add("JustDodge derive (Boss): Left(回復)", LogBuffer::Level::Info);
 				justDodgeCounterActive_ = false;
 				EndJustDodgeCounterAction();
@@ -1408,7 +1591,7 @@ void StagePlayScene::TriggerCloneCounterAction(CounterDir dir, const Vector2& mo
 				if (bossStage_) {
 					bossStage_->ApplyDashImpulse(moveDelta);
 				}
-				TriggerDodgeAnim(moveDelta);   // 新しい回避として最初から
+				TriggerDodgeAnim(moveDelta, cloneClipTime);   // 新しい回避として、分身のコマの続きから
 				shootLockoutTimer_ = (std::max)(shootLockoutTimer_, dodgeIFrameDuration_);
 				specialGauge_ = (std::min)(specialGaugeMax_, specialGauge_ + dodgeSpecialGaugeGain_);
 				LogBuffer::GetInstance()->Add("JustDodge derive (Boss): Down(追加回避)", LogBuffer::Level::Info);
@@ -1542,7 +1725,7 @@ void StagePlayScene::TriggerCloneCounterAction(CounterDir dir, const Vector2& mo
 		case CounterDir::Down: {
 			// 追加回避：moveDelta(WASD/スティック)方向へダッシュ＋無敵窓開始＋許容枠拡張＋射撃禁止
 			SoundManager::GetInstance()->Play2DSound("se_dodge");
-			TriggerDodgeAnim(moveDelta);   // 新しい回避として最初から
+			TriggerDodgeAnim(moveDelta, cloneClipTime);   // 新しい回避として、分身のコマの続きから
 			dodgeActive_          = true;
 			dodgeTimer_           = 0.0f;
 			dodgeCooldownTimer_   = dodgeCooldown_;
@@ -1570,7 +1753,7 @@ void StagePlayScene::TriggerCloneCounterAction(CounterDir dir, const Vector2& mo
 			if (player_) {
 				Gameplay::Of(player_).GetHP().Heal(healSmallAmount_);
 			}
-			playerAnim_.Trigger(PlayerAnimState::Heal);
+			playerAnim_.Trigger(PlayerAnimState::Heal, cloneClipTime);
 			// 即座に派生終了（演出はジャスト回避のフェードアウトに任せる）
 			EndJustDodgeCounterAction();
 		} break;
@@ -1641,9 +1824,10 @@ void StagePlayScene::UpdateJustDodgeCounterAction(float dt)
 						jdBossMeleeCamActive_ = true;
 						player_->SetTranslate(jdApproachWorldGoal_);
 					}
+					// 分身が溜めていた分と、詰め寄り・ワープの間に構えを鳴らしていた分だけ進んだ所から溜めを続ける
 					meleeCombo_.StartChargeAttack(jdChosen_ == CounterDir::Up
 						? MeleeComboPart::ChargeKind::AfterY4 : MeleeComboPart::ChargeKind::AfterB4,
-						MeleeChargeSet::kLevelCount);
+						MeleeChargeSet::kLevelCount, jdChargeStartTime_ + jdActionPhaseTimer_);
 					jdActionPhase_      = JdActionPhase::Active;
 					jdActionPhaseTimer_ = 0.0f;
 				}
@@ -1759,7 +1943,14 @@ void StagePlayScene::UpdateJustDodgeClones(InputActionMap* actions, const Vector
 			t->z = ppos.z + dirOff[i].z;
 		}
 		// ImGui で色を編集中でもライブ反映するため毎フレーム適用（clones は AnimatedObject3DInstance）
-		static_cast<AnimatedObject3DInstance*>(jdClones_[i])->SetMaterialColor(jdCloneColor_);
+		auto* anim = static_cast<AnimatedObject3DInstance*>(jdClones_[i]);
+		anim->SetMaterialColor(jdCloneColor_);
+		// 序盤のコマまで来たらそこで止める
+		if (anim->GetAnimationTime() >= jdCloneHoldTime_[i]) {
+			anim->SetAnimationTime(jdCloneHoldTime_[i]);
+			anim->SetPlaybackSpeed(0.0f);
+		}
+		FaceJdCloneToCounterTarget(jdClones_[i]);
 	}
 
 	// 集合アニメ完了 → 分身を消してプレイヤーを戻す
@@ -1829,6 +2020,13 @@ void StagePlayScene::ResetDodgeState()
 	wasInvincible_        = false;
 	playerInvincibilityTimer_ = -kInvincibilityResetTimer;
 
+	// 近接派生の詰め寄り・ワープ待ちで構えを鳴らしたまま止めた時は、近接の姿勢を戻す
+	if (justDodgeCounterActive_ && jdActionPhase_ == JdActionPhase::Approach) {
+		playerAnim_.EndMelee();
+	}
+	jdChargeStartTime_ = 0.0f;
+	// 止めていた時間も戻す（シーク・リトライの後に止まったままにならないように）
+	ClearHitStop();
 	// 分身まわりは状態に関わらず確実に掃除
 	jdSelecting_       = false;
 	jdMerging_         = false;
@@ -1929,7 +2127,7 @@ void StagePlayScene::ComputeAimBasis(Vector3& right, Vector3& up, Vector3& forwa
 	right = rgt;
 }
 
-void StagePlayScene::SpawnComboMelee(const std::string& prefab, float damageScale, float rehitInterval)
+void StagePlayScene::SpawnComboMelee(const std::string& prefab, float damageScale, float rehitInterval, float durationScale, int maxHits)
 {
 	if (!player_) {
 		return;
@@ -1948,7 +2146,180 @@ void StagePlayScene::SpawnComboMelee(const std::string& prefab, float damageScal
 	// サイズは STG=プレハブ基準(1.0)、ボス戦は当てやすすぎるので meleeBossSizeScale_ で縮小。
 	const float meleeSize = (phase_ == Phase::Boss) ? meleeBossSizeScale_ : 1.0f;
 	SpawnPlayerMelee(player_, right, up, forward, prefab, atk,
-		{ 0.0f, meleeOriginHeight_, 0.0f }, meleeSize, rehitInterval);
+		{ 0.0f, meleeOriginHeight_, 0.0f }, meleeSize, rehitInterval, durationScale, maxHits);
+	// 刃に判定を付けた振りは、飛ぶビームの刃も撃つ（全方位の回転・溜めの放出・突進は振りではないので撃たない）
+	const PrefabDef* meleeDef = PrefabManager::GetInstance()->Find(prefab);
+	const bool waveEnabled = (phase_ == Phase::Boss) ? bladeWaveBoss_ : bladeWaveRail_;
+	if (meleeDef && meleeDef->hasMelee && meleeDef->meleeFollowBlade && waveEnabled) {
+		FireBladeWave(atk);
+	}
+}
+
+void StagePlayScene::LaunchComboProjectile(const MeleeLaunch& launch, float damageScale)
+{
+	if (!player_ || launch.type == MeleeLaunchType::None) {
+		return;
+	}
+	PendingMeleeLaunch l;
+	l.launch = launch;
+	const int baseAtk = ScaledPlayerAttack();
+	l.attackPower = baseAtk > 0
+		? (std::max)(1, static_cast<int>(std::lround(static_cast<float>(baseAtk) * damageScale * launch.damageScale)))
+		: 0;
+	AimMeleeLaunch(l);
+	// 溜め：放つ所の少し前に溜めのエフェクト（UpdateMeleeLaunches が自機に付けていく）
+	if (!launch.chargeEffect.empty()) {
+		l.chargeHandle = EffectManager::GetInstance()->Play(launch.chargeEffect, MeleeLaunchFront(l));
+		EffectManager::GetInstance()->SetRotation(l.chargeHandle, DirectionToEulerPitchYaw(l.dir));
+	}
+	if (launch.delay <= 0.0f) {
+		FireMeleeLaunch(l);
+	}
+	// 飛ぶ斬撃は放ったら弾に任せる。待ち・ビーム・溜めのエフェクトがある物は付けていくので覚えておく
+	if (!l.fired || l.beamId != PlayerBeamPart::kInvalidBeam || l.chargeHandle != 0) {
+		meleeLaunches_.push_back(l);
+	}
+}
+
+void StagePlayScene::AimMeleeLaunch(PendingMeleeLaunch& l) const
+{
+	// 放つ所は刃の根元（刃が無い武器は銃口）、向きはレティクルへ（射撃と同じ）、三日月の幅は刃の向き
+	Vector3 root = PlayerShotOrigin();
+	Vector3 tip = root;
+	if (GetMeleeBladeSegment(0.0f, 0.0f, root, tip)) {
+		l.span = { tip.x - root.x, tip.y - root.y, tip.z - root.z };
+	} else {
+		l.span = meleeBasisRight_;
+	}
+	l.origin = root;
+	Vector3 dir{ firingTarget_.x - root.x, firingTarget_.y - root.y, firingTarget_.z - root.z };
+	const float len = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+	l.dir = (len > kNearZero) ? Vector3{ dir.x / len, dir.y / len, dir.z / len } : meleeBasisForward_;
+}
+
+Vector3 StagePlayScene::MeleeLaunchFront(const PendingMeleeLaunch& l) const
+{
+	return {
+		l.origin.x + l.dir.x * meleeLaunchChargeOffset_,
+		l.origin.y + l.dir.y * meleeLaunchChargeOffset_,
+		l.origin.z + l.dir.z * meleeLaunchChargeOffset_,
+	};
+}
+
+void StagePlayScene::FireMeleeLaunch(PendingMeleeLaunch& l)
+{
+	l.fired = true;
+	if (l.launch.type == MeleeLaunchType::Wave) {
+		const float speed = (std::max)(l.launch.speed, kNearZero);
+		SpawnPlayerBullet(l.origin, l.dir, speed, l.launch.distance / speed, 0.0f, nullptr, 0.0f, l.launch.distance,
+			l.launch.prefab, l.attackPower, l.launch.sizeScale, &l.span);
+	} else if (l.launch.type == MeleeLaunchType::Beam && playerBeam_) {
+		l.beamId = playerBeam_->Fire(PlayerBeamPart::Kind::MeleeB4, l.origin, l.dir, l.attackPower, l.launch.sizeScale);
+	}
+}
+
+void StagePlayScene::UpdateMeleeLaunches(float dt)
+{
+	EffectManager* em = EffectManager::GetInstance();
+	for (auto it = meleeLaunches_.begin(); it != meleeLaunches_.end();) {
+		PendingMeleeLaunch& l = *it;
+		l.timer += dt;
+		// STG はレールで自機が進むので、毎フレーム今の刃の根元とレティクルに付け直す（置いていかれないように）
+		if (player_) {
+			AimMeleeLaunch(l);
+		}
+		const Vector3 front = MeleeLaunchFront(l);
+		const Vector3 euler = DirectionToEulerPitchYaw(l.dir);
+		if (l.chargeHandle != 0) {
+			if (em->IsAlive(l.chargeHandle)) {
+				em->SetPosition(l.chargeHandle, front);
+				em->SetRotation(l.chargeHandle, euler);
+			} else {
+				l.chargeHandle = 0;
+			}
+		}
+		if (!l.fired) {
+			if (l.timer < l.launch.delay) {
+				++it;
+				continue;
+			}
+			FireMeleeLaunch(l);
+		}
+		// ビームは撃っている間ずっと自機から付いていく
+		if (l.beamId != PlayerBeamPart::kInvalidBeam && playerBeam_ && playerBeam_->IsActive(l.beamId)) {
+			playerBeam_->SetPose(l.beamId, l.origin, l.dir);
+			++it;
+			continue;
+		}
+		// 撃ち終わったら溜めた所へ収束のエフェクト（これも付いていく）
+		if (l.beamId != PlayerBeamPart::kInvalidBeam && !l.ended) {
+			l.ended = true;
+			if (!l.launch.endEffect.empty()) {
+				l.endHandle = em->Play(l.launch.endEffect, front);
+				em->SetRotation(l.endHandle, euler);
+			}
+		}
+		if (l.endHandle != 0) {
+			if (em->IsAlive(l.endHandle)) {
+				em->SetPosition(l.endHandle, front);
+				em->SetRotation(l.endHandle, euler);
+			} else {
+				l.endHandle = 0;
+			}
+		}
+		// 溜め・収束のエフェクトが残っている間は覚えておく
+		if (l.endHandle != 0 || l.chargeHandle != 0) {
+			++it;
+			continue;
+		}
+		it = meleeLaunches_.erase(it);
+	}
+}
+
+void StagePlayScene::FireBladeWave(int attackPower)
+{
+	Vector3 root, tip;
+	if (!GetMeleeBladeSegment(0.0f, 0.0f, root, tip)) {
+		return;
+	}
+	// 射撃弾と同じく、レティクルの先（firingTarget_）へ飛ばす。レティクルが無い向きなら近接の判定の前
+	Vector3 dir{ firingTarget_.x - root.x, firingTarget_.y - root.y, firingTarget_.z - root.z };
+	const float dirLen = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+	if (dirLen > kNearZero) {
+		dir = { dir.x / dirLen, dir.y / dirLen, dir.z / dirLen };
+	} else {
+		dir = meleeBasisForward_;
+	}
+	// 三日月の幅＝刃の向き（飛ぶ向きに直交させるのは弾の側）
+	Vector3 span{ tip.x - root.x, tip.y - root.y, tip.z - root.z };
+
+	const int damage = attackPower > 0
+		? (std::max)(1, static_cast<int>(std::lround(static_cast<float>(attackPower) * bladeWaveDamageScale_)))
+		: 0;
+	const float speed = (std::max)(bladeWaveSpeed_, kNearZero);
+	// 曲がらない（ホーミングなし）。遅く大きいので、狙いを付けて置くように撃つ
+	SpawnPlayerBullet(root, dir, speed, bladeWaveDistance_ / speed, 0.0f, nullptr, 0.0f, bladeWaveDistance_,
+		bladeWavePrefab_, damage, 1.0f, &span);
+}
+
+bool StagePlayScene::GetMeleeBladeSegment(float reachRail, float reachBoss, Vector3& outRoot, Vector3& outTip) const
+{
+	const MainWeaponDef* mw = GetGameSession()->GetLoadoutState()->GetMainWeapon();
+	if (!weaponBlade_ || !mw || !mw->blade) {
+		return false;
+	}
+	// 伸び切った長さで取る（技の出始めは刃がまだ伸びている途中でも、判定は刃の長さで出す）
+	outRoot = weaponBlade_->GetRootWorld();
+	const Vector3 tip = weaponBlade_->GetTipWorld(true);
+	Vector3 dir{ tip.x - outRoot.x, tip.y - outRoot.y, tip.z - outRoot.z };
+	const float len = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+	if (len <= kNearZero) {
+		return false;
+	}
+	const float reach = (phase_ == Phase::Boss) ? reachBoss : reachRail;
+	const float s = (len + reach) / len;
+	outTip = { outRoot.x + dir.x * s, outRoot.y + dir.y * s, outRoot.z + dir.z * s };
+	return true;
 }
 
 void StagePlayScene::OnComboAttackStarted()
@@ -1977,10 +2348,10 @@ void StagePlayScene::OnComboAttackStarted()
 	meleeBasisUp_ = { 0.0f, 1.0f, 0.0f };
 }
 
-void StagePlayScene::PlayComboClip(const std::string& clip, float speed, float fade, bool loop)
+void StagePlayScene::PlayComboClip(const std::string& clip, float speed, float fade, bool loop, float startClipTime)
 {
 	// 近接の優先度は PlayerAnim の common.json（被弾・必殺技は近接より上）
-	playerAnim_.PlayMelee(clip, speed, fade, loop);
+	playerAnim_.PlayMelee(clip, speed, fade, loop, startClipTime);
 }
 
 void StagePlayScene::RestoreComboPose()
@@ -2234,9 +2605,28 @@ void StagePlayScene::OnImGuiTuning() {
 			changed = true;
 		}
 		ImGui::TextDisabled("STG=1.0 固定 / Boss=この倍率（判定と見た目の両方）");
+		// 当たった時の手応え（止める長さは技ごと＝Combo の Hit Stop）
+		changed |= ImGui::DragFloat("Hit Stop Player Scale", &meleeHitStopPlayerScale_, 0.01f, 0.0f, 1.0f, "%.2f");
+		changed |= ImGui::DragFloat("Hit Stop World Scale", &meleeHitStopWorldScale_, 0.01f, 0.0f, 1.0f, "%.2f");
+		changed |= ImGui::DragFloat("Hit Shake / s", &meleeHitShakePerSecond_, 0.05f, 0.0f, 10.0f, "%.2f");
+		changed |= ImGui::DragFloat("Hit Shake Tail", &meleeHitShakeTail_, 0.01f, 0.0f, 1.0f, "%.2f s");
 		// 技の表・溜め攻撃（Resources/Json/Tuning/MeleeCombo.json。Save は Part 側のボタン）
 		if (ImGui::TreeNode("Combo")) {
 			meleeCombo_.OnImGui();
+			ImGui::TreePop();
+		}
+		// 飛ぶビームの刃（刃に判定を付けた振りのたびに撃つ）
+		if (ImGui::TreeNode("Blade Wave")) {
+			changed |= ImGui::DragFloat("Damage Scale##Wave", &bladeWaveDamageScale_, 0.01f, 0.0f, 10.0f, "%.2f x");
+			changed |= ImGui::DragFloat("Speed##Wave", &bladeWaveSpeed_, 0.5f, 1.0f, 500.0f, "%.1f m/s");
+			changed |= ImGui::DragFloat("Distance##Wave", &bladeWaveDistance_, 0.5f, 1.0f, 300.0f, "%.1f m");
+			changed |= ImGui::Checkbox("Rail (STG)##Wave", &bladeWaveRail_);
+			changed |= ImGui::Checkbox("Boss##Wave", &bladeWaveBoss_);
+			ImGui::TreePop();
+		}
+		// 刃の軌跡（色は刃の色を使う）
+		if (ImGui::TreeNode("Blade Trail")) {
+			changed |= BladeTrailRenderer::EditAppearance(bladeTrailLook_);
 			ImGui::TreePop();
 		}
 	}
@@ -2949,6 +3339,11 @@ void StagePlayScene::OnImGuiTuning() {
 	}
 	if (ImGui::CollapsingHeader("Shield (20 2)") && GetGameSession()->GetLoadoutState()->OnImGuiShield()) {
 		RebuildShieldModel();
+	}
+	// ジャスト回避の分身（24 番 §11）：次の行動のクリップをスローで見せる速さと止めるコマ
+	if (ImGui::CollapsingHeader("Just Dodge Clones (24 11)")) {
+		changed |= ImGui::DragFloat("Preview Speed", &jdClonePreviewSpeed_, 0.01f, 0.0f, 1.0f, "%.2f");
+		changed |= ImGui::SliderFloat4("Preview End (U/R/D/L)", jdClonePreviewEnd_, 0.0f, 1.0f, "%.2f");
 	}
 	// 自機のアニメ（25 番）：今の状態・JSON の読み直し・試し鳴らし
 	if (ImGui::CollapsingHeader("Player Anim (25)")) {
@@ -3765,6 +4160,8 @@ void StagePlayScene::Update() {
 		return;
 	}
 	firstUpdateDone_ = true;
+	// ヒットストップの残りを実時間で減らす（このフレームの経過時間を取る所より前）
+	UpdateHitStop();
 
 	auto* actions = GetInput()->GetActionMap();
 	if (!actions) {
@@ -4362,8 +4759,10 @@ void StagePlayScene::UpdateBossPlayerFacing(const Vector2& moveDelta, const Vect
 		if (CounterTargetYaw(targetYaw)) { bossFacingYaw_ = targetYaw; bossFacingInit_ = true; }
 		return;
 	}
-	if (justDodgeActive_ && jdCounterTarget_) {
-		if (Vector3* tp = jdCounterTarget_->GetEditableTranslate()) {
+	// 向く先はボスの本体（回避した攻撃の持ち主＝腕・拳などではなく、分身・派生中と同じ CounterFocusEntity）
+	IImGuiEditable* counterFocus = justDodgeActive_ ? CounterFocusEntity() : nullptr;
+	if (counterFocus) {
+		if (Vector3* tp = counterFocus->GetEditableTranslate()) {
 			const float dx = tp->x - playerPos.x;
 			const float dz = tp->z - playerPos.z;
 			if (dx * dx + dz * dz > kSquaredEpsilon) { targetYaw = std::atan2(dx, dz); hasTarget = true; }
@@ -4951,17 +5350,27 @@ void StagePlayScene::UpdatePlayerAttachments() {
 		if (weaponBlade_ && mw && mw->blade && gripFromWeapon) {
 			const Matrix4x4 local = MakeAffineMatrix(Transform{ mw->bladeScale, mw->bladeRotate, mw->bladeOffset });
 			// Y+B の強化中は刃を赤く（形・透けは武器のまま、色だけ替える）
+			BeamBladeAppearance look = mw->bladeLook;
 			if (meleeCombo_.GetBuffLevel() > 0) {
-				BeamBladeAppearance look = mw->bladeLook;
 				look.coreColor = meleeCombo_.GetBuffBladeCoreColor();
 				look.edgeColor = meleeCombo_.GetBuffBladeEdgeColor();
-				weaponBlade_->SetAppearance(look);
-			} else {
-				weaponBlade_->SetAppearance(mw->bladeLook);
 			}
+			weaponBlade_->SetAppearance(look);
 			weaponBlade_->SetWorld(Multiply(local, world));
 			weaponBlade_->SetActive(weaponBladePreview_ || meleeCombo_.IsEngaged());
-			weaponBlade_->Update(GetScaledDeltaTime(TimeGroup::Player));
+			const float playerDt = GetScaledDeltaTime(TimeGroup::Player);
+			weaponBlade_->Update(playerDt);
+			// 刃の軌跡：刃と同じ色で、刃が出ている間だけ根元と刃先を記録する（振った時だけ濃く出る）
+			if (bladeTrail_) {
+				bladeTrail_->SetAppearance(bladeTrailLook_);
+				bladeTrail_->SetColors(look.edgeColor, look.coreColor);
+				bladeTrail_->Update(playerDt);
+				if (weaponBlade_->IsVisible()) {
+					bladeTrail_->AddSample(weaponBlade_->GetRootWorld(), weaponBlade_->GetTipWorld(), playerDt);
+				}
+			}
+		} else if (bladeTrail_) {
+			bladeTrail_->Clear();
 		}
 	}
 	// 盾を左手ボーンへ追従させる（20 番 §2。握りは付けている盾の grip）
@@ -5811,6 +6220,10 @@ void StagePlayScene::Draw() {
 	if (IsWeaponBladeVisible() && camera_) {
 		weaponBlade_->Draw(*camera_);
 	}
+	// 刃の軌跡（刃をしまった後も消え切るまで描く）
+	if (IsBladeTrailVisible() && camera_) {
+		bladeTrail_->Draw(*camera_);
+	}
 	// 全シーン共通の GPUParticle + Effect Editor 描画
 	DrawGlobalEffects();
 
@@ -6017,6 +6430,9 @@ void StagePlayScene::DrawBloomSources() {
 	if (IsWeaponBladeVisible() && camera_) {
 		weaponBlade_->DrawBloomPass(*camera_);
 	}
+	if (IsBladeTrailVisible() && camera_) {
+		bladeTrail_->DrawBloomPass(*camera_);
+	}
 	// Shatterline で切断した敵の赤熱（溶接線・切り口）
 	shatterline_.DrawBloom(GetDxCore());
 }
@@ -6196,7 +6612,7 @@ Vector2 StagePlayScene::GroundMoveToPlayerLocal(const Vector2& moveDelta) const 
 	return { wx * c - wz * s, wx * s + wz * c };
 }
 
-void StagePlayScene::TriggerDodgeAnim(const Vector2& moveDelta) {
+void StagePlayScene::TriggerDodgeAnim(const Vector2& moveDelta, float startClipTime) {
 	const bool ground = CurrentPlayerAnimMode() == PlayerAnimMode::Ground;
 	const Vector2 dir = ground ? GroundMoveToPlayerLocal(moveDelta) : moveDelta;
 	PlayerAnimState state = ground ? PlayerAnimState::GroundDodgeNeutral : PlayerAnimState::RailDodgeNeutral;
@@ -6215,7 +6631,7 @@ void StagePlayScene::TriggerDodgeAnim(const Vector2& moveDelta) {
 			}
 		}
 	}
-	playerAnim_.Trigger(state);
+	playerAnim_.Trigger(state, startClipTime);
 }
 
 void StagePlayScene::StopDodgeAnim() {
@@ -6518,9 +6934,9 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 		return;
 	}
 
-	// シェイクオフセットの計算を進める
+	// シェイクオフセットの計算を進める。実時間で進める（近接のヒットストップ・ジャスト回避で世界の時間を止めている間も揺れが解けるように）
 	if (camera_) {
-		camera_->UpdateShake(deltaTime);
+		camera_->UpdateShake(GetScaledDeltaTime(TimeGroup::UI));
 	}
 
 	// ----- 無敵状態の集約（無敵の発生源で点滅色を出し分ける）-----
@@ -6983,11 +7399,27 @@ void StagePlayScene::InitializeSpecialGaugeUI() {
 	gaugeBarForeground_ = AdoptDynamicSprite(std::move(fg));
 }
 
-void StagePlayScene::OnPlayerMeleeHit([[maybe_unused]] IImGuiEditable* target, const std::string& prefabName, bool clean) {
+void StagePlayScene::OnPlayerMeleeHit([[maybe_unused]] IImGuiEditable* target, const std::string& prefabName, bool clean, int hitIndex) {
 	if (!player_ || specialActive_) {
 		return;
 	}
 	(void)prefabName;
+	// 手応え：ヒットストップ（自機は当てた姿勢で止まり、敵はほぼ止まる）とカメラの揺れ。
+	// 長さは技の段階。多段の 2 回目以降は「中」（長いままだと止まっている間に次が当たり続ける）、
+	// ジャスト回避の反撃は「長」以上
+	float hitStop = (hitIndex > 1)
+		? meleeCombo_.GetHitStopSeconds(MeleeHitStopTier::Medium)
+		: meleeCombo_.GetCurrentHitStop();
+	if (justDodgeCounterActive_ && hitIndex <= 1) {
+		hitStop = (std::max)(hitStop, meleeCombo_.GetHitStopSeconds(MeleeHitStopTier::Long));
+	}
+	if (hitStop > 0.0f) {
+		RequestHitStop(TimeGroup::Player, hitStop, meleeHitStopPlayerScale_);
+		RequestHitStop(TimeGroup::World, hitStop, meleeHitStopWorldScale_);
+		if (camera_) {
+			camera_->Shake(hitStop * meleeHitShakePerSecond_, hitStop + meleeHitShakeTail_);
+		}
+	}
 	float gain = meleeCombo_.GetCurrentGaugeGain();
 	if (!clean) {
 		gain *= meleeLateGaugeRate_;
@@ -7408,10 +7840,25 @@ void StagePlayScene::RebuildMainWeaponModel() {
 		weaponBlade_ = std::make_unique<BeamBladeRenderer>();
 		weaponBlade_->Initialize(GetDxCore());
 	}
+	if (fromWeapon && mw->blade && !bladeTrail_) {
+		bladeTrail_ = std::make_unique<BladeTrailRenderer>();
+		bladeTrail_->Initialize(GetDxCore());
+	}
 	// 付け替えたら前の武器の刃は出さない
 	if (weaponBlade_) {
 		weaponBlade_->SnapExtend(0.0f);
 	}
+	if (bladeTrail_) {
+		bladeTrail_->Clear();
+	}
+}
+
+bool StagePlayScene::IsBladeTrailVisible() const {
+	if (!bladeTrail_ || !bladeTrail_->IsVisible() || !player_ || !player_->GetVisible()) {
+		return false;
+	}
+	const MainWeaponDef* mw = GetGameSession()->GetLoadoutState()->GetMainWeapon();
+	return mw && mw->blade;
 }
 
 bool StagePlayScene::IsWeaponBladeVisible() const {
@@ -7540,6 +7987,7 @@ void StagePlayScene::UpdatePlayerBeams(float dt) {
 			}
 		}
 	}
+	UpdateMeleeLaunches(dt);
 	playerBeam_->Update(dt);
 }
 
@@ -7555,6 +8003,7 @@ void StagePlayScene::StopAllPlayerBeams() {
 		playerBeam_->StopAll();
 	}
 	chargeBeamId_ = PlayerBeamPart::kInvalidBeam;
+	meleeLaunches_.clear();
 }
 
 int StagePlayScene::AbsorbEnemyBulletsInSphere(const Vector3& center, float radius) {

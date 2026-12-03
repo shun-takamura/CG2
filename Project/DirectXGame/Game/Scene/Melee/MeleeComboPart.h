@@ -15,6 +15,15 @@ enum class MeleeButton {
 	Y,
 };
 
+/// <summary>当てた時のヒットストップの段階（長さは MeleeCombo.json の hitStopSeconds）</summary>
+enum class MeleeHitStopTier {
+	None,    // 止めない
+	Short,   // 短：B の近接
+	Medium,  // 中：Y の近接、多段の 2 回目以降
+	Long,    // 長：溜め攻撃、多段の 1 回目、ジャスト回避の反撃
+	Count,
+};
+
 /// <summary>技の中で 2 回目以降に出す判定（1 回目は技のプレハブの startup で出る）</summary>
 struct MeleeExtraHit {
 	float time = 0.0f;           // 技の始まりからの時間 [秒]
@@ -47,6 +56,30 @@ struct MeleeGuard {
 	float pushbackTime = 0.12f;  // 下がり切るまでの時間 [秒]
 };
 
+/// <summary>技から出す飛び道具の種類</summary>
+enum class MeleeLaunchType {
+	None,  // 出さない
+	Wave,  // 飛ぶ斬撃（弾。三日月の傾きは刃の向き）
+	Beam,  // ビーム（PlayerBeamPart の MeleeB4）
+	Count,
+};
+
+/// <summary>
+/// 技の判定が出た時に、レティクルへ飛ばす飛び道具（24 番 §15。Y4 からの溜め＝紫の斬撃、B4 からの溜め＝ビーム）。
+/// delay があれば、その間は前に溜めのエフェクトを出してから放つ
+/// </summary>
+struct MeleeLaunch {
+	MeleeLaunchType type = MeleeLaunchType::None;
+	std::string prefab;          // Wave：飛ぶ斬撃のプレハブ
+	float damageScale = 1.0f;    // 技の威力（攻撃力 × 技の damageScale）に掛ける倍率
+	float sizeScale   = 1.0f;    // 大きさ（Wave：斬撃の大きさ、Beam：太さ）。溜めの段階で大きくする
+	float speed       = 60.0f;   // Wave：速さ [m/秒]
+	float distance    = 25.0f;   // Wave：これだけ飛んだら消える [m]
+	float delay       = 0.0f;    // 判定が出てから放つまで [秒]（自機の時間）
+	std::string chargeEffect;    // delay の間、前に出す溜めのエフェクト
+	std::string endEffect;       // Beam：撃ち終わった後、溜めた所に出す収束のエフェクト
+};
+
 /// <summary>
 /// 近接の技 1 つ分。判定の形と時間（出るまで・当たっている間・スキ・次を待つ時間）はプレハブの MeleeParams、
 /// 威力・ゲージ・アニメはここで持つ（1 つのプレハブを威力違いで使い回せる）
@@ -57,10 +90,15 @@ struct MeleeMove {
 	float gaugeGain   = 3.0f;    // 当てた時に増える必殺技ゲージ（遅れて当てた時はシーンの倍率を掛ける）
 	std::string clip;            // 再生する .anim のパス（空なら姿勢はそのまま）
 	float clipSpeed   = 1.0f;    // クリップの再生速度
+	// 技の速さ。1.5 なら技の時間（判定の出るまで・当たっている間・スキ・2 回目以降の判定・移動・ガード）を全部 1/1.5 にし、
+	// クリップも 1.5 倍速で鳴らす（アニメと判定は一緒に速くなる。自動移動は速さも上げて進む距離は同じ）。表全体の tempo も掛かる
+	float tempo       = 1.0f;
+	MeleeHitStopTier hitStop = MeleeHitStopTier::Short;  // 当てた時のヒットストップの段階
 	// 2 回目以降の判定（時間の順）。技全体の長さはプレハブの startup + 当たっている間 + スキなので、最後の判定まで収める
 	std::vector<MeleeExtraHit> hits;
 	std::vector<MeleeMotion> motions;  // 攻撃中の移動（重なる時は先に書いた方）
 	MeleeGuard guard;                  // 前方ガード
+	MeleeLaunch launch;                // 判定が出た時に飛ばす飛び道具
 	// 技の始まりから、クリップが待機の姿勢へ戻り始める時間 [秒]（0 以下なら使わない。
 	// ジャスト回避の近接派生は、ここで時間停止を終えて通常の画面へ戻す）
 	float poseReturnTime = 0.0f;
@@ -124,7 +162,14 @@ public:
 	/// <summary>入力を通さずに、溜めの構えを速く流して溜め攻撃を放つ（ジャスト回避の近接派生用。構えは autoChargeTime 秒）</summary>
 	/// <param name="kind">溜めの種類（Solo なら強化を掛ける）</param>
 	/// <param name="level">段階（1〜MeleeChargeSet::kLevelCount）</param>
-	void StartChargeAttack(ChargeKind kind, int level);
+	/// <param name="startChargeTime">もう溜めていたことにする時間 [秒]（ジャスト回避の分身の続きから。0 なら最初から）</param>
+	void StartChargeAttack(ChargeKind kind, int level, float startChargeTime = 0.0f);
+	/// <summary>StartChargeAttack が流す溜めの構えのクリップと速さ（ジャスト回避の分身に同じ物を見せる）</summary>
+	/// <param name="kind">溜めの種類</param>
+	/// <param name="outClip">.anim のパス</param>
+	/// <param name="outSpeed">再生速度</param>
+	/// <returns>構えのクリップがあれば true</returns>
+	bool GetAutoChargeHoldClip(ChargeKind kind, std::string& outClip, float& outSpeed) const;
 	/// <summary>コンボの段と順番だけを 1 段目に戻す（出ている攻撃・スキはそのまま）</summary>
 	void ResetCombo();
 	/// <summary>攻撃・溜め・先行入力をすべて取り消す（シーク・ステージの作り直し）</summary>
@@ -147,6 +192,13 @@ public:
 	/// <summary>いま出ている判定の、当てた時に増える必殺技ゲージ</summary>
 	/// <returns>ゲージの量</returns>
 	float GetCurrentGaugeGain() const { return currentGaugeGain_; }
+	/// <summary>いま出ている判定の、当てた時のヒットストップ</summary>
+	/// <returns>長さ [秒]（実時間）</returns>
+	float GetCurrentHitStop() const { return GetHitStopSeconds(currentHitStop_); }
+	/// <summary>ヒットストップの段階の長さ</summary>
+	/// <param name="tier">段階</param>
+	/// <returns>長さ [秒]（実時間。None は 0）</returns>
+	float GetHitStopSeconds(MeleeHitStopTier tier) const;
 	/// <summary>いま出している技の攻撃中の移動</summary>
 	/// <returns>今の区間（無ければ mode が None）</returns>
 	MeleeMotion GetCurrentMotion() const;
@@ -264,6 +316,7 @@ private:
 	// 入力を通さない溜め（ジャスト回避の近接派生）で、溜めのクリップを最後の段階まで流す時間 [秒]。
 	// 最後の段階の holdTime（1.2 秒）と同じなら普段の速さ、短くすると速く流す
 	float autoChargeTime_ = 1.2f;
+	float globalTempo_ = 1.0f;   // 表全体の技の速さ（技ごとの tempo に掛ける）
 	std::array<MeleeMove, kMaxStage> baseB_{};
 	std::array<MeleeMove, kMaxStage> baseY_{};
 	std::vector<std::pair<std::string, MeleeMove>> routes_; // 押した順番 → 技
@@ -280,6 +333,8 @@ private:
 	float pendingDamageScale_ = 1.0f;
 	float pendingGaugeGain_   = 0.0f;
 	float currentGaugeGain_   = 0.0f;
+	MeleeHitStopTier currentHitStop_ = MeleeHitStopTier::None;  // いま出ている判定のヒットストップの段階
+	float currentTempo_       = 1.0f;  // いま出している技の速さ（表全体 × 技）
 	bool  clipPlayed_   = false; // 技のクリップを再生したか（終わったら姿勢を戻す）
 	// ----- いま出している技（2 回目以降の判定・移動・ガード） -----
 	bool  moveActive_   = false; // 技の発生〜スキの間
@@ -317,6 +372,9 @@ private:
 	// ----- 大技（RT+Y+B） -----
 	// 銃のチャージ（無し / 1 / 2 段階）ごとの、回転斬りが同じ相手にもう一度当たれるまでの実時間 [秒]（調整値）
 	std::array<float, kGunChargeLevels> burstRehitIntervals_{};
+	int burstMaxHits_ = 5;       // 大技の回転斬り（多段）が同じ相手に当たる回数の上限（0 で上限なし）
+	// ヒットストップの段階ごとの長さ [秒]（Short / Medium / Long。None は 0）
+	std::array<float, static_cast<size_t>(MeleeHitStopTier::Count)> hitStopSeconds_{ 0.0f, 0.06f, 0.1f, 0.16f };
 	float burstRehitInterval_ = 0.0f; // 今の大技の回転斬りの間隔（溜めに入った時に決める）
 	float moveRehitInterval_  = 0.0f; // いま出している技の 2 回目以降の判定に付ける間隔（0＝1 回だけ。大技の回転斬りだけ使う）
 	bool  moveSuperArmor_     = false; // いま出している技がスーパーアーマー付きか（大技だけ）

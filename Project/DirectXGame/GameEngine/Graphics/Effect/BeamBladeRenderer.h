@@ -41,6 +41,13 @@ public:
 	/// <summary>少しでも出ているか</summary>
 	/// <returns>伸び具合が 0 より大きければ true</returns>
 	bool IsVisible() const { return extend_ > 0.0f; }
+	/// <summary>刃の根元のワールド座標（刃の軌跡に使う）</summary>
+	/// <returns>根元</returns>
+	Vector3 GetRootWorld() const;
+	/// <summary>刃先のワールド座標（刃の軌跡・近接の判定に使う）</summary>
+	/// <param name="fullLength">true なら伸び切った長さで（伸び縮みの途中でも）、false なら今の伸び具合で</param>
+	/// <returns>刃先</returns>
+	Vector3 GetTipWorld(bool fullLength = false) const;
 
 	/// <summary>シーン RT（本体 DSV）がバインド済みで、不透明物を描いた後に呼ぶ。ルートシグネチャを替える</summary>
 	/// <param name="camera">描画に使うカメラ</param>

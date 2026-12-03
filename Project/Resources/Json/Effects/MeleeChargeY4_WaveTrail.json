@@ -1,0 +1,81 @@
+{
+  "name": "MeleeChargeY4_WaveTrail",
+  "totalDuration": 0.25,
+  "loop": true,
+  "primitives": [
+    {
+      "displayName": "glow",
+      "meshType": 0,
+      "startTime": 0.0,
+      "lifetime": 0.25,
+      "startScale": [
+        3.5,
+        3.5,
+        1
+      ],
+      "endScale": [
+        3.5,
+        3.5,
+        1
+      ],
+      "startColor": [
+        1.0,
+        0.45,
+        0.95,
+        0.35
+      ],
+      "endColor": [
+        1.0,
+        0.45,
+        0.95,
+        0.35
+      ],
+      "texturePath": "Resources/Textures/Effect/circle.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false
+    }
+  ],
+  "particles": [
+    {
+      "displayName": "MeleeChargeY4_WaveTrail_Glitter",
+      "gpuParticleGroupName": "MeleeChargeY4_WaveTrail_Glitter",
+      "texturePath": "Resources/Textures/Effect/sparkles_00.dds",
+      "startTime": 0.0,
+      "duration": 0.25,
+      "burstCount": 10,
+      "billboardMode": "Full",
+      "colorMode": 1,
+      "startColor": [
+        1,
+        0.75,
+        1,
+        1
+      ],
+      "endColor": [
+        0.7,
+        0.3,
+        1.0,
+        0
+      ],
+      "scaleMin": [
+        0.08,
+        0.08
+      ],
+      "scaleMax": [
+        0.16,
+        0.16
+      ],
+      "startScale": 1.0,
+      "endScale": 0.2,
+      "emitRadius": 2.0,
+      "particleLifeTime": 0.4,
+      "velocityMode": 0,
+      "velocitySpeed": 1.5,
+      "velocityJitter": 1.0,
+      "timeGroup": 3
+    }
+  ],
+  "lights": []
+}

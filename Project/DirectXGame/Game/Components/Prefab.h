@@ -151,6 +151,12 @@ struct PrefabDef {
 	float         meleeCleanWindow     = 0.08f;           // 本あて扱いの秒数
 	float         meleeCleanMultiplier = 1.5f;            // 本あて倍率
 	float         meleeLateMultiplier  = 0.7f;            // 持続あて倍率
+	// 判定を刃に付ける（"follow": "blade"）：根元から刃先（＋reach）のカプセルを毎フレーム刃に合わせる（24 番 §13）。
+	// 付けない時は今まで通り aim 基準の offset の位置に置いて自機に付いていく
+	bool          meleeFollowBlade     = false;
+	float         meleeBladeRadius     = 0.6f;            // カプセルの太さ（半径）。速い振りですり抜けないよう余裕を持たせる
+	float         meleeBladeReachRail  = 3.0f;            // STG で刃先より先へ伸ばす長さ
+	float         meleeBladeReachBoss  = 0.5f;            // ボス戦で刃先より先へ伸ばす長さ
 
 	// ----- Movement（敵プレハブ用：登場/移動の方法と速度） -----
 	// hasMovement=false の敵は従来通り SplineFollow 扱い（後方互換）。

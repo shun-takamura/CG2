@@ -221,6 +221,17 @@ const std::string& PlayerAnimPart::ModeClip(const StateDef& d) const {
 	return modeClip.empty() ? d.clip : modeClip;
 }
 
+bool PlayerAnimPart::GetStateClip(PlayerAnimState state, std::string& outPath, float& outSpeed) const {
+	const PlayerAnimState resolved = Resolve(state);
+	if (resolved == PlayerAnimState::Count) {
+		return false;
+	}
+	const StateDef& d = defs_[static_cast<size_t>(resolved)];
+	outPath = ClipPath(ModeClip(d));
+	outSpeed = d.speed;
+	return !outPath.empty();
+}
+
 float PlayerAnimPart::ClipDuration(const std::string& path) {
 	auto clip = AnimatedMeshCache::GetInstance()->GetAnimation(path);
 	return clip ? clip->duration : 0.0f;
@@ -355,7 +366,7 @@ void PlayerAnimPart::SetHeld(PlayerAnimState state, bool on) {
 	}
 }
 
-void PlayerAnimPart::Trigger(PlayerAnimState state) {
+void PlayerAnimPart::Trigger(PlayerAnimState state, float startClipTime) {
 	const size_t i = static_cast<size_t>(state);
 	if (i >= kStateCount) {
 		return;
@@ -371,6 +382,10 @@ void PlayerAnimPart::Trigger(PlayerAnimState state) {
 	o.length = d.length > 0.0f
 		? d.length
 		: (std::max)(ClipDuration(ClipPath(ModeClip(d))) - d.startTime, 0.0f) / (std::max)(d.speed, std::numeric_limits<float>::epsilon());
+	// 途中のコマから始める時は、そこまで鳴っていたことにする（ジャスト回避の分身の続き）
+	if (startClipTime > d.startTime) {
+		o.elapsed = (startClipTime - d.startTime) / (std::max)(d.speed, std::numeric_limits<float>::epsilon());
+	}
 	// 同じ状態が鳴っている途中なら最初から
 	oneShots_.erase(std::remove_if(oneShots_.begin(), oneShots_.end(),
 		[state](const OneShot& x) { return x.state == state; }), oneShots_.end());
@@ -392,13 +407,13 @@ void PlayerAnimPart::ClearActions() {
 	oneShots_.clear();
 }
 
-void PlayerAnimPart::PlayMelee(const std::string& clip, float speed, float fade, bool loop) {
+void PlayerAnimPart::PlayMelee(const std::string& clip, float speed, float fade, bool loop, float startClipTime) {
 	meleeActive_ = true;
 	meleeClip_ = clip;
 	meleeSpeed_ = speed;
 	meleeFade_ = fade;
 	meleeLoop_ = loop;
-	meleeElapsed_ = 0.0f;
+	meleeElapsed_ = (startClipTime > 0.0f) ? startClipTime / (std::max)(speed, std::numeric_limits<float>::epsilon()) : 0.0f;
 	meleeOrder_ = nextOrder_++;
 	Apply(false);
 }
