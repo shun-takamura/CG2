@@ -87,6 +87,8 @@ namespace {
 	constexpr char kRouteCharY = 'Y';
 	// 文字列の入力欄の長さ
 	constexpr size_t kTextBufferSize = 256;
+	// 技の速さの下限（0 や負で時間が無限・逆向きにならないように）
+	constexpr float kMinTempo = 0.1f;
 
 	/// <summary>ボタンを押した順番の 1 文字にする</summary>
 	/// <param name="b">ボタン</param>
@@ -108,6 +110,27 @@ namespace {
 	// 攻撃中の移動の種類の JSON の名前（MeleeMotionMode の順）
 	constexpr const char* kMotionModeNames[] = { "none", "forward", "back", "free" };
 	constexpr int kMotionModeCount = static_cast<int>(sizeof(kMotionModeNames) / sizeof(kMotionModeNames[0]));
+
+	// ヒットストップの段階の名前（JSON の "hitStop"。MeleeHitStopTier の順）
+	constexpr const char* kHitStopTierNames[] = { "none", "short", "medium", "long" };
+	constexpr int kHitStopTierCount = static_cast<int>(MeleeHitStopTier::Count);
+
+	// 飛び道具の種類の名前（JSON の "launch"."type"。MeleeLaunchType の順）
+	constexpr const char* kLaunchTypeNames[] = { "none", "wave", "beam" };
+	constexpr int kLaunchTypeCount = static_cast<int>(MeleeLaunchType::Count);
+
+	/// <summary>JSON の名前からヒットストップの段階へ（知らない名前は今の値のまま）</summary>
+	/// <param name="name">名前</param>
+	/// <param name="fallback">知らない名前の時の値</param>
+	/// <returns>段階</returns>
+	MeleeHitStopTier HitStopTierFromName(const std::string& name, MeleeHitStopTier fallback) {
+		for (int i = 0; i < kHitStopTierCount; ++i) {
+			if (name == kHitStopTierNames[i]) {
+				return static_cast<MeleeHitStopTier>(i);
+			}
+		}
+		return fallback;
+	}
 
 	void ReadFloat(const JsonValue& node, const char* key, float& v) {
 		v = static_cast<float>(node[key].AsDouble(v));
@@ -134,6 +157,8 @@ namespace {
 		ReadFloat(n, "gaugeGain", m.gaugeGain);
 		m.clip = n["clip"].AsString(m.clip);
 		ReadFloat(n, "clipSpeed", m.clipSpeed);
+		ReadFloat(n, "tempo", m.tempo);
+		m.hitStop = HitStopTierFromName(n["hitStop"].AsString(std::string(kHitStopTierNames[static_cast<int>(m.hitStop)])), m.hitStop);
 
 		m.hits.clear();
 		const JsonValue& hits = n["hits"];
@@ -172,6 +197,25 @@ namespace {
 
 		ReadFloat(n, "poseReturnTime", m.poseReturnTime);
 
+		m.launch = MeleeLaunch{};
+		const JsonValue& launch = n["launch"];
+		if (launch.IsObject()) {
+			const std::string type = launch["type"].AsString(std::string(kLaunchTypeNames[0]));
+			for (int i = 0; i < kLaunchTypeCount; ++i) {
+				if (type == kLaunchTypeNames[i]) {
+					m.launch.type = static_cast<MeleeLaunchType>(i);
+				}
+			}
+			m.launch.prefab = launch["prefab"].AsString(m.launch.prefab);
+			ReadFloat(launch, "damageScale", m.launch.damageScale);
+			ReadFloat(launch, "sizeScale", m.launch.sizeScale);
+			ReadFloat(launch, "speed", m.launch.speed);
+			ReadFloat(launch, "distance", m.launch.distance);
+			ReadFloat(launch, "delay", m.launch.delay);
+			m.launch.chargeEffect = launch["chargeEffect"].AsString(m.launch.chargeEffect);
+			m.launch.endEffect = launch["endEffect"].AsString(m.launch.endEffect);
+		}
+
 		m.guard = MeleeGuard{};
 		const JsonValue& guard = n["guard"];
 		if (guard.IsObject()) {
@@ -189,6 +233,8 @@ namespace {
 		n["gaugeGain"] = JsonValue(static_cast<double>(m.gaugeGain));
 		n["clip"] = JsonValue(m.clip);
 		n["clipSpeed"] = JsonValue(static_cast<double>(m.clipSpeed));
+		n["tempo"] = JsonValue(static_cast<double>(m.tempo));
+		n["hitStop"] = JsonValue(std::string(kHitStopTierNames[static_cast<int>(m.hitStop)]));
 		// 2 回目以降の判定・移動・ガードは、ある技だけ書く
 		if (!m.hits.empty()) {
 			JsonValue hits = JsonValue::MakeArray();
@@ -216,6 +262,19 @@ namespace {
 		if (m.poseReturnTime > 0.0f) {
 			n["poseReturnTime"] = JsonValue(static_cast<double>(m.poseReturnTime));
 		}
+		if (m.launch.type != MeleeLaunchType::None) {
+			JsonValue launch = JsonValue::MakeObject();
+			launch["type"] = JsonValue(std::string(kLaunchTypeNames[static_cast<int>(m.launch.type)]));
+			launch["prefab"] = JsonValue(m.launch.prefab);
+			launch["damageScale"] = JsonValue(static_cast<double>(m.launch.damageScale));
+			launch["sizeScale"] = JsonValue(static_cast<double>(m.launch.sizeScale));
+			launch["speed"] = JsonValue(static_cast<double>(m.launch.speed));
+			launch["distance"] = JsonValue(static_cast<double>(m.launch.distance));
+			launch["delay"] = JsonValue(static_cast<double>(m.launch.delay));
+			launch["chargeEffect"] = JsonValue(m.launch.chargeEffect);
+			launch["endEffect"] = JsonValue(m.launch.endEffect);
+			n["launch"] = std::move(launch);
+		}
 		if (m.guard.end > m.guard.start) {
 			JsonValue guard = JsonValue::MakeObject();
 			guard["start"] = JsonValue(static_cast<double>(m.guard.start));
@@ -230,6 +289,9 @@ namespace {
 #ifdef _DEBUG
 	// ImGui の値の範囲
 	constexpr float kImGuiTimeMax = 2.0f;
+	constexpr int kImGuiMaxHits = 50;
+	constexpr float kImGuiLaunchSpeedMax = 500.0f;
+	constexpr float kImGuiLaunchDistanceMax = 300.0f;
 	constexpr float kImGuiHoldMax = 5.0f;
 	constexpr float kImGuiScaleMax = 20.0f;
 	constexpr float kImGuiGaugeMax = 100.0f;
@@ -261,6 +323,29 @@ namespace {
 		ImGui::DragFloat("Gauge Gain", &m.gaugeGain, 0.1f, 0.0f, kImGuiGaugeMax, "%.1f");
 		InputString("Clip", m.clip);
 		ImGui::DragFloat("Clip Speed", &m.clipSpeed, 0.01f, 0.0f, kImGuiSpeedMax, "%.2f");
+		ImGui::DragFloat("Tempo", &m.tempo, 0.01f, kMinTempo, kImGuiSpeedMax, "%.2f x");
+		{
+			int tier = static_cast<int>(m.hitStop);
+			if (ImGui::Combo("Hit Stop", &tier, kHitStopTierNames, kHitStopTierCount)) {
+				m.hitStop = static_cast<MeleeHitStopTier>(tier);
+			}
+		}
+		// 判定が出た時に飛ばす飛び道具
+		if (ImGui::TreeNode("Launch")) {
+			int type = static_cast<int>(m.launch.type);
+			if (ImGui::Combo("Type", &type, kLaunchTypeNames, kLaunchTypeCount)) {
+				m.launch.type = static_cast<MeleeLaunchType>(type);
+			}
+			InputString("Prefab (Wave)", m.launch.prefab);
+			ImGui::DragFloat("Damage Scale", &m.launch.damageScale, 0.01f, 0.0f, kImGuiScaleMax, "%.2f x");
+			ImGui::DragFloat("Size Scale", &m.launch.sizeScale, 0.01f, 0.0f, kImGuiScaleMax, "%.2f x");
+			ImGui::DragFloat("Speed (Wave)", &m.launch.speed, 0.5f, 0.0f, kImGuiLaunchSpeedMax, "%.1f m/s");
+			ImGui::DragFloat("Distance (Wave)", &m.launch.distance, 0.5f, 0.0f, kImGuiLaunchDistanceMax, "%.1f m");
+			ImGui::DragFloat("Delay", &m.launch.delay, 0.005f, 0.0f, kImGuiTimeMax, "%.3f s");
+			InputString("Charge Effect", m.launch.chargeEffect);
+			InputString("End Effect (Beam)", m.launch.endEffect);
+			ImGui::TreePop();
+		}
 
 		// 2 回目以降の判定
 		if (ImGui::TreeNode("Extra Hits")) {
@@ -479,15 +564,16 @@ void MeleeComboPart::StartStep(MeleeButton button, int stage) {
 	BeginStep(button, false);
 }
 
-void MeleeComboPart::StartChargeAttack(ChargeKind kind, int level) {
+void MeleeComboPart::StartChargeAttack(ChargeKind kind, int level, float startChargeTime) {
 	if (kind == ChargeKind::Count) {
 		return;
 	}
 	ClearBuffer();
 	chargeKind_ = kind;
 	chargeLevel_ = std::clamp(level, 1, MeleeChargeSet::kLevelCount);
-	chargeTimer_ = 0.0f;
-	if (autoChargeTime_ <= 0.0f) {
+	// 途中から始める時は、そこまで溜めていたことにする（溜めの構えには判定が無いので、技の出る時間はずれない）
+	chargeTimer_ = (std::max)(startChargeTime, 0.0f);
+	if (autoChargeTime_ <= 0.0f || chargeTimer_ >= autoChargeTime_) {
 		ReleaseCharge();
 		return;
 	}
@@ -503,15 +589,29 @@ void MeleeComboPart::StartChargeAttack(ChargeKind kind, int level) {
 		TakeBurstGunCharge();
 	}
 	if (host_) {
-		const MeleeChargeSet& set = charges_[static_cast<size_t>(kind)];
-		const float fullHold = set.levels[MeleeChargeSet::kLevelCount - 1].holdTime;
-		if (!set.holdClip.empty()) {
-			const float speed = (fullHold > 0.0f) ? fullHold / autoChargeTime_ : 1.0f;
-			host_->PlayComboClip(set.holdClip, speed, clipFade_, true);
+		std::string holdClip;
+		float speed = 1.0f;
+		if (GetAutoChargeHoldClip(kind, holdClip, speed)) {
+			host_->PlayComboClip(holdClip, speed, clipFade_, true, chargeTimer_ * speed);
 			clipPlayed_ = true;
 		}
 		host_->OnComboAttackStarted();
 	}
+}
+
+bool MeleeComboPart::GetAutoChargeHoldClip(ChargeKind kind, std::string& outClip, float& outSpeed) const {
+	if (kind == ChargeKind::Count) {
+		return false;
+	}
+	const MeleeChargeSet& set = charges_[static_cast<size_t>(kind)];
+	if (set.holdClip.empty()) {
+		return false;
+	}
+	// 最後の段階に着くまでの時間が autoChargeTime_ になる速さ
+	const float fullHold = set.levels[MeleeChargeSet::kLevelCount - 1].holdTime;
+	outClip = set.holdClip;
+	outSpeed = (fullHold > 0.0f && autoChargeTime_ > 0.0f) ? fullHold / autoChargeTime_ : 1.0f;
+	return true;
 }
 
 void MeleeComboPart::ResetCombo() {
@@ -580,12 +680,15 @@ void MeleeComboPart::BeginMove(const MeleeMove& move) {
 	const std::string prefab = move.prefab.empty() ? std::string(kFallbackPrefab) : move.prefab;
 	const PrefabDef* def = PrefabManager::GetInstance()->Find(prefab);
 	const PrefabDef& melee = (def && def->hasMelee) ? *def : PrefabDef::Defaults();
-	const float total = melee.meleeStartup + melee.meleeActiveDuration + melee.meleeRecovery;
+	// 技の速さで時間を縮める（次を待つ時間 comboWindow は入力の受付なので縮めない）
+	currentTempo_ = (std::max)(globalTempo_ * move.tempo, kMinTempo);
+	const float startup = melee.meleeStartup / currentTempo_;
+	const float total = (melee.meleeStartup + melee.meleeActiveDuration + melee.meleeRecovery) / currentTempo_;
 
 	// 発生〜スキまで他の行動を禁止し、スキ明けから comboWindow 秒だけ次の段を受け付ける
 	lockTimer_ = total;
 	comboTimer_ = total + melee.meleeComboWindow;
-	startupTimer_ = melee.meleeStartup;
+	startupTimer_ = startup;
 	pending_ = true;
 	pendingPrefab_ = prefab;
 	pendingDamageScale_ = move.damageScale;
@@ -601,7 +704,7 @@ void MeleeComboPart::BeginMove(const MeleeMove& move) {
 
 	if (host_) {
 		if (!move.clip.empty()) {
-			host_->PlayComboClip(move.clip, move.clipSpeed, clipFade_, false);
+			host_->PlayComboClip(move.clip, move.clipSpeed * currentTempo_, clipFade_, false, 0.0f);
 			clipPlayed_ = true;
 		}
 		host_->OnComboAttackStarted();
@@ -617,8 +720,13 @@ void MeleeComboPart::SpawnPending() {
 	startupTimer_ = 0.0f;
 	cancelable_ = false;
 	currentGaugeGain_ = pendingGaugeGain_;
+	currentHitStop_ = currentMove_.hitStop;
 	if (host_) {
-		host_->SpawnComboMelee(pendingPrefab_, pendingDamageScale_, 0.0f);
+		host_->SpawnComboMelee(pendingPrefab_, pendingDamageScale_, 0.0f, 1.0f / currentTempo_, 0);
+		// 技の飛び道具（Y4 からの溜めの斬撃・B4 からの溜めのビーム）
+		if (currentMove_.launch.type != MeleeLaunchType::None) {
+			host_->LaunchComboProjectile(currentMove_.launch, pendingDamageScale_);
+		}
 	}
 }
 
@@ -626,15 +734,19 @@ void MeleeComboPart::UpdateMoveTimeline(float dt) {
 	if (!moveActive_) {
 		return;
 	}
-	moveElapsed_ += dt;
+	// 技の中の時刻（hits・motions・guard・poseReturnTime）は技の速さで進める＝表に書いた時刻は tempo 1 の時のまま
+	moveElapsed_ += dt * currentTempo_;
 	// 2 回目以降の判定は、同時押しで溜めへ取り消せる間だけ待つ（取り消した技は moveActive_ が落ちている）。
 	// 1 回目より前に出してよい（Y1 の突進中の判定など）
 	const bool canStillCancel = cancelable_ && sinceStepStart_ <= chordWindow_;
 	while (!canStillCancel && nextHit_ < currentMove_.hits.size() && moveElapsed_ >= currentMove_.hits[nextHit_].time) {
 		const MeleeExtraHit& hit = currentMove_.hits[nextHit_];
 		currentGaugeGain_ = currentMove_.gaugeGain;
+		currentHitStop_ = currentMove_.hitStop;
 		if (host_) {
-			host_->SpawnComboMelee(hit.prefab.empty() ? currentPrefab_ : hit.prefab, hit.damageScale, moveRehitInterval_);
+			// 多段（大技の回転斬り）だけ同じ相手に当たる回数に上限を付ける
+			host_->SpawnComboMelee(hit.prefab.empty() ? currentPrefab_ : hit.prefab, hit.damageScale, moveRehitInterval_,
+				1.0f / currentTempo_, moveRehitInterval_ > 0.0f ? burstMaxHits_ : 0);
 		}
 		++nextHit_;
 	}
@@ -643,11 +755,24 @@ void MeleeComboPart::UpdateMoveTimeline(float dt) {
 	}
 }
 
+float MeleeComboPart::GetHitStopSeconds(MeleeHitStopTier tier) const {
+	const size_t i = static_cast<size_t>(tier);
+	if (tier == MeleeHitStopTier::None || i >= hitStopSeconds_.size()) {
+		return 0.0f;
+	}
+	return hitStopSeconds_[i];
+}
+
 MeleeMotion MeleeComboPart::GetCurrentMotion() const {
 	if (moveActive_) {
 		for (const MeleeMotion& motion : currentMove_.motions) {
 			if (moveElapsed_ >= motion.start && moveElapsed_ < motion.end) {
-				return motion;
+				// 自動で進む・下がる区間は、速くした分だけ速く動いて同じ距離を進む
+				MeleeMotion scaled = motion;
+				if (scaled.mode == MeleeMotionMode::Forward || scaled.mode == MeleeMotionMode::Back) {
+					scaled.speed *= currentTempo_;
+				}
+				return scaled;
 			}
 		}
 	}
@@ -717,7 +842,7 @@ void MeleeComboPart::BeginCharge(ChargeKind kind) {
 	if (host_) {
 		const MeleeChargeSet& set = charges_[static_cast<size_t>(chargeKind_)];
 		if (!set.holdClip.empty()) {
-			host_->PlayComboClip(set.holdClip, 1.0f, clipFade_, true);
+			host_->PlayComboClip(set.holdClip, 1.0f, clipFade_, true, 0.0f);
 			clipPlayed_ = true;
 		}
 		host_->OnComboAttackStarted();
@@ -742,7 +867,7 @@ void MeleeComboPart::UpdateCharge(const InputActionMap* actions, float dt) {
 		TakeBurstGunCharge();
 		const MeleeChargeSet& burst = charges_[static_cast<size_t>(ChargeKind::Burst)];
 		if (host_ && !burst.holdClip.empty()) {
-			host_->PlayComboClip(burst.holdClip, 1.0f, clipFade_, true);
+			host_->PlayComboClip(burst.holdClip, 1.0f, clipFade_, true, 0.0f);
 			clipPlayed_ = true;
 		}
 	}
@@ -797,7 +922,7 @@ void MeleeComboPart::ReleaseBuff(int level) {
 	if (host_) {
 		const MeleeMove& m = charges_[static_cast<size_t>(ChargeKind::Solo)].levels[idx].move;
 		if (!m.clip.empty()) {
-			host_->PlayComboClip(m.clip, m.clipSpeed, clipFade_, false);
+			host_->PlayComboClip(m.clip, m.clipSpeed, clipFade_, false, 0.0f);
 			clipPlayed_ = true;
 		}
 		host_->OnComboAttackStarted();
@@ -839,6 +964,7 @@ bool MeleeComboPart::LoadTuning() {
 	ReadFloat(root, "chordWindow", chordWindow_);
 	ReadFloat(root, "clipFade", clipFade_);
 	ReadFloat(root, "autoChargeTime", autoChargeTime_);
+	ReadFloat(root, "tempo", globalTempo_);
 
 	const JsonValue& base = root["base"];
 	const JsonValue& bB = base["B"];
@@ -886,6 +1012,13 @@ bool MeleeComboPart::LoadTuning() {
 			burstRehitIntervals_[i] = static_cast<float>(rehit[i].AsDouble(static_cast<double>(burstRehitIntervals_[i])));
 		}
 	}
+	burstMaxHits_ = static_cast<int>(root["burstMaxHits"].AsInt(static_cast<int64_t>(burstMaxHits_)));
+	const JsonValue& hitStops = root["hitStopSeconds"];
+	if (hitStops.IsObject()) {
+		for (int i = 1; i < kHitStopTierCount; ++i) {
+			ReadFloat(hitStops, kHitStopTierNames[i], hitStopSeconds_[static_cast<size_t>(i)]);
+		}
+	}
 
 	const JsonValue& buff = root["buff"];
 	if (buff.IsObject()) {
@@ -918,6 +1051,7 @@ void MeleeComboPart::SaveTuning() const {
 	root["chordWindow"] = JsonValue(static_cast<double>(chordWindow_));
 	root["clipFade"] = JsonValue(static_cast<double>(clipFade_));
 	root["autoChargeTime"] = JsonValue(static_cast<double>(autoChargeTime_));
+	root["tempo"] = JsonValue(static_cast<double>(globalTempo_));
 
 	JsonValue base = JsonValue::MakeObject();
 	JsonValue bB = JsonValue::MakeArray();
@@ -962,6 +1096,12 @@ void MeleeComboPart::SaveTuning() const {
 	JsonValue rehit = JsonValue::MakeArray();
 	for (float t : burstRehitIntervals_) rehit.Push(JsonValue(static_cast<double>(t)));
 	root["burstRehitIntervals"] = std::move(rehit);
+	root["burstMaxHits"] = JsonValue(static_cast<int64_t>(burstMaxHits_));
+	JsonValue hitStops = JsonValue::MakeObject();
+	for (int i = 1; i < kHitStopTierCount; ++i) {
+		hitStops[kHitStopTierNames[i]] = JsonValue(static_cast<double>(hitStopSeconds_[static_cast<size_t>(i)]));
+	}
+	root["hitStopSeconds"] = std::move(hitStops);
 
 	JsonValue buff = JsonValue::MakeObject();
 	buff["lockout"] = JsonValue(static_cast<double>(buffLockout_));
@@ -1006,6 +1146,11 @@ void MeleeComboPart::OnImGui() {
 	ImGui::DragFloat("Clip Fade", &clipFade_, 0.005f, 0.0f, kImGuiTimeMax, "%.3f s");
 	ImGui::DragFloat("Auto Charge Time", &autoChargeTime_, 0.01f, 0.0f, kImGuiTimeMax, "%.2f s");
 	ImGui::TextDisabled("ジャスト回避の近接派生で、溜めのクリップを速く流す時間（0 なら溜めずにすぐ放つ）");
+	ImGui::DragFloat("Tempo (All)", &globalTempo_, 0.01f, kMinTempo, kImGuiSpeedMax, "%.2f x");
+	ImGui::DragFloat3("Hit Stop Short/Medium/Long", &hitStopSeconds_[static_cast<size_t>(MeleeHitStopTier::Short)],
+		0.005f, 0.0f, kImGuiTimeMax, "%.3f s");
+	ImGui::TextDisabled("短＝B の近接 / 中＝Y の近接・多段の 2 回目以降 / 長＝溜め・多段の 1 回目・ジャスト回避の反撃");
+	ImGui::TextDisabled("全部の技の速さ（技ごとの Tempo に掛ける。次の技から効く）");
 
 	// ----- 基本技 -----
 	for (int side = 0; side < 2; ++side) {
@@ -1066,6 +1211,8 @@ void MeleeComboPart::OnImGui() {
 			if (static_cast<ChargeKind>(k) == ChargeKind::Burst) {
 				ImGui::DragFloat3("Spin Rehit (Gun 0/1/2)", burstRehitIntervals_.data(), 0.005f, 0.0f, kImGuiTimeMax, "%.3f s");
 				ImGui::TextDisabled("回転斬り（Extra Hits）が同じ相手にもう一度当たれるまでの実時間。ヒットストップ中も進む");
+				ImGui::DragInt("Spin Max Hits", &burstMaxHits_, 1.0f, 0, kImGuiMaxHits);
+				ImGui::TextDisabled("回転斬りが同じ相手に当たる回数の上限（0 で上限なし）");
 			}
 			for (size_t i = 0; i < set.levels.size(); ++i) {
 				char label[kTextBufferSize];

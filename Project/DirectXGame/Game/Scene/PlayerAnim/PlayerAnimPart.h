@@ -101,7 +101,8 @@ public:
 	void SetHeld(PlayerAnimState state, bool on);
 	/// <summary>1 回きりの状態を鳴らす（鳴っている途中に同じ状態が来たら最初から）</summary>
 	/// <param name="state">状態（1 回きりの種類）</param>
-	void Trigger(PlayerAnimState state);
+	/// <param name="startClipTime">始めるコマの時刻 [秒]（0 なら最初から。ジャスト回避の分身の続きから鳴らす時）</param>
+	void Trigger(PlayerAnimState state, float startClipTime = 0.0f);
 	/// <summary>鳴っている 1 回きりの状態をやめる（隠れて残っている続きも捨てる）</summary>
 	/// <param name="state">状態（1 回きりの種類）</param>
 	void Stop(PlayerAnimState state);
@@ -113,7 +114,14 @@ public:
 	/// <param name="speed">再生速度</param>
 	/// <param name="fade">フェードの時間 [秒]</param>
 	/// <param name="loop">繰り返すか（溜めの構え）</param>
-	void PlayMelee(const std::string& clip, float speed, float fade, bool loop);
+	/// <param name="startClipTime">始めるコマの時刻 [秒]（0 なら最初から）</param>
+	void PlayMelee(const std::string& clip, float speed, float fade, bool loop, float startClipTime = 0.0f);
+	/// <summary>状態を今のモードで鳴らすなら、どのクリップをどの速さで鳴らすか（fallback をたどる）</summary>
+	/// <param name="state">状態</param>
+	/// <param name="outPath">.anim のパス</param>
+	/// <param name="outSpeed">再生速度</param>
+	/// <returns>鳴らせるクリップがあれば true</returns>
+	bool GetStateClip(PlayerAnimState state, std::string& outPath, float& outSpeed) const;
 	/// <summary>近接が終わった（次の段を待つ時間が切れた・溜めをやめた）</summary>
 	void EndMelee();
 

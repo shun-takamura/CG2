@@ -1,0 +1,374 @@
+{
+  "name": "MeleeHit_Heavy",
+  "totalDuration": 0.5,
+  "loop": false,
+  "primitives": [
+    {
+      "displayName": "flash",
+      "meshType": 0,
+      "startTime": 0.0,
+      "lifetime": 0.1,
+      "startScale": [
+        1.5,
+        1.5,
+        1
+      ],
+      "endScale": [
+        3.5,
+        3.5,
+        1
+      ],
+      "startColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "endColor": [
+        1,
+        0.9,
+        0.6,
+        0
+      ],
+      "texturePath": "Resources/Textures/Effect/circle.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false
+    },
+    {
+      "displayName": "burst",
+      "meshType": 0,
+      "startTime": 0.0,
+      "lifetime": 0.15,
+      "startScale": [
+        1.2,
+        1.2,
+        1
+      ],
+      "endScale": [
+        4.0,
+        4.0,
+        1
+      ],
+      "startColor": [
+        1,
+        0.85,
+        0.5,
+        1
+      ],
+      "endColor": [
+        1,
+        0.45,
+        0.1,
+        0
+      ],
+      "texturePath": "Resources/Textures/Effect/aquillos_00.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false,
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0,
+        0,
+        6.2831853
+      ]
+    },
+    {
+      "displayName": "streakA",
+      "meshType": 0,
+      "startTime": 0.0,
+      "lifetime": 0.15,
+      "startScale": [
+        0.25,
+        3.0,
+        1
+      ],
+      "endScale": [
+        0.05,
+        5.0,
+        1
+      ],
+      "startColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "endColor": [
+        1,
+        0.8,
+        0.4,
+        0
+      ],
+      "texturePath": "Resources/Textures/Effect/gradationLine.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false,
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0,
+        0,
+        6.2831853
+      ]
+    },
+    {
+      "displayName": "streakB",
+      "meshType": 0,
+      "startTime": 0.0,
+      "lifetime": 0.15,
+      "startScale": [
+        0.25,
+        3.0,
+        1
+      ],
+      "endScale": [
+        0.05,
+        5.0,
+        1
+      ],
+      "startColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "endColor": [
+        1,
+        0.8,
+        0.4,
+        0
+      ],
+      "texturePath": "Resources/Textures/Effect/gradationLine.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false,
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0,
+        0,
+        6.2831853
+      ]
+    },
+    {
+      "displayName": "streakC",
+      "meshType": 0,
+      "startTime": 0.0,
+      "lifetime": 0.15,
+      "startScale": [
+        0.25,
+        3.0,
+        1
+      ],
+      "endScale": [
+        0.05,
+        5.0,
+        1
+      ],
+      "startColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "endColor": [
+        1,
+        0.8,
+        0.4,
+        0
+      ],
+      "texturePath": "Resources/Textures/Effect/gradationLine.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false,
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0,
+        0,
+        6.2831853
+      ]
+    },
+    {
+      "displayName": "darkSmoke",
+      "meshType": 0,
+      "startTime": 0.0,
+      "lifetime": 0.4,
+      "startScale": [
+        1.0,
+        1.0,
+        1
+      ],
+      "endScale": [
+        2.5,
+        2.5,
+        1
+      ],
+      "startColor": [
+        0.08,
+        0.06,
+        0.05,
+        0.5
+      ],
+      "endColor": [
+        0.08,
+        0.06,
+        0.05,
+        0
+      ],
+      "texturePath": "Resources/Textures/Effect/smoke_00.dds",
+      "blendMode": 1,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false,
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0,
+        0,
+        6.2831853
+      ]
+    },
+    {
+      "displayName": "ringInner",
+      "meshType": 3,
+      "startTime": 0.0,
+      "lifetime": 0.25,
+      "startScale": [
+        0.3,
+        0.3,
+        1
+      ],
+      "endScale": [
+        2.5,
+        2.5,
+        1
+      ],
+      "startColor": [
+        1,
+        1,
+        1,
+        0.9
+      ],
+      "endColor": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "texturePath": "Resources/Textures/Effect/gradationLine.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false,
+      "ringParams": {
+        "outerRadius": 1.0,
+        "innerRadius": 0.8,
+        "divisions": 32
+      }
+    },
+    {
+      "displayName": "ringOuter",
+      "meshType": 3,
+      "startTime": 0.0,
+      "lifetime": 0.35,
+      "startScale": [
+        0.2,
+        0.2,
+        1
+      ],
+      "endScale": [
+        3.2,
+        3.2,
+        1
+      ],
+      "startColor": [
+        1,
+        0.85,
+        0.6,
+        0.5
+      ],
+      "endColor": [
+        1,
+        0.6,
+        0.3,
+        0
+      ],
+      "texturePath": "Resources/Textures/Effect/gradationLine.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false,
+      "ringParams": {
+        "outerRadius": 1.0,
+        "innerRadius": 0.9,
+        "divisions": 32
+      }
+    }
+  ],
+  "particles": [
+    {
+      "displayName": "sparks",
+      "gpuParticleGroupName": "MeleeHit_Heavy_Sparks",
+      "texturePath": "Resources/Textures/Effect/circle.dds",
+      "startTime": 0.0,
+      "duration": 0.02,
+      "burstCount": 22,
+      "billboardMode": "Full",
+      "colorMode": 1,
+      "startColor": [
+        1,
+        0.92,
+        0.65,
+        1
+      ],
+      "endColor": [
+        1,
+        0.45,
+        0.1,
+        0
+      ],
+      "scaleMin": [
+        0.06,
+        0.06
+      ],
+      "scaleMax": [
+        0.12,
+        0.12
+      ],
+      "startScale": 1.0,
+      "endScale": 0.3,
+      "emitRadius": 0.05,
+      "particleLifeTime": 0.35,
+      "velocityMode": 2,
+      "velocitySpeed": 11.0,
+      "velocityJitter": 4.0,
+      "timeGroup": 3
+    }
+  ],
+  "lights": [
+    {
+      "displayName": "flashLight",
+      "kind": "Point",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "startTime": 0.0,
+      "lifetime": 0.18,
+      "color": [
+        1,
+        0.85,
+        0.6,
+        1
+      ],
+      "startIntensity": 6.0,
+      "endIntensity": 0,
+      "range": 6.0,
+      "timeGroup": 3
+    }
+  ]
+}

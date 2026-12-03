@@ -61,6 +61,14 @@
     {
       "path": "Resources/Shaders/Fracture/FracturedMesh.PS.hlsl",
       "profile": "ps_6_0"
+    },
+    {
+      "path": "Resources/Shaders/Effect/BladeTrail.VS.hlsl",
+      "profile": "vs_6_0"
+    },
+    {
+      "path": "Resources/Shaders/Effect/BladeTrail.PS.hlsl",
+      "profile": "ps_6_0"
     }
   ],
   "textures": [

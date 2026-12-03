@@ -26,6 +26,7 @@
 #include "Score/DifficultyProfile.h"
 #include "Score/GameSession.h"
 #include "MathUtility.h"
+#include "Quaternion.h"
 #include <algorithm>
 #include <cmath>
 
@@ -58,6 +59,13 @@ namespace {
 	constexpr float kSquaredEpsilon = 1e-6f;
 	// デバッグ：プレイヤー弾の進む向きに引く線の長さ [m]
 	constexpr float kBulletDebugRayLength = 5.0f;
+	// 刃に付けた近接の判定：根元〜刃先がこれより短ければ向きが決まらないので合わせない
+	constexpr float kMeleeBladeMinLength = 1e-3f;
+	// 根元と刃先の中点
+	constexpr float kHalf = 0.5f;
+	// 回転行列 → クォータニオン（w＝½√(1+trace)、残りは差 ÷ 4w）
+	constexpr float kQuatHalf = 0.5f;
+	constexpr float kQuatQuarter = 0.25f;
 	/// <summary>スポーンした敵・ボスの体力に純度の倍率を掛け、満タンにする（19_GameOverAndDifficulty.md §5）</summary>
 	/// <param name="e">スポーンしたエンティティ（敵・ボス以外・HP なしなら何もしない）</param>
 	/// <param name="difficulty">純度から決まる倍率（GameSession が持つ物）</param>
@@ -86,6 +94,77 @@ namespace {
 		const float horizLen = std::sqrt(dir.x * dir.x + dir.z * dir.z);
 		const float pitch = std::atan2(-dir.y, horizLen);
 		return { pitch, yaw, 0.0f };
+	}
+
+	/// <summary>
+	/// 回転行列の行（ローカル X / Y / Z がワールドで向く向き）からクォータニオンを作る。
+	/// MakeRotateMatrix(Quaternion) の逆（m01−m10＝4wz・m12−m21＝4wx・m20−m02＝4wy）
+	/// </summary>
+	/// <param name="x">1 行目（ローカル X）</param>
+	/// <param name="y">2 行目（ローカル Y）</param>
+	/// <param name="z">3 行目（ローカル Z）</param>
+	/// <returns>クォータニオン</returns>
+	Quaternion QuaternionFromRows(const Vector3& x, const Vector3& y, const Vector3& z) {
+		const float m00 = x.x, m01 = x.y, m02 = x.z;
+		const float m10 = y.x, m11 = y.y, m12 = y.z;
+		const float m20 = z.x, m21 = z.y, m22 = z.z;
+		const float trace = m00 + m11 + m22;
+		Quaternion q{ 0.0f, 0.0f, 0.0f, 1.0f };
+		if (trace > 0.0f) {
+			const float w = kQuatHalf * std::sqrt(1.0f + trace);
+			const float k = kQuatQuarter / w;
+			q = { (m12 - m21) * k, (m20 - m02) * k, (m01 - m10) * k, w };
+		} else if (m00 >= m11 && m00 >= m22) {
+			const float qx = kQuatHalf * std::sqrt(1.0f + m00 - m11 - m22);
+			const float k = kQuatQuarter / qx;
+			q = { qx, (m01 + m10) * k, (m20 + m02) * k, (m12 - m21) * k };
+		} else if (m11 >= m22) {
+			const float qy = kQuatHalf * std::sqrt(1.0f - m00 + m11 - m22);
+			const float k = kQuatQuarter / qy;
+			q = { (m01 + m10) * k, qy, (m12 + m21) * k, (m20 - m02) * k };
+		} else {
+			const float qz = kQuatHalf * std::sqrt(1.0f - m00 - m11 + m22);
+			const float k = kQuatQuarter / qz;
+			q = { (m20 + m02) * k, (m12 + m21) * k, qz, (m01 - m10) * k };
+		}
+		return q;
+	}
+
+	/// <summary>
+	/// ローカル Y を進む向き、ローカル X を span（進む向きに直交させた物）に向ける回転を作る。
+	/// 判定（CollisionGeometry）は MakeRotateMatrix(オイラー角)＝Rz·Ry·Rx、見た目（PrimitiveMesh）は MakeAffineMatrix＝Rx·Ry·Rz で
+	/// 同じオイラー角でも向きがずれる（回転順の罠）ので、判定用のオイラー角と、見た目に渡すクォータニオンの両方を返す。
+	/// Rz·Ry·Rx の 3 行目は (sin y, −cos y·sin x, cos y·cos x)、1・2 行目の X 成分は (cos z·cos y, −sin z·cos y)
+	/// </summary>
+	/// <param name="span">ローカル X に近づける軸（使った軸をここへ書き戻す）</param>
+	/// <param name="forward">進む向き（正規化済み）</param>
+	/// <param name="outEuler">判定用のオイラー角（Rz·Ry·Rx）</param>
+	/// <param name="outQuat">見た目用のクォータニオン（PrimitiveMesh::SetRotateQuaternion）</param>
+	/// <returns>向きが決まれば true（span と進む向きが平行なら false）</returns>
+	bool EulerFromSpanAndForward(Vector3& span, const Vector3& forward, Vector3& outEuler, Quaternion& outQuat) {
+		const float along = span.x * forward.x + span.y * forward.y + span.z * forward.z;
+		Vector3 x{ span.x - forward.x * along, span.y - forward.y * along, span.z - forward.z * along };
+		const float xl = std::sqrt(x.x * x.x + x.y * x.y + x.z * x.z);
+		if (xl <= kSquaredEpsilon) {
+			return false;
+		}
+		x = { x.x / xl, x.y / xl, x.z / xl };
+		// 行が X×Y＝Z になる回転：Z＝X×前、Y＝Z×X
+		Vector3 z{ x.y * forward.z - x.z * forward.y, x.z * forward.x - x.x * forward.z, x.x * forward.y - x.y * forward.x };
+		const float zl = std::sqrt(z.x * z.x + z.y * z.y + z.z * z.z);
+		if (zl <= kSquaredEpsilon) {
+			return false;
+		}
+		z = { z.x / zl, z.y / zl, z.z / zl };
+		const Vector3 y{ z.y * x.z - z.z * x.y, z.z * x.x - z.x * x.z, z.x * x.y - z.y * x.x };
+		outEuler = {
+			std::atan2(-z.y, z.z),
+			std::asin(std::clamp(z.x, -1.0f, 1.0f)),
+			std::atan2(-y.x, x.x),
+		};
+		outQuat = QuaternionFromRows(x, y, z);
+		span = x;
+		return true;
 	}
 }
 
@@ -831,6 +910,8 @@ void GameScene::DestroyDynamicEntity(IImGuiEditable* e) {
 			m.owner = nullptr;
 		}
 		m.hitTargets.erase(e);
+		m.hitCounts.erase(e);
+		m.rehitTimers.erase(e);
 	}
 
 	// e が動的プリミティブなら、それを primitive として参照する弾・近接も掃除
@@ -875,7 +956,8 @@ void GameScene::SpawnPlayerBullet(const Vector3& pos, const Vector3& direction,
 	float maxTravelDistance,
 	const std::string& prefabName,
 	int attackPower,
-	float sizeScale) {
+	float sizeScale,
+	const Vector3* spanAxis) {
 	PrimitiveInstance* spawned = dynamic_cast<PrimitiveInstance*>(InstantiatePrefab(prefabName, pos));
 	if (!spawned) {
 		// プレハブが Primitive 種別でなかった、または見つからなかった
@@ -895,7 +977,14 @@ void GameScene::SpawnPlayerBullet(const Vector3& pos, const Vector3& direction,
 	const float       penetrateDamageRate = bullet.bulletPenetrateDamageRate;
 	const std::string penetrateEffect     = bullet.bulletPenetrateEffect;
 
-	const Vector3 bulletEuler = DirectionToEuler(direction);
+	Vector3 bulletEuler = DirectionToEuler(direction);
+	Vector3 span = spanAxis ? *spanAxis : Vector3{ 1.0f, 0.0f, 0.0f };
+	Quaternion spanQuat{ 0.0f, 0.0f, 0.0f, 1.0f };
+	const bool useSpan = spanAxis && EulerFromSpanAndForward(span, direction, bulletEuler, spanQuat);
+	if (useSpan) {
+		// 見た目は判定と同じ向きのクォータニオンで回す（オイラー角だと描画の回転順が違ってずれる）
+		spawned->GetMesh().SetRotateQuaternion(spanQuat);
+	}
 
 	int hitDamage = 0;
 	{
@@ -960,6 +1049,10 @@ void GameScene::SpawnPlayerBullet(const Vector3& pos, const Vector3& direction,
 				}
 				PlayHitEffects(spawned, other, hitPos);
 				b->hitCooldowns[root] = b->penetrateDamageRate;
+				// 寄っていた相手を貫いたら、もう寄らない（通り過ぎた後に戻ってきて周り続けないように）
+				if (b->homingTarget && Gameplay::DamageRootOf(b->homingTarget) == root) {
+					b->homingTarget = nullptr;
+				}
 			} else {
 				// 通常弾：最初の 1 体にだけ入れて消える（同じフレームに重なった別の判定は無視）
 				if (b->hasHit) {
@@ -991,6 +1084,8 @@ void GameScene::SpawnPlayerBullet(const Vector3& pos, const Vector3& direction,
 	br.penetrateDamageRate = penetrateDamageRate;
 	br.penetrateEffect = penetrateEffect;
 	br.hitDamage = hitDamage;
+	br.useSpanAxis = useSpan;
+	br.spanAxis = span;
 
 	// 弾追従エフェクト（trail スロット、ループ前提）を再生。弾消滅時に Stop する。
 	if (const std::string trailEff = Gameplay::Of(spawned).FindEffect("trail"); !trailEff.empty()) {
@@ -1007,7 +1102,9 @@ void GameScene::SpawnPlayerMelee(IImGuiEditable* owner,
 	int attackPower,
 	const Vector3& extraWorldOffset,
 	float sizeScale,
-	float rehitInterval) {
+	float rehitInterval,
+	float durationScale,
+	int maxHits) {
 	// 近接パラメータをプレハブから読む（melee の指定が無ければ PrefabDef の既定値で動かす）
 	Vector3 baseScale{ 1.0f, 1.0f, 1.0f };
 	const PrefabDef* mdef = PrefabManager::GetInstance()->Find(prefabName);
@@ -1015,9 +1112,9 @@ void GameScene::SpawnPlayerMelee(IImGuiEditable* owner,
 		baseScale = mdef->defaultScale;
 	}
 	const PrefabDef& melee = (mdef && mdef->hasMelee) ? *mdef : PrefabDef::Defaults();
-	const float activeDuration = melee.meleeActiveDuration;
+	const float activeDuration = melee.meleeActiveDuration * durationScale;
 	const Vector3 offset       = melee.meleeOffset;
-	const float cleanWindow    = melee.meleeCleanWindow;
+	const float cleanWindow    = melee.meleeCleanWindow * durationScale;
 	const float cleanMul       = melee.meleeCleanMultiplier;
 	const float lateMul        = melee.meleeLateMultiplier;
 
@@ -1067,6 +1164,9 @@ void GameScene::SpawnPlayerMelee(IImGuiEditable* owner,
 	// OBB / Capsule 判定が前方を向くよう、進行（aim）方向に合わせて回転
 	spawned->SetRotate(DirectionToEuler(forward));
 	spawned->Update(); // 初フレームの CB を確定（弾と同じく (0,0,0) 描画バグ回避）
+	// 判定の見た目（プレハブの半透明の球）は出さない。判定はコライダーのワイヤーフレーム（デバッグ表示）で見る。
+	// 振った所は刃の軌跡・エフェクトが見せる
+	spawned->GetMesh().SetColor({ 0.0f, 0.0f, 0.0f, 0.0f });
 
 	// CollisionManager の毎フレーム自動ダメージは使わず、onCollision で本/持続あてを手動適用
 	DamageDealer& dd = Gameplay::Of(spawned).GetDamageDealer();
@@ -1101,6 +1201,11 @@ void GameScene::SpawnPlayerMelee(IImGuiEditable* owner,
 				continue;
 			}
 			IImGuiEditable* root = Gameplay::DamageRootOf(other);
+			// 多段の上限（同じ相手に maxHits 回当てたら、この判定ではもう当てない）
+			int& hitCount = m.hitCounts[root];
+			if (m.maxHits > 0 && hitCount >= m.maxHits) {
+				return;
+			}
 			if (m.rehitInterval > 0.0f) {
 				// 多段：その相手のもう一度当たれるまでの時間が残っていれば当てない（ボスの腕と本体も 1 つの相手）
 				auto found = m.rehitTimers.find(root);
@@ -1118,13 +1223,14 @@ void GameScene::SpawnPlayerMelee(IImGuiEditable* owner,
 				const int dmg = clean ? m.cleanDamage : m.lateDamage;
 				Gameplay::Of(other).GetHP().TakeDamage(dmg);
 			}
-			OnPlayerMeleeHit(other, m.prefabName, clean);
-			// ヒット表現：攻撃側の "hit" ＋ 被弾側（敵）の "hurt" を判定位置で両方再生
+			++hitCount;
+			OnPlayerMeleeHit(other, m.prefabName, clean, hitCount);
+			// ヒット表現：攻撃側の "hit"（攻撃ごとの大きさ）だけ。被弾側の "hurt" は射撃用の大きい物なので近接では出さない
 			Vector3 hitPos{ 0.0f, 0.0f, 0.0f };
 			if (const Vector3* t = spawned->GetEditableTranslate()) {
 				hitPos = *t;
 			}
-			PlayHitEffects(spawned, other, hitPos);
+			PlayHitEffects(spawned, other, hitPos, false);
 			break;
 		}
 		// HPゼロの敵は SweepDeadEntities が後で破棄する
@@ -1140,12 +1246,58 @@ void GameScene::SpawnPlayerMelee(IImGuiEditable* owner,
 	mr.cleanDamage = cleanDamage;
 	mr.lateDamage = lateDamage;
 	mr.swingEffectHandle = swingHandle;
+	{
+		const std::string swingEffect = Gameplay::Of(spawned).FindEffect("swing");
+		const EffectDef* swingDef = swingEffect.empty() ? nullptr : EffectManager::GetInstance()->FindDef(swingEffect);
+		mr.swingEffectLoop = swingDef && swingDef->loop;
+	}
 	mr.prefabName = prefabName;
 	mr.rehitInterval = rehitInterval;
+	mr.maxHits = maxHits;
+	// 刃に付ける判定：カプセルにして、生まれたフレームから刃に合わせる（刃が無ければ今まで通りの位置と形）
+	if (melee.meleeFollowBlade) {
+		mr.followBlade = true;
+		mr.bladeReachRail = melee.meleeBladeReachRail;
+		mr.bladeReachBoss = melee.meleeBladeReachBoss;
+		Collider& bc = Gameplay::Of(spawned).GetCollider();
+		bc.shape = ColliderShape::Capsule;
+		bc.offset = { 0.0f, 0.0f, 0.0f };
+		bc.capsuleRadius = melee.meleeBladeRadius;
+		if (!FitMeleeToBlade(mr)) {
+			bc.shape = ColliderShape::Sphere;
+			mr.followBlade = false;
+		}
+	}
 	melees_.push_back(std::move(mr));
 }
 
-void GameScene::PlayHitEffects(IImGuiEditable* attacker, IImGuiEditable* target, const Vector3& pos) {
+bool GameScene::FitMeleeToBlade(MeleeRuntime& m) {
+	if (!m.primitive) {
+		return false;
+	}
+	Vector3 root, tip;
+	if (!GetMeleeBladeSegment(m.bladeReachRail, m.bladeReachBoss, root, tip)) {
+		return false;
+	}
+	Vector3 dir{ tip.x - root.x, tip.y - root.y, tip.z - root.z };
+	const float len = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+	if (len <= kMeleeBladeMinLength) {
+		return false;
+	}
+	dir = { dir.x / len, dir.y / len, dir.z / len };
+	// カプセルはローカル Y 沿い。判定の回転は MakeRotateMatrix（Rz·Ry·Rx）なので、Ry＝0 として
+	// Y 軸 (−sin z, cos z·cos x, cos z·sin x) が dir になる x・z を選ぶ（回転順の罠）
+	const float rz = std::asin(std::clamp(-dir.x, -1.0f, 1.0f));
+	const float rx = std::atan2(dir.z, dir.y);
+	if (Vector3* t = m.primitive->GetEditableTranslate()) {
+		*t = { (root.x + tip.x) * kHalf, (root.y + tip.y) * kHalf, (root.z + tip.z) * kHalf };
+	}
+	m.primitive->SetRotate({ rx, 0.0f, rz });
+	Gameplay::Of(m.primitive).GetCollider().capsuleHeight = len;
+	return true;
+}
+
+void GameScene::PlayHitEffects(IImGuiEditable* attacker, IImGuiEditable* target, const Vector3& pos, bool playTargetHurt) {
 	auto* em = EffectManager::GetInstance();
 	if (!em) {
 		return;
@@ -1158,7 +1310,7 @@ void GameScene::PlayHitEffects(IImGuiEditable* attacker, IImGuiEditable* target,
 		}
 	}
 	// 被弾側プレハブの被弾エフェクト（"hurt" スロット）
-	if (target) {
+	if (target && playTargetHurt) {
 		const EntityTag targetTag = Gameplay::Of(target).GetTag();
 		if (targetTag == EntityTag::Enemy || targetTag == EntityTag::Boss) {
 			SoundManager::GetInstance()->Play2DSound("se_hit");
@@ -1532,10 +1684,19 @@ void GameScene::UpdateBullets(float worldDeltaTime, float playerBulletDeltaTime)
 		}
 		*t = to;
 
-		// 進行方向に弾とエフェクトの向きを合わせる（ホーミングで方向が変わるため毎フレーム更新）
+		// 進行方向に弾とエフェクトの向きを合わせる（ホーミングで方向が変わるため毎フレーム更新）。
+		// 飛ぶ刃は傾き（ローカル X＝spanAxis）を保ったまま進む向きへ合わせる
 		if (b.speed > kTinyEpsilon) {
 			const Vector3 d{ b.velocity.x / b.speed, b.velocity.y / b.speed, b.velocity.z / b.speed };
-			const Vector3 rot = DirectionToEuler(d);
+			Vector3 rot = DirectionToEuler(d);
+			if (b.useSpanAxis) {
+				Vector3 spanRot;
+				Quaternion spanQuat;
+				if (EulerFromSpanAndForward(b.spanAxis, d, spanRot, spanQuat)) {
+					rot = spanRot;
+					b.primitive->GetMesh().SetRotateQuaternion(spanQuat);
+				}
+			}
 			b.primitive->SetRotate(rot);
 			if (b.trailEffectHandle != 0) {
 				EffectManager::GetInstance()->SetRotation(b.trailEffectHandle, rot);
@@ -1606,6 +1767,16 @@ void GameScene::UpdateMelees(float deltaTime, float rehitDeltaTime) {
 		m.remainingLifetime -= deltaTime;
 		for (auto& timer : m.rehitTimers) timer.second -= rehitDt;
 
+		// 刃に付けた判定は刃のカプセルに合わせる（刃が消えたら最後の位置のまま）
+		if (m.followBlade) {
+			FitMeleeToBlade(m);
+			if (m.swingEffectHandle != 0 && m.primitive) {
+				if (const Vector3* t = m.primitive->GetEditableTranslate()) {
+					EffectManager::GetInstance()->SetPosition(m.swingEffectHandle, *t);
+				}
+			}
+			continue;
+		}
 		// owner（自機）に追従：毎フレーム owner 位置 + worldOffset へ配置（判定＋振りエフェクト）
 		if (m.owner) {
 			if (const Vector3* op = m.owner->GetEditableTranslate()) {
@@ -1628,9 +1799,11 @@ void GameScene::UpdateMelees(float deltaTime, float rehitDeltaTime) {
 			++it;
 			continue;
 		}
-		// 判定の寿命切れ：振りエフェクトを停止
+		// 判定の寿命切れ：繰り返す振りエフェクトだけ止める（1 回きりの物＝溜め攻撃の衝撃波などは最後まで出す）
 		if (it->swingEffectHandle != 0) {
-			EffectManager::GetInstance()->Stop(it->swingEffectHandle);
+			if (it->swingEffectLoop) {
+				EffectManager::GetInstance()->Stop(it->swingEffectHandle);
+			}
 			it->swingEffectHandle = 0;
 		}
 		ReleaseDynamicEntity(it->primitive);

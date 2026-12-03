@@ -142,7 +142,7 @@
     "lateMultiplier": 1.5
   },
   "effects": {
-    "swing": "",
-    "hit": ""
+    "swing": "MeleeChargeY4_Burst",
+    "hit": "MeleeHit_Heavy"
   }
 }

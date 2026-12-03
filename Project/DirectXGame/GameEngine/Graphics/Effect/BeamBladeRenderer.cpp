@@ -188,6 +188,20 @@ void BeamBladeRenderer::SnapExtend(float extend)
 	extend_ = std::clamp(extend, 0.0f, 1.0f);
 }
 
+Vector3 BeamBladeRenderer::GetRootWorld() const
+{
+	return TransformCoordinate({ 0.0f, 0.0f, 0.0f }, world_);
+}
+
+Vector3 BeamBladeRenderer::GetTipWorld(bool fullLength) const
+{
+	// BeamBlade.VS.hlsl の先の頂点と同じ（伸び具合は DrawImpl と同じなめらかな補間）
+	const BeamBladeAppearance& a = appearance_;
+	const float eased = fullLength ? 1.0f : extend_ * extend_ * (kSmoothstepSquareCoef - kSmoothstepCubeCoef * extend_);
+	const Vector3 local{ 0.0f, std::clamp(a.tipOffset, -1.0f, 1.0f) * a.halfWidth, a.length * eased };
+	return TransformCoordinate(local, world_);
+}
+
 void BeamBladeRenderer::DrawImpl(const Camera& camera, bool bloomPass)
 {
 	if (extend_ <= 0.0f) {

@@ -190,7 +190,7 @@ void FlightUnitAssault::UpdatePassive(float dt, bool canAct) {
 	GetCameraBasis(right, up, forward);
 	const Vector3 aim = host_->GetReticleAimPoint();
 
-	// ファンネル大の砲身を、付いたままレティクルへ向ける（後ろ寄りの狙いは追わない）
+	// ファンネル大の砲身を背中に付けたままレティクルへ向ける（後ろ寄りの狙いは追わない）
 	const float turn = 1.0f - std::exp(-dt * turretTurnSpeed_);
 	for (int i = 0; i < kLargeCount; ++i) {
 		Funnel& f = funnels_[i];

@@ -1,0 +1,219 @@
+{
+  "name": "MeleeHit_Light",
+  "totalDuration": 0.35,
+  "loop": false,
+  "primitives": [
+    {
+      "displayName": "flash",
+      "meshType": 0,
+      "startTime": 0.0,
+      "lifetime": 0.06,
+      "startScale": [
+        0.8,
+        0.8,
+        1
+      ],
+      "endScale": [
+        1.6,
+        1.6,
+        1
+      ],
+      "startColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "endColor": [
+        1,
+        0.9,
+        0.6,
+        0
+      ],
+      "texturePath": "Resources/Textures/Effect/circle.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false
+    },
+    {
+      "displayName": "burst",
+      "meshType": 0,
+      "startTime": 0.0,
+      "lifetime": 0.1,
+      "startScale": [
+        0.6,
+        0.6,
+        1
+      ],
+      "endScale": [
+        1.8,
+        1.8,
+        1
+      ],
+      "startColor": [
+        1,
+        0.85,
+        0.5,
+        1
+      ],
+      "endColor": [
+        1,
+        0.5,
+        0.1,
+        0
+      ],
+      "texturePath": "Resources/Textures/Effect/aquillos_00.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false,
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0,
+        0,
+        6.2831853
+      ]
+    },
+    {
+      "displayName": "darkRim",
+      "meshType": 0,
+      "startTime": 0.0,
+      "lifetime": 0.12,
+      "startScale": [
+        0.5,
+        0.5,
+        1
+      ],
+      "endScale": [
+        1.5,
+        1.5,
+        1
+      ],
+      "startColor": [
+        0.1,
+        0.05,
+        0.02,
+        0.5
+      ],
+      "endColor": [
+        0.1,
+        0.05,
+        0.02,
+        0
+      ],
+      "texturePath": "Resources/Textures/Effect/gizagiza_00.dds",
+      "blendMode": 1,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false,
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0,
+        0,
+        6.2831853
+      ]
+    },
+    {
+      "displayName": "ring",
+      "meshType": 3,
+      "startTime": 0.0,
+      "lifetime": 0.18,
+      "startScale": [
+        0.3,
+        0.3,
+        1
+      ],
+      "endScale": [
+        1.4,
+        1.4,
+        1
+      ],
+      "startColor": [
+        1,
+        1,
+        1,
+        0.7
+      ],
+      "endColor": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "texturePath": "Resources/Textures/Effect/gradationLine.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false,
+      "ringParams": {
+        "outerRadius": 1.0,
+        "innerRadius": 0.8,
+        "divisions": 32
+      }
+    }
+  ],
+  "particles": [
+    {
+      "displayName": "sparks",
+      "gpuParticleGroupName": "MeleeHit_Light_Sparks",
+      "texturePath": "Resources/Textures/Effect/circle.dds",
+      "startTime": 0.0,
+      "duration": 0.02,
+      "burstCount": 10,
+      "billboardMode": "Full",
+      "colorMode": 1,
+      "startColor": [
+        1,
+        0.92,
+        0.65,
+        1
+      ],
+      "endColor": [
+        1,
+        0.45,
+        0.1,
+        0
+      ],
+      "scaleMin": [
+        0.04,
+        0.04
+      ],
+      "scaleMax": [
+        0.08,
+        0.08
+      ],
+      "startScale": 1.0,
+      "endScale": 0.3,
+      "emitRadius": 0.05,
+      "particleLifeTime": 0.25,
+      "velocityMode": 2,
+      "velocitySpeed": 6.0,
+      "velocityJitter": 2.0,
+      "timeGroup": 3
+    }
+  ],
+  "lights": [
+    {
+      "displayName": "flashLight",
+      "kind": "Point",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "startTime": 0.0,
+      "lifetime": 0.12,
+      "color": [
+        1,
+        0.85,
+        0.6,
+        1
+      ],
+      "startIntensity": 3.0,
+      "endIntensity": 0,
+      "range": 3.0,
+      "timeGroup": 3
+    }
+  ]
+}

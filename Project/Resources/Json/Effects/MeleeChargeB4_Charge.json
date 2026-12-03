@@ -1,0 +1,219 @@
+{
+  "name": "MeleeChargeB4_Charge",
+  "totalDuration": 0.3,
+  "loop": false,
+  "primitives": [
+    {
+      "displayName": "core",
+      "meshType": 0,
+      "startTime": 0.0,
+      "lifetime": 0.3,
+      "startScale": [
+        0.3,
+        0.3,
+        1
+      ],
+      "endScale": [
+        2.2,
+        2.2,
+        1
+      ],
+      "startColor": [
+        1,
+        0.85,
+        1,
+        0.6
+      ],
+      "endColor": [
+        1,
+        0.9,
+        1,
+        1
+      ],
+      "texturePath": "Resources/Textures/Effect/circle.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false
+    },
+    {
+      "displayName": "flare",
+      "meshType": 0,
+      "startTime": 0.0,
+      "lifetime": 0.3,
+      "startScale": [
+        0.5,
+        0.5,
+        1
+      ],
+      "endScale": [
+        3.0,
+        3.0,
+        1
+      ],
+      "startColor": [
+        1.0,
+        0.45,
+        0.95,
+        0.3
+      ],
+      "endColor": [
+        1.0,
+        0.45,
+        0.95,
+        0.9
+      ],
+      "texturePath": "Resources/Textures/Effect/sparkles_01.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false,
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0,
+        0,
+        6.2831853
+      ]
+    },
+    {
+      "displayName": "gatherA",
+      "meshType": 3,
+      "startTime": 0.0,
+      "lifetime": 0.3,
+      "startScale": [
+        6,
+        6,
+        1
+      ],
+      "endScale": [
+        0.8,
+        0.8,
+        1
+      ],
+      "startColor": [
+        0.7,
+        0.3,
+        1.0,
+        0.0
+      ],
+      "endColor": [
+        1.0,
+        0.45,
+        0.95,
+        0.9
+      ],
+      "texturePath": "Resources/Textures/Effect/gradationLine.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false,
+      "ringParams": {
+        "outerRadius": 1.0,
+        "innerRadius": 0.85,
+        "divisions": 48
+      }
+    },
+    {
+      "displayName": "gatherB",
+      "meshType": 3,
+      "startTime": 0.05,
+      "lifetime": 0.25,
+      "startScale": [
+        8,
+        8,
+        1
+      ],
+      "endScale": [
+        1.2,
+        1.2,
+        1
+      ],
+      "startColor": [
+        0.7,
+        0.3,
+        1.0,
+        0.0
+      ],
+      "endColor": [
+        0.7,
+        0.3,
+        1.0,
+        0.7
+      ],
+      "texturePath": "Resources/Textures/Effect/gradationLine.dds",
+      "blendMode": 2,
+      "timeGroup": 3,
+      "billboardMode": "Full",
+      "depthWrite": false,
+      "ringParams": {
+        "outerRadius": 1.0,
+        "innerRadius": 0.85,
+        "divisions": 48
+      }
+    }
+  ],
+  "particles": [
+    {
+      "displayName": "MeleeChargeB4_Charge_In",
+      "gpuParticleGroupName": "MeleeChargeB4_Charge_In",
+      "texturePath": "Resources/Textures/Effect/circle.dds",
+      "startTime": 0.0,
+      "duration": 0.2,
+      "burstCount": 30,
+      "billboardMode": "Full",
+      "colorMode": 1,
+      "startColor": [
+        0.7,
+        0.3,
+        1.0,
+        0.2
+      ],
+      "endColor": [
+        1,
+        0.85,
+        1,
+        1
+      ],
+      "scaleMin": [
+        0.05,
+        0.05
+      ],
+      "scaleMax": [
+        0.1,
+        0.1
+      ],
+      "startScale": 1.0,
+      "endScale": 0.2,
+      "emitRadius": 3.5,
+      "particleLifeTime": 0.3,
+      "velocityMode": 2,
+      "velocitySpeed": -9.0,
+      "velocityJitter": 1.0,
+      "timeGroup": 3,
+      "emitShape": 0
+    }
+  ],
+  "lights": [
+    {
+      "displayName": "flashLight",
+      "kind": "Point",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "startTime": 0.0,
+      "lifetime": 0.3,
+      "color": [
+        1.0,
+        0.45,
+        0.95,
+        1
+      ],
+      "startIntensity": 2.0,
+      "endIntensity": 0,
+      "range": 5.0,
+      "timeGroup": 3
+    }
+  ]
+}

@@ -139,10 +139,14 @@
     "recovery": 0.48,
     "cleanWindow": 0.30000001192092896,
     "cleanMultiplier": 3.0,
-    "lateMultiplier": 2.0
+    "lateMultiplier": 2.0,
+    "follow": "blade",
+    "bladeRadius": 0.6,
+    "bladeReachRail": 3.0,
+    "bladeReachBoss": 0.5
   },
   "effects": {
     "swing": "",
-    "hit": ""
+    "hit": "MeleeHit_Medium"
   }
 }
