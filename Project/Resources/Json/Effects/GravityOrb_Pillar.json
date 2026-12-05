@@ -240,7 +240,7 @@
         ]
       },
       "texturePath": "Resources/Textures/Effect/beam.dds",
-      "blendMode": 2,
+      "blendMode": 3,
       "timeGroup": 0,
       "billboardMode": "Full",
       "depthWrite": false,
@@ -552,7 +552,7 @@
         ]
       },
       "texturePath": "Resources/Textures/Effect/beam.dds",
-      "blendMode": 2,
+      "blendMode": 3,
       "timeGroup": 0,
       "billboardMode": "Full",
       "depthWrite": false,
@@ -813,15 +813,15 @@
         1
       ],
       "startColor": [
-        0,
-        0.15444016456604004,
         1,
+        0,
+        0,
         1
       ],
       "endColor": [
-        0,
-        0.15294118225574493,
         1,
+        0,
+        0,
         1
       ],
       "scaleCurve": {
@@ -1125,15 +1125,15 @@
         1
       ],
       "startColor": [
-        0,
-        0.15444016456604004,
         1,
+        0,
+        0,
         1
       ],
       "endColor": [
-        0,
-        0.15294118225574493,
         1,
+        0,
+        0,
         1
       ],
       "scaleCurve": {

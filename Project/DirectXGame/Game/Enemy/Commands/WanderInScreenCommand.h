@@ -11,11 +11,19 @@
 
 /// <summary>
 /// 子ドローン（運び屋から生成された雑魚）用の徘徊コマンド。
+/// - 出てすぐは運び屋の真下へ降りる（drop.time 秒かけて drop.distance。27 番 §3）
 /// - 運び屋 (carrier) の現在位置を中心に半径 radius 内をランダム徘徊
 /// - 一定時間 (lifetime) 経過で IsFinished → 次のコマンド（通常 Retreat）へ遷移
 /// - カメラから見て運び屋より奥には回り込まないようクランプ
 /// - 兄弟ドローン同士は重ならないようコライダー半径で排斥
 /// </summary>
+/// <summary>運び屋から出た子ドローンが、出てすぐ運び屋の真下へ降りる動き（27 番 §3）</summary>
+struct CarrierChildDrop {
+	float spawnDrop = 0.0f; // 出した所（運び屋の中心からの真下の距離）[m]
+	float distance  = 0.0f; // そこからさらに降りる距離 [m]（0 なら降りない）
+	float time      = 0.0f; // 降りる時間 [秒]
+};
+
 class WanderInScreenCommand : public IEnemyCommand {
 public:
 	/// <summary>子ドローンの徘徊コマンドを作る</summary>
@@ -23,8 +31,9 @@ public:
 	/// <param name="radius">運び屋から離れてよい半径 [m]</param>
 	/// <param name="lifetime">徘徊する時間 [秒]（過ぎたら終わる）</param>
 	/// <param name="speed">移動の速さ [m/秒]</param>
-	WanderInScreenCommand(IImGuiEditable* carrier, float radius, float lifetime, float speed)
-		: carrier_(carrier), radius_(radius), lifetime_(lifetime), moveSpeed_(speed) {}
+	/// <param name="drop">出てすぐの降り方（既定は降りない）</param>
+	WanderInScreenCommand(IImGuiEditable* carrier, float radius, float lifetime, float speed, const CarrierChildDrop& drop = {})
+		: carrier_(carrier), radius_(radius), lifetime_(lifetime), moveSpeed_(speed), drop_(drop) {}
 
 	/// <summary>スプライン追従を切り離し、最初の徘徊先を抽選する</summary>
 	/// <param name="entity">動かす敵（このコマンドでは使わない）</param>
@@ -47,11 +56,6 @@ public:
 	/// <param name="ctx">敵の入力と結果の書き込み先</param>
 	void Update(float dt, IImGuiEditable* entity, EnemyContext& ctx) override {
 		elapsed_ += dt;
-		retargetCooldown_ -= dt;
-		if (retargetCooldown_ <= 0.0f) {
-			targetOffset_ = PickRandomOffset();
-			retargetCooldown_ = kRetargetMinSec + Frand() * kRetargetRandomSec;
-		}
 		ctx.useFreeVelocity = false;
 		ctx.billboardToPlayer = true;
 
@@ -59,6 +63,26 @@ public:
 		// 以後は徘徊先を失うだけで、lifetime 経過で自然に次のコマンドへ遷移する。
 		if (carrier_ && ctx.scene && !ctx.scene->IsDynamicEntityAlive(carrier_)) {
 			carrier_ = nullptr;
+		}
+
+		// 出てすぐは運び屋の真下へ降りる（運び屋に付いていきながら、真下の点を下げていく）
+		if (elapsed_ < drop_.time && drop_.distance > 0.0f) {
+			if (entity && carrier_) {
+				Vector3* pos  = entity->GetEditableTranslate();
+				Vector3* cpos = carrier_->GetEditableTranslate();
+				if (pos && cpos) {
+					const float t = elapsed_ / drop_.time;
+					const float eased = 1.0f - (1.0f - t) * (1.0f - t); // 出た瞬間が速く、だんだん止まる
+					*pos = { cpos->x, cpos->y - drop_.spawnDrop - drop_.distance * eased, cpos->z };
+				}
+			}
+			return;
+		}
+
+		retargetCooldown_ -= dt;
+		if (retargetCooldown_ <= 0.0f) {
+			targetOffset_ = PickRandomOffset();
+			retargetCooldown_ = kRetargetMinSec + Frand() * kRetargetRandomSec;
 		}
 
 		if (!entity || !carrier_) {
@@ -177,6 +201,7 @@ private:
 	float radius_     = 8.0f;
 	float lifetime_   = 10.0f;
 	float moveSpeed_  = 5.0f;
+	CarrierChildDrop drop_{};
 	float elapsed_    = 0.0f;
 	float retargetCooldown_ = 0.0f;
 	int   lastShotIdx_ = -1;

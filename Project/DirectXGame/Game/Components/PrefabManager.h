@@ -6,6 +6,8 @@
 
 #include "Prefab.h"
 
+class IImGuiEditable;
+
 /// <summary>
 /// Resources/Json/Prefabs/ 配下の .json プリファブをロード・キャッシュする（シングルトン）。
 /// SceneEditor から Rescan() を呼んで一覧を取り直す。
@@ -28,6 +30,29 @@ public:
 	/// <param name="name">プリファブ名</param>
 	/// <returns>プリファブ。存在しなければ nullptr</returns>
 	const PrefabDef* Find(const std::string& name) const;
+
+	/// <summary>
+	/// 名前でプリファブを取得（書き換え用。ImGui でその場の調整をする時だけ使う）
+	/// </summary>
+	/// <param name="name">プリファブ名</param>
+	/// <returns>プリファブ。存在しなければ nullptr</returns>
+	PrefabDef* FindMutable(const std::string& name);
+
+	/// <summary>
+	/// プリファブの .json の "look" だけを書き換える（他の項目はファイルのまま残す）
+	/// </summary>
+	/// <param name="name">プリファブ名（拡張子なし）</param>
+	/// <param name="look">書く質感</param>
+	/// <returns>書けたら true</returns>
+	static bool SaveLook(const std::string& name, const PrefabLook& look);
+
+	/// <summary>
+	/// 質感をモデルの実体に当てる（Object3D / Animated。それ以外は何もしない）。
+	/// 色は colorScale（敵の .mat の色はどれも白なので、そのまま倍率になる）。アルファは今の値を残す
+	/// </summary>
+	/// <param name="e">当てる実体</param>
+	/// <param name="look">質感</param>
+	static void ApplyLook(IImGuiEditable* e, const PrefabLook& look);
 
 	/// <summary>
 	/// 全プリファブのリスト

@@ -67,6 +67,8 @@ public:
 	/// <summary>Boss フェーズ中に毎フレーム：ボスAI（敵コントローラ）更新＋撃破掃除＋ボス生存監視（倒れたボスが残っている間は回さない）</summary>
 	/// <param name="worldDt">世界の経過時間 [秒]</param>
 	void Update(float worldDt);
+	/// <summary>時間を進めずにボスの手足を付け直す（ポーズ中も ImGui の調整を見せる）</summary>
+	void RefreshRigPose();
 	/// <summary>Rail の camera-local 配置の代わりに、カメラ相対の地上XZ平面をワールド空間で移動させる（闘技場の半径の内に収める）</summary>
 	/// <param name="player">動かす自機</param>
 	/// <param name="dt">経過時間 [秒]</param>

@@ -1,0 +1,148 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.4.56",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "TurretBody"
+    }
+  ],
+  "materials": [
+    {
+      "name": "TurretBody",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0.03500000014901161,
+        "roughnessFactor": 0.5690000057220459
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "TurretBody",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "TurretBody_NormalMap",
+      "uri": "TurretBody_NormalMap.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "TurretBody_BaseColor",
+      "uri": "TurretBody_BaseColor.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 12587,
+      "max": [
+        0.47939369082450867,
+        0.9999999403953552,
+        0.342199444770813
+      ],
+      "min": [
+        -0.47939369082450867,
+        0,
+        -0.342199444770813
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 12587,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 12587,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 57372,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 151044,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 151044,
+      "byteOffset": 151044,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 100696,
+      "byteOffset": 302088,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 114744,
+      "byteOffset": 402784,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 517528,
+      "uri": "TurretBody.bin"
+    }
+  ]
+}

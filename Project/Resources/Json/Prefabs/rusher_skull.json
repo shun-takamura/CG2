@@ -1,0 +1,51 @@
+{
+  "kind": "Object3D",
+  "model": {
+    "dir": "Resources/Models/Enemy/Rusher/Export",
+    "file": "RusherSkull.mesh",
+    "animated": false
+  },
+  "look": {
+    "environmentCoefficient": 0.5,
+    "overrideMaterial": true,
+    "metallic": 0.024,
+    "roughness": 0.6,
+    "colorScale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "tag": "EnemyGuard",
+  "defaults": {
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "rotate": [
+      0,
+      0,
+      0
+    ]
+  },
+  "collider": {
+    "shape": "Sphere",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "radius": 1.9,
+    "halfExtents": [
+      1.9,
+      1.9,
+      1.9
+    ],
+    "capsuleRadius": 1.9,
+    "capsuleHeight": 1.0
+  },
+  "effects": {
+    "guard": "GuardSpark"
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.4.56",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "BossUpperArmL"
+    }
+  ],
+  "materials": [
+    {
+      "name": "BossUpperArmR",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0.01600000075995922,
+        "roughnessFactor": 0.7289999723434448
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "BossUpperArmL",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "BossUpperArmR_NormalMap",
+      "uri": "BossUpperArmR_NormalMap.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "BossUpperArmR_BaseColor",
+      "uri": "BossUpperArmR_BaseColor.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 11709,
+      "max": [
+        0.28116342425346375,
+        0,
+        0.3361916244029999
+      ],
+      "min": [
+        -0.28116342425346375,
+        -0.9999999403953552,
+        -0.3361916244029999
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 11709,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 11709,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 58584,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 140508,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 140508,
+      "byteOffset": 140508,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 93672,
+      "byteOffset": 281016,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 117168,
+      "byteOffset": 374688,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 491856,
+      "uri": "BossUpperArmL.bin"
+    }
+  ]
+}

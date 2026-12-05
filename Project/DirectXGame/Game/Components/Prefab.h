@@ -66,6 +66,18 @@ inline MovementType MovementTypeFromStr(const std::string& s, MovementType fallb
 }
 
 /// <summary>
+/// モデルの質感の上書き（27_EnemyModels.md §10）。プレハブの "look"。
+/// ステージの環境光（空の IBL）がそのまま乗ると色が空に染まるので、敵ごとに弱めたり金属度を下げたりする
+/// </summary>
+struct PrefabLook {
+	float   environmentCoefficient = 1.0f;          // 環境光（IBL）の強さ。1 で .mat のまま
+	bool    overrideMaterial       = false;         // true なら金属度・粗さを下の値に替える
+	float   metallic               = 0.0f;          // 金属度 0..1
+	float   roughness              = 0.5f;          // 粗さ 0..1
+	Vector3 colorScale{ 1.0f, 1.0f, 1.0f };         // 色の倍率（マテリアルの色に掛ける。1 で元の色）
+};
+
+/// <summary>
 /// プリファブ定義。kind に応じて Object3D / Animated / Primitive を表現する。
 /// Object3D / Animated は modelDir + modelFile を、Primitive は primitiveParams を使う。
 /// </summary>
@@ -87,6 +99,8 @@ struct PrefabDef {
 	// ----- 見た目（Object3D / Animated 用） -----
 	std::string modelDir;    // 例: "Resources/Models/Drone"
 	std::string modelFile;   // 例: "drone.mesh"
+	bool        hasLook = false; // "look" があるか（無ければ .mat のまま）
+	PrefabLook  look;            // 質感の上書き
 
 	// ----- Primitive 用 -----
 	PrimitivePrefabParams primitiveParams;
@@ -171,6 +185,9 @@ struct PrefabDef {
 	float         carrierChildLifetimeSec  = 10.0f;
 	float         carrierChildWanderRadius = 8.0f;
 	float         carrierChildMoveSpeed    = 5.0f;
+	float         carrierChildSpawnDrop    = 2.0f;  // 子を出す所（運び屋の中心から真下）[m]
+	float         carrierChildDropDistance = 4.0f;  // 出た子がまず真下へ降りる距離 [m]
+	float         carrierChildDropTime     = 0.8f;  // 降りる時間 [秒]
 
 	// ----- Charge（プレイヤープレハブ用：チャージ時間 + 連射間隔） -----
 	bool          hasCharge        = false;

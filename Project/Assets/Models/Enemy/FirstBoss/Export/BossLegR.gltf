@@ -1,0 +1,148 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.4.56",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "BossLegR"
+    }
+  ],
+  "materials": [
+    {
+      "name": "BossLegR",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0.41999998688697815,
+        "roughnessFactor": 0.2709999978542328
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "BossLegR",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "BossLegR_NormalMap",
+      "uri": "BossLegR_NormalMap.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "BossLegR_BaseColor",
+      "uri": "BossLegR_BaseColor.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 12526,
+      "max": [
+        0.17106573283672333,
+        0,
+        0.4260273575782776
+      ],
+      "min": [
+        -0.17106573283672333,
+        -1,
+        -0.4260273575782776
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 12526,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 12526,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 58050,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 150312,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 150312,
+      "byteOffset": 150312,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 100208,
+      "byteOffset": 300624,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 116100,
+      "byteOffset": 400832,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 516932,
+      "uri": "BossLegR.bin"
+    }
+  ]
+}

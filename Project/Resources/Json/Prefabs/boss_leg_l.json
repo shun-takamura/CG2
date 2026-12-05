@@ -1,0 +1,54 @@
+{
+  "kind": "Object3D",
+  "model": {
+    "dir": "Resources/Models/Enemy/FirstBoss/Export",
+    "file": "BossLegL.mesh",
+    "animated": false
+  },
+  "look": {
+    "environmentCoefficient": 0.5,
+    "overrideMaterial": true,
+    "metallic": 0.25,
+    "roughness": 0.35,
+    "colorScale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "tag": "Boss",
+  "defaults": {
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "rotate": [
+      0,
+      0,
+      0
+    ]
+  },
+  "collider": {
+    "shape": "Capsule",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "radius": 0.7,
+    "halfExtents": [
+      0.7,
+      1.2,
+      0.7
+    ],
+    "capsuleRadius": 0.7,
+    "capsuleHeight": 1.0
+  },
+  "hp": {
+    "maxHP": 99999
+  },
+  "effects": {
+    "hurt": "Hit_Small"
+  }
+}

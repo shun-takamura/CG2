@@ -16,6 +16,10 @@
 #include "PlayerDeath/PlayerDeathPart.h"
 #include "FlightUnit/FlightUnitPart.h"
 #include "Beam/PlayerBeamPart.h"
+#include "EnemyBeam/EnemyBeamPart.h"
+#include "EnemyBall/EnemyBallPart.h"
+#include "Enemy/Rig/EnemyRigPart.h"
+#include "Enemy/Rig/IEnemyRigHost.h"
 #include "Melee/MeleeComboPart.h"
 #include "PlayerAnim/PlayerAnimPart.h"
 #include "Special/ISpecialMoveHost.h"
@@ -62,7 +66,7 @@ class BladeTrailRenderer;
 /// </summary>
 class StagePlayScene : public GameScene, private IRailStageHost, private IBossStageHost, private IStageStartHost,
 	private IPlayerDeathHost, private IStageStreamingHost, private IFlightUnitHost, private ISpecialMoveHost,
-	private IPlayerBeamHost, private IBossGravityOrbHost, private IMeleeComboHost {
+	private IPlayerBeamHost, private IBossGravityOrbHost, private IMeleeComboHost, private IEnemyRigHost {
 public:
 	enum class Phase {
 		Rail,       // レールシューティング道中
@@ -544,6 +548,51 @@ private:
 	void ApplyBeamHit(const PlayerBeamHit& hit, int damage, const std::string& hitEffect, bool firstHit) override {
 		ApplyPlayerBeamHit(hit, damage, hitEffect, firstHit);
 	}
+	// ----- 敵の部品・ビーム・球（27_EnemyModels.md）-----
+public:
+	/// <summary>Turret がビームを撃ち始める（予兆から）</summary>
+	/// <param name="owner">撃つ敵</param>
+	/// <returns>ビームの番号（撃てなければ 0）</returns>
+	uint32_t StartEnemyBeam(IImGuiEditable* owner) override;
+	/// <summary>敵のビームが予兆か撃っている途中か</summary>
+	/// <param name="id">StartEnemyBeam が返した番号</param>
+	/// <returns>途中なら true</returns>
+	bool IsEnemyBeamActive(uint32_t id) const override;
+	/// <summary>CreateBall が抱えている球を投げる</summary>
+	/// <param name="owner">投げる敵</param>
+	/// <returns>投げたら true</returns>
+	bool ThrowEnemyBall(IImGuiEditable* owner) override;
+private:
+	// ----- IEnemyRigHost 実装（private override。EnemyRigPart / EnemyBeamPart / EnemyBallPart 経由のみ）-----
+	IImGuiEditable* SpawnRigEntity(const std::string& prefab, const Vector3& pos) override { return SpawnPrefabAt(prefab, pos); }
+	void DestroyRigEntity(IImGuiEditable* e) override { DestroyDynamicEntity(e); }
+	bool IsRigEntityAlive(IImGuiEditable* e) const override { return IsSpecialTargetAlive(e); }
+	void CollectRigEnemies(std::vector<IImGuiEditable*>& out) override;
+	bool FindNearestSurface(const Vector3& pos, float maxDistance, Vector3& outPoint, Vector3& outNormal) override;
+	Vector3 GetRigPlayerAimPoint() const override;
+	Vector3 GetRigCameraPos() const override;
+	void ForEachRigPlayerMelee(const std::function<void(IImGuiEditable* melee)>& fn) override;
+	void CollectRigEnemiesOnSegment(const Vector3& from, const Vector3& to, float radius, std::vector<PlayerBeamHit>& out) override {
+		CollectEnemiesOnSegment(from, to, radius, out);
+	}
+	void DamageRigEnemy(const PlayerBeamHit& hit, int damage, const std::string& hitEffect) override {
+		ApplyPlayerBeamHit(hit, damage, hitEffect, true);
+	}
+	void ForEachRigEntityOfPrefab(const std::string& prefab, const std::function<void(IImGuiEditable* e)>& fn) override;
+	/// <summary>敵の部品・ビーム・球を進める（敵の動きの後・弾の前）</summary>
+	/// <param name="dt">経過時間 [秒]（World）</param>
+	void UpdateEnemyRigs(float dt);
+	/// <summary>敵の部品・ビーム・球を全部消す（やり直し・フェーズの切り替え・死亡演出・シーンの終わり）</summary>
+	void ClearEnemyRigs();
+	/// <summary>時間を進めずに敵の部品とボスの手足を付け直す（ポーズ中も ImGui の調整を見せる）</summary>
+	void RefreshRigPosesWhileFrozen();
+	// 敵の見た目の部品（Turret の三脚・Rusher の頭骨と顎・CreateBall の抱えた球）
+	std::unique_ptr<EnemyRigPart> enemyRig_;
+	// Turret の赤黒のビーム
+	std::unique_ptr<EnemyBeamPart> enemyBeam_;
+	// CreateBall の投げる球
+	std::unique_ptr<EnemyBallPart> enemyBall_;
+
 	// 自機のビーム（チャージ射撃・ファンネル大）。撃っている間はレティクルへ付いていき、線分の上の敵へ間隔ごとにダメージ
 	std::unique_ptr<PlayerBeamPart> playerBeam_;
 	// 撃っているチャージビーム（0 なら撃っていない）

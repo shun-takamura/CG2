@@ -455,6 +455,30 @@
     {
       "path": "Resources/Textures/Rocks/RockInterior_NormalMap.dds",
       "linear": true
+    },
+    {
+      "path": "Resources/Models/Enemy/Carrier/Export/Carrier_BaseColor.dds",
+      "linear": false
+    },
+    {
+      "path": "Resources/Models/Enemy/Carrier/Export/Carrier_NormalMap.dds",
+      "linear": true
+    },
+    {
+      "path": "Resources/Models/Enemy/Core/Export/EnemyCore_BaseColor.dds",
+      "linear": false
+    },
+    {
+      "path": "Resources/Models/Enemy/Core/Export/EnemyCore_NormalMap.dds",
+      "linear": true
+    },
+    {
+      "path": "Resources/Models/Enemy/Drone/Export/Drone_BaseColor.dds",
+      "linear": false
+    },
+    {
+      "path": "Resources/Models/Enemy/Drone/Export/Drone_NormalMap.dds",
+      "linear": true
     }
   ],
   "models": [
@@ -601,6 +625,18 @@
     {
       "dir": "Resources/Models/Weapons/MainWeapons/HightPower/Export",
       "file": "MainWeapon_HightPower.mesh"
+    },
+    {
+      "dir": "Resources/Models/Enemy/Carrier/Export",
+      "file": "Carrier.mesh"
+    },
+    {
+      "dir": "Resources/Models/Enemy/Core/Export",
+      "file": "EnemyCore.mesh"
+    },
+    {
+      "dir": "Resources/Models/Enemy/Drone/Export",
+      "file": "Drone.mesh"
     }
   ],
   "animatedModels": [

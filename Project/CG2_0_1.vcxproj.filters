@@ -7,6 +7,15 @@
     <Filter Include="DirectXGame\Game">
       <UniqueIdentifier>{0bd339b9-fc90-5181-a30c-26deda9af94e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="DirectXGame\Game\Enemy\Rig">
+      <UniqueIdentifier>{297bb6d6-a02b-45d1-b8d4-fcaba9bd6193}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectXGame\Game\Scene\EnemyBeam">
+      <UniqueIdentifier>{59a7f5ff-3f54-47e8-aea7-056c8eb0262c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectXGame\Game\Scene\EnemyBall">
+      <UniqueIdentifier>{f1402ac4-1375-4287-9c7d-14e7178a0a08}</UniqueIdentifier>
+    </Filter>
     <Filter Include="DirectXGame\Game\Components">
       <UniqueIdentifier>{16b86750-4c0b-529c-baf0-e92cac776a2d}</UniqueIdentifier>
     </Filter>
@@ -374,6 +383,18 @@
     </ClCompile>
     <ClCompile Include="DirectXGame\Game\Enemy\Boss\BossStateMachine.cpp">
       <Filter>DirectXGame\Game\Enemy\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectXGame\Game\Enemy\Rig\SurfaceSnap.cpp">
+      <Filter>DirectXGame\Game\Enemy\Rig</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectXGame\Game\Enemy\Rig\EnemyRigPart.cpp">
+      <Filter>DirectXGame\Game\Enemy\Rig</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectXGame\Game\Scene\EnemyBeam\EnemyBeamPart.cpp">
+      <Filter>DirectXGame\Game\Scene\EnemyBeam</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectXGame\Game\Scene\EnemyBall\EnemyBallPart.cpp">
+      <Filter>DirectXGame\Game\Scene\EnemyBall</Filter>
     </ClCompile>
     <ClCompile Include="DirectXGame\Game\Enemy\Boss\BossRig.cpp">
       <Filter>DirectXGame\Game\Enemy\Boss</Filter>
@@ -793,6 +814,27 @@
     </ClInclude>
     <ClInclude Include="DirectXGame\Game\Enemy\Boss\BossStateMachine.h">
       <Filter>DirectXGame\Game\Enemy\Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectXGame\Game\Enemy\Commands\BeamAtPlayerCommand.h">
+      <Filter>DirectXGame\Game\Enemy\Commands</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectXGame\Game\Enemy\Commands\ThrowBallCommand.h">
+      <Filter>DirectXGame\Game\Enemy\Commands</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectXGame\Game\Enemy\Rig\IEnemyRigHost.h">
+      <Filter>DirectXGame\Game\Enemy\Rig</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectXGame\Game\Enemy\Rig\SurfaceSnap.h">
+      <Filter>DirectXGame\Game\Enemy\Rig</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectXGame\Game\Enemy\Rig\EnemyRigPart.h">
+      <Filter>DirectXGame\Game\Enemy\Rig</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectXGame\Game\Scene\EnemyBeam\EnemyBeamPart.h">
+      <Filter>DirectXGame\Game\Scene\EnemyBeam</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectXGame\Game\Scene\EnemyBall\EnemyBallPart.h">
+      <Filter>DirectXGame\Game\Scene\EnemyBall</Filter>
     </ClInclude>
     <ClInclude Include="DirectXGame\Game\Enemy\Boss\BossRig.h">
       <Filter>DirectXGame\Game\Enemy\Boss</Filter>

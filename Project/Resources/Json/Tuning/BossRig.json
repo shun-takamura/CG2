@@ -1,0 +1,93 @@
+{
+  "_comment": "ボスの手足（27_EnemyModels.md §7）。位置は胴の中心から [m]（右腕・右脚の値、左は反転）。Adjust はモデルの向き [度]・位置 [m] の補正で、部品の右・上・前が軸",
+  "shoulderX": 1.1499999761581421,
+  "shoulderY": -0.10000000149011612,
+  "upperArmLength": 1.3999999761581421,
+  "foreArmLength": 2.5999999046325684,
+  "fistAlong": 0.85000002384185791,
+  "upperArmThickness": 2,
+  "foreArmThickness": 2.5,
+  "fistOffset": 3.25,
+  "hipX": 0.69999998807907104,
+  "hipY": -1,
+  "legLength": 2.4000000953674316,
+  "legThickness": 2.2000000476837158,
+  "armSplay": 0.30000001192092896,
+  "idleRaise": 0.60000002384185791,
+  "idleSwayAmp": 0.079999998211860657,
+  "strideLength": 2.5,
+  "walkSwingAmp": 0.44999998807907104,
+  "elbowLagTime": 0.059999998658895493,
+  "damageToBody": 1,
+  "debrisGravity": 25,
+  "debrisLife": 4,
+  "elbowPole": [
+    0.60000002384185791,
+    -0.30000001192092896,
+    -1
+  ],
+  "bodyHalfExtents": [
+    1.0900000333786011,
+    1.2599999904632568,
+    1.0499999523162842
+  ],
+  "bodyColliderOffset": [
+    0,
+    -0.33000001311302185,
+    0
+  ],
+  "upperArmCollider": {
+    "radius": 0.68000000715255737,
+    "lengthScale": 1.3300000429153442,
+    "shift": 0
+  },
+  "foreArmCollider": {
+    "radius": 0.69999998807907104,
+    "lengthScale": 1,
+    "shift": 0
+  },
+  "legCollider": {
+    "radius": 0.37000000476837158,
+    "lengthScale": 1,
+    "shift": 0
+  },
+  "upperArmAdjust": {
+    "rotateDeg": [
+      0,
+      -141,
+      7.5
+    ],
+    "offset": [
+      0.20999999344348907,
+      0.77999997138977051,
+      -0.090000003576278687
+    ],
+    "length": 2.1500000953674316
+  },
+  "foreArmAdjust": {
+    "rotateDeg": [
+      0,
+      0,
+      0
+    ],
+    "offset": [
+      0,
+      0.41999998688697815,
+      0.18000000715255737
+    ],
+    "length": 2.9000000953674316
+  },
+  "legAdjust": {
+    "rotateDeg": [
+      0,
+      0,
+      0
+    ],
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "length": 2.4000000953674316
+  }
+}

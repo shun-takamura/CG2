@@ -237,6 +237,9 @@ void DrawGameComponents(IImGuiEditable* selected) {
                     ImGui::DragFloat("Child Lifetime", &cp.childLifetimeSec, 0.5f, 0.5f, 120.0f, "%.1f sec");
                     ImGui::DragFloat("Child Wander Radius", &cp.childWanderRadius, 0.5f, 0.5f, 50.0f, "%.1f");
                     ImGui::DragFloat("Child Move Speed", &cp.childMoveSpeed, 0.5f, 0.0f, 50.0f, "%.1f /sec");
+                    ImGui::DragFloat("Child Spawn Drop", &cp.childSpawnDrop, 0.05f, 0.0f, 20.0f, "%.2f m");
+                    ImGui::DragFloat("Child Drop Distance", &cp.childDropDistance, 0.1f, 0.0f, 30.0f, "%.1f m");
+                    ImGui::DragFloat("Child Drop Time", &cp.childDropTime, 0.05f, 0.0f, 5.0f, "%.2f sec");
                 }
                 Gameplay::Of(selected).SetCarrierParams(cp);
             }
@@ -593,6 +596,9 @@ void DrawGameComponents(IImGuiEditable* selected) {
                         def.carrierChildLifetimeSec  = cp.childLifetimeSec;
                         def.carrierChildWanderRadius = cp.childWanderRadius;
                         def.carrierChildMoveSpeed    = cp.childMoveSpeed;
+                        def.carrierChildSpawnDrop    = cp.childSpawnDrop;
+                        def.carrierChildDropDistance = cp.childDropDistance;
+                        def.carrierChildDropTime     = cp.childDropTime;
                     }
                     const MovementParams& mv = Gameplay::Of(selected).GetMovementParams();
                     if (showMovement && mv.enabled) {
@@ -634,6 +640,13 @@ void DrawGameComponents(IImGuiEditable* selected) {
                     def.effects = Gameplay::Of(selected).GetEffects();
                     // 弾プレハブスロットをまるごと保存
                     def.bulletPrefabs = Gameplay::Of(selected).GetBulletPrefabs();
+                    // 質感（look）は実体に持たせていないので、同じ名前のプレハブから引き継ぐ（消さない）
+                    if (const PrefabDef* old = PrefabManager::GetInstance()->Find(def.name)) {
+                        if (old->hasLook) {
+                            def.hasLook = true;
+                            def.look = old->look;
+                        }
+                    }
                     std::string path = std::string(PrefabManager::GetPrefabDir())
                         + "/" + def.name + ".json";
                     bool ok = PrefabManager::Save(def, path);

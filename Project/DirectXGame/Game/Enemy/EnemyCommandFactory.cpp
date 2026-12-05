@@ -7,6 +7,8 @@
 #include "Commands/SpawnDroneCommand.h"
 #include "Commands/HoverStationCommand.h"
 #include "Commands/ObstacleCommand.h"
+#include "Commands/BeamAtPlayerCommand.h"
+#include "Commands/ThrowBallCommand.h"
 
 namespace EnemyCommandFactory {
 
@@ -31,7 +33,12 @@ namespace EnemyCommandFactory {
 				// 固定砲台: 置かれた場所（SpawnEnemyAt の座標）から動かず撃ち続ける。
 				// 移動コマンドを積まないので位置は不変、退避もしない（撃破されるまで居座る）。
 				// Blender でワールド座標に配置する地上設置物を想定。
-				cmds.push_back(std::make_unique<ShootAtPlayerCommand>());
+				// Turret は弾でなく赤黒のビームを撃つ（近くの地形・物に吸着するのは EnemyRigPart。27 番 §4）
+				if (entry.enemyType == "Turret") {
+					cmds.push_back(std::make_unique<BeamAtPlayerCommand>());
+				} else {
+					cmds.push_back(std::make_unique<ShootAtPlayerCommand>());
+				}
 				return cmds;
 			case MovementType::SplineFollow:
 			case MovementType::Drift:
@@ -49,6 +56,11 @@ namespace EnemyCommandFactory {
 		} else if (entry.enemyType == "Carrier") {
 			// ザコを生成し続け、退避トリガーで RetreatCommand へジャンプ
 			cmds.push_back(std::make_unique<SpawnDroneCommand>());
+			cmds.push_back(std::make_unique<RetreatCommand>());
+
+		} else if (entry.enemyType == "CreateBall") {
+			// 抱えた球を投げ続け、退避トリガーで RetreatCommand へジャンプ（27 番 §6）
+			cmds.push_back(std::make_unique<ThrowBallCommand>());
 			cmds.push_back(std::make_unique<RetreatCommand>());
 
 		} else if (entry.enemyType == "Rusher") {

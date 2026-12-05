@@ -1,0 +1,54 @@
+{
+  "kind": "Object3D",
+  "model": {
+    "dir": "Resources/Models/Enemy/FirstBoss/Export",
+    "file": "BossForeArmL.mesh",
+    "animated": false
+  },
+  "look": {
+    "environmentCoefficient": 2,
+    "overrideMaterial": true,
+    "metallic": 0.30000001192092896,
+    "roughness": 0.56499999761581421,
+    "colorScale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "tag": "Boss",
+  "defaults": {
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "rotate": [
+      0,
+      0,
+      0
+    ]
+  },
+  "collider": {
+    "shape": "Capsule",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "radius": 0.69999999999999996,
+    "halfExtents": [
+      0.69999999999999996,
+      1.2999999999999998,
+      0.69999999999999996
+    ],
+    "capsuleRadius": 0.69999999999999996,
+    "capsuleHeight": 1.2
+  },
+  "hp": {
+    "maxHP": 99999
+  },
+  "effects": {
+    "hurt": "Hit_Small"
+  }
+}
