@@ -318,6 +318,7 @@ IImGuiEditable* GameScene::InstantiatePrefab(const std::string& prefabName, cons
 			mv.moveSpeed          = def->moveSpeed;
 			mv.hoverApproachSpeed = def->hoverApproachSpeed;
 			mv.hoverHoldDuration  = def->hoverHoldDuration;
+			mv.hoverTeleport      = def->hoverTeleport;
 			Gameplay::Of(e).SetMovementParams(mv);
 		}
 		if (def->hasCharge) {

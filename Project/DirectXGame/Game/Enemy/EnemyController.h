@@ -22,6 +22,7 @@ struct EnemyWaveParams {
 	Vector3     hoverOffset{ 0.0f, 0.0f, 30.0f }; // 画面内停止型：カメラローカルの停止オフセット（右/上/前）
 	float       hoverApproachSpeed = 30.0f;        // 画面内停止型：飛来速度 [units/秒]
 	float       hoverHoldDuration  = 6.0f;         // 画面内停止型：停止して攻撃を続ける時間 [秒]
+	bool        hoverTeleport      = false;        // 画面内停止型：飛んで来ずに停止点へテレポートして現れる
 };
 
 /// <summary>
@@ -87,7 +88,7 @@ public:
 	bool ConsumeDetachRequest();
 
 private:
-	/// <summary>指定した番号のコマンドへ進める（OnEnter は次の Update で呼ぶ）</summary>
+	/// <summary>指定した番号のコマンドへ進める（途中だったコマンドの OnExit と次の OnEnter は次の Update で呼ぶ）</summary>
 	/// <param name="idx">コマンドの番号</param>
 	void AdvanceTo(size_t idx);
 
@@ -98,6 +99,9 @@ private:
 	std::vector<std::unique_ptr<IEnemyCommand>> commands_;
 	size_t commandIdx_ = 0;
 	bool   entered_    = false;
+	// AdvanceTo で途中から飛ばしたコマンド（次の Update で OnExit を呼ぶ。ctx が要るので飛ばした時には呼べない）
+	static constexpr size_t kNoPendingExit = static_cast<size_t>(-1);
+	size_t pendingExitIdx_ = kNoPendingExit;
 
 	// シーンから知らされた値（次の Update で ctx に詰める）
 	bool    splineArrived_ = false;

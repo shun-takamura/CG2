@@ -8,6 +8,7 @@
 #include "IImGuiEditable.h"
 #include "Scene/GameScene.h"
 #include "Camera.h"
+#include "Enemy/Commands/AttackNotice.h"
 
 /// <summary>
 /// 子ドローン（運び屋から生成された雑魚）用の徘徊コマンド。
@@ -162,26 +163,26 @@ public:
 			ctx.scene->ApplyEnemyRepulsion(entity);
 		}
 
-		// 射撃（徘徊と並行）: shoot_interval_sec [秒] で発射
-		// 画面外から撃たれると理不尽なので、画面内にいる時だけ発射する
-		if (ctx.player && ctx.shootIntervalSec > 0.0f && ctx.CanAttackFrom(*pos)) {
-			const float secSinceSpawn = ctx.stageTimeSec - ctx.triggerSec;
-			if (secSinceSpawn >= 0.0f) {
-				const int shotIdx = static_cast<int>(secSinceSpawn / ctx.shootIntervalSec);
-				if (shotIdx > lastShotIdx_) {
-					lastShotIdx_ = shotIdx;
-					Vector3* ppos = ctx.player->GetEditableTranslate();
-					if (ppos) {
-						Vector3 d{ ppos->x - pos->x, ppos->y - pos->y, ppos->z - pos->z };
-						const float dlen = std::sqrt(d.x*d.x + d.y*d.y + d.z*d.z);
-						if (dlen > kNearZeroLength) {
-							d = { d.x / dlen, d.y / dlen, d.z / dlen };
-							ctx.scene->SpawnEnemyBullet(*pos, d, -1.0f, -1.0f, "EnemyBullet", ctx.player);
-						}
-					}
+		// 射撃（徘徊と並行）: shoot_interval_sec [秒] ごとに予兆を出してから発射
+		// 画面外から撃たれると理不尽なので、画面内にいる時だけ（AttackNotice が見る）
+		if (ctx.player && notice_.Update(entity, ctx, true)) {
+			Vector3* ppos = ctx.player->GetEditableTranslate();
+			if (ppos) {
+				Vector3 d{ ppos->x - pos->x, ppos->y - pos->y, ppos->z - pos->z };
+				const float dlen = std::sqrt(d.x*d.x + d.y*d.y + d.z*d.z);
+				if (dlen > kNearZeroLength) {
+					d = { d.x / dlen, d.y / dlen, d.z / dlen };
+					ctx.scene->SpawnEnemyBullet(*pos, d, -1.0f, -1.0f, "EnemyBullet", ctx.player);
 				}
 			}
 		}
+	}
+
+	/// <summary>出している予兆を消す（徘徊が終わって逃げ出す時）</summary>
+	/// <param name="entity">敵（使わない）</param>
+	/// <param name="ctx">敵の入力（使わない）</param>
+	void OnExit([[maybe_unused]] IImGuiEditable* entity, [[maybe_unused]] EnemyContext& ctx) override {
+		notice_.Cancel();
 	}
 
 	/// <summary>徘徊が終わったか</summary>
@@ -204,7 +205,7 @@ private:
 	CarrierChildDrop drop_{};
 	float elapsed_    = 0.0f;
 	float retargetCooldown_ = 0.0f;
-	int   lastShotIdx_ = -1;
+	AttackNotice notice_;
 	Vector3 targetOffset_{ 0.0f, 0.0f, 0.0f };
 
 	/// <summary>中央乱数から [0,1) を引く（リプレイ決定性のため std::rand は使わない）</summary>

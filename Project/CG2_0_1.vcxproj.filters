@@ -785,6 +785,9 @@
     <ClInclude Include="DirectXGame\Game\Enemy\Commands\ShootAtPlayerCommand.h">
       <Filter>DirectXGame\Game\Enemy\Commands</Filter>
     </ClInclude>
+    <ClInclude Include="DirectXGame\Game\Enemy\Commands\AttackNotice.h">
+      <Filter>DirectXGame\Game\Enemy\Commands</Filter>
+    </ClInclude>
     <ClInclude Include="DirectXGame\Game\Enemy\Commands\HoverStationCommand.h">
       <Filter>DirectXGame\Game\Enemy\Commands</Filter>
     </ClInclude>

@@ -1,0 +1,148 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.4.56",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Hover"
+    }
+  ],
+  "materials": [
+    {
+      "name": "Hover",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0.6269999742507935,
+        "roughnessFactor": 0.19200000166893005
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Hover",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "Hover_NormalMap",
+      "uri": "Hover_NormalMap.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "Hover_BaseColor",
+      "uri": "Hover_BaseColor.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 9754,
+      "max": [
+        0.4850625991821289,
+        0.5,
+        0.21135716140270233
+      ],
+      "min": [
+        -0.4850625991821289,
+        -0.5,
+        -0.21135716140270233
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 9754,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 9754,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 41130,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 117048,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 117048,
+      "byteOffset": 117048,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 78032,
+      "byteOffset": 234096,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 82260,
+      "byteOffset": 312128,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 394388,
+      "uri": "Hover.bin"
+    }
+  ]
+}

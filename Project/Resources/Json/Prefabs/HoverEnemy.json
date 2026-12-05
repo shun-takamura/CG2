@@ -1,16 +1,27 @@
 {
   "kind": "Object3D",
   "model": {
-    "dir": "Resources/Models/Enemy",
-    "file": "enemy.mesh",
+    "dir": "Resources/Models/Enemy/Hover/Export",
+    "file": "Hover.mesh",
     "animated": false
+  },
+  "look": {
+    "environmentCoefficient": 0.5,
+    "overrideMaterial": true,
+    "metallic": 0.25,
+    "roughness": 0.35,
+    "colorScale": [
+      1.0,
+      1.0,
+      1.0
+    ]
   },
   "tag": "Enemy",
   "defaults": {
     "scale": [
-      1,
-      1,
-      1
+      2.2,
+      2.2,
+      2.2
     ],
     "rotate": [
       0,
@@ -42,10 +53,13 @@
     "type": "ScreenHover",
     "moveSpeed": 10,
     "hoverApproachSpeed": 30,
-    "hoverHoldDuration": 10.5
+    "hoverHoldDuration": 10.5,
+    "teleport": true
   },
   "effects": {
     "hurt": "Hit_Small",
-    "death": "Death_Drone"
+    "death": "Death_Drone",
+    "spawn": "TeleportGlitch",
+    "notice": "notice"
   }
 }

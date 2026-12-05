@@ -259,6 +259,7 @@ void DrawGameComponents(IImGuiEditable* selected) {
                     if (mv.movementType == MovementType::ScreenHover) {
                         ImGui::DragFloat("Hover Approach Speed", &mv.hoverApproachSpeed, 0.5f, 0.0f, 200.0f, "%.1f /sec");
                         ImGui::DragFloat("Hover Hold Duration", &mv.hoverHoldDuration, 0.1f, 0.0f, 60.0f, "%.1f sec");
+                        ImGui::Checkbox("Hover Teleport", &mv.hoverTeleport);
                     }
                 }
                 Gameplay::Of(selected).SetMovementParams(mv);
@@ -607,6 +608,7 @@ void DrawGameComponents(IImGuiEditable* selected) {
                         def.moveSpeed          = mv.moveSpeed;
                         def.hoverApproachSpeed = mv.hoverApproachSpeed;
                         def.hoverHoldDuration  = mv.hoverHoldDuration;
+                        def.hoverTeleport      = mv.hoverTeleport;
                     }
                     const ChargeParams& chp = Gameplay::Of(selected).GetChargeParams();
                     if (showCharge && chp.enabled) {

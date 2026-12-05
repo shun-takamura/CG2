@@ -491,6 +491,7 @@ bool PrefabManager::LoadFile(const std::string& filePath, PrefabDef& out) const 
 		out.moveSpeed          = static_cast<float>(mvJ["moveSpeed"].AsDouble(out.moveSpeed));
 		out.hoverApproachSpeed = static_cast<float>(mvJ["hoverApproachSpeed"].AsDouble(out.hoverApproachSpeed));
 		out.hoverHoldDuration  = static_cast<float>(mvJ["hoverHoldDuration"].AsDouble(out.hoverHoldDuration));
+		out.hoverTeleport      = mvJ["teleport"].AsBool(out.hoverTeleport);
 	}
 
 	// Carrier（運び屋プレハブ用の子敵パラメータ）
@@ -692,6 +693,9 @@ bool PrefabManager::Save(const PrefabDef& def, const std::string& filePath) {
 		mvObj["moveSpeed"]          = static_cast<double>(def.moveSpeed);
 		mvObj["hoverApproachSpeed"] = static_cast<double>(def.hoverApproachSpeed);
 		mvObj["hoverHoldDuration"]  = static_cast<double>(def.hoverHoldDuration);
+		if (def.hoverTeleport) {
+			mvObj["teleport"] = true;
+		}
 		root["movement"] = std::move(mvObj);
 	}
 

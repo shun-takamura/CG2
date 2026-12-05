@@ -179,6 +179,7 @@ struct PrefabDef {
 	float         moveSpeed          = 10.0f;  // SplineFollow の基準速度 / Drift の徘徊速度 [units/sec]
 	float         hoverApproachSpeed = 30.0f;  // ScreenHover: 飛来速度 [units/sec]
 	float         hoverHoldDuration  = 6.0f;   // ScreenHover: 停止して攻撃を続ける時間（経過で逃走）[sec]
+	bool          hoverTeleport      = false;  // ScreenHover: 飛んで来ずに停止点へテレポートして現れる（JSON は movement.teleport）
 
 	// ----- Carrier（運び屋プレハブ用：子敵の寿命・徘徊半径） -----
 	bool          hasCarrier             = false;

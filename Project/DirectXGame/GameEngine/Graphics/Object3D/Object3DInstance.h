@@ -56,6 +56,18 @@ class Object3DInstance : public IImGuiEditable {
     // 切断（Shatterline の切断演出）。同じモデルの敵はマテリアルを共有するので、オブジェクトごとの CB（PS b8）で渡す
     ObjectSliceState slice_;
 
+    // 1 体だけのディゾルブ。同じモデルのインスタンスはマテリアルを共有するので、有効な間は
+    // 共有のマテリアルを毎回このインスタンス専用の CB へ写し、dissolve* の欄だけ dissolveOverride_ で差し替えて描く
+    bool dissolveOverrideEnabled_ = false;
+    Material dissolveOverride_{};
+    std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> instanceMaterialResources_;
+    std::vector<Material*> instanceMaterials_;
+    std::vector<D3D12_GPU_VIRTUAL_ADDRESS> instanceMaterialAddresses_;
+
+    /// <summary>1 体だけのディゾルブが有効なら、submesh ごとの専用 CB を用意して共有のマテリアル＋ディゾルブの欄を書く</summary>
+    /// <returns>専用の CB を使って描くなら、その CB の並び（submesh と同じ数）。使わないなら nullptr</returns>
+    const std::vector<D3D12_GPU_VIRTUAL_ADDRESS>* PrepareInstanceMaterials();
+
     // テクスチャファイルパス（テクスチャ変更機能用）
     std::string textureFilePath_;
     std::string modelFileName_;
@@ -253,6 +265,19 @@ public:
     /// <summary>モデルのディレクトリを返す（シーン JSON 保存用）</summary>
     /// <returns>ディレクトリ</returns>
     const std::string& GetDirectoryPath() const { return directoryPath_; }
+    /// <summary>
+    /// 1 体だけのディゾルブの値を書く先（dissolveEnable〜dissolveEdgeColor の欄だけ使う。SetDissolveBlock 等で書く）。
+    /// SetDissolveOverrideEnabled(true) の間だけ効く。同じモデルの他のインスタンスには影響しない
+    /// </summary>
+    /// <returns>ディゾルブの値</returns>
+    Material& EditDissolveOverride() { return dissolveOverride_; }
+    /// <summary>1 体だけのディゾルブを効かせるか（効いている間はアウトラインの ID を書かない）</summary>
+    /// <param name="enabled">効かせるなら true</param>
+    void SetDissolveOverrideEnabled(bool enabled) { dissolveOverrideEnabled_ = enabled; }
+    /// <summary>1 体だけのディゾルブが効いているか</summary>
+    /// <returns>効いていれば true</returns>
+    bool IsDissolveOverrideEnabled() const { return dissolveOverrideEnabled_; }
+
     /// <summary>モデルを返す（部位別マテリアル（submesh ごとの Material）を個別に調整するため）</summary>
     /// <returns>モデル（無ければ nullptr）</returns>
     ModelInstance* GetModelInstance() const { return modelInstance_; }

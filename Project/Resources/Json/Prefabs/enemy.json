@@ -23,5 +23,8 @@
       0,
       0
     ]
+  },
+  "effects": {
+    "notice": "notice"
   }
 }

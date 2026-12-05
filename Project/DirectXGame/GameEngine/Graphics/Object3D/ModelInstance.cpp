@@ -257,7 +257,7 @@ void ModelInstance::FinishGPU(DirectXCore* dxCore)
 	loadState_ = LoadState::GPUReady;
 }
 
-void ModelInstance::Draw(DirectXCore* dxCore)
+void ModelInstance::Draw(DirectXCore* dxCore, const std::vector<D3D12_GPU_VIRTUAL_ADDRESS>* materialOverrides)
 {
 	// 読み込みに失敗した/空のモデルは何も描かない（以前は assert でクラッシュしていた）。
 	if (loadState_ != LoadState::GPUReady || !indexResource_ || indexBufferView_.BufferLocation == 0 || indexCount_ == 0) {
@@ -271,15 +271,16 @@ void ModelInstance::Draw(DirectXCore* dxCore)
 	cmd->IASetIndexBuffer(&indexBufferView_);
 
 	// submesh ごとに Material / テクスチャ / 法線を貼り替えて分割ドロー
-	for (const auto& sm : submeshes_) {
+	const bool useOverrides = materialOverrides && materialOverrides->size() == submeshes_.size();
+	for (size_t i = 0; i < submeshes_.size(); ++i) {
+		const RenderSubmesh& sm = submeshes_[i];
 		if (sm.indexCount == 0) {
 			continue;
 		}
 
-		// マテリアルCBuffer(root0)
-		cmd->SetGraphicsRootConstantBufferView(
-			Object3DManager::kRootMaterial, sm.materialResource->GetGPUVirtualAddress()
-		);
+		// マテリアルCBuffer(root0)。1 体だけ変えたマテリアルがあればそちら
+		cmd->SetGraphicsRootConstantBufferView(Object3DManager::kRootMaterial,
+			useOverrides ? (*materialOverrides)[i] : sm.materialResource->GetGPUVirtualAddress());
 
 		// ベースカラーSRV(root2)。空なら submesh[0] のテクスチャで埋める
 		const std::string& texPath = !sm.textureFilePath.empty() ? sm.textureFilePath : textureFilePath_;
@@ -335,7 +336,7 @@ void ModelInstance::DrawShadowPass(DirectXCore* dxCore)
 	dxCore->GetCommandList()->DrawIndexedInstanced(indexCount_, 1, 0, 0, 0);
 }
 
-void ModelInstance::DrawBloomPass(DirectXCore* dxCore, bool includeAll)
+void ModelInstance::DrawBloomPass(DirectXCore* dxCore, bool includeAll, const std::vector<D3D12_GPU_VIRTUAL_ADDRESS>* materialOverrides)
 {
 	if (loadState_ != LoadState::GPUReady || !indexResource_ || indexBufferView_.BufferLocation == 0 || indexCount_ == 0) {
 		return;
@@ -343,14 +344,17 @@ void ModelInstance::DrawBloomPass(DirectXCore* dxCore, bool includeAll)
 	auto* cmd = dxCore->GetCommandList();
 	cmd->IASetVertexBuffers(0, 1, &vertexBufferView_);
 	cmd->IASetIndexBuffer(&indexBufferView_);
-	for (const auto& sm : submeshes_) {
+	const bool useOverrides = materialOverrides && materialOverrides->size() == submeshes_.size();
+	for (size_t i = 0; i < submeshes_.size(); ++i) {
+		const RenderSubmesh& sm = submeshes_[i];
 		if (sm.indexCount == 0) {
 			continue;
 		}
 		if (!includeAll && !sm.hasEmissive) {
 			continue;
 		}
-		cmd->SetGraphicsRootConstantBufferView(Object3DManager::kBloomRootMaterial, sm.materialResource->GetGPUVirtualAddress());
+		cmd->SetGraphicsRootConstantBufferView(Object3DManager::kBloomRootMaterial,
+			useOverrides ? (*materialOverrides)[i] : sm.materialResource->GetGPUVirtualAddress());
 		const std::string& texPath = !sm.textureFilePath.empty() ? sm.textureFilePath : textureFilePath_;
 		cmd->SetGraphicsRootDescriptorTable(Object3DManager::kBloomRootBaseColor, TextureManager::GetInstance()->GetSrvHandleGPU(texPath));
 		PEPPER_COUNT("DrawCall");

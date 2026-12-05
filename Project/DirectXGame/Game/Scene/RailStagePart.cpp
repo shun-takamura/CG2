@@ -77,6 +77,7 @@ namespace {
 		if (pdef && pdef->hasMovement) {
 			params.hoverApproachSpeed = pdef->hoverApproachSpeed;
 			params.hoverHoldDuration  = pdef->hoverHoldDuration;
+			params.hoverTeleport      = pdef->hoverTeleport;
 		}
 		// 運び屋・障害物は自機の方を向かない
 		const bool billboard = (we.enemyType != "Carrier" && we.enemyType != "Obstacle");
