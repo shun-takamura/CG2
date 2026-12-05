@@ -29,7 +29,6 @@ namespace {
 	// JSON を置くフォルダ（中の *.json を全部読む。まとまりごとに 1 ファイル）
 	constexpr const char* kTuningDir = "Resources/Json/Tuning/PlayerAnim";
 	constexpr const char* kJsonExtension = ".json";
-	constexpr const char* kClipExtension = ".anim";
 	// "startAt" に書くと最後のコマで止める
 	constexpr const char* kStartAtEnd = "end";
 	// 最後のコマで止める時の時刻（ループしないクリップは長さで止まる）
@@ -130,8 +129,8 @@ void PlayerAnimPart::LoadTuning() {
 			if (clip->empty()) {
 				continue;
 			}
-			if (ClipDuration(ClipPath(*clip)) <= 0.0f) {
-				loadMessages_.push_back(std::string(kStateKeys[i]) + " のクリップ " + ClipPath(*clip) + " が無い");
+			if (ClipDuration(*clip) <= 0.0f) {
+				loadMessages_.push_back(std::string(kStateKeys[i]) + " のクリップ " + *clip + " が無い");
 				clip->clear();
 			}
 		}
@@ -148,9 +147,6 @@ void PlayerAnimPart::ReadFile(const JsonValue& root, const std::string& fileName
 	}
 	if (root.Contains("defaultFade")) {
 		defaultFade_ = static_cast<float>(root["defaultFade"].AsDouble(defaultFade_));
-	}
-	if (root.Contains("clipPrefix")) {
-		clipPrefix_ = root["clipPrefix"].AsString(clipPrefix_);
 	}
 
 	const JsonValue& states = root["states"];
@@ -201,13 +197,6 @@ void PlayerAnimPart::ReadFile(const JsonValue& root, const std::string& fileName
 	}
 }
 
-std::string PlayerAnimPart::ClipPath(const std::string& clip) const {
-	if (clip.empty() || clip.find('/') != std::string::npos) {
-		return clip;
-	}
-	return clipPrefix_ + clip + kClipExtension;
-}
-
 const std::string& PlayerAnimPart::ModeClip(const StateDef& d) const {
 	if (!d.baseClips.empty()) {
 		const PlayerAnimState base = ChooseBase();
@@ -227,7 +216,7 @@ bool PlayerAnimPart::GetStateClip(PlayerAnimState state, std::string& outPath, f
 		return false;
 	}
 	const StateDef& d = defs_[static_cast<size_t>(resolved)];
-	outPath = ClipPath(ModeClip(d));
+	outPath = ModeClip(d);
 	outSpeed = d.speed;
 	return !outPath.empty();
 }
@@ -270,7 +259,7 @@ bool PlayerAnimPart::MakeChoice(PlayerAnimState state, float elapsed, uint32_t o
 	const StateDef& d = defs_[static_cast<size_t>(resolved)];
 	// 印は fallback をたどった後の状態で作る（走りの向きが替わっても、同じ待機へ落ちるなら鳴らし直さない）
 	out.key = MakeKey(kKeyKindState, static_cast<uint64_t>(resolved), order);
-	out.clip = ClipPath(ModeClip(d));
+	out.clip = ModeClip(d);
 	out.loop = d.loop;
 	out.speed = d.speed;
 	out.fade = d.fade >= 0.0f ? d.fade : defaultFade_;
@@ -381,7 +370,7 @@ void PlayerAnimPart::Trigger(PlayerAnimState state, float startClipTime) {
 	o.order = nextOrder_++;
 	o.length = d.length > 0.0f
 		? d.length
-		: (std::max)(ClipDuration(ClipPath(ModeClip(d))) - d.startTime, 0.0f) / (std::max)(d.speed, std::numeric_limits<float>::epsilon());
+		: (std::max)(ClipDuration(ModeClip(d)) - d.startTime, 0.0f) / (std::max)(d.speed, std::numeric_limits<float>::epsilon());
 	// 途中のコマから始める時は、そこまで鳴っていたことにする（ジャスト回避の分身の続き）
 	if (startClipTime > d.startTime) {
 		o.elapsed = (startClipTime - d.startTime) / (std::max)(d.speed, std::numeric_limits<float>::epsilon());

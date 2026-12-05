@@ -59,6 +59,13 @@ Matrix4x4 Multiply(Matrix4x4 matrix1, Matrix4x4 matrix2);
 Matrix4x4 MakeIdentity4x4();
 
 /// <summary>
+/// 4x4 の全要素 0 の行列を作る。
+/// 描画用の変換行列の初期値に使うと頂点が w=0 になってクリップされ、最初の Update までは何も描かれない
+/// </summary>
+/// <returns>全要素 0 の行列</returns>
+Matrix4x4 MakeZero4x4();
+
+/// <summary>
 /// 点を行列で変換し、w で割って同次座標から戻す（w が 0 なら assert）
 /// </summary>
 /// <param name="vector3">変換する点</param>

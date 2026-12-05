@@ -93,7 +93,8 @@
       <LinkTimeCodeGeneration>
       </LinkTimeCodeGeneration>
       <AdditionalLibraryDirectories>$(ProjectDir)externals\assimp\lib\Debug;$(ProjectDir)externals\DirectStorage\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>dstorage.lib;assimp-vc143-mtd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>dstorage.lib;assimp-vc143-mtd.lib;delayimp.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <DelayLoadDLLs>dxcompiler.dll;dstorage.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <TreatLinkerWarningAsErrors>true</TreatLinkerWarningAsErrors>
       <AdditionalOptions>/ignore:4099 %(AdditionalOptions)</AdditionalOptions>
     </Link>
@@ -112,7 +113,8 @@ copy "$(ProjectDir)externals\DirectStorage\bin\x64\dstoragecore.dll" "$(TargetDi
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <TreatLinkerWarningAsErrors>true</TreatLinkerWarningAsErrors>
       <AdditionalLibraryDirectories>$(ProjectDir)externals\assimp\lib\Release;$(ProjectDir)externals\DirectStorage\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>dstorage.lib;assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>dstorage.lib;assimp-vc143-mt.lib;delayimp.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <DelayLoadDLLs>dxcompiler.dll;dstorage.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
     </Link>
     <PostBuildEvent>
       <Command>copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxcompiler.dll" "$(TargetDir)dxcompiler.dll"
@@ -133,7 +135,8 @@ python tools\Python\package_release.py</Command>
       <LinkTimeCodeGeneration>
       </LinkTimeCodeGeneration>
       <AdditionalLibraryDirectories>$(ProjectDir)externals\assimp\lib\Release;$(ProjectDir)externals\DirectStorage\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>dstorage.lib;assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>dstorage.lib;assimp-vc143-mt.lib;delayimp.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <DelayLoadDLLs>dxcompiler.dll;dstorage.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
     </Link>
     <PostBuildEvent>
       <Command>copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxcompiler.dll" "$(TargetDir)dxcompiler.dll"
@@ -671,6 +674,8 @@ copy "$(ProjectDir)externals\DirectStorage\bin\x64\dstoragecore.dll" "$(TargetDi
     <None Include="tools\Python\cook_assets.py" />
     <None Include="tools\Python\pack_assets.py" />
     <None Include="tools\Python\package_release.py" />
+    <None Include="tools\Python\collect_used_assets.py" />
+    <None Include="tools\Python\package_keep.txt" />
     <None Include="tools\Python\package_project.py" />
     <None Include="tools\Batch\package_project.bat" />
   </ItemGroup>
@@ -696,7 +701,13 @@ copy "$(ProjectDir)externals\DirectStorage\bin\x64\dstoragecore.dll" "$(TargetDi
     <Exec Command="py tools\Python\cook_assets.py" WorkingDirectory="$(ProjectDir)" />
     <!-- gdeflate_compress.exe は同一ソリューション内のサブプロジェクトが先にビルド済みの想定。
          同じ $(Configuration) の出力フォルダから拾う。 -->
+    <!-- Release は配布用に、ゲームとエンジンが使っているアセットだけを pack に入れる（一覧と外した物の報告は Generated/ へ）。
+         Debug / Development はエディタで全部を選べるよう全部入りのまま -->
+    <Exec Condition="'$(Configuration)'=='Release'" Command="py tools\Python\collect_used_assets.py" WorkingDirectory="$(ProjectDir)" />
+    <!-- 全部入りの Assets.pack は開発用にどの構成でも作る。Release は配布用の絞った pack を別の名前で作る
+         （同じ名前にすると、Release の後に Development を動かした時に足りないアセットが出る） -->
     <Exec Command="py tools\Python\pack_assets.py --gdeflate-exe ..\Generated\Output\$(Configuration)\gdeflate_compress.exe" WorkingDirectory="$(ProjectDir)" />
+    <Exec Condition="'$(Configuration)'=='Release'" Command="py tools\Python\pack_assets.py --gdeflate-exe ..\Generated\Output\$(Configuration)\gdeflate_compress.exe --only-list ..\Generated\UsedAssets.txt --output ..\Generated\Assets_Release.pack" WorkingDirectory="$(ProjectDir)" />
   </Target>
   <!--
     シェーダの事前コンパイル。Debug は .hlsl を実行時コンパイルするので不要。

@@ -141,7 +141,7 @@ public:
 private:
 	/// <summary>状態 1 つ分の設定（JSON の "states" の 1 項目）</summary>
 	struct StateDef {
-		std::string clip;                // .anim のパス（"/" を含まなければ clipPrefix + 名前 + ".anim"）。空なら fallback
+		std::string clip;                // .anim のフルパス（パッケージが拾えるよう組み立てない）。空なら fallback
 		std::string railClip;            // STG で clip の代わりに鳴らす（空なら clip）
 		std::string groundClip;          // 地上で clip の代わりに鳴らす（空なら clip）
 		// 今の土台（ChooseBase の状態）ごとに鳴らすクリップ。railClip / groundClip より先に見る（移動しながら撃つ時の脚に合わせる）
@@ -202,10 +202,6 @@ private:
 	/// <summary>選び直し、替わっていれば（force なら替わっていなくても）鳴らす</summary>
 	/// <param name="force">同じでも鳴らし直すなら true</param>
 	void Apply(bool force);
-	/// <summary>クリップのパスを作る（名前だけなら clipPrefix を付ける）</summary>
-	/// <param name="clip">JSON に書いたクリップ</param>
-	/// <returns>.anim のパス</returns>
-	std::string ClipPath(const std::string& clip) const;
 	/// <summary>今鳴らすクリップ（今の土台の baseClips → 今のモードの railClip / groundClip → clip の順に、空でない最初のもの）</summary>
 	/// <param name="d">状態の設定</param>
 	/// <returns>JSON に書いたクリップ（空なら鳴らせない）</returns>
@@ -239,7 +235,6 @@ private:
 	int meleePriority_ = 50;             // 近接の優先度
 	float runThreshold_ = 0.2f;          // 地上でこの長さ以上動いたら走り
 	float defaultFade_ = 0.15f;          // 状態に fade が無い時のフェード [秒]
-	std::string clipPrefix_ = "Resources/Models/Player/PlayerModel/PlayerModel_";
 
 	bool suspended_ = false;
 	uint64_t currentKey_ = kNoKey;       // 今鳴らしている候補の印

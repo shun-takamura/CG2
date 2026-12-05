@@ -64,40 +64,35 @@ namespace {
 	/// </summary>
 	void LoadGameSounds() {
 		auto* sm = SoundManager::GetInstance();
-		static const char* const kSE[] = {
-			"se_shot", "se_charge_shot", "se_hit", "se_explode", "se_player_damage",
-			"se_dodge", "se_just_dodge", "se_melee", "se_boss_telegraph", "se_shockwave",
-			"se_special", "se_ui_cursor", "se_ui_decide", "se_ui_cancel",
-		};
-		for (const char* name : kSE) {
-			const std::string path = std::string("Resources/Sounds/SE/") + name + ".wav";
-			if (std::filesystem::exists(path)) {
-				sm->LoadFile(name, path);
-			}
-		}
-		// 魔王魂は二次配布時にファイル名へ maoudamashii を含める決まり（クレジットは Documents/Readme.md）
-		struct Bgm { const char* name; const char* file; };
-		static const Bgm kBGM[] = {
-			{ "bgm_title", "maoudamashii-title.mp3" },
-			{ "bgm_stage", "maoudamashii-stage.mp3" },
-			{ "bgm_boss",  "maoudamashii-boss.mp3" },
-		};
-		for (const Bgm& b : kBGM) {
-			const std::string path = std::string("Resources/Sounds/BGM/") + b.file;
-			if (std::filesystem::exists(path)) {
-				sm->LoadFile(b.name, path);
-			}
-		}
-		// タイトル画面専用（クレジットは Documents/Readme.md）。HUB は bgm_title のまま
-		struct TitleSound { const char* name; const char* path; };
-		static const TitleSound kTitleSounds[] = {
+		// 鳴らす名前とファイル。パッケージが使っている音を拾えるよう、パスは組み立てずにフルパスで書く
+		struct GameSound { const char* name; const char* path; };
+		static const GameSound kSounds[] = {
+			{ "se_shot",            "Resources/Sounds/SE/se_shot.wav" },
+			{ "se_charge_shot",     "Resources/Sounds/SE/se_charge_shot.wav" },
+			{ "se_hit",             "Resources/Sounds/SE/se_hit.wav" },
+			{ "se_explode",         "Resources/Sounds/SE/se_explode.wav" },
+			{ "se_player_damage",   "Resources/Sounds/SE/se_player_damage.wav" },
+			{ "se_dodge",           "Resources/Sounds/SE/se_dodge.wav" },
+			{ "se_just_dodge",      "Resources/Sounds/SE/se_just_dodge.wav" },
+			{ "se_melee",           "Resources/Sounds/SE/se_melee.wav" },
+			{ "se_boss_telegraph",  "Resources/Sounds/SE/se_boss_telegraph.wav" },
+			{ "se_shockwave",       "Resources/Sounds/SE/se_shockwave.wav" },
+			{ "se_special",         "Resources/Sounds/SE/se_special.wav" },
+			{ "se_ui_cursor",       "Resources/Sounds/SE/se_ui_cursor.wav" },
+			{ "se_ui_decide",       "Resources/Sounds/SE/se_ui_decide.wav" },
+			{ "se_ui_cancel",       "Resources/Sounds/SE/se_ui_cancel.wav" },
+			// 魔王魂は二次配布時にファイル名へ maoudamashii を含める決まり（クレジットは Documents/Readme.md）
+			{ "bgm_title",          "Resources/Sounds/BGM/maoudamashii-title.mp3" },
+			{ "bgm_stage",          "Resources/Sounds/BGM/maoudamashii-stage.mp3" },
+			{ "bgm_boss",           "Resources/Sounds/BGM/maoudamashii-boss.mp3" },
+			// タイトル画面専用（クレジットは Documents/Readme.md）。HUB は bgm_title のまま
 			{ "bgm_title_scene",    "Resources/Sounds/TitleScene/BGM/TitleBGM.mp3" },
 			{ "se_title_open_door", "Resources/Sounds/TitleScene/SE/OpenDoor.mp3" },
 			{ "se_title_in_door",   "Resources/Sounds/TitleScene/SE/InDoor.mp3" },
 		};
-		for (const TitleSound& t : kTitleSounds) {
-			if (std::filesystem::exists(t.path)) {
-				sm->LoadFile(t.name, t.path);
+		for (const GameSound& s : kSounds) {
+			if (std::filesystem::exists(s.path)) {
+				sm->LoadFile(s.name, s.path);
 			}
 		}
 	}

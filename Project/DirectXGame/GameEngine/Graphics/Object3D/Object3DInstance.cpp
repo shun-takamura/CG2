@@ -86,7 +86,8 @@ void Object3DInstance::Update()
         // カメラ位置をGPUに送る
         cameraData_->worldPosition = camera_->GetTranslate();
     } else {
-        worldViewProjectionMatrix = worldMatrix;
+        // カメラが無いと画面に置けないので描かない（World をそのまま入れると画面の前に出る）
+        worldViewProjectionMatrix = MakeZero4x4();
     }
 
     Matrix4x4 localMatrix = modelInstance_->GetModelData().rootNode.localMatrix;
@@ -303,10 +304,10 @@ void Object3DInstance::CreateTransformationMatrixResource(DirectXCore* dxCore)
     // 書き込むためのアドレスを取得
     transformationMatrixResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixData_));
 
-    // 単位行列を書き込む
-    transformationMatrixData_->WVP = MakeIdentity4x4();
-    transformationMatrixData_->World = MakeIdentity4x4();
-    transformationMatrixData_->WorldInverseTranspose = MakeIdentity4x4();
+    // 最初の Update までは描かれないよう 0 行列を書き込む（単位行列だと画面の真ん中に大きく出る）
+    transformationMatrixData_->WVP = MakeZero4x4();
+    transformationMatrixData_->World = MakeZero4x4();
+    transformationMatrixData_->WorldInverseTranspose = MakeZero4x4();
 }
 
 void Object3DInstance::CreateCameraResource(DirectXCore* dxCore)

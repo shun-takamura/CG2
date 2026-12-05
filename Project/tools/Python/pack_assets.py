@@ -240,11 +240,20 @@ def transform_dds_to_placed_footprint(dds: bytes) -> bytes:
 # ============================================================
 # パッキング本体
 # ============================================================
+def read_only_list(list_path: Path) -> set[str]:
+    """collect_used_assets.py が書いた一覧（"Resources/..." を 1 行 1 件）を小文字で返す"""
+    lines = list_path.read_text(encoding="utf-8").splitlines()
+    return {line.strip().lower() for line in lines if line.strip()}
+
+
 def collect_entries(resources_root: Path,
-                    gdeflate_exe: Path | None = None) -> list[dict]:
+                    gdeflate_exe: Path | None = None,
+                    only: set[str] | None = None) -> list[dict]:
     """Resources/ 配下のファイルを集めて (relative_path, bytes, asset_type, ...) のリストを返す
 
     Shaders/ 配下は除外する（実行時 DXC が個別ファイルとして読むため pack に含めない）。
+
+    only を指定すると、その一覧（小文字の "Resources/..."）にあるファイルだけを入れる（Release の配布用）。
 
     gdeflate_exe を指定すると .dds の payload (DDS header の後ろ) を GDeflate 圧縮する。
     pack 上のレイアウトは [148B raw DDS header] + [GDeflate compressed payload]。
@@ -270,6 +279,9 @@ def collect_entries(resources_root: Path,
         if any(f.is_relative_to(d) for d in skip_dirs):
             continue
         rel = f.relative_to(project_root).as_posix()
+        # 一覧が渡されたら、使っていないアセットは入れない
+        if only is not None and rel.lower() not in only:
+            continue
         data = f.read_bytes()
         asset_type = asset_type_from_path(rel)
         compression = COMP_NONE
@@ -420,6 +432,8 @@ def main() -> int:
                         help="gdeflate_compress.exe のパス。指定すれば DDS payload を GDeflate 圧縮する。")
     parser.add_argument("--no-compress", action="store_true",
                         help="--gdeflate-exe が指定されていても圧縮しない（無圧縮 pack を作る）")
+    parser.add_argument("--only-list", default="",
+                        help="collect_used_assets.py の一覧。指定すればそこにあるアセットだけを入れる")
     args = parser.parse_args()
 
     resources = Path(args.resources)
@@ -444,7 +458,17 @@ def main() -> int:
     else:
         print("[pack] GDeflate 圧縮 OFF")
 
-    entries = collect_entries(resources, gdeflate_exe)
+    only: set[str] | None = None
+    if args.only_list:
+        list_path = Path(args.only_list)
+        if not list_path.exists():
+            print(f"[ERROR] 一覧が見つからない: {list_path}。collect_used_assets.py を先に実行してください。",
+                  file=sys.stderr)
+            return 1
+        only = read_only_list(list_path)
+        print(f"[pack] 一覧にあるアセットだけを入れる（{len(only)} 件、{list_path}）")
+
+    entries = collect_entries(resources, gdeflate_exe, only)
     if not entries:
         print("[ERROR] no assets to pack", file=sys.stderr)
         return 1

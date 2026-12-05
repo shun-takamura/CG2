@@ -66,6 +66,11 @@ Matrix4x4 MakeIdentity4x4()
 	return identityMatrix4x4;
 }
 
+Matrix4x4 MakeZero4x4()
+{
+	return Matrix4x4{};
+}
+
 Vector3 TransformCoordinate(const Vector3& vector3, const Matrix4x4& matrix4x4)
 {
 	Vector3 resoultVector3;

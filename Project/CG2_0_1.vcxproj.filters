@@ -1107,6 +1107,12 @@
     <None Include="tools\Python\package_release.py">
       <Filter>tools\Python</Filter>
     </None>
+    <None Include="tools\Python\collect_used_assets.py">
+      <Filter>tools\Python</Filter>
+    </None>
+    <None Include="tools\Python\package_keep.txt">
+      <Filter>tools\Python</Filter>
+    </None>
     <None Include="tools\Python\package_project.py">
       <Filter>tools\Python</Filter>
     </None>
