@@ -159,6 +159,7 @@
         0,
         0
       ],
+      "beamAnchor": 0,
       "rotate": [
         0,
         0,
@@ -262,9 +263,13 @@
       ],
       "uvFlipU": false,
       "uvFlipV": false,
+      "useBloom": false,
+      "bloomIntensity": 1,
       "useDistortion": false,
       "distortionTexturePath": "",
       "distortionStrength": 0.5,
+      "distortionStrengthAnim": false,
+      "distortionEndStrength": 0,
       "distortionUvAutoScroll": false,
       "distortionUvScrollSpeed": [
         0,
@@ -466,6 +471,7 @@
         0,
         0
       ],
+      "beamAnchor": 0,
       "rotate": [
         0,
         0,
@@ -569,9 +575,13 @@
       ],
       "uvFlipU": false,
       "uvFlipV": false,
+      "useBloom": false,
+      "bloomIntensity": 1,
       "useDistortion": false,
       "distortionTexturePath": "",
       "distortionStrength": 0.5,
+      "distortionStrengthAnim": false,
+      "distortionEndStrength": 0,
       "distortionUvAutoScroll": false,
       "distortionUvScrollSpeed": [
         0,
@@ -773,6 +783,7 @@
         0,
         0
       ],
+      "beamAnchor": 0,
       "rotate": [
         0,
         0,
@@ -797,9 +808,9 @@
         1
       ],
       "endScale": [
-        16,
-        16,
-        16
+        8,
+        8,
+        8
       ],
       "startColor": [
         0.078431367874145508,
@@ -876,9 +887,13 @@
       ],
       "uvFlipU": false,
       "uvFlipV": false,
+      "useBloom": false,
+      "bloomIntensity": 1,
       "useDistortion": false,
       "distortionTexturePath": "",
       "distortionStrength": 0.5,
+      "distortionStrengthAnim": false,
+      "distortionEndStrength": 0,
       "distortionUvAutoScroll": false,
       "distortionUvScrollSpeed": [
         0,
@@ -917,9 +932,9 @@
       },
       "dissolveEdgeEnable": true,
       "dissolveEdgeColor": [
-        0.89411753416061401,
-        0.10000002384185791,
-        1,
+        0.58687257766723633,
+        0,
+        0,
         1
       ],
       "dissolveEdgeWidth": 0.05000000074505806
@@ -935,6 +950,7 @@
         0,
         0
       ],
+      "beamAnchor": 0,
       "startTime": 0.30000001192092896,
       "duration": 0.30000001192092896,
       "burstCount": 16,
@@ -945,13 +961,13 @@
       "startColor": [
         0.99019604921340942,
         0.16503269970417023,
-        0.35918894410133362,
+        0.16503269970417023,
         1
       ],
       "endColor": [
-        0.83137255907058716,
-        0.30980393290519714,
         1,
+        0.30980396270751953,
+        0.30980396270751953,
         0
       ],
       "scaleMin": [
@@ -1001,6 +1017,21 @@
         1,
         0
       ],
+      "orbitRadiusEnable": false,
+      "orbitRadiusEnd": 0,
+      "orbitRadiusCurve": {
+        "enabled": false,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
       "convergeEnable": false,
       "convergeCurve": {
         "enabled": false,
@@ -1015,6 +1046,8 @@
           ]
         ]
       },
+      "useBloom": false,
+      "bloomIntensity": 1,
       "useDissolve": false,
       "dissolveMaskPath": "",
       "dissolveInEnable": false,
@@ -1043,6 +1076,7 @@
         0,
         0
       ],
+      "beamAnchor": 0,
       "startTime": 0.5,
       "duration": 0.30000001192092896,
       "burstCount": 16,
@@ -1053,13 +1087,13 @@
       "startColor": [
         0.99019604921340942,
         0.16503269970417023,
-        0.35918894410133362,
+        0.16503269970417023,
         1
       ],
       "endColor": [
-        0.83137255907058716,
-        0.30980393290519714,
         1,
+        0.30980396270751953,
+        0.30980396270751953,
         0
       ],
       "scaleMin": [
@@ -1109,6 +1143,21 @@
         1,
         0
       ],
+      "orbitRadiusEnable": false,
+      "orbitRadiusEnd": 0,
+      "orbitRadiusCurve": {
+        "enabled": false,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
       "convergeEnable": false,
       "convergeCurve": {
         "enabled": false,
@@ -1123,6 +1172,8 @@
           ]
         ]
       },
+      "useBloom": false,
+      "bloomIntensity": 1,
       "useDissolve": false,
       "dissolveMaskPath": "",
       "dissolveInEnable": false,
@@ -1151,6 +1202,7 @@
         0,
         0
       ],
+      "beamAnchor": 0,
       "startTime": 0.30000001192092896,
       "duration": 0.30000001192092896,
       "burstCount": 16,
@@ -1217,6 +1269,21 @@
         1,
         0
       ],
+      "orbitRadiusEnable": false,
+      "orbitRadiusEnd": 0,
+      "orbitRadiusCurve": {
+        "enabled": false,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
       "convergeEnable": false,
       "convergeCurve": {
         "enabled": false,
@@ -1231,6 +1298,8 @@
           ]
         ]
       },
+      "useBloom": false,
+      "bloomIntensity": 1,
       "useDissolve": false,
       "dissolveMaskPath": "",
       "dissolveInEnable": false,
@@ -1252,5 +1321,6 @@
     }
   ],
   "lights": [],
-  "sounds": []
+  "sounds": [],
+  "ribbons": []
 }

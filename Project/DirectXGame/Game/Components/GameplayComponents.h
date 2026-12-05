@@ -18,6 +18,16 @@
 class IImGuiEditable;
 
 /// <summary>
+/// 敵の部品の動きの状態（27_EnemyModels.md）。コマンド・敵の攻撃の Part が書き、EnemyRigPart が読んで部品を動かす
+/// </summary>
+struct EnemyRigState {
+	float openTarget = 0.0f; // Rusher の口の開きの目標（0 = 閉じる / 1 = 開く）。ChargeRushCommand が書く
+	float open = 0.0f;       // 今の口の開き（EnemyRigPart が目標へ寄せる）
+	bool  armored = false;   // 外殻に守られている（貫通しない自機の弾はコアに当たっても弾かれる）
+	float heldBall = 1.0f;   // CreateBall が抱えている球の大きさの割合（0 = 投げた直後 / 1 = 抱えている）
+};
+
+/// <summary>
 /// エンティティ（IImGuiEditable）に紐づくゲームプレイ用コンポーネント群。
 /// エンジンの IImGuiEditable から切り離し、ゲーム側で Gameplay::Of(entity) を介して保持する。
 /// アクセサ名は旧 IImGuiEditable と同一にして、呼び出し側の移行を受け手の差し替えだけで済ませる。
@@ -167,6 +177,14 @@ public:
 	/// <param name="value">設定する値</param>
 	void SetWeaponParams(const WeaponParams& value) { weaponParams_ = value; }
 
+	//==================== 敵の部品の状態 ====================
+	/// <summary>敵の部品の動きの状態を返す</summary>
+	/// <returns>状態</returns>
+	const EnemyRigState& GetRigState() const { return rigState_; }
+	/// <summary>敵の部品の動きの状態を返す（書き換え用）</summary>
+	/// <returns>状態</returns>
+	EnemyRigState& GetRigState() { return rigState_; }
+
 	//==================== AttackPower ====================
 	/// <summary>基礎攻撃力を持つか</summary>
 	/// <returns>持つなら true</returns>
@@ -248,6 +266,7 @@ private:
 	ChargeParams chargeParams_{};
 	PrecisionParams precisionParams_{};
 	WeaponParams weaponParams_{};
+	EnemyRigState rigState_{};
 	bool hasAttackPower_ = false;
 	int  attackPower_ = 0;
 	int  scoreValue_ = 10; // 撃破スコア（Enemy/Boss プレハブで使用、Prefab から上書き）

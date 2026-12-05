@@ -1,0 +1,51 @@
+{
+  "_comment": "敵に付く部品（27_EnemyModels.md）。位置はコアの中心からの右・上・前 [m]、角度は前が上へ向く方が負 [rad]",
+  "turret": {
+    "prefab": "turret",
+    "bodyPrefab": "turret_body",
+    "bodyScale": 2.5999999046325684,
+    "coreHeight": 2.2999999523162842,
+    "snapDistance": 40
+  },
+  "rusher": {
+    "prefab": "rusher",
+    "skullPrefab": "rusher_skull",
+    "jawPrefab": "rusher_jaw",
+    "skullScale": 4.0199999809265137,
+    "jawScale": 3,
+    "skullHinge": [
+      0,
+      -0.44999998807907104,
+      -1.2599999904632568
+    ],
+    "jawHinge": [
+      0,
+      -0.55000001192092896,
+      -1.3500000238418579
+    ],
+    "skullClosedPitch": 0,
+    "skullOpenPitch": -0.69999998807907104,
+    "jawClosedPitch": -0.5,
+    "jawOpenPitch": -0.34999999403953552,
+    "openSmoothTime": 0.11999999731779099,
+    "armoredBelow": 0.5,
+    "shellCenter": [
+      0,
+      0,
+      0.20000000298023224
+    ],
+    "shellRadius": 1.8999999761581421
+  },
+  "createBall": {
+    "prefab": "createball",
+    "ballPrefab": "createball_ball",
+    "ballOffset": [
+      0,
+      -0.10000000149011612,
+      1.5
+    ],
+    "ballScale": 1.1000000238418579,
+    "regrowTime": 1.2000000476837158,
+    "spinSpeed": 1.5
+  }
+}

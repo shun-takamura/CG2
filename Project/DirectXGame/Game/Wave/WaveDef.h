@@ -9,7 +9,7 @@
 /// カメラ進行度 t（正規化 0〜1）をトリガーに敵をスポーン/退避させる。
 /// </summary>
 struct WaveEntry {
-	std::string enemyType;        // "Drone" / "Carrier" / "Rusher" など
+	std::string enemyType;        // "Drone" / "Carrier" / "Rusher" / "Turret" / "CreateBall" など
 	std::string prefab;           // PrefabManager に登録された名前
 	float       triggerSec = 0.0f; // 出現秒（ステージ開始からの経過秒）
 	float       retreatSec = -1.0f;// 退避秒（-1 = なし、突進型など消滅で終わるタイプ）

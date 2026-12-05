@@ -24,6 +24,7 @@ namespace CollisionMatrix {
 		case EntityTag::EnemyAttack:
 		case EntityTag::Boss:
 		case EntityTag::Terrain:
+		case EntityTag::EnemyGuard:
 			return true;
 		default:
 			return false;
@@ -45,6 +46,11 @@ namespace CollisionMatrix {
 		// 順序非依存にするため、低いほうを first にする
 		if (static_cast<int>(a) > static_cast<int>(b)) {
 			EntityTag tmp = a; a = b; b = tmp;
+		}
+
+		// 敵の外殻は自機の弾・近接だけに当たる（敵・地形・自機の体とは判定しない）
+		if (b == EntityTag::EnemyGuard) {
+			return a == EntityTag::PlayerBullet || a == EntityTag::PlayerMelee;
 		}
 
 		// --- 明示的にスキップするペア ---

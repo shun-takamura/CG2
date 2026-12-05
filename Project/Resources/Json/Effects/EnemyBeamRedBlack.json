@@ -1,0 +1,4962 @@
+{
+  "name": "EnemyBeamRedBlack",
+  "totalDuration": 1.0,
+  "loop": true,
+  "primitives": [
+    {
+      "displayName": "Muzzle Glow",
+      "meshType": 0,
+      "texturePath": "Resources/Textures/circle.dds",
+      "billboardMode": "Full",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "startTime": 0.0,
+      "lifetime": 1.0,
+      "startScale": [
+        2.2,
+        2.2,
+        1.0
+      ],
+      "endScale": [
+        2.2,
+        2.2,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.04,
+        0.02,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.04,
+        0.02,
+        1.0
+      ],
+      "useBloom": true,
+      "bloomIntensity": 0.6
+    },
+    {
+      "displayName": "Bolt Dark 0-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.0,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 0-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.05,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 0-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.5,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 0-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.55,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 1-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        12.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.37,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 1-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        12.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.42,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 1-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        12.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.87,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 1-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        12.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.92,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 2-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        24.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.74,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 2-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        24.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.79,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 2-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        24.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.24,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 2-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        24.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.29,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 3-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        36.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.11,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 3-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        36.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.16,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 3-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        36.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.61,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 3-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        36.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.66,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 4-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        48.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.48,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 4-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        48.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.53,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 4-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        48.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.98,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 4-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        48.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.03,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 5-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        60.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.85,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 5-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        60.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.9,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 5-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        60.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.35,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 5-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        60.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.4,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 6-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        72.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.22,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 6-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        72.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.27,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 6-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        72.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.72,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 6-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        72.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.77,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 7-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        84.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.59,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 7-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        84.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.64,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 7-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        84.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.09,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 7-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        84.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.14,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 8-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        96.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.96,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 8-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        96.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.01,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 8-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        96.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.46,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 8-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        96.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.51,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 9-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        108.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.33,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 9-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        108.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.38,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 9-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        108.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.83,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 9-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        108.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.88,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 10-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        120.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.7,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 10-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        120.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.75,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 10-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        120.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.2,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 10-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        120.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.25,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 11-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        132.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.07,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 11-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        132.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.12,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 11-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        132.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.57,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 11-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        132.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.62,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 12-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        144.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.44,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 12-0",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        144.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.49,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Dark 12-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 1,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.35,
+          "endWidth": 0.35,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        144.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.94,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.95
+      ],
+      "endColor": [
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    },
+    {
+      "displayName": "Bolt Red 12-1",
+      "meshType": 7,
+      "texturePath": "",
+      "billboardMode": "None",
+      "blendMode": 2,
+      "beamAnchor": 0,
+      "lightningParams": {
+        "startPos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endPos": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "generations": 4,
+        "maxOffsetRatio": 0.22,
+        "randomSeed": 0,
+        "branchProbability": 0.0,
+        "branchLengthScale": 0.06,
+        "branchMaxAngle": 0.9,
+        "branchWidthScale": 0.6,
+        "branchColorScale": 0.7,
+        "appearance": {
+          "startWidth": 0.18,
+          "endWidth": 0.18,
+          "planeCount": 2,
+          "fadeStartLength": 0.5,
+          "fadeEndLength": 0.5,
+          "startColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "endColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uvWrapByLength": false,
+          "uvTilesPerUnit": 1.0
+        }
+      },
+      "offset": [
+        0.0,
+        0.0,
+        144.0
+      ],
+      "rotate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "randomRotateOnSpawn": true,
+      "randomRotateRange": [
+        0.0,
+        0.0,
+        3.14159
+      ],
+      "startTime": 0.99,
+      "lifetime": 0.1,
+      "startScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "endScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startColor": [
+        1.0,
+        0.06,
+        0.03,
+        1.0
+      ],
+      "endColor": [
+        1.0,
+        0.06,
+        0.03,
+        0.0
+      ],
+      "useBloom": false,
+      "bloomIntensity": 0.0
+    }
+  ],
+  "particles": [],
+  "lights": [],
+  "sounds": [],
+  "ribbons": [
+    {
+      "displayName": "Red Haze",
+      "mode": 1,
+      "lifetime": 0.0,
+      "lengthScale": 1.0,
+      "defaultLength": 250.0,
+      "beamSegments": 32,
+      "extendTime": 0.05,
+      "releaseTime": 0.2,
+      "wobbleAmplitude": 0.15,
+      "wobbleFrequency": 45.0,
+      "wobbleWaveLength": 5.0,
+      "startWidth": 4.5,
+      "endWidth": 4.5,
+      "startColor": [
+        1.0,
+        0.03,
+        0.02,
+        0.35
+      ],
+      "endColor": [
+        0.8,
+        0.0,
+        0.02,
+        0.0
+      ],
+      "colorKeys": [
+        {
+          "location": 0.9,
+          "color": [
+            1.0,
+            0.03,
+            0.02,
+            0.25
+          ]
+        }
+      ],
+      "coreWhiteness": 0.0,
+      "edgeAlpha": 0.0,
+      "blendMode": 2,
+      "useBloom": false,
+      "bloomIntensity": 0.0,
+      "flareLength": 2.0,
+      "flareStartScale": 0.05,
+      "segmentPower": 2.0
+    },
+    {
+      "displayName": "Red Glow",
+      "mode": 1,
+      "lifetime": 0.0,
+      "lengthScale": 1.0,
+      "defaultLength": 250.0,
+      "beamSegments": 32,
+      "extendTime": 0.05,
+      "releaseTime": 0.2,
+      "wobbleAmplitude": 0.15,
+      "wobbleFrequency": 45.0,
+      "wobbleWaveLength": 5.0,
+      "startWidth": 2.4,
+      "endWidth": 2.4,
+      "startColor": [
+        1.0,
+        0.04,
+        0.02,
+        0.9
+      ],
+      "endColor": [
+        0.8,
+        0.0,
+        0.02,
+        0.0
+      ],
+      "colorKeys": [
+        {
+          "location": 0.9,
+          "color": [
+            1.0,
+            0.04,
+            0.02,
+            0.7
+          ]
+        }
+      ],
+      "coreWhiteness": 0.0,
+      "edgeAlpha": 0.0,
+      "blendMode": 2,
+      "useBloom": false,
+      "bloomIntensity": 0.0,
+      "flareLength": 2.0,
+      "flareStartScale": 0.05,
+      "segmentPower": 2.0
+    },
+    {
+      "displayName": "Black Core",
+      "mode": 1,
+      "lifetime": 0.0,
+      "lengthScale": 1.0,
+      "defaultLength": 250.0,
+      "beamSegments": 32,
+      "extendTime": 0.05,
+      "releaseTime": 0.2,
+      "wobbleAmplitude": 0.1,
+      "wobbleFrequency": 45.0,
+      "wobbleWaveLength": 5.0,
+      "startWidth": 1.2,
+      "endWidth": 1.2,
+      "startColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "endColor": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "colorKeys": [
+        {
+          "location": 0.9,
+          "color": [
+            0.0,
+            0.0,
+            0.0,
+            0.95
+          ]
+        }
+      ],
+      "coreWhiteness": 0.0,
+      "edgeAlpha": 0.85,
+      "blendMode": 1,
+      "useBloom": false,
+      "bloomIntensity": 0.0,
+      "flareLength": 2.0,
+      "flareStartScale": 0.05,
+      "segmentPower": 2.0
+    },
+    {
+      "displayName": "Crimson Filament",
+      "mode": 1,
+      "lifetime": 0.0,
+      "lengthScale": 1.0,
+      "defaultLength": 250.0,
+      "beamSegments": 32,
+      "extendTime": 0.05,
+      "releaseTime": 0.2,
+      "wobbleAmplitude": 0.12,
+      "wobbleFrequency": 45.0,
+      "wobbleWaveLength": 5.0,
+      "startWidth": 0.16,
+      "endWidth": 0.16,
+      "startColor": [
+        0.7,
+        0.02,
+        0.02,
+        0.9
+      ],
+      "endColor": [
+        0.6,
+        0.0,
+        0.02,
+        0.0
+      ],
+      "colorKeys": [
+        {
+          "location": 0.9,
+          "color": [
+            0.9,
+            0.03,
+            0.03,
+            0.7
+          ]
+        }
+      ],
+      "coreWhiteness": 0.0,
+      "edgeAlpha": 0.3,
+      "blendMode": 2,
+      "useBloom": false,
+      "bloomIntensity": 0.0,
+      "flareLength": 2.0,
+      "flareStartScale": 0.05,
+      "segmentPower": 2.0
+    }
+  ]
+}

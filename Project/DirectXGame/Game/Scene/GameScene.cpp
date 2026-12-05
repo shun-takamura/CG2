@@ -306,6 +306,9 @@ IImGuiEditable* GameScene::InstantiatePrefab(const std::string& prefabName, cons
 			cp.childLifetimeSec  = def->carrierChildLifetimeSec;
 			cp.childWanderRadius = def->carrierChildWanderRadius;
 			cp.childMoveSpeed    = def->carrierChildMoveSpeed;
+			cp.childSpawnDrop    = def->carrierChildSpawnDrop;
+			cp.childDropDistance = def->carrierChildDropDistance;
+			cp.childDropTime     = def->carrierChildDropTime;
 			Gameplay::Of(e).SetCarrierParams(cp);
 		}
 		if (def->hasMovement) {
@@ -391,6 +394,9 @@ IImGuiEditable* GameScene::InstantiatePrefab(const std::string& prefabName, cons
 		Gameplay::Of(back).SetPrefabName(prefabName);
 		back->SetScale(def->defaultScale);
 		back->SetRotate(def->defaultRotate);
+		if (def->hasLook) {
+			PrefabManager::ApplyLook(back, def->look);
+		}
 		if (def->hasCollider) {
 			applyCollider(Gameplay::Of(back).GetCollider());
 		}
@@ -409,6 +415,9 @@ IImGuiEditable* GameScene::InstantiatePrefab(const std::string& prefabName, cons
 		Gameplay::Of(back).SetPrefabName(prefabName);
 		back->SetScale(def->defaultScale);
 		back->SetRotate(def->defaultRotate);
+		if (def->hasLook) {
+			PrefabManager::ApplyLook(back, def->look);
+		}
 		if (def->hasCollider) {
 			applyCollider(Gameplay::Of(back).GetCollider());
 		}
@@ -1023,7 +1032,7 @@ void GameScene::SpawnPlayerBullet(const Vector3& pos, const Vector3& direction,
 				return;
 			}
 			const EntityTag tag = Gameplay::Of(other).GetTag();
-			if (tag != EntityTag::Enemy && tag != EntityTag::Boss) {
+			if (tag != EntityTag::Enemy && tag != EntityTag::Boss && tag != EntityTag::EnemyGuard) {
 				return;
 			}
 			BulletRuntime* b = FindBullet(spawned);
@@ -1034,6 +1043,23 @@ void GameScene::SpawnPlayerBullet(const Vector3& pos, const Vector3& direction,
 			Vector3 hitPos{ 0.0f, 0.0f, 0.0f };
 			if (const Vector3* t = spawned->GetEditableTranslate()) {
 				hitPos = *t;
+			}
+
+			// 外殻（Rusher の頭骨）と、外殻に守られているコア：貫通しない弾は弾かれて消える（ダメージなし。27 番 §5）。
+			// 貫通弾は外殻を素通りしてコアへ入る（コアの装甲も無視する）
+			if (tag == EntityTag::EnemyGuard || Gameplay::Of(other).GetRigState().armored) {
+				if (b->penetrate) {
+					if (tag == EntityTag::EnemyGuard) {
+						return;
+					}
+				} else {
+					if (!b->hasHit) {
+						b->hasHit = true;
+						b->remainingLifetime = -1.0f;
+						PlayGuardEffect(other, hitPos);
+					}
+					return;
+				}
 			}
 			HP& hp = Gameplay::Of(other).GetHP();
 
@@ -1192,13 +1218,25 @@ void GameScene::SpawnPlayerMelee(IImGuiEditable* owner,
 			return;
 		}
 		const EntityTag tag = Gameplay::Of(other).GetTag();
-		if (tag != EntityTag::Enemy && tag != EntityTag::Boss) {
+		if (tag != EntityTag::Enemy && tag != EntityTag::Boss && tag != EntityTag::EnemyGuard) {
 			return;
 		}
 
 		for (auto& m : melees_) {
 			if (m.primitive != spawned) {
 				continue;
+			}
+			// 外殻だけに当たった：弾かれた火花だけ出す（1 回の判定で 1 回）。コアまで届けばコアの判定でダメージが入る（27 番 §5）
+			if (tag == EntityTag::EnemyGuard) {
+				if (!m.guardSparked) {
+					m.guardSparked = true;
+					Vector3 sparkPos{ 0.0f, 0.0f, 0.0f };
+					if (const Vector3* t = spawned->GetEditableTranslate()) {
+						sparkPos = *t;
+					}
+					PlayGuardEffect(other, sparkPos);
+				}
+				break;
 			}
 			IImGuiEditable* root = Gameplay::DamageRootOf(other);
 			// 多段の上限（同じ相手に maxHits 回当てたら、この判定ではもう当てない）
@@ -1318,6 +1356,26 @@ void GameScene::PlayHitEffects(IImGuiEditable* attacker, IImGuiEditable* target,
 		const std::string hurt = Gameplay::Of(target).FindEffect("hurt");
 		if (!hurt.empty()) {
 			em->Play(hurt, pos);
+		}
+	}
+}
+
+void GameScene::PlayGuardEffect(IImGuiEditable* guard, const Vector3& pos) {
+	// 弾いた側（外殻・コア）のプレハブの "guard" スロット。無ければ共通の火花
+	std::string effect = guard ? Gameplay::Of(guard).FindEffect("guard") : std::string();
+	if (effect.empty()) {
+		effect = kDefaultGuardEffect;
+	}
+	if (auto* em = EffectManager::GetInstance()) {
+		em->Play(effect, pos);
+	}
+	SoundManager::GetInstance()->Play2DSound("se_hit");
+}
+
+void GameScene::ForEachPlayerMelee(const std::function<void(PrimitiveInstance* melee)>& fn) const {
+	for (const MeleeRuntime& m : melees_) {
+		if (m.primitive && m.remainingLifetime > 0.0f) {
+			fn(m.primitive);
 		}
 	}
 }

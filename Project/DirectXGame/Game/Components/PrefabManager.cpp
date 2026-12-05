@@ -4,6 +4,9 @@
 #include "Json/JsonVector.h"
 #include "Json/JsonParser.h"
 #include "Json/JsonWriter.h"
+#include "IImGuiEditable.h"
+#include "Object3DInstance.h"
+#include "AnimatedObject3DInstance.h"
 #include "Log.h"
 
 #include <filesystem>
@@ -256,6 +259,72 @@ const PrefabDef* PrefabManager::Find(const std::string& name) const {
 	return nullptr;
 }
 
+PrefabDef* PrefabManager::FindMutable(const std::string& name) {
+	for (auto& p : prefabs_) {
+		if (p.name == name) {
+			return &p;
+		}
+	}
+	return nullptr;
+}
+
+namespace {
+	/// <summary>質感を JSON にする</summary>
+	/// <param name="look">質感</param>
+	/// <returns>"look" の中身</returns>
+	JsonValue LookToJson(const PrefabLook& look) {
+		JsonValue o = JsonValue::MakeObject();
+		o["environmentCoefficient"] = static_cast<double>(look.environmentCoefficient);
+		o["overrideMaterial"]       = look.overrideMaterial;
+		o["metallic"]               = static_cast<double>(look.metallic);
+		o["roughness"]              = static_cast<double>(look.roughness);
+		o["colorScale"]             = MakeVector3(look.colorScale);
+		return o;
+	}
+
+	/// <summary>JSON から質感を読む（無い項目は今の値のまま）</summary>
+	/// <param name="o">"look" の中身</param>
+	/// <param name="look">読んだ結果の書き込み先</param>
+	void LookFromJson(const JsonValue& o, PrefabLook& look) {
+		look.environmentCoefficient = static_cast<float>(o["environmentCoefficient"].AsDouble(look.environmentCoefficient));
+		look.overrideMaterial       = o["overrideMaterial"].AsBool(look.overrideMaterial);
+		look.metallic               = static_cast<float>(o["metallic"].AsDouble(look.metallic));
+		look.roughness              = static_cast<float>(o["roughness"].AsDouble(look.roughness));
+		look.colorScale             = ReadVector3(o["colorScale"], look.colorScale);
+	}
+}
+
+bool PrefabManager::SaveLook(const std::string& name, const PrefabLook& look) {
+	const std::string filePath = std::string(GetPrefabDir()) + "/" + name + ".json";
+	auto result = JsonParser::ParseFile(filePath);
+	if (!result.success || !result.value.IsObject()) {
+		Log(std::string("[PrefabManager] SaveLook: cannot read ") + filePath + "\n");
+		return false;
+	}
+	JsonValue root = std::move(result.value);
+	root["look"] = LookToJson(look);
+	return JsonWriter::WriteFile(filePath, root, { true, kJsonIndentWidth });
+}
+
+void PrefabManager::ApplyLook(IImGuiEditable* e, const PrefabLook& look) {
+	if (auto* obj = dynamic_cast<Object3DInstance*>(e)) {
+		obj->SetEnvironmentCoefficient(look.environmentCoefficient);
+		if (look.overrideMaterial) {
+			obj->SetMetallic(look.metallic);
+			obj->SetRoughness(look.roughness);
+		}
+		const Vector4 c = obj->GetMaterialColor();
+		obj->SetMaterialColor({ look.colorScale.x, look.colorScale.y, look.colorScale.z, c.w });
+	} else if (auto* anim = dynamic_cast<AnimatedObject3DInstance*>(e)) {
+		anim->SetEnvironmentCoefficient(look.environmentCoefficient);
+		if (look.overrideMaterial) {
+			anim->SetMetallicRoughness(look.metallic, look.roughness);
+		}
+		const Vector4 c = anim->GetMaterialColor();
+		anim->SetMaterialColor({ look.colorScale.x, look.colorScale.y, look.colorScale.z, c.w });
+	}
+}
+
 bool PrefabManager::LoadFile(const std::string& filePath, PrefabDef& out) const {
 	auto result = JsonParser::ParseFile(filePath);
 	if (!result.success) {
@@ -279,6 +348,13 @@ bool PrefabManager::LoadFile(const std::string& filePath, PrefabDef& out) const 
 
 	out.modelDir = root["model"]["dir"].AsString();
 	out.modelFile = root["model"]["file"].AsString();
+
+	// 質感の上書き（27_EnemyModels.md §10）
+	const JsonValue& lookJ = root["look"];
+	if (lookJ.IsObject()) {
+		out.hasLook = true;
+		LookFromJson(lookJ, out.look);
+	}
 	out.tag = TagFromName(root["tag"].AsString());
 
 	out.defaultScale = ReadVector3(root["defaults"]["scale"], { 1,1,1 });
@@ -424,6 +500,9 @@ bool PrefabManager::LoadFile(const std::string& filePath, PrefabDef& out) const 
 		out.carrierChildLifetimeSec  = static_cast<float>(caJ["childLifetimeSec"].AsDouble(out.carrierChildLifetimeSec));
 		out.carrierChildWanderRadius = static_cast<float>(caJ["childWanderRadius"].AsDouble(out.carrierChildWanderRadius));
 		out.carrierChildMoveSpeed    = static_cast<float>(caJ["childMoveSpeed"].AsDouble(out.carrierChildMoveSpeed));
+		out.carrierChildSpawnDrop    = static_cast<float>(caJ["childSpawnDrop"].AsDouble(out.carrierChildSpawnDrop));
+		out.carrierChildDropDistance = static_cast<float>(caJ["childDropDistance"].AsDouble(out.carrierChildDropDistance));
+		out.carrierChildDropTime     = static_cast<float>(caJ["childDropTime"].AsDouble(out.carrierChildDropTime));
 	}
 
 	// Charge（プレイヤープレハブ用のチャージ時間 + 連射間隔）
@@ -495,6 +574,9 @@ bool PrefabManager::Save(const PrefabDef& def, const std::string& filePath) {
 	modelObj["file"] = def.modelFile;
 	modelObj["animated"] = (def.kind == PrefabKind::Animated);
 	root["model"] = std::move(modelObj);
+	if (def.hasLook) {
+		root["look"] = LookToJson(def.look);
+	}
 
 	root["tag"] = std::string(GetTagName(def.tag));
 
@@ -618,6 +700,9 @@ bool PrefabManager::Save(const PrefabDef& def, const std::string& filePath) {
 		caObj["childLifetimeSec"]  = static_cast<double>(def.carrierChildLifetimeSec);
 		caObj["childWanderRadius"] = static_cast<double>(def.carrierChildWanderRadius);
 		caObj["childMoveSpeed"]    = static_cast<double>(def.carrierChildMoveSpeed);
+		caObj["childSpawnDrop"]    = static_cast<double>(def.carrierChildSpawnDrop);
+		caObj["childDropDistance"] = static_cast<double>(def.carrierChildDropDistance);
+		caObj["childDropTime"]     = static_cast<double>(def.carrierChildDropTime);
 		root["carrier"] = std::move(caObj);
 	}
 

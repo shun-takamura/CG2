@@ -1,0 +1,57 @@
+{
+  "name": "EnemyBeamTelegraph",
+  "totalDuration": 1.0,
+  "loop": true,
+  "primitives": [],
+  "particles": [],
+  "lights": [],
+  "sounds": [],
+  "ribbons": [
+    {
+      "displayName": "Line",
+      "mode": 1,
+      "lifetime": 0.0,
+      "lengthScale": 1.0,
+      "defaultLength": 250.0,
+      "beamSegments": 32,
+      "extendTime": 0.12,
+      "releaseTime": 0.2,
+      "wobbleAmplitude": 0.0,
+      "wobbleFrequency": 45.0,
+      "wobbleWaveLength": 5.0,
+      "startWidth": 0.09,
+      "endWidth": 0.09,
+      "startColor": [
+        1.0,
+        0.1,
+        0.1,
+        0.9
+      ],
+      "endColor": [
+        1.0,
+        0.1,
+        0.1,
+        0.0
+      ],
+      "colorKeys": [
+        {
+          "location": 0.9,
+          "color": [
+            1.0,
+            0.1,
+            0.1,
+            0.7
+          ]
+        }
+      ],
+      "coreWhiteness": 0.3,
+      "edgeAlpha": 0.5,
+      "blendMode": 2,
+      "useBloom": true,
+      "bloomIntensity": 1.2,
+      "flareLength": 2.0,
+      "flareStartScale": 0.05,
+      "segmentPower": 2.0
+    }
+  ]
+}

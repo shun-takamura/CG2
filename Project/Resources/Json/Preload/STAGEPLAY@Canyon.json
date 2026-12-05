@@ -14,6 +14,14 @@
     {
       "path": "Resources/Models/Enemy/enemy.dds",
       "linear": false
+    },
+    {
+      "path": "Resources/Models/Enemy/Core/Export/EnemyCore_BaseColor.dds",
+      "linear": false
+    },
+    {
+      "path": "Resources/Models/Enemy/Core/Export/EnemyCore_NormalMap.dds",
+      "linear": true
     }
   ],
   "models": [
@@ -72,6 +80,10 @@
     {
       "dir": "Resources/Models/CanyonRocks",
       "file": "CanyonSpireLow.mesh"
+    },
+    {
+      "dir": "Resources/Models/Enemy/Core/Export",
+      "file": "EnemyCore.mesh"
     }
   ],
   "animatedModels": [],

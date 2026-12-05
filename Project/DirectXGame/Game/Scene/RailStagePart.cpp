@@ -1080,8 +1080,13 @@ void RailStagePart::DrawWaveEditorUI(bool& changed) {
 			we.prefab = prefabBuf;
 		}
 
-		const char* kEnemyTypes[] = { "Drone", "Carrier", "Rusher" };
-		int etIdx = (we.enemyType == "Carrier") ? 1 : (we.enemyType == "Rusher") ? 2 : 0;
+		const char* kEnemyTypes[] = { "Drone", "Carrier", "Rusher", "Turret", "CreateBall" };
+		int etIdx = 0;
+		for (int i = 0; i < IM_ARRAYSIZE(kEnemyTypes); ++i) {
+			if (we.enemyType == kEnemyTypes[i]) {
+				etIdx = i;
+			}
+		}
 		if (ImGui::Combo("Enemy Type (攻撃ロール)", &etIdx, kEnemyTypes, IM_ARRAYSIZE(kEnemyTypes))) {
 			we.enemyType = kEnemyTypes[etIdx];
 		}

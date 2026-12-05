@@ -11,8 +11,8 @@
 
 /// <summary>
 /// 運び屋（Carrier）用：一定間隔で子敵を生成する。
-/// 子敵は運び屋の位置から出現し、徘徊→寿命到達で退避するコマンド列が割り当てられる。
-/// 子敵の寿命・徘徊半径・移動速度は親運び屋の CarrierParams から取得する。
+/// 子敵は運び屋の真下（脚の先）から出現してまず真下へ降り、徘徊→寿命到達で退避するコマンド列が割り当てられる（27 番 §3）。
+/// 子敵の寿命・徘徊半径・移動速度・出す高さ・降り方は親運び屋の CarrierParams から取得する。
 /// </summary>
 class SpawnDroneCommand : public IEnemyCommand {
 public:
@@ -24,7 +24,7 @@ public:
 		spawnCount_ = 0;
 	}
 
-	/// <summary>出現間隔ごとに運び屋の位置へ子敵を出し、徘徊→退避のコントローラを付けてシーンに登録する（上限まで）</summary>
+	/// <summary>出現間隔ごとに運び屋の真下へ子敵を出し、降りる→徘徊→退避のコントローラを付けてシーンに登録する（上限まで）</summary>
 	/// <param name="dt">経過時間 [秒]</param>
 	/// <param name="entity">運び屋</param>
 	/// <param name="ctx">敵の入力（子のプレハブ・間隔・上限）と結果の書き込み先</param>
@@ -42,11 +42,26 @@ public:
 		}
 		timer_ -= ctx.spawnIntervalSec;
 
-		// 運び屋の現在位置にスポーン
+		// CarrierParams から子のパラメータを取得（運び屋 = entity）
+		float lifetime = kDefaultChildLifetime, radius = kDefaultChildWanderRadius, speed = kDefaultChildMoveSpeed;
+		CarrierChildDrop drop{};
+		if (entity) {
+			const CarrierParams& cp = Gameplay::Of(entity).GetCarrierParams();
+			if (cp.enabled) {
+				lifetime = cp.childLifetimeSec;
+				radius   = cp.childWanderRadius;
+				speed    = cp.childMoveSpeed;
+				drop.spawnDrop = cp.childSpawnDrop;
+				drop.distance  = cp.childDropDistance;
+				drop.time      = cp.childDropTime;
+			}
+		}
+
+		// 運び屋の真下（脚の先）にスポーン
 		Vector3 spawnPos{ 0.0f, 0.0f, 0.0f };
 		if (entity) {
 			if (const Vector3* p = entity->GetEditableTranslate()) {
-				spawnPos = *p;
+				spawnPos = { p->x, p->y - drop.spawnDrop, p->z };
 			}
 		}
 		IImGuiEditable* child = ctx.scene->SpawnEnemyAt(ctx.childPrefab, spawnPos);
@@ -55,23 +70,12 @@ public:
 		}
 		spawnCount_++;
 
-		// CarrierParams から子のパラメータを取得（運び屋 = entity）
-		float lifetime = kDefaultChildLifetime, radius = kDefaultChildWanderRadius, speed = kDefaultChildMoveSpeed;
-		if (entity) {
-			const CarrierParams& cp = Gameplay::Of(entity).GetCarrierParams();
-			if (cp.enabled) {
-				lifetime = cp.childLifetimeSec;
-				radius   = cp.childWanderRadius;
-				speed    = cp.childMoveSpeed;
-			}
-		}
-
 		// 子敵専用 EnemyController を作成し、Wander → Retreat のコマンド列を割り当てる
 		EnemyWaveParams params;
 		params.triggerSec       = ctx.stageTimeSec;     // 子の出現時刻 = 親の現在秒
 		params.shootIntervalSec = ctx.shootIntervalSec; // 親の射撃間隔をそのまま継承
 		std::vector<std::unique_ptr<IEnemyCommand>> cmds;
-		cmds.push_back(std::make_unique<WanderInScreenCommand>(entity, radius, lifetime, speed));
+		cmds.push_back(std::make_unique<WanderInScreenCommand>(entity, radius, lifetime, speed, drop));
 		cmds.push_back(std::make_unique<RetreatCommand>());
 		auto ctrl = std::make_unique<EnemyController>();
 		ctrl->Init(child, -1, true, params, std::move(cmds));

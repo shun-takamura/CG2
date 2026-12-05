@@ -1,0 +1,148 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.4.56",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "CreateBallBall"
+    }
+  ],
+  "materials": [
+    {
+      "name": "CreateBallBall",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0.46700000762939453,
+        "roughnessFactor": 0.15299999713897705
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "CreateBallBall",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "CreateBallBall_NormalMap",
+      "uri": "CreateBallBall_NormalMap.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "CreateBallBall_BaseColor",
+      "uri": "CreateBallBall_BaseColor.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 12834,
+      "max": [
+        0.4858201742172241,
+        0.4999999701976776,
+        0.4924198091030121
+      ],
+      "min": [
+        -0.4858201742172241,
+        -0.4999999701976776,
+        -0.4924198091030121
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 12834,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 12834,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 56514,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 154008,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 154008,
+      "byteOffset": 154008,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 102672,
+      "byteOffset": 308016,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 113028,
+      "byteOffset": 410688,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 523716,
+      "uri": "CreateBallBall.bin"
+    }
+  ]
+}

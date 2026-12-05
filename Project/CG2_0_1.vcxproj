@@ -226,6 +226,10 @@ copy "$(ProjectDir)externals\DirectStorage\bin\x64\dstoragecore.dll" "$(TargetDi
     <ClCompile Include="DirectXGame\Game\Enemy\Boss\Special\BossGravityOrbFx.cpp" />
     <ClCompile Include="DirectXGame\Game\Enemy\Boss\BossStateMachine.cpp" />
     <ClCompile Include="DirectXGame\Game\Enemy\Boss\BossRig.cpp" />
+    <ClCompile Include="DirectXGame\Game\Enemy\Rig\SurfaceSnap.cpp" />
+    <ClCompile Include="DirectXGame\Game\Enemy\Rig\EnemyRigPart.cpp" />
+    <ClCompile Include="DirectXGame\Game\Scene\EnemyBeam\EnemyBeamPart.cpp" />
+    <ClCompile Include="DirectXGame\Game\Scene\EnemyBall\EnemyBallPart.cpp" />
     <ClCompile Include="DirectXGame\Game\Scene\GameScene.cpp" />
     <ClCompile Include="DirectXGame\Game\Scene\SceneFactory.cpp" />
     <ClCompile Include="DirectXGame\Game\Scene\SceneManager.cpp" />
@@ -371,6 +375,13 @@ copy "$(ProjectDir)externals\DirectStorage\bin\x64\dstoragecore.dll" "$(TargetDi
     <ClInclude Include="DirectXGame\Game\Enemy\Boss\Action\BossStagger.h" />
     <ClInclude Include="DirectXGame\Game\Enemy\Boss\BossStateMachine.h" />
     <ClInclude Include="DirectXGame\Game\Enemy\Boss\BossRig.h" />
+    <ClInclude Include="DirectXGame\Game\Enemy\Commands\BeamAtPlayerCommand.h" />
+    <ClInclude Include="DirectXGame\Game\Enemy\Commands\ThrowBallCommand.h" />
+    <ClInclude Include="DirectXGame\Game\Enemy\Rig\IEnemyRigHost.h" />
+    <ClInclude Include="DirectXGame\Game\Enemy\Rig\SurfaceSnap.h" />
+    <ClInclude Include="DirectXGame\Game\Enemy\Rig\EnemyRigPart.h" />
+    <ClInclude Include="DirectXGame\Game\Scene\EnemyBeam\EnemyBeamPart.h" />
+    <ClInclude Include="DirectXGame\Game\Scene\EnemyBall\EnemyBallPart.h" />
     <ClInclude Include="DirectXGame\Game\Enemy\Boss\BossBrainCommand.h" />
     <ClInclude Include="DirectXGame\Game\Enemy\Boss\Action\BossAttackRanged.h" />
     <ClInclude Include="DirectXGame\Game\Enemy\Boss\Action\BossMoveApproach.h" />

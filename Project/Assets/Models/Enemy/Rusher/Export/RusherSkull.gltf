@@ -1,0 +1,148 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.4.56",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "RusherSkull"
+    }
+  ],
+  "materials": [
+    {
+      "name": "RusherSkull",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0.024000000208616257,
+        "roughnessFactor": 0.6000000238418579
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "RusherSkull",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "RusherSkull_NormalMap",
+      "uri": "RusherSkull_NormalMap.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "RusherSkull_BaseColor",
+      "uri": "RusherSkull_BaseColor.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 12771,
+      "max": [
+        0.26648426055908203,
+        0.45576563477516174,
+        0.9200305938720703
+      ],
+      "min": [
+        -0.26669782400131226,
+        -0.15000000596046448,
+        -0.07996955513954163
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 12771,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 12771,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 55722,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 153252,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 153252,
+      "byteOffset": 153252,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 102168,
+      "byteOffset": 306504,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 111444,
+      "byteOffset": 408672,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 520116,
+      "uri": "RusherSkull.bin"
+    }
+  ]
+}

@@ -4,6 +4,7 @@
 #include "Enemy/Boss/BossStateMachine.h"
 #include "IImGuiEditable.h"
 #include "Primitive/PrimitiveInstance.h"
+#include "Object3DInstance.h"
 
 /// <summary>
 /// EnemyController（雑魚敵と共通の登録／死亡掃除の配管）に積むための薄いアダプタ。
@@ -51,25 +52,30 @@ public:
 	void RequestStagger(float seconds) { stateMachine_.RequestStagger(seconds); }
 
 private:
-	/// <summary>予兆の点滅色をボス本体（現状は Primitive）へ反映する。元の色は初回に控えて、重み 0 で元へ戻す</summary>
-	/// <param name="entity">ボス本体（PrimitiveInstance でなければ何もしない）</param>
+	/// <summary>予兆の点滅色をボス本体（モデルか Primitive）へ反映する。元の色は初回に控えて、重み 0 で元へ戻す</summary>
+	/// <param name="entity">ボス本体（Object3DInstance でも PrimitiveInstance でもなければ何もしない）</param>
 	/// <param name="tint">重ねる色（rgb）と重み（a、0〜1）</param>
 	void ApplyTint(IImGuiEditable* entity, const Vector4& tint) {
-		auto* prim = dynamic_cast<PrimitiveInstance*>(entity);
-		if (!prim) {
+		auto* obj = dynamic_cast<Object3DInstance*>(entity);
+		auto* prim = obj ? nullptr : dynamic_cast<PrimitiveInstance*>(entity);
+		if (!obj && !prim) {
 			return;
 		}
-		PrimitiveMesh& mesh = prim->GetMesh();
 		if (!baseColorCaptured_) {
-			baseColor_ = mesh.GetColor();
+			baseColor_ = obj ? obj->GetMaterialColor() : prim->GetMesh().GetColor();
 			baseColorCaptured_ = true;
 		}
 		const float w = (std::clamp)(tint.w, 0.0f, 1.0f);
-		mesh.SetColor({
+		const Vector4 color{
 			baseColor_.x + (tint.x - baseColor_.x) * w,
 			baseColor_.y + (tint.y - baseColor_.y) * w,
 			baseColor_.z + (tint.z - baseColor_.z) * w,
-			baseColor_.w });
+			baseColor_.w };
+		if (obj) {
+			obj->SetMaterialColor(color);
+		} else {
+			prim->GetMesh().SetColor(color);
+		}
 	}
 
 	Vector3 arenaCenter_{ 0.0f, 0.0f, 0.0f };

@@ -2,6 +2,7 @@
 #include <cmath>
 #include "Enemy/Commands/IEnemyCommand.h"
 #include "Enemy/EnemyContext.h"
+#include "Components/Gameplay.h"
 #include "IImGuiEditable.h"
 
 /// <summary>
@@ -11,6 +12,8 @@
 /// コライダーはずっと ON（自機の弾・近接・必殺技はどのフェーズでも当たる）。自機への接触ダメージは
 /// EnemyContext::contactDamageActive（突進中だけ true）で決まり、コライダーの ON/OFF では切り替えない。
 /// スプライン終端到達後（EnemyController に渡されてから）すぐ OnEnter が呼ばれる前提。
+/// 溜めに入ったら口（頭骨と顎）を開き、突進中も開いたまま（EnemyRigState::openTarget。27 番 §5）。
+/// 閉じている間は外殻が貫通しない弾を弾き、開いている間はコアに何でも効く
 /// </summary>
 class ChargeRushCommand : public IEnemyCommand {
 	enum class Phase { Approach, Charge, Rush, Done };
@@ -33,7 +36,7 @@ public:
 		rushTraveled_ = 0.0f;
 		// Approach 中はスプライン追従に任せる（requestDetach しない）
 		ctx.billboardToPlayer = true;
-		(void)entity;
+		SetMouthOpen(entity, false);
 	}
 
 	/// <summary>終端待ち→溜め（自機の方向を固定し続ける）→突進（接触ダメージあり）を 1 フレーム進める</summary>
@@ -48,6 +51,7 @@ public:
 				phase_ = Phase::Charge;
 				chargeTimer_ = 0.0f;
 				ctx.requestDetach = true; // 以降は自由移動
+				SetMouthOpen(entity, true);
 			}
 			return;
 		}
@@ -91,6 +95,15 @@ public:
 	bool IsFinished() const override { return phase_ == Phase::Done; }
 
 private:
+	/// <summary>口（頭骨と顎）を開く・閉じる目標を書く（動かすのは EnemyRigPart）</summary>
+	/// <param name="entity">Rusher のコア</param>
+	/// <param name="open">開くなら true</param>
+	static void SetMouthOpen(IImGuiEditable* entity, bool open) {
+		if (entity) {
+			Gameplay::Of(entity).GetRigState().openTarget = open ? 1.0f : 0.0f;
+		}
+	}
+
 	// これより自機に近いときは突進の向きを更新しない [m]
 	static constexpr float kNearZeroLength = 0.01f;
 	Phase   phase_          = Phase::Approach;

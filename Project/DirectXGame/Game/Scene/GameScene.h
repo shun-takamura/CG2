@@ -157,6 +157,19 @@ public:
 	/// <param name="prefabName">弾のプレハブ名（Primitive 種別）</param>
 	/// <param name="homingTarget">ホーミングの目標（nullptr ならまっすぐ）</param>
 	/// <param name="homingStrength">ホーミングの強さ [1/秒]（負ならプレハブの値）</param>
+	/// <summary>敵のビーム（Turret。予兆→赤黒のビーム）を始める。BeamAtPlayerCommand が使う（27 番 §4）。既定は撃てない</summary>
+	/// <param name="owner">撃つ敵（コアの位置と向きから撃つ）</param>
+	/// <returns>ビームの番号。撃てなければ 0</returns>
+	virtual uint32_t StartEnemyBeam([[maybe_unused]] IImGuiEditable* owner) { return 0; }
+	/// <summary>敵のビームが予兆か撃っている途中かを返す</summary>
+	/// <param name="id">StartEnemyBeam が返した番号</param>
+	/// <returns>途中なら true</returns>
+	virtual bool IsEnemyBeamActive([[maybe_unused]] uint32_t id) const { return false; }
+	/// <summary>CreateBall が抱えている球を投げる。ThrowBallCommand が使う（27 番 §6）。既定は投げられない</summary>
+	/// <param name="owner">投げる敵</param>
+	/// <returns>投げたら true</returns>
+	virtual bool ThrowEnemyBall([[maybe_unused]] IImGuiEditable* owner) { return false; }
+
 	void SpawnEnemyBullet(const Vector3& pos, const Vector3& direction,
 		float speed = -1.0f, float lifetime = -1.0f,
 		const std::string& prefabName = "EnemyBullet",
@@ -375,6 +388,13 @@ protected:
 	/// <param name="pos">エフェクトを出す位置</param>
 	/// <param name="playTargetHurt">被弾側の "hurt" も出すか（近接は攻撃ごとの当たりのエフェクトだけにするので false）</param>
 	void PlayHitEffects(IImGuiEditable* attacker, IImGuiEditable* target, const Vector3& pos, bool playTargetHurt = true);
+	/// <summary>自機の攻撃が外殻に弾かれた：弾いた側の "guard" スロットのエフェクト（無ければ GuardSpark）と音を出す（27 番 §5）</summary>
+	/// <param name="guard">弾いた外殻（またはコア）</param>
+	/// <param name="pos">出す位置（ワールド）</param>
+	void PlayGuardEffect(IImGuiEditable* guard, const Vector3& pos);
+	/// <summary>出ている自機の近接の判定を 1 つずつ渡す（CreateBall の球を打ち返す判定に使う。27 番 §6）</summary>
+	/// <param name="fn">判定ごとに呼ぶ関数</param>
+	void ForEachPlayerMelee(const std::function<void(PrimitiveInstance* melee)>& fn) const;
 
 	/// <summary>プレイヤー近接が敵/ボスに当たった直後に呼ばれる（必殺技ゲージ加算など派生シーン側の処理用）。</summary>
 	/// <param name="target">当たった相手</param>
@@ -445,6 +465,8 @@ protected:
 	void SetEnemyShotLeadRate(float rate) { enemyShotLeadRate_ = rate; }
 
 private:
+	// 外殻のプレハブに "guard" のエフェクトが無いときに出す火花
+	static constexpr const char* kDefaultGuardEffect = "GuardSpark";
 	// シーンをまたいで残るプレイの状態（Game が持つ。参照のみ）
 	GameSession* gameSession_ = nullptr;
 
@@ -500,6 +522,8 @@ private:
 		// 多段の同じ相手に当たった回数と上限（0 で上限なし）
 		int maxHits = 0;
 		std::unordered_map<IImGuiEditable*, int> hitCounts;
+		// 外殻に弾かれた火花をもう出したか（1 回の判定で 1 回だけ出す）
+		bool guardSparked = false;
 		// 判定を刃に付けるか（付けるなら UpdateMelees が毎フレーム刃のカプセルに合わせる）
 		bool  followBlade = false;
 		float bladeReachRail = 0.0f;

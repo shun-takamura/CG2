@@ -350,6 +350,12 @@ bool BossStagePart::ConsumeLandingTouchdown() {
 	return true;
 }
 
+void BossStagePart::RefreshRigPose() {
+	if (bossSpawned_) {
+		rig_.Update(0.0f);
+	}
+}
+
 void BossStagePart::Update(float worldDt) {
 	if (!bossSpawned_ || !host_) {
 		return;

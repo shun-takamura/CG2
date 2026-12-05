@@ -1,0 +1,52 @@
+{
+  "kind": "Object3D",
+  "model": {
+    "dir": "Resources/Models/Enemy/Carrier/Export",
+    "file": "Carrier.mesh",
+    "animated": false
+  },
+  "tag": "Enemy",
+  "defaults": {
+    "scale": [
+      10,
+      10,
+      10
+    ],
+    "rotate": [
+      0,
+      0,
+      0
+    ]
+  },
+  "collider": {
+    "shape": "Sphere",
+    "offset": [
+      0,
+      1.5,
+      0
+    ],
+    "radius": 4,
+    "halfExtents": [
+      2.5999999046325684,
+      2.5999999046325684,
+      2.5999999046325684
+    ],
+    "capsuleRadius": 2.5999999046325684,
+    "capsuleHeight": 1
+  },
+  "hp": {
+    "maxHP": 500
+  },
+  "carrier": {
+    "childLifetimeSec": 10,
+    "childWanderRadius": 8,
+    "childMoveSpeed": 5,
+    "childSpawnDrop": 2.5,
+    "childDropDistance": 4,
+    "childDropTime": 0.80000001192092896
+  },
+  "effects": {
+    "death": "Death_Drone",
+    "hurt": "Hit_Small"
+  }
+}

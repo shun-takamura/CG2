@@ -1,4 +1,5 @@
 ﻿#include "StagePlayScene.h"
+#include "Enemy/Rig/SurfaceSnap.h"
 #include "Score/GameSession.h"
 #include "PepperMacros.h"
 #include "Components/Gameplay.h"
@@ -3331,6 +3332,15 @@ void StagePlayScene::OnImGuiTuning() {
 	if (ImGui::CollapsingHeader("Player Beam") && playerBeam_) {
 		playerBeam_->OnImGui();
 	}
+	if (ImGui::CollapsingHeader("Enemy Rig (27)") && enemyRig_) {
+		enemyRig_->OnImGui();
+	}
+	if (ImGui::CollapsingHeader("Enemy Beam (27)") && enemyBeam_) {
+		enemyBeam_->OnImGui();
+	}
+	if (ImGui::CollapsingHeader("Enemy Ball (27)") && enemyBall_) {
+		enemyBall_->OnImGui();
+	}
 	if (ImGui::CollapsingHeader("Main Weapon (20 1)")) {
 		ImGui::Checkbox("Preview Blade (show without melee)##MainWeapon", &weaponBladePreview_);
 		if (GetGameSession()->GetLoadoutState()->OnImGuiMainWeapon()) {
@@ -3394,6 +3404,13 @@ void StagePlayScene::Initialize() {
 	// 自機のビーム（チャージ射撃・ファンネル大）。調整値は Resources/Json/Tuning/PlayerBeam.json
 	playerBeam_ = std::make_unique<PlayerBeamPart>();
 	playerBeam_->Initialize(this);
+	// 敵の部品・ビーム・球（27_EnemyModels.md）。調整値は Resources/Json/Tuning/EnemyRig.json / EnemyBeam.json / EnemyBall.json
+	enemyRig_ = std::make_unique<EnemyRigPart>();
+	enemyRig_->Initialize(this);
+	enemyBeam_ = std::make_unique<EnemyBeamPart>();
+	enemyBeam_->Initialize(this);
+	enemyBall_ = std::make_unique<EnemyBallPart>();
+	enemyBall_->Initialize(this, enemyRig_.get());
 	// 近接コンボ（24 番）。技の表は Resources/Json/Tuning/MeleeCombo.json
 	meleeCombo_.Initialize(this);
 	playerAnim_.Initialize(player_);
@@ -3787,6 +3804,7 @@ void StagePlayScene::CompleteDeferredInit() {
 
 void StagePlayScene::Finalize() {
 	StopAllPlayerBeams();
+	ClearEnemyRigs();
 	// 画面の水滴は PostEffect（シーンをまたいで残る）にあるので消しておく
 	if (auto* pe = Game::GetPostEffect(); pe && pe->screenDroplet) {
 		pe->screenDroplet->Clear();
@@ -4175,6 +4193,10 @@ void StagePlayScene::Update() {
 
 	// ポーズ（開閉したフレームとポーズ中はゲームを進めない）
 	if (HandlePauseInput(actions)) {
+#ifdef _DEBUG
+		// ポーズメニュー中も、ImGui で変えた部品の形をその場で見せる（時間は進めない）
+		RefreshRigPosesWhileFrozen();
+#endif
 		return;
 	}
 
@@ -4447,6 +4469,7 @@ void StagePlayScene::OnStagePhaseChanged() {
 		flightUnit_->Reset();
 	}
 	StopAllPlayerBeams();
+	ClearEnemyRigs();
 	// レールを抜けたら、まだ飛んでいる落とし物は拾ったことにする（以降は動かさないため）
 	if (prevPhase_ == Phase::Rail && railStage_) {
 		railStage_->CollectAllLoot();
@@ -4573,6 +4596,7 @@ void StagePlayScene::UpdateBossBattle() {
 			flightUnit_->Reset();
 		}
 		StopAllPlayerBeams();
+		ClearEnemyRigs();
 		if (camera_) {
 			camera_->StopShake();
 		}
@@ -6048,9 +6072,14 @@ void StagePlayScene::UpdateCombatAndSpecial(InputActionMap* actions, float world
 	if (!gameFrozen) {
 		// 機動系の RB のスロー中は、自機の弾だけ Player の時間で進める（ジャスト回避のスローは今までどおり World）
 		const bool flightSlow = flightUnit_ && flightUnit_->IsTimeSlowActive();
+		// 敵の部品（敵の動きに付ける）・ビーム・球。弾より先に進め、近接の当たりを同じフレームで見る
+		UpdateEnemyRigs(worldDt);
 		UpdateBullets(worldDt, flightSlow ? GetScaledDeltaTime(TimeGroup::Player) : -1.0f);
 		// 自機のビームも自機の弾と同じ時間で進める
 		UpdatePlayerBeams(flightSlow ? GetScaledDeltaTime(TimeGroup::Player) : worldDt);
+	} else if (enemyRig_) {
+		// 時間が止まっている間（ビューポートの Pause 等）も、部品をコアに付け直す（ImGui の調整がその場で見える）
+		enemyRig_->Update(0.0f);
 	}
 	// 近接判定の追従・寿命処理。
 	// 近接派生中はワールド完全停止だが、判定の寿命と当たり処理は進める必要があるので Player dt で動かす。
@@ -6465,6 +6494,13 @@ void StagePlayScene::BeginPlayerDeath(bool preview) {
 		return;
 	}
 	StopAllPlayerBeams();
+	// 敵のビーム・球は止める（死亡演出の間に当たらない・残らない）。部品は敵に付いたまま
+	if (enemyBeam_) {
+		enemyBeam_->Clear();
+	}
+	if (enemyBall_) {
+		enemyBall_->Clear();
+	}
 	// 被弾・回避の点滅を止めて素の見た目から光らせる
 	playerInvincibilityTimer_ = 0.0f;
 	playerBlinkGlow_ = { 0.0f, 0.0f, 0.0f };
@@ -6733,12 +6769,14 @@ SplineCurveActor* StagePlayScene::EnsureCameraPathSpline(const std::vector<Vecto
 void StagePlayScene::ClearWaveRuntimeState() {
 	ClearCombatRuntime();
 	meleeCombo_.Reset();
+	// 敵の部品・ビーム・球（部品は敵と一緒に下で消えるが、持っているポインタを先に捨てる）
+	ClearEnemyRigs();
 	// 敵・ボスと、自機/敵の弾・近接判定を遅延破棄する。
 	// 非アニメ Object3D の敵（ScreenHover/Static 型プレハブ例: HoverEnemy=kind:Object3D）も含める。
 	// これを漏らすと Seek のたびに固定敵が消えず、再スポーンで分身する。
 	DestroyDynamicEntitiesIf([](IImGuiEditable* e) {
 		const EntityTag t = Gameplay::Of(e).GetTag();
-		return t == EntityTag::Enemy || t == EntityTag::Boss
+		return t == EntityTag::Enemy || t == EntityTag::Boss || t == EntityTag::EnemyGuard
 			|| t == EntityTag::PlayerBullet || t == EntityTag::EnemyAttack
 			|| t == EntityTag::PlayerMelee;
 	});
@@ -6801,6 +6839,13 @@ bool StagePlayScene::ShouldSkipOnSave(const IImGuiEditable* entity, EntityTag ta
 	// 敵・ボスは Wave JSON からスポーンするランタイム実体。**シーン JSON には絶対に保存しない**
 	// （プレイ中に自動保存が走ると、湧いた敵がマップオブジェクトとして焼き込まれてしまうため）。
 	if (tag == EntityTag::Enemy || tag == EntityTag::Boss) {
+		return true;
+	}
+	// 敵の外殻（Rusher の頭骨）・部品・球もランタイム実体
+	if (tag == EntityTag::EnemyGuard) {
+		return true;
+	}
+	if ((enemyRig_ && enemyRig_->IsRigEntity(entity)) || (enemyBall_ && enemyBall_->IsBallEntity(entity))) {
 		return true;
 	}
 	// 谷の障害物が崩れた部品も同じくランタイム実体
@@ -7049,6 +7094,44 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 			}
 		});
 
+		// 敵のビーム（Turret）と CreateBall の球（27 番 §4.2・§6）。ジャスト回避中は回避できる物を見ない
+		EnemyBeamPart::BeamId hitBeam = EnemyBeamPart::kInvalidBeam;
+		EnemyBallPart::BallId hitBall = EnemyBallPart::kInvalidBall;
+		if (!hitFound && enemyBeam_) {
+			EnemyBeamPart::PlayerHit bh;
+			if (enemyBeam_->FindPlayerHit(bodyCenter, capsuleAxes, playerCol.capsuleHeight, playerCol.capsuleRadius, justInv, bh)) {
+				hitBeam = bh.id;
+				incomingDamage = bh.damage > 0 ? bh.damage : kDefaultContactDamage;
+				attacker = bh.attacker;
+				hitSourcePos = bh.sourcePos;
+				hitGuardable = bh.guardable;
+				hitDodgeable = bh.dodgeable;
+				hitJustDodgeable = bh.justDodgeable;
+				hitFound = true;
+			}
+		}
+		if (!hitFound && enemyBall_) {
+			EnemyBallPart::PlayerHit bh;
+			if (enemyBall_->FindPlayerHit(bodyCenter, capsuleAxes, playerCol.capsuleHeight, playerCol.capsuleRadius, justInv, bh)) {
+				hitBall = bh.id;
+				incomingDamage = bh.damage > 0 ? bh.damage : kDefaultContactDamage;
+				attacker = bh.attacker;
+				hitSourcePos = bh.sourcePos;
+				hitFound = true;
+			}
+		}
+
+		// 処理した攻撃を消す（敵弾・判定ボリューム・敵のビーム・球）
+		const auto consumeHit = [&]() {
+			ConsumeEnemyAttack(hitBullet, hitVolume);
+			if (hitBeam != EnemyBeamPart::kInvalidBeam && enemyBeam_) {
+				enemyBeam_->ConsumeHit(hitBeam);
+			}
+			if (hitBall != EnemyBallPart::kInvalidBall && enemyBall_) {
+				enemyBall_->ConsumeHit(hitBall);
+			}
+		};
+
 		// 突進など「攻撃接触中」の敵（弾が当たっていない場合のみ。ただの移動接触は IsContactDamageActive()=false で除外）
 		// 形どおり（球・カプセル・OBB）に判定する。谷の障害物は細長いカプセル／梁なので球の距離では合わない
 		if (!hitFound) {
@@ -7142,7 +7225,7 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 		// 回避できない攻撃（ボスの必殺技）はバリアも通る。ガード不能の攻撃は受けられる
 		if (hitFound && hitDodgeable && !dmgInv && !specialInv && flightUnit_ &&
 			flightUnit_->TryAbsorbHit(DifficultyProfile::ScaleInt(incomingDamage, GetGameSession()->GetDifficultyProfile()->GetDamageScale()))) {
-			ConsumeEnemyAttack(hitBullet, hitVolume);
+			consumeHit();
 			hitFound = false;
 		}
 
@@ -7174,7 +7257,7 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 				|| ((toSource.x * front.x + toSource.y * front.y + toSource.z * front.z) / (srcLen * frontLen)
 					>= std::cos(DegToRad(guardAngleDeg)));
 			if (inFront) {
-				ConsumeEnemyAttack(hitBullet, hitVolume);
+				consumeHit();
 				// ボス戦の地上は攻撃元から離れる向きへ少し下がる（レールの間は位置をレールが決めるので下がらない）
 				float pushDistance = 0.0f;
 				float pushTime = 0.0f;
@@ -7195,7 +7278,7 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 				// ジャスト回避成立（スロー＋演出＋回復ストック＋スコア）。演出が終わった後に同じ攻撃が当たらないよう攻撃は消す
 				TriggerJustDodge(attacker);
 				dodgeActive_ = false; // 回避無敵を消費し、以降はジャスト無敵へ移行
-				ConsumeEnemyAttack(hitBullet, hitVolume);
+				consumeHit();
 			} else if (hitDodgeable && (dodgeInv || dmgInv || specialInv)) {
 				// 無敵中：ダメージ無効（弾はそのまま通過＝既存の被弾無敵と同様）。回避できない攻撃には無敵が効かない
 			} else {
@@ -7222,7 +7305,7 @@ void StagePlayScene::UpdatePlayerDamageAndUI(float deltaTime) {
 					: attacker;
 				PlayHitEffects(atkPrefab, player_, player_->GetTranslate());
 				// 1 つの攻撃が当たるのは 1 回だけ（回避できない攻撃は被弾無敵で止まらないので、ここで消さないと毎フレーム当たる）
-				ConsumeEnemyAttack(hitBullet, hitVolume);
+				consumeHit();
 			}
 		}
 	}
@@ -8004,6 +8087,107 @@ void StagePlayScene::StopAllPlayerBeams() {
 	}
 	chargeBeamId_ = PlayerBeamPart::kInvalidBeam;
 	meleeLaunches_.clear();
+}
+
+//====================
+// 敵の部品・ビーム・球（27_EnemyModels.md）
+//====================
+
+uint32_t StagePlayScene::StartEnemyBeam(IImGuiEditable* owner) {
+	return enemyBeam_ ? enemyBeam_->Start(owner) : EnemyBeamPart::kInvalidBeam;
+}
+
+bool StagePlayScene::IsEnemyBeamActive(uint32_t id) const {
+	return enemyBeam_ && enemyBeam_->IsActive(id);
+}
+
+bool StagePlayScene::ThrowEnemyBall(IImGuiEditable* owner) {
+	return enemyBall_ && enemyBall_->Throw(owner);
+}
+
+void StagePlayScene::UpdateEnemyRigs(float dt) {
+	if (enemyRig_) {
+		enemyRig_->Update(dt);
+	}
+	if (enemyBeam_) {
+		enemyBeam_->Update(dt);
+	}
+	if (enemyBall_) {
+		enemyBall_->Update(dt);
+	}
+}
+
+void StagePlayScene::RefreshRigPosesWhileFrozen() {
+	if (enemyRig_) {
+		enemyRig_->Update(0.0f);
+	}
+	if (phase_ == Phase::Boss && bossStage_) {
+		bossStage_->RefreshRigPose();
+	}
+}
+
+void StagePlayScene::ClearEnemyRigs() {
+	if (enemyBeam_) {
+		enemyBeam_->Clear();
+	}
+	if (enemyBall_) {
+		enemyBall_->Clear();
+	}
+	if (enemyRig_) {
+		enemyRig_->Clear();
+	}
+}
+
+void StagePlayScene::CollectRigEnemies(std::vector<IImGuiEditable*>& out) {
+	auto consider = [&](IImGuiEditable* e) {
+		if (e && Gameplay::Of(e).GetTag() == EntityTag::Enemy) {
+			out.push_back(e);
+		}
+	};
+	for (auto& up : GetDynamicPrimitives()) consider(up.get());
+	for (auto& up : GetDynamicObjects()) consider(up.get());
+	for (auto& up : GetDynamicAnimated()) consider(up.get());
+}
+
+bool StagePlayScene::FindNearestSurface(const Vector3& pos, float maxDistance, Vector3& outPoint, Vector3& outNormal) {
+	SurfaceSnap::Result r;
+	if (!SurfaceSnap::FindNearest(GetDynamicObjects(), pos, maxDistance, r)) {
+		return false;
+	}
+	outPoint = r.point;
+	outNormal = r.normal;
+	return true;
+}
+
+Vector3 StagePlayScene::GetRigPlayerAimPoint() const {
+	if (!player_) {
+		return { 0.0f, 0.0f, 0.0f };
+	}
+	// 当たり判定の中心（体の真ん中）を狙う。まだ決まっていなければ自機の位置
+	const GameplayComponents& g = Gameplay::Of(player_);
+	return g.HasColliderPose() ? g.GetColliderPoseCenter() : player_->GetTranslate();
+}
+
+Vector3 StagePlayScene::GetRigCameraPos() const {
+	return camera_ ? camera_->GetTranslate() : GetRigPlayerAimPoint();
+}
+
+void StagePlayScene::ForEachRigEntityOfPrefab(const std::string& prefab, const std::function<void(IImGuiEditable* e)>& fn) {
+	auto consider = [&](IImGuiEditable* e) {
+		if (e && Gameplay::Of(e).GetPrefabName() == prefab) {
+			fn(e);
+		}
+	};
+	for (auto& up : GetDynamicObjects()) {
+		consider(up.get());
+	}
+	for (auto& up : GetDynamicAnimated()) {
+		consider(up.get());
+	}
+}
+
+void StagePlayScene::ForEachRigPlayerMelee(const std::function<void(IImGuiEditable* melee)>& fn) {
+	ForEachPlayerMelee([&](PrimitiveInstance* melee) { fn(melee); });
 }
 
 int StagePlayScene::AbsorbEnemyBulletsInSphere(const Vector3& center, float radius) {
