@@ -193,7 +193,62 @@ float DissolveRise(float3 worldPosition, float height, float edgeWidth, float no
     return 1.0f - saturate(above / width);
 }
 
+// ブロックノイズ（画面座標の横長の四角）で現れる・消える。テレポートの出入り（27_EnemyModels.md §12）。
+// 画面を高さ blockHeight [px] の行に分け、行ごとに幅（blockHeight の 1〜maxStretch 倍）とずれを変えて横長の四角に区切る。
+// 四角ごとの乱数 r が reveal より小さければモデルの色、reveal〜reveal+band ならノイズの色の四角、それより上は消す。
+// ノイズの色は time で一定間隔ごとに黒・赤・暗い赤から選び直す（ちらつき）。outColor に色を返し、返り値はその強さ（0 or 1）
+//   reveal      : 見えている割合（0=何も無い / 1 + band で全部モデル）
+//   blockHeight : 四角の高さ [px]
+//   maxStretch  : 四角の横の長さの最大（高さの何倍か）
+//   band        : ノイズの色の四角になる幅（乱数 0..1 の単位）
+//   time        : ちらつきの時刻 [秒]
+//   red         : 赤（暗い赤はこの 0.35 倍）
+static const float kBlockFlickerRate = 24.0f;   // 色を選び直す回数 [回/秒]
+static const float kBlockDarkRedScale = 0.35f;  // 暗い赤 = 赤 × これ
+static const float kBlockBlackShare = 0.4f;     // 黒になる割合（残りを赤と暗い赤で半分ずつ）
+float DissolveBlockScreen(float2 screenPosition, float reveal, float blockHeight, float maxStretch,
+    float band, float time, float3 red, out float3 outColor)
+{
+    outColor = float3(0.0f, 0.0f, 0.0f);
+    float h = max(blockHeight, 1.0f);
+    float row = floor(screenPosition.y / h);
+    // 行ごとの横の長さとずれ
+    float stretch = lerp(1.0f, max(maxStretch, 1.0f), DissolveHash(float3(row, 3.7f, 1.3f)));
+    float w = h * stretch;
+    float shift = DissolveHash(float3(row, 9.1f, 4.2f)) * w;
+    float col = floor((screenPosition.x + shift) / w);
+    float r = DissolveHash(float3(col, row, 7.7f));
+    if (r < reveal)
+    {
+        return 0.0f;
+    }
+    if (r >= reveal + max(band, 1e-4f))
+    {
+        discard;
+    }
+    // ちらつき：一定間隔ごとに色を選び直す
+    float tick = floor(time * kBlockFlickerRate);
+    float pick = DissolveHash(float3(col + tick * 13.0f, row, 2.9f));
+    float redShare = (1.0f - kBlockBlackShare) * 0.5f;
+    if (pick < kBlockBlackShare)
+    {
+        outColor = float3(0.0f, 0.0f, 0.0f);
+    }
+    else if (pick < kBlockBlackShare + redShare)
+    {
+        outColor = red;
+    }
+    else
+    {
+        outColor = red * kBlockDarkRedScale;
+    }
+    return 1.0f;
+}
+
 #ifndef DISSOLVE_NO_MATERIAL
+// ブロックノイズの四角の色（ApplyDissolve が書き、ApplyDissolveEdge が使う）
+static float3 sDissolveBlockColor = float3(0.0f, 0.0f, 0.0f);
+
 // マテリアルの値でディゾルブする。無効なら 0。
 // dissolveEnable = 2（六角形）のとき、欄はこう読み替える：
 //   dissolveProgress = 見えている割合（1=全部見える＝何も晴れていない、0=全部晴れた）
@@ -206,6 +261,9 @@ float DissolveRise(float3 worldPosition, float height, float edgeWidth, float no
 //   dissolveEdgeWidth = 光る帯の幅 [m] / dissolveNoiseScale = 六角形の大きさ [m] / dissolveNoiseWeight = マスごとのばらつき [m]
 // dissolveEnable = 6（高さの面・下が消える。C++ の SetDissolvePlane）のとき：
 //   dissolveProgress = 面の高さ [m] / dissolveEdgeWidth = 縁の幅 [m] / dissolveNoiseScale, Weight = ゆらぎの細かさ・振れ幅 [m]
+// dissolveEnable = 7（画面座標のブロックノイズ。C++ の SetDissolveBlock）のとき：
+//   dissolveProgress = 見えている割合 / dissolveNoiseScale = 四角の高さ [px] / dissolvePadding = 横の長さの最大（高さの倍）/
+//   dissolveEdgeWidth = ノイズの四角の幅 / dissolveNoiseWeight = ちらつきの時刻 [秒] / dissolveEdgeColor = 赤
 float ApplyDissolve(float3 worldPosition, float2 screenPosition)
 {
     if (gMaterial.dissolveEnable == 0)
@@ -232,6 +290,12 @@ float ApplyDissolve(float3 worldPosition, float2 screenPosition)
             gMaterial.dissolveProgress, gMaterial.dissolvePadding2, gMaterial.dissolveEdgeWidth,
             gMaterial.dissolveNoiseScale, gMaterial.dissolveNoiseWeight);
     }
+    if (gMaterial.dissolveEnable == 7)
+    {
+        return DissolveBlockScreen(screenPosition, gMaterial.dissolveProgress, gMaterial.dissolveNoiseScale,
+            gMaterial.dissolvePadding, gMaterial.dissolveEdgeWidth, gMaterial.dissolveNoiseWeight,
+            gMaterial.dissolveEdgeColor, sDissolveBlockColor);
+    }
     if (gMaterial.dissolveEnable == 6)
     {
         return DissolveRise(worldPosition, gMaterial.dissolveProgress, gMaterial.dissolveEdgeWidth,
@@ -245,6 +309,11 @@ float ApplyDissolve(float3 worldPosition, float2 screenPosition)
 // 発光帯の色を乗せる（フォグより前に呼ぶ）
 float3 ApplyDissolveEdge(float3 color, float edge)
 {
+    // ブロックノイズは四角ごとに色が違う（黒・赤・暗い赤）
+    if (gMaterial.dissolveEnable == 7)
+    {
+        return lerp(color, sDissolveBlockColor, edge);
+    }
     return lerp(color, gMaterial.dissolveEdgeColor, edge);
 }
 

@@ -9,6 +9,7 @@ void EnemyController::Init(IImGuiEditable* entity, int waveEntryIndex, bool bill
 	commands_          = std::move(cmds);
 	commandIdx_        = 0;
 	entered_           = false;
+	pendingExitIdx_    = kNoPendingExit;
 }
 
 void EnemyController::Update(float dt, EnemyContext& ctx) {
@@ -22,6 +23,7 @@ void EnemyController::Update(float dt, EnemyContext& ctx) {
 	ctx.hoverOffset        = params_.hoverOffset;
 	ctx.hoverApproachSpeed = params_.hoverApproachSpeed;
 	ctx.hoverHoldDuration  = params_.hoverHoldDuration;
+	ctx.hoverTeleport      = params_.hoverTeleport;
 	ctx.splineArrived      = splineArrived_;
 
 	// 前フレームの out 値をコンテキストに引き継ぐ
@@ -31,6 +33,12 @@ void EnemyController::Update(float dt, EnemyContext& ctx) {
 	ctx.billboardToPlayer = billboardToPlayer_;
 	// 接触ダメージは「そのフレームにコマンドが立てたか」だけを見たいので毎フレームリセット
 	ctx.contactDamageActive = false;
+
+	// TriggerRetreat で途中から飛ばしたコマンドの後片付け（予兆・出現のディゾルブを残さない）
+	if (pendingExitIdx_ < commands_.size()) {
+		commands_[pendingExitIdx_]->OnExit(entity_, ctx);
+	}
+	pendingExitIdx_ = kNoPendingExit;
 
 	if (commandIdx_ < commands_.size()) {
 		auto& cmd = commands_[commandIdx_];
@@ -77,6 +85,9 @@ void EnemyController::AdvanceTo(size_t idx) {
 	}
 	if (idx == commandIdx_ && entered_) {
 		return;
+	}
+	if (entered_ && commandIdx_ < commands_.size()) {
+		pendingExitIdx_ = commandIdx_;
 	}
 	commandIdx_ = idx;
 	entered_    = false;

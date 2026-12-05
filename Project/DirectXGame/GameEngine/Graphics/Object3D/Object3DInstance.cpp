@@ -133,9 +133,52 @@ void Object3DInstance::Draw(DirectXCore* dxCore)
         slots.body = bodyPipelineState;
         slots.mark = object3DManager_->GetPipelineState(Object3DManager::kShaderSliceMark);
         slots.cap = object3DManager_->GetPipelineState(Object3DManager::kShaderSliceCap);
+        const std::vector<D3D12_GPU_VIRTUAL_ADDRESS>* materials = PrepareInstanceMaterials();
         slice_.DrawSliced(dxCore->GetCommandList(), *object3DManager_, slots,
-            transformationMatrixResource_->GetGPUVirtualAddress(), [&]() { modelInstance_->Draw(dxCore); });
+            transformationMatrixResource_->GetGPUVirtualAddress(), [&]() { modelInstance_->Draw(dxCore, materials); });
     }
+}
+
+const std::vector<D3D12_GPU_VIRTUAL_ADDRESS>* Object3DInstance::PrepareInstanceMaterials()
+{
+    if (!dissolveOverrideEnabled_ || !modelInstance_ || !object3DManager_) {
+        return nullptr;
+    }
+    const std::vector<RenderSubmesh>& submeshes = modelInstance_->GetSubmeshes();
+    if (submeshes.empty()) {
+        return nullptr;
+    }
+    // 足りない分の専用 CB を作る（一度作ったら使い回す）
+    while (instanceMaterials_.size() < submeshes.size()) {
+        Microsoft::WRL::ComPtr<ID3D12Resource> resource = object3DManager_->GetDxCore()->CreateBufferResource(sizeof(Material));
+        Material* mapped = nullptr;
+        resource->Map(0, nullptr, reinterpret_cast<void**>(&mapped));
+        instanceMaterialResources_.push_back(resource);
+        instanceMaterials_.push_back(mapped);
+    }
+    instanceMaterialAddresses_.resize(submeshes.size());
+    for (size_t i = 0; i < submeshes.size(); ++i) {
+        const RenderSubmesh& sm = submeshes[i];
+        if (!sm.material) {
+            // 共有のマテリアルが無い部位はそのまま
+            instanceMaterialAddresses_[i] = sm.materialResource ? sm.materialResource->GetGPUVirtualAddress() : 0;
+            continue;
+        }
+        // 共有のマテリアル（色・質感は他のインスタンスと同じ）にディゾルブの欄だけ差し替える
+        Material m = *sm.material;
+        m.dissolveEnable = dissolveOverride_.dissolveEnable;
+        m.dissolveProgress = dissolveOverride_.dissolveProgress;
+        m.dissolveEdgeWidth = dissolveOverride_.dissolveEdgeWidth;
+        m.dissolveNoiseScale = dissolveOverride_.dissolveNoiseScale;
+        m.dissolveHeightMin = dissolveOverride_.dissolveHeightMin;
+        m.dissolveHeightMax = dissolveOverride_.dissolveHeightMax;
+        m.dissolveNoiseWeight = dissolveOverride_.dissolveNoiseWeight;
+        m.dissolvePadding = dissolveOverride_.dissolvePadding;
+        m.dissolveEdgeColor = dissolveOverride_.dissolveEdgeColor;
+        *instanceMaterials_[i] = m;
+        instanceMaterialAddresses_[i] = instanceMaterialResources_[i]->GetGPUVirtualAddress();
+    }
+    return &instanceMaterialAddresses_;
 }
 
 void Object3DInstance::SetSlice(const SliceParams& slice)
@@ -159,6 +202,11 @@ void Object3DInstance::DrawIdPass(DirectXCore* dxCore)
     }
 #endif
     if (!modelInstance_) {
+        return;
+    }
+
+    // 1 体だけのディゾルブ中は ID を書かない（ID のディゾルブは共有のマテリアルの値しか見ないので、消えている所まで線になる）
+    if (dissolveOverrideEnabled_ && dissolveOverride_.dissolveEnable != kDissolveOff) {
         return;
     }
 
@@ -220,7 +268,7 @@ void Object3DInstance::DrawBloomPass(DirectXCore* dxCore, float bloomScale, bool
     const float constants[Object3DManager::kBloomPassConstantCount] = { bloomScale, 0.0f, 0.0f, 0.0f };
     cmd->SetGraphicsRoot32BitConstants(Object3DManager::kBloomRootConstants, Object3DManager::kBloomPassConstantCount, constants, 0);
 
-    modelInstance_->DrawBloomPass(dxCore, includeAll);
+    modelInstance_->DrawBloomPass(dxCore, includeAll, PrepareInstanceMaterials());
 }
 
 void Object3DInstance::DrawShadowPass(DirectXCore* dxCore)
@@ -264,11 +312,12 @@ void Object3DInstance::DrawReflection(DirectXCore* dxCore,
     cmd->SetGraphicsRootConstantBufferView(Object3DManager::kRootCamera, reflectionCameraAddress);
     cmd->SetGraphicsRootConstantBufferView(Object3DManager::kRootReflectionCamera, reflectionViewProjAddress);
 
-    // 反射には切り口を描かない（本体だけ）
+    // 反射には切り口を描かない（本体だけ）。1 体だけのディゾルブは反射にも効かせる
+    const std::vector<D3D12_GPU_VIRTUAL_ADDRESS>* materials = PrepareInstanceMaterials();
     ObjectSliceState::DrawSlots slots;
     slots.body = object3DManager_->GetReflectionPipelineState(shaderType);
     slice_.DrawSliced(cmd, *object3DManager_, slots,
-        transformationMatrixResource_->GetGPUVirtualAddress(), [&]() { modelInstance_->Draw(dxCore); });
+        transformationMatrixResource_->GetGPUVirtualAddress(), [&]() { modelInstance_->Draw(dxCore, materials); });
 }
 
 void Object3DInstance::DrawSliceBloomPass(DirectXCore* dxCore)

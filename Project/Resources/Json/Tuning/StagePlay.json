@@ -157,11 +157,11 @@
       "name": "Canyon",
       "startSec": 120,
       "blendSec": 6,
-      "skyboxPath": "Resources/Cubemaps/rogland_clear_night_4k.dds",
+      "skyboxPath": "Resources/Cubemaps/title_clear_sky.dds",
       "iblPath": "",
       "skyboxTint": [
-        0.81999999284744263,
-        0.86000001430511475,
+        1,
+        1,
         1,
         1
       ],
@@ -171,21 +171,21 @@
         0.55000001192092896
       ],
       "lightColor": [
-        0.86000001430511475,
-        0.89999997615814209,
         1,
+        0.98000001907348633,
+        0.93999999761581421,
         1
       ],
-      "lightIntensity": 0.5,
+      "lightIntensity": 2.5,
       "fogColor": [
-        0.30000001192092896,
-        0.36000001430511475,
-        0.51999998092651367,
+        0.69999998807907104,
+        0.77999997138977051,
+        0.89999997615814209,
         1
       ],
       "fogNear": 60,
       "fogFar": 900,
-      "fogDensity": 1.2999999523162842
+      "fogDensity": 0.80000001192092896
     }
   ],
   "raymarchClouds": {
@@ -393,7 +393,7 @@
     "specialFadeOut": 0.60000002384185791,
     "bossBlendDuration": 5,
     "defaultPath": "Resources/Cubemaps/title_clear_sky.dds",
-    "bossPath": "Resources/Cubemaps/passendorf_snow_8k.dds"
+    "bossPath": "Resources/Cubemaps/title_clear_sky.dds"
   },
   "aim": {
     "planeDistance": 200,

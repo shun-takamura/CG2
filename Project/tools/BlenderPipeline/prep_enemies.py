@@ -39,6 +39,7 @@ PARTS = [
     # (読むファイル, 出力フォルダ, 出力名, 付け根, 左も作るか)
     ("Carrier/Currier.glb",                 "Carrier",    "Carrier",        "center", False),
     ("Drone/Drone.glb",                     "Drone",      "Drone",          "center", False),
+    ("Hover/Hover.glb",                     "Hover",      "Hover",          "center", False),
     ("CreateBall/BattleBall_Body.glb",      "CreateBall", "CreateBallBody", "center", False),
     ("CreateBall/BattleBall_Ball.glb",      "CreateBall", "CreateBallBall", "center", False),
     ("Turret/Turret_Body.glb",              "Turret",     "TurretBody",     "bottom", False),

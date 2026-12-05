@@ -5,13 +5,20 @@
 #include "IImGuiEditable.h"
 #include "Scene/GameScene.h"
 #include "Camera.h"
+#include "Components/Gameplay.h"
+#include "Effect/EffectManager.h"
+#include "Enemy/Commands/AttackNotice.h"
+#include "Material.h"
+#include "Object3DInstance.h"
 
 /// <summary>
 /// 画面内停止型（ScreenHover）の敵コマンド。
 /// - OnEnter でスプライン追従を切り離す
 /// - Approach: カメラ相対の停止点（ctx.hoverOffset）へ hoverApproachSpeed で飛来
+///   ctx.hoverTeleport なら飛んで来ずに停止点へ置き、effects スロット "spawn" のエフェクトを出す。
+///   そのエフェクトの長さの間は出現中で、モデルはブロックノイズのディゾルブで現れ、撃たない（27 番 §12）
 /// - Hold: 到達後はカメラ相対にロック（毎フレ world = camPos + camRot*offset）
-///   ＝カメラが進んでもプレイヤーから見て静止して見える。並行して shoot_interval_t で射撃
+///   ＝カメラが進んでもプレイヤーから見て静止して見える。並行して射撃間隔ごとに予兆（AttackNotice）を出してから撃つ
 /// - hoverHoldDuration 経過で IsFinished → 次コマンド（RetreatCommand）で逃走
 /// </summary>
 class HoverStationCommand : public IEnemyCommand {
@@ -23,7 +30,10 @@ public:
 		arrived_         = false;
 		holdElapsed_     = 0.0f;
 		holdDuration_    = ctx.hoverHoldDuration;
-		lastShotIdx_     = -1;
+		appearing_       = false;
+		appearElapsed_   = 0.0f;
+		appearDuration_  = 0.0f;
+		spawnHandle_     = kInvalidEffectHandle;
 		ctx.requestDetach     = true;
 		ctx.useFreeVelocity   = false; // 自力で位置を制御
 		ctx.billboardToPlayer = true;
@@ -52,7 +62,12 @@ public:
 			target = CameraLocalToWorld(cam, ctx.hoverOffset);
 		}
 
-		if (!arrived_) {
+		if (!arrived_ && ctx.hoverTeleport) {
+			// テレポート：停止点へ置いて出現のエフェクトを出す
+			*pos = target;
+			arrived_ = true;
+			BeginAppear(entity, *pos);
+		} else if (!arrived_) {
 			// 飛来：target へ approachSpeed で近づく
 			const float dx = target.x - pos->x;
 			const float dy = target.y - pos->y;
@@ -73,30 +88,34 @@ public:
 		} else {
 			// 停止：カメラ相対にロック（画面上は静止）
 			*pos = target;
-			holdElapsed_ += dt;
+			UpdateAppear(dt, entity, *pos);
+			if (!appearing_) {
+				holdElapsed_ += dt;
+			}
 
-			// 射撃（ShootAtPlayerCommand と同様に shoot_interval_sec [秒] 周期）
+			// 射撃（ShootAtPlayerCommand と同様に shoot_interval_sec [秒] 周期で予兆→発射）
 			// 停止位置はカメラ相対なので基本は画面内だが、hoverOffset を大きく取ると
-			// 画面外に居座ることがあるので同じゲートを通す。
-			if (ctx.player && ctx.shootIntervalSec > 0.0f && ctx.CanAttackFrom(*pos)) {
-				const float secSinceSpawn = ctx.stageTimeSec - ctx.triggerSec;
-				if (secSinceSpawn >= 0.0f) {
-					const int shotIdx = static_cast<int>(secSinceSpawn / ctx.shootIntervalSec);
-					if (shotIdx > lastShotIdx_) {
-						lastShotIdx_ = shotIdx;
-						Vector3* ppos = ctx.player->GetEditableTranslate();
-						if (ppos) {
-							Vector3 d{ ppos->x - pos->x, ppos->y - pos->y, ppos->z - pos->z };
-							const float dlen = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
-							if (dlen > kNearZeroLength) {
-								d = { d.x / dlen, d.y / dlen, d.z / dlen };
-								ctx.scene->SpawnEnemyBullet(*pos, d, -1.0f, -1.0f, "EnemyBullet", ctx.player);
-							}
-						}
+			// 画面外に居座ることがあるので同じゲートを通す（AttackNotice が見る）。出現中は予兆を出さない
+			if (ctx.player && notice_.Update(entity, ctx, !appearing_)) {
+				Vector3* ppos = ctx.player->GetEditableTranslate();
+				if (ppos) {
+					Vector3 d{ ppos->x - pos->x, ppos->y - pos->y, ppos->z - pos->z };
+					const float dlen = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+					if (dlen > kNearZeroLength) {
+						d = { d.x / dlen, d.y / dlen, d.z / dlen };
+						ctx.scene->SpawnEnemyBullet(*pos, d, -1.0f, -1.0f, "EnemyBullet", ctx.player);
 					}
 				}
 			}
 		}
+	}
+
+	/// <summary>出している予兆を消し、出現の途中ならモデルを全部見せる（停止時間が終わって逃げ出す時）</summary>
+	/// <param name="entity">敵</param>
+	/// <param name="ctx">敵の入力（使わない）</param>
+	void OnExit(IImGuiEditable* entity, [[maybe_unused]] EnemyContext& ctx) override {
+		notice_.Cancel();
+		EndAppear(entity);
 	}
 
 	/// <summary>停止して攻撃する時間が終わったか</summary>
@@ -108,10 +127,99 @@ private:
 	static constexpr float kArriveDistance = 0.25f;
 	// これより自機に近いときは撃たない（向きが決まらない）[m]
 	static constexpr float kNearZeroLength = 0.01f;
+	// 出現のエフェクトが無いときの出現の長さ [秒]
+	static constexpr float kDefaultAppearSec = 0.5f;
+	// 出現のエフェクトを割り当てる effects スロット名
+	static constexpr const char* kSpawnSlot = "spawn";
+	// ブロックノイズの四角の高さ [px]
+	static constexpr float kAppearBlockHeight = 14.0f;
+	// ブロックノイズの四角の横の長さの最大（高さの何倍か）
+	static constexpr float kAppearBlockStretch = 6.0f;
+	// 黒・赤の四角になる幅（四角ごとの乱数 0..1 の単位）
+	static constexpr float kAppearBlockBand = 0.35f;
 	bool  arrived_      = false;
 	float holdElapsed_  = 0.0f;
 	float holdDuration_ = 6.0f;
-	int   lastShotIdx_  = -1;
+	AttackNotice notice_;
+	// テレポートの出現
+	bool  appearing_      = false;
+	float appearElapsed_  = 0.0f;
+	float appearDuration_ = 0.0f;
+	EffectHandle spawnHandle_ = kInvalidEffectHandle;
+
+	/// <summary>テレポートの出現を始める（"spawn" スロットのエフェクトを出し、その長さを出現の長さにする）</summary>
+	/// <param name="entity">現れる敵</param>
+	/// <param name="pos">現れる位置</param>
+	void BeginAppear(IImGuiEditable* entity, const Vector3& pos) {
+		appearing_ = true;
+		appearElapsed_ = 0.0f;
+		appearDuration_ = kDefaultAppearSec;
+		ApplyAppearDissolve(entity, 0.0f);
+		const std::string effect = Gameplay::Of(entity).FindEffect(kSpawnSlot);
+		EffectManager* em = EffectManager::GetInstance();
+		if (effect.empty() || !em) {
+			return;
+		}
+		if (const EffectDef* def = em->FindDef(effect)) {
+			appearDuration_ = def->totalDuration;
+		}
+		spawnHandle_ = em->Play(effect, pos);
+	}
+
+	/// <summary>出現の時間を進め、モデルのブロックノイズを進め、出現のエフェクトを敵に付いて行かせる</summary>
+	/// <param name="dt">経過時間 [秒]</param>
+	/// <param name="entity">現れる敵</param>
+	/// <param name="pos">敵の今の位置</param>
+	void UpdateAppear(float dt, IImGuiEditable* entity, const Vector3& pos) {
+		if (!appearing_) {
+			return;
+		}
+		appearElapsed_ += dt;
+		if (appearElapsed_ >= appearDuration_) {
+			EndAppear(entity);
+		} else {
+			ApplyAppearDissolve(entity, appearElapsed_ / appearDuration_);
+		}
+		if (spawnHandle_ == kInvalidEffectHandle) {
+			return;
+		}
+		EffectManager* em = EffectManager::GetInstance();
+		if (em && em->IsAlive(spawnHandle_)) {
+			em->SetPosition(spawnHandle_, pos);
+		} else {
+			spawnHandle_ = kInvalidEffectHandle;
+		}
+	}
+
+	/// <summary>モデルをブロックノイズで見せる（このインスタンスだけ。同じモデルの他の Hover は変えない）</summary>
+	/// <param name="entity">現れる敵（Object3D でなければ何もしない）</param>
+	/// <param name="rate">出現の進み 0..1（0=何も見えない / 1=全部見える）</param>
+	void ApplyAppearDissolve(IImGuiEditable* entity, float rate) {
+		auto* obj = dynamic_cast<Object3DInstance*>(entity);
+		if (!obj) {
+			return;
+		}
+		DissolveBlock d;
+		d.reveal = rate * (1.0f + kAppearBlockBand);
+		d.blockHeight = kAppearBlockHeight;
+		d.maxStretch = kAppearBlockStretch;
+		d.band = kAppearBlockBand;
+		d.time = appearElapsed_;
+		SetDissolveBlock(obj->EditDissolveOverride(), d);
+		obj->SetDissolveOverrideEnabled(true);
+	}
+
+	/// <summary>出現を終え、モデルを全部見せる（ブロックノイズを外す）</summary>
+	/// <param name="entity">現れた敵</param>
+	void EndAppear(IImGuiEditable* entity) {
+		if (!appearing_) {
+			return;
+		}
+		appearing_ = false;
+		if (auto* obj = dynamic_cast<Object3DInstance*>(entity)) {
+			obj->SetDissolveOverrideEnabled(false);
+		}
+	}
 
 	/// <summary>カメラローカルのオフセットをワールド座標へ移す（ワールド行列の各行を右/上/前の正規直交基底として使う）</summary>
 	/// <param name="cam">基準のカメラ</param>

@@ -169,7 +169,9 @@ public:
 	/// [0]=PS b0 マテリアル / [2]=PS t0 ベースカラー / [10]=PS t2 法線 / [15]=PS t4 ハイト / [16][17]=PS t6/t7 地形の層 を貼り替える
 	/// </summary>
 	/// <param name="dxCore">コマンドリストの取得元</param>
-	void Draw(DirectXCore* dxCore);
+	/// <param name="materialOverrides">submesh ごとに貼るマテリアルの CB（数が submesh と同じ時だけ使う。nullptr なら共有のマテリアル）。
+	/// 同じモデルのインスタンスはマテリアルを共有するので、1 体だけ変える時に Object3DInstance が渡す</param>
+	void Draw(DirectXCore* dxCore, const std::vector<D3D12_GPU_VIRTUAL_ADDRESS>* materialOverrides = nullptr);
 
 	/// <summary>ID Pass 用：VBV/IBV をバインドして DrawIndexedInstanced するだけの軽量版</summary>
 	/// <param name="dxCore">コマンドリストの取得元</param>
@@ -185,7 +187,8 @@ public:
 	/// </summary>
 	/// <param name="dxCore">コマンドリストの取得元</param>
 	/// <param name="includeAll">発光していない部位も描くなら true</param>
-	void DrawBloomPass(DirectXCore* dxCore, bool includeAll);
+	/// <param name="materialOverrides">submesh ごとに貼るマテリアルの CB（Draw と同じ。nullptr なら共有のマテリアル）</param>
+	void DrawBloomPass(DirectXCore* dxCore, bool includeAll, const std::vector<D3D12_GPU_VIRTUAL_ADDRESS>* materialOverrides = nullptr);
 
 	/// <summary>
 	/// 部位の発光。.mat のパスに materialName を含む submesh 全部（空なら全部）に emissive を書く。

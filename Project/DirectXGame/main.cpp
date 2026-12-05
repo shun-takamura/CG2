@@ -8,8 +8,9 @@
 namespace {
     // 配布物で DLL をまとめて置くフォルダ（exe と同じ階層）
     constexpr const wchar_t* kDllDirName = L"bin";
-    // 配布物でアセットを置くフォルダ。exe の横にこれがあれば配布物として起動したとみなす
-    constexpr const wchar_t* kResourcesDirName = L"Resources";
+    // 配布物の pack。exe の横にこれがあれば配布物として起動したとみなす
+    // （Resources フォルダだけで見ると、ビルドの出力フォルダに残った Resources を配布物と取り違える）
+    constexpr const wchar_t* kDistributionPackPath = L"Resources/Assets.pack";
     // dstorage.dll が実行中に読む DLL。dstorage.dll は exe のフォルダからしか探さない（SetDllDirectory を見ない）ので、
     // bin から先に読んでおく。読めないと DStorageGetFactory が E_NOTIMPL で失敗し、GDeflate で圧縮したテクスチャが全部読めない
     constexpr const wchar_t* kDStorageCoreDllName = L"dstoragecore.dll";
@@ -17,7 +18,7 @@ namespace {
     /// <summary>
     /// 配布物の置き方に合わせて DLL の探し先と作業フォルダを整える。
     /// DLL（dxcompiler / dstorage）は遅延読み込みなので、最初に使う前に bin を探し先へ足せば間に合う。
-    /// 作業フォルダは exe の横に Resources がある時だけ exe の場所へ移す（開発中は VS が Project/ にしているので触らない）
+    /// 作業フォルダは exe の横に Resources/Assets.pack がある時だけ exe の場所へ移す（開発中は VS が Project/ にしているので触らない）
     /// </summary>
     void SetupDistributionLayout() {
         std::wstring exePath(MAX_PATH, L'\0');
@@ -38,7 +39,7 @@ namespace {
                 LoadLibraryW(coreDll.c_str());
             }
         }
-        if (std::filesystem::is_directory(exeDir / kResourcesDirName, ec)) {
+        if (std::filesystem::is_regular_file(exeDir / kDistributionPackPath, ec)) {
             std::filesystem::current_path(exeDir, ec);
         }
     }

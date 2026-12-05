@@ -5,43 +5,32 @@
 #include "IImGuiEditable.h"
 #include "Scene/GameScene.h"
 #include "Components/PrefabManager.h"
+#include "Enemy/Commands/AttackNotice.h"
 
 /// <summary>
-/// 一定間隔（秒）でプレイヤー方向に敵弾を発射する。
+/// 一定間隔（秒）でプレイヤー方向に敵弾を発射する。撃つ前に予兆（AttackNotice）を出す。
 /// IsFinished() は常に false（外部から TriggerRetreat で中断する）。
 /// </summary>
 class ShootAtPlayerCommand : public IEnemyCommand {
 public:
-	/// <summary>出現からの経過秒で射撃間隔を数え、間隔ごとに 1 発撃つ（画面外ではその回を飛ばす）</summary>
+	/// <summary>出現からの経過秒で射撃間隔を数え、間隔ごとに予兆を出してから 1 発撃つ（画面外では予兆も撃つのもしない）</summary>
 	/// <param name="dt">経過時間 [秒]（時刻は ctx.stageTimeSec で数えるので使わない）</param>
 	/// <param name="entity">敵</param>
 	/// <param name="ctx">敵の入力と結果の書き込み先</param>
-	void Update(float dt, IImGuiEditable* entity, EnemyContext& ctx) override {
+	void Update([[maybe_unused]] float dt, IImGuiEditable* entity, EnemyContext& ctx) override {
 		if (!ctx.player || !entity || !ctx.scene) {
 			return;
 		}
-		if (ctx.shootIntervalSec <= 0.0f) {
-			return;
-		}
-
-		const float secSinceSpawn = ctx.stageTimeSec - ctx.triggerSec;
-		if (secSinceSpawn < 0.0f) {
-			return;
-		}
-
-		const int shotIdx = static_cast<int>(secSinceSpawn / ctx.shootIntervalSec);
-		if (shotIdx > lastShotIdx_) {
-			lastShotIdx_ = shotIdx;
-			// 画面外から撃たれると理不尽なので、画面内にいる時だけ発射する。
-			// 発射をスキップしても shotIdx は進めるので、画面内に入った瞬間に
-			// 溜まっていた分を連射することはない。
-			if (const Vector3* pos = entity->GetEditableTranslate()) {
-				if (!ctx.CanAttackFrom(*pos)) {
-					return;
-				}
-			}
+		if (notice_.Update(entity, ctx, true)) {
 			Fire(entity, ctx);
 		}
+	}
+
+	/// <summary>出している予兆を消す（逃げ出す時）</summary>
+	/// <param name="entity">敵（使わない）</param>
+	/// <param name="ctx">敵の入力（使わない）</param>
+	void OnExit([[maybe_unused]] IImGuiEditable* entity, [[maybe_unused]] EnemyContext& ctx) override {
+		notice_.Cancel();
 	}
 
 	/// <summary>コマンドが終わったか（TriggerRetreat で外から中断するので終わらない）</summary>
@@ -58,7 +47,7 @@ private:
 	// これより自機に近いときは撃たない（向きが決まらない）[m]
 	static constexpr float kNearZeroLength = 0.01f;
 
-	int lastShotIdx_ = -1;
+	AttackNotice notice_;
 
 	/// <summary>自機の当たり判定の中心を偏差射撃で狙い、追尾つきの弾を 1 発撃つ</summary>
 	/// <param name="entity">敵</param>

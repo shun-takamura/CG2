@@ -63,6 +63,7 @@ inline constexpr int32_t kDissolveSphereHole = 3;  // 点からの距離：半�
 inline constexpr int32_t kDissolveSphereGrow = 4;  // 点からの距離：半径の内側だけが見える（羽根を付け根から出す・先から消す）
 inline constexpr int32_t kDissolveHexHole = 5;     // ワールドの六角形（+Z を向いた面）：中心から順にマスごと消える（胸の装甲に入口を開ける）
 inline constexpr int32_t kDissolveRise = 6;        // 高さの面：面より下が消える。面を上げると下から上へほどける（死亡演出のエーテル化）
+inline constexpr int32_t kDissolveBlockScreen = 7; // 画面座標のブロックノイズ（横長の四角）で現れる・消える（テレポート）
 
 // 点からの距離のディゾルブ（kDissolveSphereHole / Grow / kDissolveHexHole）の設定。Material の空いている欄を読み替えて渡す（Dissolve.hlsli）
 struct DissolveSphere {
@@ -118,6 +119,30 @@ inline void SetDissolveNoise(Material& m, const DissolveNoise& d)
 	m.dissolveHeightMin = 0.0f;
 	m.dissolveHeightMax = 1.0f;
 	m.dissolveNoiseWeight = 1.0f;
+}
+
+// 画面座標のブロックノイズのディゾルブ（kDissolveBlockScreen）の設定（Dissolve.hlsli の DissolveBlockScreen）
+struct DissolveBlock {
+	float reveal = 1.0f;                      // 見えている割合（0=何も無い / 1 + band で全部モデル）
+	float blockHeight = 14.0f;                // 四角の高さ [px]
+	float maxStretch = 6.0f;                  // 四角の横の長さの最大（高さの何倍か）
+	float band = 0.35f;                       // ノイズの色の四角になる幅（四角ごとの乱数 0..1 の単位）
+	float time = 0.0f;                        // ちらつきの時刻 [秒]
+	Vector3 red = { 0.9f, 0.04f, 0.03f };     // 赤（暗い赤はこの 0.35 倍、ほかに黒）
+};
+
+/// <summary>画面座標のブロックノイズのディゾルブ（kDissolveBlockScreen）をマテリアルに書き込む</summary>
+/// <param name="m">書き込む先のマテリアル</param>
+/// <param name="d">ディゾルブの設定</param>
+inline void SetDissolveBlock(Material& m, const DissolveBlock& d)
+{
+	m.dissolveEnable = kDissolveBlockScreen;
+	m.dissolveProgress = d.reveal;
+	m.dissolveNoiseScale = d.blockHeight;
+	m.dissolvePadding = d.maxStretch;
+	m.dissolveEdgeWidth = d.band;
+	m.dissolveNoiseWeight = d.time;
+	m.dissolveEdgeColor = d.red;
 }
 
 // 高さの面のディゾルブ（kDissolveRise）の設定。面はワールドの水平面で、面より下が消える（Dissolve.hlsli の DissolveRise）

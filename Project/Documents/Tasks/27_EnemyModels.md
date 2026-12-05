@@ -215,3 +215,30 @@
 - 尾：Red Tail（加算・幅 0.9→0）の上に Dark Tail（黒・幅 0.45→0）。
 - ブルームは全部切った（最後に足されて黒を赤くするため。§4.2）。
 - エフェクトの JSON を外から書き換えた時は、一時ファイルに書いてから置き換える（フォルダの更新時刻が進み、起動中のゲームが読み直す。上書きだけだと Windows ではフォルダの時刻が変わらず読み直されない）。
+
+---
+
+## §12 Hover（テレポートで現れる）
+
+2026-12-05。モデルを Hover.glb に差し替え（prep_enemies.py の Hover 行・中心を原点、HoverEnemy.json の拡大 2.2、look は環境光 0.5・金属度 0.25・粗さ 0.35）。
+
+- 飛んで来ずに停止点へテレポートして現れる。プレハブの movement に `"teleport": true`（インスペクターの Hover Teleport）。他の ScreenHover の敵は今までどおり飛んで来る。
+  - 受け渡し：PrefabDef::hoverTeleport → MovementParams → RailStagePart → EnemyWaveParams → EnemyContext::hoverTeleport → HoverStationCommand。
+- 現れる時に effects スロット `"spawn"` のエフェクト **TeleportGlitch**（0.55 秒）を出し、敵に付いて行かせる。黒・赤・暗い赤の四角（46 個）と細い横の帯（14 本）が 0.03〜0.09 秒ずつ点いては消える。赤を先、黒を後に描く。ブルームは赤の一部だけ弱く。
+- エフェクトの長さの間は出現中で、予兆も撃つのもしない。停止時間（hoverHoldDuration）は出現が終わってから数える。
+- モデル側のブロックノイズ：ディゾルブの種類 7（kDissolveBlockScreen、Material.h の SetDissolveBlock／Dissolve.hlsli の DissolveBlockScreen）。画面を高さ blockHeight [px] の行に分け、行ごとに幅（高さの 1〜maxStretch 倍）とずれを変えた横長の四角ごとに乱数を引き、reveal より小さければモデル、reveal〜reveal+band なら黒・赤・暗い赤の四角（1 秒に 24 回色を選び直す）、それより上は消す。
+  - 出現の長さ（＝spawn エフェクトの長さ）で reveal を 0 → 1 + band まで進める（四角 14px・横は最大 6 倍・band 0.35）。HoverStationCommand::ApplyAppearDissolve。
+  - マテリアルはモデルのファイルごとに共有（ModelManager::FindModel）なので、エンジンに **1 体だけのディゾルブ** を足した：Object3DInstance::EditDissolveOverride（dissolve* の欄だけ使う）＋ SetDissolveOverrideEnabled。有効な間は描くたびに共有のマテリアルをそのインスタンス専用の CB へ写し、ディゾルブの欄だけ差し替えて ModelInstance::Draw / DrawBloomPass に渡す（引数 materialOverrides）。通常の描画・発光パス・反射に効く。
+  - 1 体だけのディゾルブ中はアウトラインの ID を書かない。影はブロックノイズに対応していない（全身の影が出る）。
+- EnemyController::TriggerRetreat で途中のコマンドを飛ばした時も、次の Update でそのコマンドの OnExit を呼ぶようにした（予兆・出現のディゾルブを残さない）。
+
+## §13 攻撃の予兆（notice）
+
+2026-12-05。シューティングで撃ってくる敵が、撃つ直前に effects スロット `"notice"` のエフェクト（notice.json・0.5 秒）を出す。Game/Enemy/Commands/AttackNotice.h。
+
+- 使うコマンド：ShootAtPlayer・WanderInScreen（運び屋の子）・HoverStation・ThrowBall（CreateBall）。Turret（ビーム）・Rusher・ボスは対象外。
+- スロットを足したプレハブ：drone・enemy・createball・HoverEnemy。スロットが空の敵は予兆なしで今までどおりの時刻に撃つ。
+- 予兆の長さ＝エフェクトの totalDuration。k 回目の予兆は出現から k × 射撃間隔、撃つのはその予兆の長さ後（今までの射撃時刻が全部後ろへずれる）。予兆の長さは射撃間隔の 0.9 倍まで。
+- 予兆は画面内にいる時だけ出す（出せない間はその回を取っておき、画面内に入った時に出す。溜まった回をまとめては出さない）。出した後に画面外へ出たらその回は撃たない。CreateBall は球を抱え直している間は予兆を出さない。
+- 予兆は敵の中心に出すとモデルに埋まるので、敵の前方（rotate の +Z。撃つ敵は自機の方を向いているので自機側）へ当たり判定の半径＋0.3m 出した所に置く（AttackNotice::NoticePosition）。
+- 予兆は敵に付いて行く。コマンドが終わる時（OnExit。TriggerRetreat で飛ばした時も次の Update で呼ぶ）は予兆を消す。

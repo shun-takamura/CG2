@@ -55,6 +55,7 @@
   "scoreValue": 20,
   "effects": {
     "hurt": "Hit_Small",
-    "death": "Death_Drone"
+    "death": "Death_Drone",
+    "notice": "notice"
   }
 }

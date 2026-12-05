@@ -40,6 +40,7 @@ struct EnemyContext {
 	Vector3         hoverOffset{ 0.0f, 0.0f, 30.0f }; // カメラローカルの停止オフセット（右/上/前）
 	float           hoverApproachSpeed = 30.0f;       // 飛来速度 [units/sec]
 	float           hoverHoldDuration  = 6.0f;        // 停止して攻撃を続ける時間 [sec]
+	bool            hoverTeleport      = false;       // 飛んで来ずに停止点へテレポートして現れる（27 番 §12）
 
 	// --- out (コマンドが書き込み、EnemyController が読む) ---
 	bool    requestDetach    = false;          // スプライン追従から切り離す

@@ -479,6 +479,14 @@
     {
       "path": "Resources/Models/Enemy/Drone/Export/Drone_NormalMap.dds",
       "linear": true
+    },
+    {
+      "path": "Resources/Models/Enemy/Hover/Export/Hover_BaseColor.dds",
+      "linear": false
+    },
+    {
+      "path": "Resources/Models/Enemy/Hover/Export/Hover_NormalMap.dds",
+      "linear": true
     }
   ],
   "models": [
@@ -637,6 +645,10 @@
     {
       "dir": "Resources/Models/Enemy/Drone/Export",
       "file": "Drone.mesh"
+    },
+    {
+      "dir": "Resources/Models/Enemy/Hover/Export",
+      "file": "Hover.mesh"
     }
   ],
   "animatedModels": [
