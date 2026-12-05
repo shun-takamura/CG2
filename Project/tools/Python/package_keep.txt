@@ -1,0 +1,5 @@
+# 配布物に必ず入れるアセット（collect_used_assets.py が読む）
+# 自動の拾い方で漏れる物だけを書く。1 行 1 件、Project/ からのパス（ファイルかフォルダ）。# から後はコメント
+# 例:
+# Resources/Textures/SomeFolder
+# Resources/Models/Foo/foo.mesh

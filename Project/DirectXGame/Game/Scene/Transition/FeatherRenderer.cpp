@@ -36,11 +36,21 @@ namespace {
 	constexpr uint32_t kSegmentsAcross = 6;
 	constexpr uint32_t kSegmentsAlong = 16;
 
-	/// <summary>羽根のテクスチャのパスを作る</summary>
+	// 羽根のテクスチャ（パッケージが拾えるよう、番号から組み立てずにフルパスで書く）
+	constexpr const char* kFeatherTexturePaths[] = {
+		"Resources/Textures/Effect/Feathers_00.dds",
+		"Resources/Textures/Effect/Feathers_01.dds",
+		"Resources/Textures/Effect/Feathers_02.dds",
+		"Resources/Textures/Effect/Feathers_03.dds",
+		"Resources/Textures/Effect/Feathers_04.dds",
+	};
+	static_assert(std::size(kFeatherTexturePaths) == FeatherRenderer::kTextureCount, "羽根のテクスチャの数が kTextureCount と違う");
+
+	/// <summary>羽根のテクスチャのパスを返す</summary>
 	/// <param name="index">テクスチャの番号（0〜kTextureCount-1）</param>
-	/// <returns>Resources/Textures/Effect/Feathers_0N.dds のパス</returns>
+	/// <returns>テクスチャのパス</returns>
 	std::string FeatherTexturePath(uint32_t index) {
-		return "Resources/Textures/Effect/Feathers_0" + std::to_string(index) + ".dds";
+		return kFeatherTexturePaths[index];
 	}
 
 	// ルートパラメータ番号

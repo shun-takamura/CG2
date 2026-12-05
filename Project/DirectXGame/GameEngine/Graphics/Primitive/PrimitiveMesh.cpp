@@ -130,7 +130,8 @@ void PrimitiveMesh::Update(Camera* camera, float deltaTime) {
     if (camera) {
         wvpMatrix = Multiply(worldMatrix, camera->GetViewProjectionMatrix());
     } else {
-        wvpMatrix = worldMatrix;
+        // カメラが無いと画面に置けないので描かない（World をそのまま入れると画面の前に出る）
+        wvpMatrix = MakeZero4x4();
     }
     transformData_->WVP = wvpMatrix;
     transformData_->World = worldMatrix;
@@ -411,7 +412,7 @@ void PrimitiveMesh::WriteSliceHalves(const Matrix4x4& worldMatrix, const Camera*
         // 半分の動きは本体のワールド行列の後ろに掛ける（ワールドで動かす）
         const Matrix4x4 halfWorld = Multiply(worldMatrix, sliceMotion_[half]);
         sliceTransformData_[half]->World = halfWorld;
-        sliceTransformData_[half]->WVP = camera ? Multiply(halfWorld, camera->GetViewProjectionMatrix()) : halfWorld;
+        sliceTransformData_[half]->WVP = camera ? Multiply(halfWorld, camera->GetViewProjectionMatrix()) : MakeZero4x4();
     }
 }
 
@@ -713,8 +714,9 @@ void PrimitiveMesh::CreateTransformResource() {
     // メイン用
     transformResource_ = dxCore->CreateBufferResource(sizeof(TransformationMatrix));
     transformResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformData_));
-    transformData_->WVP = MakeIdentity4x4();
-    transformData_->World = MakeIdentity4x4();
+    // 最初の Update までは描かれないよう 0 行列を書き込む（単位行列だと画面の真ん中に大きく出る）
+    transformData_->WVP = MakeZero4x4();
+    transformData_->World = MakeZero4x4();
 }
 
 void PrimitiveMesh::EnsurePreviewTransform() {
@@ -724,8 +726,8 @@ void PrimitiveMesh::EnsurePreviewTransform() {
     // プレビュー用（同じインスタンスを別カメラで描画するため）
     transformPreviewResource_ = PrimitivePipeline::GetInstance()->GetDxCore()->CreateBufferResource(sizeof(TransformationMatrix));
     transformPreviewResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformPreviewData_));
-    transformPreviewData_->WVP = MakeIdentity4x4();
-    transformPreviewData_->World = MakeIdentity4x4();
+    transformPreviewData_->WVP = MakeZero4x4();
+    transformPreviewData_->World = MakeZero4x4();
 }
 
 void PrimitiveMesh::EnsureReflectionTransform() {

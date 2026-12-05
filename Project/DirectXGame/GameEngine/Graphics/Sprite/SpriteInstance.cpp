@@ -237,8 +237,9 @@ void SpriteInstance::CreateTransformationMatrixBuffer()
     transformationMatrixResource_ = spriteManager_->GetDxCore()->CreateBufferResource(sizeof(TransformationMatrix));
     transformationMatrixResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixData_));
 
-    transformationMatrixData_->World = MakeIdentity4x4();
-    transformationMatrixData_->WVP = MakeIdentity4x4();
+    // 最初の Update までは描かれないよう 0 行列を書き込む（単位行列だと画面の中央付近に一瞬出る）
+    transformationMatrixData_->World = MakeZero4x4();
+    transformationMatrixData_->WVP = MakeZero4x4();
 }
 
 #ifdef USE_IMGUI

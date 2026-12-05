@@ -238,7 +238,8 @@ void AnimatedObject3DInstance::Update(float deltaTime)
         worldViewProjectionMatrix = Multiply(worldMatrix, viewProjectionMatrix);
         cameraData_->worldPosition = camera_->GetTranslate();
     } else {
-        worldViewProjectionMatrix = worldMatrix;
+        // カメラが無いと画面に置けないので描かない（World をそのまま入れると画面の前に出る）
+        worldViewProjectionMatrix = MakeZero4x4();
     }
 
     worldMatrix_ = worldMatrix;
@@ -649,9 +650,10 @@ void AnimatedObject3DInstance::CreateTransformationMatrixResource(DirectXCore* d
     transformationMatrixResource_ = dxCore->CreateBufferResource(transformationMatrixSize);
     transformationMatrixResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixData_));
 
-    transformationMatrixData_->WVP = MakeIdentity4x4();
-    transformationMatrixData_->World = MakeIdentity4x4();
-    transformationMatrixData_->WorldInverseTranspose = MakeIdentity4x4();
+    // 最初の Update までは描かれないよう 0 行列を書き込む（単位行列だと画面の真ん中に大きく出る）
+    transformationMatrixData_->WVP = MakeZero4x4();
+    transformationMatrixData_->World = MakeZero4x4();
+    transformationMatrixData_->WorldInverseTranspose = MakeZero4x4();
 }
 
 void AnimatedObject3DInstance::CreateCameraResource(DirectXCore* dxCore)

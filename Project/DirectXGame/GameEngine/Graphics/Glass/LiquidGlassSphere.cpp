@@ -104,8 +104,9 @@ void LiquidGlassSphere::Initialize(DirectXCore* dxCore, SRVManager* srvManager, 
 
 	transformResource_ = dxCore_->CreateBufferResource(sizeof(TransformForGPU));
 	transformResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformData_));
-	transformData_->WVP = MakeIdentity4x4();
-	transformData_->World = MakeIdentity4x4();
+	// 最初の Update までは描かれないよう 0 行列を書き込む（単位行列だと画面の真ん中に大きく出る）
+	transformData_->WVP = MakeZero4x4();
+	transformData_->World = MakeZero4x4();
 
 	paramsResource_ = dxCore_->CreateBufferResource(sizeof(ParamsForGPU));
 	paramsResource_->Map(0, nullptr, reinterpret_cast<void**>(&paramsData_));

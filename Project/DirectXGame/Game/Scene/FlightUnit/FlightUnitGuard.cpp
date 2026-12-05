@@ -64,6 +64,9 @@ namespace {
 	constexpr const char* kDefenseDir = "Resources/Models/Weapons/FlightUnit/Defense/Export";
 	// パーツの順は FlightUnitGuard::kPartCount の説明と同じ
 	constexpr const char* kPartNames[] = { "DefenseMain", "DefenseFrontRight", "DefenseBackRight", "DefenseFrontLeft", "DefenseBackLeft" };
+	// パーツのモデル（kPartNames と同じ順。パッケージが拾えるようファイル名は組み立てずに書く）
+	constexpr const char* kPartFiles[] = { "DefenseMain.mesh", "DefenseFrontRight.mesh", "DefenseBackRight.mesh", "DefenseFrontLeft.mesh", "DefenseBackLeft.mesh" };
+	static_assert(std::size(kPartNames) == std::size(kPartFiles), "kPartNames と kPartFiles の数が違う");
 
 	/// <summary>ベクトルを正規化する</summary>
 	/// <param name="v">正規化するベクトル</param>
@@ -130,7 +133,7 @@ void FlightUnitGuard::InitializeModels(Object3DManager* object3DManager, DirectX
 		for (int p = 0; p < kPartCount; ++p) {
 			auto& m = u.parts[p];
 			m = std::make_unique<Object3DInstance>();
-			m->Initialize(object3DManager, dxCore, kDefenseDir, std::string(kPartNames[p]) + ".mesh", kPartNames[p]);
+			m->Initialize(object3DManager, dxCore, kDefenseDir, kPartFiles[p], kPartNames[p]);
 			m->SetCamera(camera_);
 		}
 	}

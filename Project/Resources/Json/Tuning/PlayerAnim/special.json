@@ -1,11 +1,11 @@
 {
   "_comment": "まとまり E（必殺技）。持ち主は E のチャット（25 番 §5）。STG もボス戦（必殺技の間はボスの高さまで浮く）も同じ立ち姿勢なので railClip / groundClip には分けない。Storm Lock：バリアと終わりは堂々とした立ち（stormLock）、ロックオン＋チャージは右手で左から右へ払って下ろし立ったまま溜める（stormLockLock）、一斉発射は両腕を T ポーズから 45° 下げて手のひらを前・脚を閉じて左足を前（stormLockFire）。Shatterline はビームを頭のあたりから横なぎに撃つので振りは付けず、全部の段で立ち姿勢（2026-11-30 ユーザー）",
   "states": {
-    "stormLock": { "clip": "SpecialStand", "loop": true, "fade": 0.25, "priority": 70 },
-    "stormLockLock": { "clip": "StormLockSweep", "loop": false, "fade": 0.15, "priority": 70 },
-    "stormLockFire": { "clip": "StormLockFire", "loop": false, "fade": 0.05, "priority": 70 },
-    "shatterlineCharge": { "clip": "SpecialStand", "loop": true, "fade": 0.2, "priority": 70 },
-    "shatterlineSlash": { "clip": "SpecialStand", "loop": true, "fade": 0.1, "priority": 70 },
-    "shatterlineRecover": { "clip": "SpecialStand", "loop": true, "fade": 0.1, "priority": 70 }
+    "stormLock": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_SpecialStand.anim", "loop": true, "fade": 0.25, "priority": 70 },
+    "stormLockLock": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_StormLockSweep.anim", "loop": false, "fade": 0.15, "priority": 70 },
+    "stormLockFire": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_StormLockFire.anim", "loop": false, "fade": 0.05, "priority": 70 },
+    "shatterlineCharge": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_SpecialStand.anim", "loop": true, "fade": 0.2, "priority": 70 },
+    "shatterlineSlash": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_SpecialStand.anim", "loop": true, "fade": 0.1, "priority": 70 },
+    "shatterlineRecover": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_SpecialStand.anim", "loop": true, "fade": 0.1, "priority": 70 }
   }
 }

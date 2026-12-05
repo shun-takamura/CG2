@@ -961,7 +961,7 @@ void ObjectSliceState::WriteHalfTransforms(const Matrix4x4& world, const Camera*
         // 半分の動きは本体のワールド行列の後ろに掛ける（ワールドで動かす）
         const Matrix4x4 halfWorld = Multiply(world, motion_[half]);
         transformData_[half]->World = halfWorld;
-        transformData_[half]->WVP = camera ? Multiply(halfWorld, camera->GetViewProjectionMatrix()) : halfWorld;
+        transformData_[half]->WVP = camera ? Multiply(halfWorld, camera->GetViewProjectionMatrix()) : MakeZero4x4();
         transformData_[half]->WorldInverseTranspose = Transpose(Inverse(halfWorld));
     }
 }

@@ -289,8 +289,8 @@ void Skybox::CreateTransformationMatrixResource(DirectXCore* dxCore)
     // 書き込むためのアドレスを取得
     transformationMatrixResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixData_));
 
-    // 単位行列を書き込む
-    transformationMatrixData_->WVP = MakeIdentity4x4();
+    // 最初の Update までは描かれないよう 0 行列を書き込む（単位行列だと画面の真ん中に大きく出る）
+    transformationMatrixData_->WVP = MakeZero4x4();
 }
 
 void Skybox::CreateMaterialResource(DirectXCore* dxCore)

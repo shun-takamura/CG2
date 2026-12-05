@@ -1,22 +1,22 @@
 {
   "_comment": "まとまり B（移動・回避）。持ち主は B のチャット（25 番 §5）。クリップは player_clips/move.py。2026-11-27：地上は入力の向きへ自機が回るので、真後ろへ進むのは反転し始めの一瞬だけ → bossRunBack はクリップなし。2026-11-28 射撃中・精密射撃中はカメラの向きを向くので撃ちながら下がると後ろが出る → 待機で代用（前のダッシュだと下がりながら前へ倒れる）。回避は無敵 0.4 秒に合わせ、地上の前・後ろ（前転・バック宙）だけクールダウンの 0.6 秒",
   "states": {
-    "railStand": { "clip": "RailStand", "loop": true, "fade": 0.3, "priority": 0 },
-    "railGlide": { "clip": "RailGlide", "loop": true, "fade": 0.3, "priority": 0, "fallback": "railStand" },
-    "bossIdle": { "clip": "BossIdle", "loop": true, "fade": 0.25, "priority": 0 },
-    "bossRunForward": { "clip": "BossRunForward", "loop": true, "fade": 0.2, "priority": 0, "fallback": "bossIdle" },
+    "railStand": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_RailStand.anim", "loop": true, "fade": 0.3, "priority": 0 },
+    "railGlide": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_RailGlide.anim", "loop": true, "fade": 0.3, "priority": 0, "fallback": "railStand" },
+    "bossIdle": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_BossIdle.anim", "loop": true, "fade": 0.25, "priority": 0 },
+    "bossRunForward": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_BossRunForward.anim", "loop": true, "fade": 0.2, "priority": 0, "fallback": "bossIdle" },
     "bossRunBack": { "clip": "", "loop": true, "fade": 0.2, "priority": 0, "fallback": "bossIdle" },
-    "bossRunLeft": { "clip": "BossRunLeft", "loop": true, "fade": 0.15, "priority": 0, "fallback": "bossRunForward" },
-    "bossRunRight": { "clip": "BossRunRight", "loop": true, "fade": 0.15, "priority": 0, "fallback": "bossRunForward" },
+    "bossRunLeft": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_BossRunLeft.anim", "loop": true, "fade": 0.15, "priority": 0, "fallback": "bossRunForward" },
+    "bossRunRight": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_BossRunRight.anim", "loop": true, "fade": 0.15, "priority": 0, "fallback": "bossRunForward" },
     "railDodgeNeutral": { "clip": "", "loop": false, "fade": 0.05, "priority": 40, "fallback": "railDodgeRight" },
-    "railDodgeLeft": { "clip": "RailDodgeLeft", "loop": false, "fade": 0.05, "priority": 40 },
-    "railDodgeRight": { "clip": "RailDodgeRight", "loop": false, "fade": 0.05, "priority": 40 },
-    "railDodgeUp": { "clip": "RailDodgeUp", "loop": false, "fade": 0.05, "priority": 40 },
-    "railDodgeDown": { "clip": "RailDodgeDown", "loop": false, "fade": 0.05, "priority": 40 },
+    "railDodgeLeft": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_RailDodgeLeft.anim", "loop": false, "fade": 0.05, "priority": 40 },
+    "railDodgeRight": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_RailDodgeRight.anim", "loop": false, "fade": 0.05, "priority": 40 },
+    "railDodgeUp": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_RailDodgeUp.anim", "loop": false, "fade": 0.05, "priority": 40 },
+    "railDodgeDown": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_RailDodgeDown.anim", "loop": false, "fade": 0.05, "priority": 40 },
     "groundDodgeNeutral": { "clip": "", "loop": false, "fade": 0.05, "priority": 40, "fallback": "groundDodgeBack" },
-    "groundDodgeForward": { "clip": "GroundDodgeForward", "loop": false, "fade": 0.05, "priority": 40 },
-    "groundDodgeBack": { "clip": "GroundDodgeBack", "loop": false, "fade": 0.05, "priority": 40 },
-    "groundDodgeLeft": { "clip": "GroundDodgeLeft", "loop": false, "fade": 0.05, "priority": 40 },
-    "groundDodgeRight": { "clip": "GroundDodgeRight", "loop": false, "fade": 0.05, "priority": 40 }
+    "groundDodgeForward": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_GroundDodgeForward.anim", "loop": false, "fade": 0.05, "priority": 40 },
+    "groundDodgeBack": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_GroundDodgeBack.anim", "loop": false, "fade": 0.05, "priority": 40 },
+    "groundDodgeLeft": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_GroundDodgeLeft.anim", "loop": false, "fade": 0.05, "priority": 40 },
+    "groundDodgeRight": { "clip": "Resources/Models/Player/PlayerModel/PlayerModel_GroundDodgeRight.anim", "loop": false, "fade": 0.05, "priority": 40 }
   }
 }

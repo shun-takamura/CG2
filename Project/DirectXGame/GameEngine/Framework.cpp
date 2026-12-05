@@ -233,11 +233,11 @@ void Framework::Initialize() {
 
 		if (usePack) {
 			// 候補パス（先頭から試す）:
-			//   Release 配布: exe と同じ階層の Generated/Assets.pack
+			//   Release 配布: exe と同じ階層の Resources/Assets.pack
 			//   開発時 (CWD=Project/): リポジトリルート側の ../Generated/Assets.pack
 			const char* candidates[] = {
+				"Resources/Assets.pack",     // Release 配布: exe の横の Resources/（開発時の Project/Resources には無い）
 				"../Generated/Assets.pack",  // 開発時: CWD=Project/ から repo ルート Generated/
-				"Generated/Assets.pack",     // Release: 配布展開先 CWD と同階層 Generated/
 				"../../Assets.pack",         // 直接実行: Generated/Output/Release/ から 2 段上
 			};
 			bool opened = false;
@@ -283,8 +283,8 @@ void Framework::Initialize() {
 
 		// pack ファイルを開く（dev/release で候補を順に試す）
 		const char* packCandidates[] = {
+			"Resources/Assets.pack",     // Release 配布: exe の横の Resources/（開発時の Project/Resources には無い）
 			"../Generated/Assets.pack",  // 開発時: CWD=Project/ から repo ルート Generated/
-			"Generated/Assets.pack",     // Release: 配布展開先 CWD と同階層 Generated/
 			"../../Assets.pack",         // 直接実行: Generated/Output/Release/ から 2 段上
 		};
 		for (const char* p : packCandidates) {

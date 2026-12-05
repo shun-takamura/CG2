@@ -38,6 +38,11 @@ namespace {
 		{ "MobilityOutBack", "MobilityMiddle", "MobilityOut" },
 		{ "MobilityOutBackR", "MobilityMiddleR", "MobilityOutR" },
 	};
+	// 板のモデル（kPlateNames と同じ並び。パッケージが拾えるようファイル名は組み立てずに書く）
+	constexpr const char* kPlateFiles[2][3] = {
+		{ "MobilityOutBack.mesh", "MobilityMiddle.mesh", "MobilityOut.mesh" },
+		{ "MobilityOutBackR.mesh", "MobilityMiddleR.mesh", "MobilityOutR.mesh" },
+	};
 }
 
 FlightUnitMobility::FlightUnitMobility() {
@@ -63,7 +68,7 @@ void FlightUnitMobility::InitializeModels(Object3DManager* object3DManager, Dire
 		for (int p = 0; p < kPlateCount; ++p) {
 			auto& m = groups_[g].plates[p];
 			m = std::make_unique<Object3DInstance>();
-			m->Initialize(object3DManager, dxCore, kWingDir, std::string(kPlateNames[g][p]) + ".mesh", kPlateNames[g][p]);
+			m->Initialize(object3DManager, dxCore, kWingDir, kPlateFiles[g][p], kPlateNames[g][p]);
 			m->SetCamera(camera_);
 		}
 	}
