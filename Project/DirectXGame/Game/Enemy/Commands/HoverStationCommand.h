@@ -4,6 +4,7 @@
 #include "Enemy/EnemyContext.h"
 #include "IImGuiEditable.h"
 #include "Scene/GameScene.h"
+#include "SoundManager.h"
 #include "Camera.h"
 #include "Components/Gameplay.h"
 #include "Effect/EffectManager.h"
@@ -104,6 +105,7 @@ public:
 					if (dlen > kNearZeroLength) {
 						d = { d.x / dlen, d.y / dlen, d.z / dlen };
 						ctx.scene->SpawnEnemyBullet(*pos, d, -1.0f, -1.0f, "EnemyBullet", ctx.player);
+						SoundManager::GetInstance()->Play2DSound(kFireSound);
 					}
 				}
 			}
@@ -123,6 +125,8 @@ public:
 	bool IsFinished() const override { return arrived_ && holdElapsed_ >= holdDuration_; }
 
 private:
+	// 撃つ音
+	static constexpr const char* kFireSound = "se_enemy_bullet";
 	// 停止位置までこの距離に入ったら到着とみなす [m]
 	static constexpr float kArriveDistance = 0.25f;
 	// これより自機に近いときは撃たない（向きが決まらない）[m]

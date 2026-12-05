@@ -329,6 +329,8 @@ private:
 	float lockTimer_    = 0.0f;  // 発生〜スキの残り [秒]
 	float startupTimer_ = 0.0f;  // 判定が出るまでの残り [秒]
 	bool  pending_      = false; // 判定の出待ちがあるか
+	bool  nextMoveIsShieldAttack_ = false; // 次に始める技が Y の 1 段目（盾の攻撃）か（BeginStep → BeginMove の受け渡し）
+	bool  pendingShieldAttack_    = false; // 出待ちの判定の音を盾の音にするか
 	std::string pendingPrefab_;
 	float pendingDamageScale_ = 1.0f;
 	float pendingGaugeGain_   = 0.0f;

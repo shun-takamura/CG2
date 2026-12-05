@@ -32,7 +32,7 @@ namespace {
 	constexpr float kHalf = 0.5f;
 	// 予兆の始まりの音・撃つ音
 	constexpr const char* kTelegraphSound = "se_boss_telegraph";
-	constexpr const char* kFireSound = "se_charge_shot";
+	constexpr const char* kFireSound = "se_enemy_beam";
 
 	Vector3 Add(const Vector3& a, const Vector3& b) { return { a.x + b.x, a.y + b.y, a.z + b.z }; }
 	Vector3 Sub(const Vector3& a, const Vector3& b) { return { a.x - b.x, a.y - b.y, a.z - b.z }; }

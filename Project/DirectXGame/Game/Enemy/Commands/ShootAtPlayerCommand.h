@@ -4,6 +4,7 @@
 #include "Enemy/EnemyContext.h"
 #include "IImGuiEditable.h"
 #include "Scene/GameScene.h"
+#include "SoundManager.h"
 #include "Components/PrefabManager.h"
 #include "Enemy/Commands/AttackNotice.h"
 
@@ -38,6 +39,8 @@ public:
 	bool IsFinished() const override { return false; }
 
 private:
+	// 撃つ音
+	static constexpr const char* kFireSound = "se_enemy_bullet";
 	// EnemyBullet プレハブに弾速が無いときの弾速 [m/秒]
 	static constexpr float kFallbackBulletSpeed = 40.0f;
 	// これより遅い弾速はプレハブに無いものとみなす [m/秒]
@@ -87,5 +90,6 @@ private:
 
 		// プレイヤーを homingTarget として渡す（ホーミング強度はプレハブから）
 		ctx.scene->SpawnEnemyBullet(*pos, dir, -1.0f, -1.0f, "EnemyBullet", ctx.player);
+		SoundManager::GetInstance()->Play2DSound(kFireSound);
 	}
 };

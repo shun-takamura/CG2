@@ -7,6 +7,7 @@
 #include "Enemy/EnemyContext.h"
 #include "IImGuiEditable.h"
 #include "Scene/GameScene.h"
+#include "SoundManager.h"
 #include "Camera.h"
 #include "Enemy/Commands/AttackNotice.h"
 
@@ -173,6 +174,7 @@ public:
 				if (dlen > kNearZeroLength) {
 					d = { d.x / dlen, d.y / dlen, d.z / dlen };
 					ctx.scene->SpawnEnemyBullet(*pos, d, -1.0f, -1.0f, "EnemyBullet", ctx.player);
+					SoundManager::GetInstance()->Play2DSound(kFireSound);
 				}
 			}
 		}
@@ -190,6 +192,8 @@ public:
 	bool IsFinished() const override { return elapsed_ >= lifetime_; }
 
 private:
+	// 撃つ音
+	static constexpr const char* kFireSound = "se_enemy_bullet";
 	// 徘徊先を引き直すまでの最短の時間 [秒]
 	static constexpr float kRetargetMinSec = 1.5f;
 	// 徘徊先を引き直すまでの時間のばらつきの幅 [秒]
