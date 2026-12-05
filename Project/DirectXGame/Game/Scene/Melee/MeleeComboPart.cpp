@@ -7,6 +7,8 @@
 #include "Json/JsonValue.h"
 #include "Json/JsonParser.h"
 #include "Json/JsonWriter.h"
+#include "SoundManager.h"
+#include "RandomGenerator.h"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -19,6 +21,16 @@
 
 namespace {
 	constexpr const char* kTuningPath = "Resources/Json/Tuning/MeleeCombo.json";
+	// 振りの音（毎回この中から選ぶ）と、Y の 1 段目の盾の攻撃の音
+	constexpr std::array<const char*, 3> kSwingSounds = { "se_player_melee_00", "se_player_melee_01", "se_player_melee_02" };
+	constexpr const char* kShieldAttackSound = "se_player_shield_attack";
+
+	/// <summary>振りの音を 1 つ選んで鳴らす。選ぶのは見た目用の乱数（ゲーム用の乱数の並びをずらさない）</summary>
+	void PlaySwingSound() {
+		const float pick = RandomGenerator::GetInstance()->NextVisualFloat(0.0f, static_cast<float>(kSwingSounds.size()));
+		const size_t index = (std::min)(static_cast<size_t>(pick), kSwingSounds.size() - 1);
+		SoundManager::GetInstance()->Play2DSound(kSwingSounds[index]);
+	}
 	// JSON の字下げ
 	constexpr int kJsonIndentWidth = 2;
 	// 技のプレハブが空・見つからない時に使うプレハブ
@@ -670,6 +682,8 @@ void MeleeComboPart::BeginStep(MeleeButton button, bool cancelable) {
 	route_.push_back(RouteChar(button));
 	stepButton_ = button;
 	sinceStepStart_ = 0.0f;
+	// Y の 1 段目は盾で殴る技なので、最初の判定の音を盾の音にする
+	nextMoveIsShieldAttack_ = (stage_ == 1 && button == MeleeButton::Y);
 	BeginMove(FindMove(button, stage_, route_));
 	// BeginMove で判定が同じフレームに出た時は取り消せない
 	cancelable_ = cancelable && pending_;
@@ -690,6 +704,8 @@ void MeleeComboPart::BeginMove(const MeleeMove& move) {
 	comboTimer_ = total + melee.meleeComboWindow;
 	startupTimer_ = startup;
 	pending_ = true;
+	pendingShieldAttack_ = nextMoveIsShieldAttack_;
+	nextMoveIsShieldAttack_ = false;
 	pendingPrefab_ = prefab;
 	pendingDamageScale_ = move.damageScale;
 	pendingGaugeGain_ = move.gaugeGain;
@@ -721,6 +737,12 @@ void MeleeComboPart::SpawnPending() {
 	cancelable_ = false;
 	currentGaugeGain_ = pendingGaugeGain_;
 	currentHitStop_ = currentMove_.hitStop;
+	if (pendingShieldAttack_) {
+		SoundManager::GetInstance()->Play2DSound(kShieldAttackSound);
+	} else {
+		PlaySwingSound();
+	}
+	pendingShieldAttack_ = false;
 	if (host_) {
 		host_->SpawnComboMelee(pendingPrefab_, pendingDamageScale_, 0.0f, 1.0f / currentTempo_, 0);
 		// 技の飛び道具（Y4 からの溜めの斬撃・B4 からの溜めのビーム）
@@ -743,6 +765,7 @@ void MeleeComboPart::UpdateMoveTimeline(float dt) {
 		const MeleeExtraHit& hit = currentMove_.hits[nextHit_];
 		currentGaugeGain_ = currentMove_.gaugeGain;
 		currentHitStop_ = currentMove_.hitStop;
+		PlaySwingSound();
 		if (host_) {
 			// 多段（大技の回転斬り）だけ同じ相手に当たる回数に上限を付ける
 			host_->SpawnComboMelee(hit.prefab.empty() ? currentPrefab_ : hit.prefab, hit.damageScale, moveRehitInterval_,

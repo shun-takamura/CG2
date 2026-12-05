@@ -1576,6 +1576,7 @@ void StagePlayScene::TriggerCloneCounterAction(CounterDir dir, const Vector2& mo
 				if (player_) {
 					Gameplay::Of(player_).GetHP().Heal(healSmallAmount_);
 				}
+				SoundManager::GetInstance()->Play2DSound("se_player_heal");
 				playerAnim_.Trigger(PlayerAnimState::Heal, cloneClipTime);
 				LogBuffer::GetInstance()->Add("JustDodge derive (Boss): Left(回復)", LogBuffer::Level::Info);
 				justDodgeCounterActive_ = false;
@@ -1754,6 +1755,7 @@ void StagePlayScene::TriggerCloneCounterAction(CounterDir dir, const Vector2& mo
 			if (player_) {
 				Gameplay::Of(player_).GetHP().Heal(healSmallAmount_);
 			}
+			SoundManager::GetInstance()->Play2DSound("se_player_heal");
 			playerAnim_.Trigger(PlayerAnimState::Heal, cloneClipTime);
 			// 即座に派生終了（演出はジャスト回避のフェードアウトに任せる）
 			EndJustDodgeCounterAction();
@@ -2084,6 +2086,7 @@ void StagePlayScene::UpdateHeal(InputActionMap* actions)
 	}
 
 	Gameplay::Of(player_).GetHP().Heal(healAmount_);
+	SoundManager::GetInstance()->Play2DSound("se_player_heal");
 	++used;
 	playerAnim_.Trigger(PlayerAnimState::Heal);
 }
@@ -2133,7 +2136,7 @@ void StagePlayScene::SpawnComboMelee(const std::string& prefab, float damageScal
 	if (!player_) {
 		return;
 	}
-	SoundManager::GetInstance()->Play2DSound("se_melee");
+	// 振りの音は MeleeComboPart が鳴らす（Y の 1 段目だけ盾の音にするため）
 	// 向きは技が始まった時に決めた物（OnComboAttackStarted）。2 回目以降の判定も同じ向きに出る
 	const Vector3& right = meleeBasisRight_;
 	const Vector3& up = meleeBasisUp_;
@@ -6011,7 +6014,7 @@ void StagePlayScene::FirePlayerShot() {
 				colliderGrowth, homeTarget, homeStrength,
 				aimPlaneDistance_, bulletPrefab, atk, sizeScale);
 		}
-		SoundManager::GetInstance()->Play2DSound(playerChargeLevel_ >= 1.0f ? "se_charge_shot" : "se_shot");
+		SoundManager::GetInstance()->Play2DSound(playerChargeLevel_ >= 1.0f ? "se_player_beam" : "se_shot");
 		playerAnim_.Trigger(playerChargeLevel_ >= 1.0f ? PlayerAnimState::ChargeRelease : PlayerAnimState::Shoot);
 		// 攻撃系の飛行ユニットは、展開していない間は自機の射撃に合わせて支援射撃する
 		if (flightUnit_) {
@@ -7654,7 +7657,7 @@ void StagePlayScene::TriggerSpecialMove(SpecialKind k) {
 	specialBossFacingStartYaw_ = bossFacingYaw_;
 
 	specialActive_      = true;
-	SoundManager::GetInstance()->Play2DSound("se_special");
+	SoundManager::GetInstance()->Play2DSound("se_player_special");
 	specialTimer_       = 0.0f;
 	specialGauge_       = 0.0f;
 	specialInvincible_  = true;  // 既定で無敵ON（Shatterline の後隙でのみ OFF）

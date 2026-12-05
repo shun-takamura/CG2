@@ -8,11 +8,13 @@
 #include "Physics/CollisionGeometry.h"
 #include "Effect/EffectManager.h"
 #include "SoundManager.h"
+#include "RandomGenerator.h"
 #include "Json/JsonValue.h"
 #include "Json/JsonParser.h"
 #include "Json/JsonWriter.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
@@ -32,8 +34,8 @@ namespace {
 	// 見た目の回転の軸ごとの速さの比（同じ速さだと単調に見えるのでずらす）
 	constexpr float kSpinRatioX = 1.0f;
 	constexpr float kSpinRatioY = 0.6f;
-	// 打ち返した音
-	constexpr const char* kReflectSound = "se_melee";
+	// 打ち返した音（毎回この中から選ぶ。近接の振りと同じ音）
+	constexpr std::array<const char*, 3> kReflectSounds = { "se_player_melee_00", "se_player_melee_01", "se_player_melee_02" };
 
 	Vector3 Add(const Vector3& a, const Vector3& b) { return { a.x + b.x, a.y + b.y, a.z + b.z }; }
 	Vector3 Sub(const Vector3& a, const Vector3& b) { return { a.x - b.x, a.y - b.y, a.z - b.z }; }
@@ -190,7 +192,10 @@ void EnemyBallPart::Update(float dt) {
 				if (!reflectEffect_.empty()) {
 					EffectManager::GetInstance()->Play(reflectEffect_, b.pos);
 				}
-				SoundManager::GetInstance()->Play2DSound(kReflectSound);
+				// 選ぶのは見た目用の乱数（ゲーム用の乱数の並びをずらさない）
+				const float pick = RandomGenerator::GetInstance()->NextVisualFloat(0.0f, static_cast<float>(kReflectSounds.size()));
+				const size_t index = (std::min)(static_cast<size_t>(pick), kReflectSounds.size() - 1);
+				SoundManager::GetInstance()->Play2DSound(kReflectSounds[index]);
 			}
 		} else {
 			// 打ち返した球は投げた敵へ速く曲がる（敵が消えていたらまっすぐ）

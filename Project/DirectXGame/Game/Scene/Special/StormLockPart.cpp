@@ -17,11 +17,14 @@
 #include "Primitive/PrimitiveGenerator.h"
 #include "Primitive/PrimitivePipeline.h"
 #include "RandomGenerator.h"
+#include "SoundManager.h"
 #include <algorithm>
 #include <cmath>
 #include <random>
 
 namespace {
+	// 全部ロックし終えて溜め始める時の音
+	constexpr const char* kChargeSound = "se_player_thunder_charge";
 	// ロックオンの線の数
 	constexpr int kLockonLineCount = 3;
 	// Vector3 の JSON 配列に要る要素の数
@@ -1018,6 +1021,7 @@ void StormLockPart::UpdateLockonPhase(float realDt) {
 		}
 		// チャージ電撃の本数ぶん LightningRuntime を起動
 		if (justCompleted) {
+			SoundManager::GetInstance()->Play2DSound(kChargeSound);
 			chargeBolts_.clear();
 			chargeBolts_.reserve(chargeBoltCount_);
 			for (int i = 0; i < chargeBoltCount_; ++i) {

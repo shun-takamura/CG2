@@ -1,6 +1,10 @@
 #pragma once
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include "Enemy/Boss/IBossState.h"
+#include "SoundManager.h"
+#include "RandomGenerator.h"
 #include "Scene/GameScene.h"
 #include "IImGuiEditable.h"
 #include "Enemy/Boss/BossRig.h"
@@ -61,6 +65,10 @@ public:
 			}
 			if (timer_ >= telegraphTime_) {
 				SpawnHitVolume(ctx);
+				// 音を選ぶのは見た目用の乱数（ボスの抽選に使うゲーム用の乱数の並びをずらさない）
+				const float pick = RandomGenerator::GetInstance()->NextVisualFloat(0.0f, static_cast<float>(kSwingSounds.size()));
+				const size_t index = (std::min)(static_cast<size_t>(pick), kSwingSounds.size() - 1);
+				SoundManager::GetInstance()->Play2DSound(kSwingSounds[index]);
 				phase_ = Phase::Active;
 				timer_ = 0.0f;
 			}
@@ -185,6 +193,8 @@ private:
 	static constexpr float kRecoverHoldRate = 0.6f;
 	// 硬直中に薙ぎ終わりの構えへ寄る時間 [秒]
 	static constexpr float kRecoverSmoothTime = 0.08f;
+	// 薙ぎ始めの音（毎回この中から選ぶ）
+	static constexpr std::array<const char*, 3> kSwingSounds = { "se_boss_melee_00", "se_boss_melee_01", "se_boss_melee_02" };
 	// これより短い判定の時間は最初から終わりとみなす [秒]
 	static constexpr float kMinDuration = 1e-4f;
 	// これより短い水平距離では向きを決めない（+Z のまま）[m]

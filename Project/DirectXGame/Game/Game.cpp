@@ -81,10 +81,27 @@ namespace {
 			{ "se_ui_cursor",       "Resources/Sounds/SE/se_ui_cursor.wav" },
 			{ "se_ui_decide",       "Resources/Sounds/SE/se_ui_decide.wav" },
 			{ "se_ui_cancel",       "Resources/Sounds/SE/se_ui_cancel.wav" },
-			// 魔王魂は二次配布時にファイル名へ maoudamashii を含める決まり（クレジットは Documents/Readme.md）
-			{ "bgm_title",          "Resources/Sounds/BGM/maoudamashii-title.mp3" },
-			{ "bgm_stage",          "Resources/Sounds/BGM/maoudamashii-stage.mp3" },
-			{ "bgm_boss",           "Resources/Sounds/BGM/maoudamashii-boss.mp3" },
+			// プレイヤー
+			{ "se_player_melee_00",        "Resources/Sounds/SE/Player/PlayerMeller_00.mp3" },
+			{ "se_player_melee_01",        "Resources/Sounds/SE/Player/PlayerMeller_01.mp3" },
+			{ "se_player_melee_02",        "Resources/Sounds/SE/Player/PlayerMeller_02.mp3" },
+			{ "se_player_shield_attack",   "Resources/Sounds/SE/Player/PlayerShieldAttack.mp3" },
+			{ "se_player_beam",            "Resources/Sounds/SE/Player/PlayerBeam.mp3" },
+			{ "se_player_heal",            "Resources/Sounds/SE/Player/PlayerHeal.mp3" },
+			{ "se_player_special",         "Resources/Sounds/SE/Player/PlayerSpecial.mp3" },
+			{ "se_player_thunder_charge",  "Resources/Sounds/SE/Player/PlayerThunderCharge.mp3" },
+			// シューティングの敵
+			{ "se_enemy_bullet",           "Resources/Sounds/SE/ShootingEnemy/EnemyBullet.mp3" },
+			{ "se_enemy_beam",             "Resources/Sounds/SE/ShootingEnemy/EnemyBeam.mp3" },
+			// ボス
+			{ "se_boss_melee_00",          "Resources/Sounds/SE/Boss/BossMeller_00.mp3" },
+			{ "se_boss_melee_01",          "Resources/Sounds/SE/Boss/BossMeller_01.mp3" },
+			{ "se_boss_melee_02",          "Resources/Sounds/SE/Boss/BossMeller_02.mp3" },
+			{ "se_boss_special_rock",      "Resources/Sounds/SE/Boss/BossSpecialRock.mp3" },
+			// BGM（クレジットは Documents/Readme.md）
+			{ "bgm_title",          "Resources/Sounds/BGM/HUB/HUB_BGM.mp3" },
+			{ "bgm_stage",          "Resources/Sounds/BGM/Stage1/Stage1_BGM.mp3" },
+			{ "bgm_boss",           "Resources/Sounds/BGM/Stage1/Stage1_Boss.mp3" },
 			// タイトル画面専用（クレジットは Documents/Readme.md）。HUB は bgm_title のまま
 			{ "bgm_title_scene",    "Resources/Sounds/TitleScene/BGM/TitleBGM.mp3" },
 			{ "se_title_open_door", "Resources/Sounds/TitleScene/SE/OpenDoor.mp3" },
